@@ -1,0 +1,1410 @@
+{
+"roads/bridge-pillar-wide": [
+-0.07,
+0.07,
+0.0,
+0.5,
+-0.07,
+0.07
+],
+"roads/bridge-pillar": [
+-0.05,
+0.05,
+0.0,
+0.5,
+-0.05,
+0.05
+],
+"roads/construction-barrier": [
+-0.068,
+0.068,
+0.0,
+0.13,
+-0.113,
+0.113
+],
+"roads/construction-cone": [
+-0.037,
+0.037,
+0.0,
+0.094,
+-0.037,
+0.037
+],
+"roads/construction-fence": [
+-0.037,
+0.037,
+0.0,
+0.179,
+-0.188,
+0.188
+],
+"roads/construction-light": [
+-0.037,
+0.037,
+0.0,
+0.234,
+-0.037,
+0.037
+],
+"roads/dumpster": [
+-0.13,
+0.145,
+0.0,
+0.209,
+-0.185,
+0.185
+],
+"roads/electricity-pole-single": [
+-0.047,
+0.032,
+0.0,
+0.525,
+-0.107,
+0.107
+],
+"roads/electricity-pole-wide": [
+-0.547,
+0.532,
+0.0,
+0.525,
+-0.107,
+0.107
+],
+"roads/electricity-pole": [
+-0.297,
+0.282,
+0.0,
+0.525,
+-0.107,
+0.107
+],
+"roads/electricity-side-single": [
+-0.032,
+0.032,
+0.0,
+0.525,
+-0.399,
+0.032
+],
+"roads/electricity-side-wide": [
+-0.532,
+0.532,
+0.0,
+0.525,
+-0.139,
+0.292
+],
+"roads/electricity-side": [
+-0.282,
+0.282,
+0.0,
+0.525,
+-0.139,
+0.292
+],
+"roads/electricity-wires-wide": [
+-0.536,
+0.472,
+0.398,
+0.502,
+-0.092,
+0.093
+],
+"roads/electricity-wires": [
+-0.285,
+0.221,
+0.438,
+0.503,
+-0.092,
+0.093
+],
+"roads/light-curved-cross": [
+-0.2,
+0.2,
+0.0,
+0.675,
+-0.2,
+0.2
+],
+"roads/light-curved-double": [
+-0.025,
+0.025,
+0.0,
+0.675,
+-0.2,
+0.2
+],
+"roads/light-curved": [
+-0.025,
+0.025,
+0.0,
+0.675,
+-0.2,
+0.025
+],
+"roads/light-square-cross": [
+-0.212,
+0.212,
+0.0,
+0.6,
+-0.212,
+0.212
+],
+"roads/light-square-double": [
+-0.025,
+0.025,
+0.0,
+0.6,
+-0.212,
+0.212
+],
+"roads/light-square": [
+-0.025,
+0.025,
+0.0,
+0.6,
+-0.212,
+0.025
+],
+"roads/road-bend-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-bend-sidewalk": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-bend-square-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-bend-square": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-bend": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-bridge": [
+-0.5,
+0.5,
+0.0,
+0.52,
+-0.5,
+0.5
+],
+"roads/road-crossing": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-crossroad-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-crossroad-line": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-crossroad-path": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-crossroad": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-curve-barrier": [
+-1.0,
+1.0,
+0.0,
+0.08,
+-1.0,
+1.0
+],
+"roads/road-curve-intersection-barrier": [
+-1.0,
+1.0,
+0.0,
+0.08,
+-1.0,
+1.0
+],
+"roads/road-curve-intersection": [
+-1.0,
+1.0,
+0.0,
+0.02,
+-1.0,
+1.0
+],
+"roads/road-curve-pavement": [
+-1.0,
+1.0,
+0.0,
+0.02,
+-1.0,
+1.0
+],
+"roads/road-curve": [
+-1.0,
+1.0,
+0.0,
+0.02,
+-1.0,
+1.0
+],
+"roads/road-driveway-double-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-driveway-double": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-driveway-single-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-driveway-single": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-end-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-end-round-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-end-round": [
+-0.5,
+0.5,
+-0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-end": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-intersection-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-intersection-line": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-intersection-path": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-intersection": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-roundabout-barrier": [
+-1.5,
+1.5,
+0.0,
+0.08,
+-1.5,
+1.5
+],
+"roads/road-roundabout": [
+-1.5,
+1.5,
+0.0,
+0.02,
+-1.5,
+1.5
+],
+"roads/road-side-barrier": [
+-0.81,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-side-entry-barrier": [
+-0.81,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-side-entry": [
+-0.5,
+0.5,
+-0.0,
+0.02,
+-0.81,
+0.5
+],
+"roads/road-side-exit-barrier": [
+-0.81,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-side-exit": [
+-0.5,
+0.5,
+-0.0,
+0.02,
+-0.81,
+0.5
+],
+"roads/road-side": [
+-0.5,
+0.5,
+-0.0,
+0.02,
+-0.81,
+0.5
+],
+"roads/road-sign-empty-hanging": [
+-0.045,
+0.045,
+0.0,
+0.475,
+-0.25,
+0.045
+],
+"roads/road-sign-empty": [
+-0.025,
+0.025,
+0.0,
+0.475,
+-0.025,
+0.025
+],
+"roads/road-sign-object-stop": [
+-0.04,
+0.038,
+-0.063,
+0.063,
+-0.063,
+0.063
+],
+"roads/road-sign-object-street": [
+-0.021,
+0.021,
+-0.03,
+0.03,
+-0.021,
+0.171
+],
+"roads/road-sign-object-warning": [
+-0.04,
+0.038,
+-0.067,
+0.067,
+-0.067,
+0.067
+],
+"roads/road-sign-stop": [
+-0.051,
+0.026,
+0.0,
+0.494,
+-0.069,
+0.069
+],
+"roads/road-sign-street": [
+-0.171,
+0.025,
+0.0,
+0.475,
+-0.025,
+0.171
+],
+"roads/road-sign-warning": [
+-0.051,
+0.026,
+0.0,
+0.499,
+-0.074,
+0.074
+],
+"roads/road-slant-barrier": [
+-0.5,
+0.5,
+0.0,
+0.33,
+-0.5,
+0.5
+],
+"roads/road-slant-curve-barrier": [
+-1.0,
+1.0,
+0.0,
+0.58,
+-0.5,
+0.5
+],
+"roads/road-slant-curve": [
+-1.0,
+1.0,
+0.0,
+0.52,
+-0.5,
+0.5
+],
+"roads/road-slant-flat-curve": [
+-1.0,
+1.0,
+0.0,
+0.52,
+-0.5,
+0.5
+],
+"roads/road-slant-flat-high": [
+-0.5,
+0.5,
+0.0,
+0.52,
+-0.5,
+0.5
+],
+"roads/road-slant-flat": [
+-0.5,
+0.5,
+0.0,
+0.27,
+-0.5,
+0.5
+],
+"roads/road-slant-high-barrier": [
+-0.5,
+0.5,
+0.0,
+0.58,
+-0.5,
+0.5
+],
+"roads/road-slant-high": [
+-0.5,
+0.5,
+0.0,
+0.52,
+-0.5,
+0.5
+],
+"roads/road-slant": [
+-0.5,
+0.5,
+0.0,
+0.27,
+-0.5,
+0.5
+],
+"roads/road-split-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-1.0,
+1.0
+],
+"roads/road-split": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-1.0,
+1.0
+],
+"roads/road-square-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-square": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-straight-barrier-end": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-straight-barrier-half": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.25,
+0.25
+],
+"roads/road-straight-barrier": [
+-0.5,
+0.5,
+0.0,
+0.08,
+-0.5,
+0.5
+],
+"roads/road-straight-half": [
+-0.25,
+0.25,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/road-straight": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/sign-highway-detailed": [
+-0.107,
+0.025,
+0.0,
+0.822,
+-0.5,
+0.5
+],
+"roads/sign-highway-wide": [
+-0.107,
+0.025,
+0.0,
+0.707,
+-0.5,
+0.5
+],
+"roads/sign-highway": [
+-0.107,
+0.025,
+0.0,
+0.707,
+-0.5,
+0.5
+],
+"roads/tile-high": [
+-0.5,
+0.5,
+0.0,
+0.25,
+-0.5,
+0.5
+],
+"roads/tile-low": [
+-0.5,
+0.5,
+0.0,
+0.02,
+-0.5,
+0.5
+],
+"roads/tile-slant": [
+-0.5,
+0.5,
+0.0,
+0.27,
+-0.5,
+0.5
+],
+"roads/tile-slantHigh": [
+-0.5,
+0.5,
+0.0,
+0.52,
+-0.5,
+0.5
+],
+"roads/traffic-light-hanging": [
+-0.073,
+0.045,
+0.0,
+0.509,
+-0.25,
+0.045
+],
+"roads/traffic-light-object-hanging": [
+-0.06,
+0.038,
+-0.072,
+0.072,
+-0.031,
+0.031
+],
+"roads/traffic-light-object-horizontal": [
+-0.06,
+0.038,
+-0.031,
+0.031,
+-0.072,
+0.072
+],
+"roads/traffic-light-object-vertical": [
+-0.06,
+0.038,
+-0.072,
+0.072,
+-0.031,
+0.031
+],
+"roads/traffic-light": [
+-0.073,
+0.045,
+0.0,
+0.515,
+-0.045,
+0.045
+],
+"suburban/building-type-a": [
+-0.65,
+0.65,
+0.0,
+0.834,
+-0.514,
+0.514
+],
+"suburban/building-type-b": [
+-0.914,
+0.914,
+0.0,
+1.137,
+-0.57,
+0.57
+],
+"suburban/building-type-c": [
+-0.643,
+0.643,
+0.0,
+1.034,
+-0.514,
+0.514
+],
+"suburban/building-type-d": [
+-0.878,
+0.878,
+0.0,
+1.238,
+-0.514,
+0.514
+],
+"suburban/building-type-e": [
+-0.65,
+0.65,
+0.0,
+1.137,
+-0.514,
+0.514
+],
+"suburban/building-type-f": [
+-0.714,
+0.714,
+0.0,
+1.137,
+-0.703,
+0.703
+],
+"suburban/building-type-g": [
+-0.725,
+0.725,
+0.0,
+0.768,
+-0.589,
+0.589
+],
+"suburban/building-type-h": [
+-0.65,
+0.65,
+0.0,
+0.738,
+-0.458,
+0.458
+],
+"suburban/building-type-i": [
+-0.643,
+0.643,
+0.0,
+0.738,
+-0.514,
+0.514
+],
+"suburban/building-type-j": [
+-0.685,
+0.685,
+0.0,
+1.038,
+-0.458,
+0.458
+],
+"suburban/building-type-k": [
+-0.46,
+0.46,
+0.0,
+1.15,
+-0.51,
+0.51
+],
+"suburban/building-type-l": [
+-0.517,
+0.517,
+0.0,
+1.049,
+-0.51,
+0.51
+],
+"suburban/building-type-m": [
+-0.714,
+0.714,
+0.0,
+0.738,
+-0.714,
+0.714
+],
+"suburban/building-type-n": [
+-0.892,
+0.892,
+0.0,
+1.137,
+-0.689,
+0.689
+],
+"suburban/building-type-o": [
+-0.635,
+0.635,
+0.0,
+1.137,
+-0.514,
+0.514
+],
+"suburban/building-type-p": [
+-0.62,
+0.62,
+0.0,
+0.918,
+-0.495,
+0.495
+],
+"suburban/building-type-q": [
+-0.62,
+0.62,
+-0.0,
+0.918,
+-0.422,
+0.464
+],
+"suburban/building-type-r": [
+-0.514,
+0.514,
+0.0,
+1.141,
+-0.51,
+0.51
+],
+"suburban/building-type-s": [
+-0.703,
+0.703,
+0.0,
+1.137,
+-0.543,
+0.543
+],
+"suburban/building-type-t": [
+-0.664,
+0.65,
+0.0,
+1.156,
+-0.703,
+0.703
+],
+"suburban/building-type-u": [
+-0.714,
+0.714,
+0.0,
+1.137,
+-0.543,
+0.543
+],
+"suburban/driveway-long": [
+-0.18,
+0.18,
+0.0,
+0.01,
+-0.2,
+0.2
+],
+"suburban/driveway-short": [
+-0.18,
+0.18,
+0.0,
+0.01,
+-0.1,
+0.1
+],
+"suburban/fence-1x2": [
+-0.438,
+0.438,
+-0.0,
+0.27,
+-0.2,
+0.237
+],
+"suburban/fence-1x3": [
+-0.637,
+0.637,
+-0.0,
+0.27,
+-0.2,
+0.237
+],
+"suburban/fence-1x4": [
+-0.838,
+0.838,
+-0.0,
+0.27,
+-0.2,
+0.237
+],
+"suburban/fence-2x2": [
+-0.438,
+0.438,
+-0.0,
+0.27,
+-0.4,
+0.438
+],
+"suburban/fence-2x3": [
+-0.637,
+0.637,
+-0.0,
+0.27,
+-0.4,
+0.438
+],
+"suburban/fence-3x2": [
+-0.438,
+0.438,
+-0.0,
+0.27,
+-0.6,
+0.637
+],
+"suburban/fence-3x3": [
+-0.637,
+0.637,
+-0.0,
+0.27,
+-0.6,
+0.637
+],
+"suburban/fence-low": [
+-0.637,
+0.637,
+0.0,
+0.17,
+-0.438,
+0.4
+],
+"suburban/fence": [
+-0.237,
+0.237,
+0.0,
+0.27,
+-0.037,
+0.037
+],
+"suburban/path-long": [
+-0.1,
+0.1,
+0.0,
+0.01,
+-0.2,
+0.2
+],
+"suburban/path-short": [
+-0.1,
+0.1,
+0.0,
+0.01,
+-0.1,
+0.1
+],
+"suburban/path-stones-long": [
+-0.07,
+0.07,
+0.0,
+0.01,
+-0.2,
+0.2
+],
+"suburban/path-stones-messy": [
+-0.078,
+0.078,
+0.0,
+0.01,
+-0.181,
+0.181
+],
+"suburban/path-stones-short": [
+-0.07,
+0.07,
+0.0,
+0.01,
+-0.1,
+0.1
+],
+"suburban/planter": [
+-0.2,
+0.2,
+0.0,
+0.177,
+-0.151,
+0.149
+],
+"suburban/tree-large": [
+-0.105,
+0.105,
+0.0,
+0.767,
+-0.121,
+0.121
+],
+"suburban/tree-small": [
+-0.105,
+0.105,
+0.0,
+0.567,
+-0.121,
+0.121
+],
+"commercial/building-a": [
+-0.442,
+0.442,
+0.0,
+1.293,
+-0.47,
+0.47
+],
+"commercial/building-b": [
+-0.485,
+0.485,
+0.0,
+1.293,
+-0.47,
+0.47
+],
+"commercial/building-c": [
+-0.442,
+0.442,
+0.0,
+0.893,
+-0.545,
+0.545
+],
+"commercial/building-d": [
+-0.42,
+0.42,
+0.0,
+1.293,
+-0.45,
+0.45
+],
+"commercial/building-e": [
+-0.82,
+0.82,
+0.0,
+0.893,
+-0.504,
+0.504
+],
+"commercial/building-f": [
+-0.42,
+0.42,
+0.0,
+1.693,
+-0.515,
+0.515
+],
+"commercial/building-g": [
+-0.485,
+0.485,
+0.0,
+1.693,
+-0.461,
+0.461
+],
+"commercial/building-h": [
+-0.442,
+0.442,
+0.0,
+1.293,
+-0.504,
+0.504
+],
+"commercial/building-i": [
+-0.62,
+0.62,
+0.0,
+1.68,
+-0.651,
+0.651
+],
+"commercial/building-j": [
+-1.042,
+1.042,
+0.0,
+1.693,
+-0.67,
+0.67
+],
+"commercial/building-k": [
+-1.042,
+1.042,
+0.0,
+1.47,
+-0.471,
+0.471
+],
+"commercial/building-l": [
+-0.685,
+0.685,
+0.0,
+2.27,
+-0.701,
+0.701
+],
+"commercial/building-m": [
+-0.62,
+0.62,
+0.0,
+3.15,
+-0.621,
+0.621
+],
+"commercial/building-n": [
+-1.16,
+1.16,
+0.0,
+2.48,
+-0.91,
+0.91
+],
+"commercial/building-skyscraper-a": [
+-0.68,
+0.68,
+0.0,
+2.88,
+-0.68,
+0.68
+],
+"commercial/building-skyscraper-b": [
+-0.68,
+0.68,
+0.0,
+4.48,
+-0.68,
+0.68
+],
+"commercial/building-skyscraper-c": [
+-0.64,
+0.64,
+0.0,
+4.08,
+-0.694,
+0.694
+],
+"commercial/building-skyscraper-d": [
+-0.64,
+0.64,
+0.0,
+5.47,
+-0.694,
+0.694
+],
+"commercial/building-skyscraper-e": [
+-0.647,
+0.647,
+0.0,
+4.08,
+-0.621,
+0.621
+],
+"commercial/detail-awning-wide": [
+-0.4,
+0.4,
+-0.0,
+0.4,
+0.1,
+0.248
+],
+"commercial/detail-awning": [
+-0.2,
+0.2,
+-0.0,
+0.4,
+0.1,
+0.248
+],
+"commercial/detail-overhang-wide": [
+-0.5,
+0.5,
+-0.0,
+0.4,
+0.05,
+0.25
+],
+"commercial/detail-overhang": [
+-0.25,
+0.25,
+-0.0,
+0.4,
+0.05,
+0.25
+],
+"commercial/detail-parasol-a": [
+-0.173,
+0.173,
+0.0,
+0.45,
+-0.2,
+0.2
+],
+"commercial/detail-parasol-b": [
+-0.173,
+0.173,
+0.0,
+0.45,
+-0.2,
+0.2
+],
+"commercial/low-detail-building-a": [
+-0.25,
+0.25,
+0.0,
+2.0,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-b": [
+-0.25,
+0.25,
+0.0,
+2.225,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-c": [
+-0.25,
+0.25,
+0.0,
+2.25,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-d": [
+-0.25,
+0.25,
+0.0,
+1.75,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-e": [
+-0.25,
+0.25,
+0.0,
+1.8,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-f": [
+-0.25,
+0.25,
+0.0,
+2.0,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-g": [
+-0.25,
+0.25,
+0.0,
+2.0,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-h": [
+-0.25,
+0.25,
+0.0,
+2.1,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-i": [
+-0.25,
+0.25,
+0.0,
+1.775,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-j": [
+-0.25,
+0.25,
+0.0,
+1.75,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-k": [
+-0.25,
+0.25,
+0.0,
+1.55,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-l": [
+-0.25,
+0.25,
+0.0,
+1.85,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-m": [
+-0.25,
+0.25,
+0.0,
+1.975,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-n": [
+-0.25,
+0.25,
+0.0,
+0.7,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-wide-a": [
+-0.5,
+0.5,
+0.0,
+1.1,
+-0.25,
+0.25
+],
+"commercial/low-detail-building-wide-b": [
+-0.5,
+0.5,
+0.0,
+1.15,
+-0.25,
+0.25
+]
+}

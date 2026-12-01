@@ -1,0 +1,224 @@
+--[[
+	CÂMERA ESTILO FPS
+	- 1ª pessoa (padrão): o mouse gira o boneco e a mira fica no centro da tela.
+	- 3ª pessoa "por cima do ombro": também guiada pelo mouse, mira no centro.
+	- Troca: tecla V, ou o botão "📷" no canto superior direito (no celular, toque nele).
+	- Com uma janela aberta (loja), o mouse fica livre para clicar.
+]]
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local UI = require(script.Parent.UI)
+
+local player = Players.LocalPlayer
+local Camera = {}
+
+-- ajustes da 3ª pessoa
+local OMBRO_LADO = 2.2 -- câmera à direita do personagem
+local OMBRO_ALTURA = 2.0 -- acima do quadril
+local DISTANCIA = 9 -- atrás do personagem
+local SENSIBILIDADE_MOUSE = 0.0035 -- radianos por pixel
+local SENSIBILIDADE_TOQUE = 0.006
+local PITCH_MAX = math.rad(70)
+
+local primeiraPessoa = true
+local yaw, pitch = 0, 0
+local deltaToque = Vector2.zero
+local alturaExtra = 0 -- suaviza a descida da câmera ao agachar/rolar
+
+local function janelaAberta(): boolean
+	return player:GetAttribute("UIAberta") == true
+end
+
+local function componentes()
+	local personagem = player.Character
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	return personagem, raiz, hum
+end
+
+local function aplicarModo()
+	local camera = workspace.CurrentCamera
+	local _, _, hum = componentes()
+	if primeiraPessoa then
+		camera.CameraType = Enum.CameraType.Custom
+		player.CameraMode = Enum.CameraMode.LockFirstPerson
+		if hum then
+			camera.CameraSubject = hum
+			hum.AutoRotate = true
+		end
+	else
+		-- começa olhando para onde a câmera já estava olhando
+		local olhar = camera.CFrame.LookVector
+		yaw = math.atan2(-olhar.X, -olhar.Z)
+		pitch = math.clamp(math.asin(olhar.Y), -PITCH_MAX, PITCH_MAX)
+		player.CameraMode = Enum.CameraMode.Classic
+		camera.CameraType = Enum.CameraType.Scriptable
+		if hum then
+			hum.AutoRotate = false
+		end
+	end
+end
+
+-- Gira a mira um pouco (usado pelo recuo das armas). Aplica só a diferença, uma vez.
+function Camera.girar(dPitch: number, dYaw: number)
+	if dPitch == 0 and dYaw == 0 then
+		return
+	end
+	if primeiraPessoa then
+		local camera = workspace.CurrentCamera
+		camera.CFrame *= CFrame.Angles(dPitch, dYaw, 0)
+	else
+		pitch = math.clamp(pitch + dPitch, -PITCH_MAX, PITCH_MAX)
+		yaw += dYaw
+	end
+end
+
+function Camera.alternar()
+	if not player.Character then
+		return
+	end
+	primeiraPessoa = not primeiraPessoa
+	aplicarModo()
+	if Camera.aoAlternar then
+		Camera.aoAlternar()
+	end
+end
+
+function Camera.iniciar(gui: ScreenGui)
+	local camera = workspace.CurrentCamera
+
+	-- MIRA no centro EXATO da câmera (tela própria que ignora a barra do topo do Roblox)
+	local telaMira = Instance.new("ScreenGui")
+	telaMira.Name = "Mira"
+	telaMira.IgnoreGuiInset = true
+	telaMira.ResetOnSpawn = false
+	telaMira.DisplayOrder = 5
+	telaMira.Parent = gui.Parent
+	local mira = UI.novo("Frame", {
+		Name = "Mira", Size = UDim2.fromOffset(20, 20), Position = UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Visible = false, Parent = telaMira,
+	})
+	local function traco(tam: UDim2, pos: UDim2)
+		UI.novo("Frame", {
+			Size = tam, Position = pos, AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Parent = mira,
+		})
+	end
+	traco(UDim2.fromOffset(2, 6), UDim2.new(0.5, 0, 0, 3))
+	traco(UDim2.fromOffset(2, 6), UDim2.new(0.5, 0, 1, -3))
+	traco(UDim2.fromOffset(6, 2), UDim2.new(0, 3, 0.5, 0))
+	traco(UDim2.fromOffset(6, 2), UDim2.new(1, -3, 0.5, 0))
+	traco(UDim2.fromOffset(2, 2), UDim2.fromScale(0.5, 0.5))
+
+	-- BOTÃO / INDICADOR da câmera (canto superior direito)
+	local celular = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local indicador = UI.botao({
+		Name = "TrocarCamera", Size = UDim2.fromOffset(210, 36), Position = UDim2.new(1, -222, 0, 12),
+		BackgroundColor3 = Color3.fromRGB(40, 40, 50), Visible = false, Parent = gui,
+	})
+	local function atualizarIndicador()
+		local modo = if primeiraPessoa then "1ª pessoa" else "3ª pessoa"
+		indicador.Text = if celular then ("📷 %s (toque)"):format(modo) else ("📷 %s  [V] trocar"):format(modo)
+	end
+	atualizarIndicador()
+	Camera.aoAlternar = atualizarIndicador
+	indicador.MouseButton1Click:Connect(Camera.alternar)
+
+	player.CharacterAdded:Connect(function(personagem)
+		personagem:WaitForChild("Humanoid")
+		indicador.Visible = true
+		aplicarModo()
+	end)
+
+	UserInputService.InputBegan:Connect(function(input, processado)
+		if not processado and input.KeyCode == Enum.KeyCode.V then
+			Camera.alternar()
+		end
+	end)
+
+	-- arrastar o dedo na tela gira a câmera em 3ª pessoa (celular)
+	UserInputService.InputChanged:Connect(function(input, processado)
+		if not processado and input.UserInputType == Enum.UserInputType.Touch then
+			deltaToque += Vector2.new(input.Delta.X, input.Delta.Y)
+		end
+	end)
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+
+	-- roda depois da câmera do Roblox (o recuo das armas roda logo depois desta)
+	RunService:BindToRenderStep("CameraFPS", Enum.RenderPriority.Camera.Value + 1, function(dt)
+		local personagem, raiz, hum = componentes()
+		local jogando = raiz ~= nil and hum ~= nil and hum.Health > 0
+
+		-- câmera desce ao agachar e ao rolar
+		local abaixar = player:GetAttribute("Agachado") == true or player:GetAttribute("Rolando") == true
+		local alvoAltura = if abaixar then Config.Movimento.alturaCameraAgachado else 0
+		alturaExtra += (alvoAltura - alturaExtra) * math.min(1, dt * 12)
+
+		if jogando and primeiraPessoa then
+			hum.CameraOffset = Vector3.new(0, alturaExtra, 0)
+		elseif jogando then
+			hum.CameraOffset = Vector3.zero
+			if camera.CameraType ~= Enum.CameraType.Scriptable then
+				camera.CameraType = Enum.CameraType.Scriptable
+			end
+
+			if janelaAberta() then
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+				deltaToque = Vector2.zero
+			else
+				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+				local d = UserInputService:GetMouseDelta() * SENSIBILIDADE_MOUSE + deltaToque * SENSIBILIDADE_TOQUE
+				deltaToque = Vector2.zero
+				yaw -= d.X
+				pitch = math.clamp(pitch - d.Y, -PITCH_MAX, PITCH_MAX)
+			end
+
+			-- posição por cima do ombro, sem atravessar paredes
+			local giro = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+			local foco = raiz.Position + Vector3.new(0, OMBRO_ALTURA + alturaExtra, 0)
+			local desejada = foco + giro:VectorToWorldSpace(Vector3.new(OMBRO_LADO, 0, DISTANCIA))
+			params.FilterDescendantsInstances = { personagem, camera }
+			local bateu = workspace:Raycast(foco, desejada - foco, params)
+			local pos = if bateu then bateu.Position + (foco - desejada).Unit * 0.5 else desejada
+			camera.CFrame = CFrame.new(pos) * giro
+
+			-- o boneco vira junto com a câmera (só no eixo horizontal)
+			raiz.CFrame = CFrame.new(raiz.Position) * CFrame.Angles(0, yaw, 0)
+		elseif camera.CameraType == Enum.CameraType.Scriptable and personagem then
+			-- morreu em 3ª pessoa: devolve a câmera normal
+			camera.CameraType = Enum.CameraType.Custom
+		end
+
+		-- CORPO VISÍVEL: o Roblox esconde o personagem inteiro em 1ª pessoa.
+		-- Aqui mostramos braços, tronco e pernas (como em FPS); só cabeça e acessórios ficam escondidos
+		-- para não tapar a visão. Em 3ª pessoa aparece tudo.
+		if personagem then
+			-- minha própria etiqueta "05 | Nick": some em 1ª pessoa (ficaria flutuando na frente da câmera)
+			local cabeca = personagem:FindFirstChild("Head")
+			local etiqueta = cabeca and cabeca:FindFirstChild("Etiqueta")
+			if etiqueta then
+				etiqueta.Enabled = not primeiraPessoa
+			end
+			for _, d in personagem:GetDescendants() do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					local naCabeca = d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head")
+					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil
+					local esconder = jogando and primeiraPessoa and (naCabeca or acessorio)
+					d.LocalTransparencyModifier = if esconder then 1 else 0
+				end
+			end
+		end
+
+		local travado = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
+		mira.Visible = jogando and travado
+		UserInputService.MouseIconEnabled = not (jogando and travado)
+	end)
+end
+
+return Camera

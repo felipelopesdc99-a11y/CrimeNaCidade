@@ -1,0 +1,127 @@
+-- Times, escolha de lado, spawn, respawn e salário da polícia
+local Players = game:GetService("Players")
+local Teams = game:GetService("Teams")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Config)
+local Remotes = require(ServerScriptService.Servicos.Remotes)
+local Dados = require(ServerScriptService.Servicos.Dados)
+local Estado = require(ServerScriptService.Servicos.Estado)
+local Armas = require(ServerScriptService.Sistemas.Armas)
+local Itens = require(ServerScriptService.Sistemas.Itens)
+local Inventario = require(ServerScriptService.Servicos.Inventario)
+local Habilidades = require(ServerScriptService.Servicos.Habilidades)
+local Personagem = require(ServerScriptService.Servicos.Personagem)
+local Missoes = require(ServerScriptService.Servicos.Missoes)
+
+local Times = {}
+Times.objetos = {}
+
+function Times.criar()
+	for chave, info in Config.Times do
+		local t = Teams:FindFirstChild(info.nome) or Instance.new("Team")
+		t.Name = info.nome
+		t.TeamColor = BrickColor.new(info.cor)
+		t.AutoAssignable = false
+		t.Parent = Teams
+		Times.objetos[chave] = t
+
+		local spawn = workspace:FindFirstChild(info.spawn, true)
+		if spawn and spawn:IsA("SpawnLocation") then
+			spawn.TeamColor = t.TeamColor
+			spawn.Neutral = false
+			spawn.AllowTeamChangeOnTouch = false
+			spawn.Duration = if chave == "Presos" then 0 else 5
+		else
+			warn("[Times] SpawnLocation não encontrado no mapa:", info.spawn)
+		end
+	end
+
+	local usados = {}
+	for _, info in Config.Times do
+		usados[info.spawn] = true
+	end
+	for _, obj in workspace:GetDescendants() do
+		if obj:IsA("SpawnLocation") and not usados[obj.Name] then
+			obj.Enabled = false
+		end
+	end
+end
+
+function Times.contar(chave: string): number
+	return #Times.objetos[chave]:GetPlayers()
+end
+
+function Times.definir(player: Player, chave: string)
+	player.Team = Times.objetos[chave]
+	player:LoadCharacter()
+end
+
+local function aoPersonagem(player: Player, personagem: Model)
+	local humanoid = personagem:WaitForChild("Humanoid") :: Humanoid
+	Estado.setColete(player, 0)
+	Inventario.enviar(player) -- garante que a tela do inventário está em dia
+	if Estado.time(player) ~= "Presos" then
+		Estado.aoNascer(player) -- liga a proteção de 5 min na primeira vez
+	end
+	Armas.darFerramentas(player)
+	Personagem.aplicarVida(player) -- vida máxima com os pontos de Vida
+
+	humanoid.Died:Connect(function()
+		-- só conta como morte de verdade (o boneco sendo removido ao sair do jogo também dispara "Died")
+		if humanoid.Health <= 0 and player.Parent ~= nil then
+			local raiz = personagem:FindFirstChild("HumanoidRootPart")
+			Itens.aoMorrer(player, raiz and raiz.Position) -- tudo que carregava vira saque no chão
+			-- XP para quem abateu
+			local id = humanoid:GetAttribute("UltimoAtacante")
+			local assassino = id and Players:GetPlayerByUserId(id)
+			if assassino and assassino ~= player then
+				Personagem.ganhar(assassino, Config.Personagem.xp.abate)
+				Missoes.registrar(assassino, "abate", 1)
+				Remotes.notificar(assassino, ("Abateu %s! +%d XP"):format(player.DisplayName, Config.Personagem.xp.abate), Remotes.Cores.Amarelo)
+			end
+		end
+		task.delay(Config.TempoRespawn, function()
+			-- só renasce se ninguém já trocou o personagem (ex.: foi preso)
+			if player.Parent and player.Character == personagem then
+				player:LoadCharacter()
+			end
+		end)
+	end)
+end
+
+local function aoEntrar(player: Player)
+	player.DevEnableMouseLock = false -- Shift é correr, não o "Shift Lock" do Roblox
+	player:SetAttribute("Bolsa", 0)
+	player:SetAttribute("Procurado", false)
+	player.CharacterAdded:Connect(function(c)
+		aoPersonagem(player, c)
+	end)
+	local salvo = Dados.carregar(player)
+	Inventario.criar(player, salvo and salvo.Inventario)
+	Habilidades.carregar(player, salvo and salvo.Habilidades)
+	Personagem.carregar(player, salvo and salvo.Personagem)
+	Missoes.carregar(player, salvo and salvo.Missoes)
+	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
+	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
+end
+
+function Times.iniciar()
+	Players.PlayerAdded:Connect(aoEntrar)
+	for _, p in Players:GetPlayers() do
+		task.spawn(aoEntrar, p)
+	end
+
+	-- Por enquanto só existem criminosos: o botão "Jogar" coloca o jogador no time e faz ele nascer.
+	-- (A polícia entra no futuro como NPCs.)
+	Remotes.EscolherTime.OnServerEvent:Connect(function(player)
+		if Estado.time(player) ~= nil then
+			return -- já está jogando
+		end
+		Remotes.EscolherTime:FireClient(player, true)
+		Times.definir(player, "Ladroes")
+	end)
+end
+
+return Times

@@ -1,0 +1,30 @@
+-- Ponto de partida do jogador: monta a interface e liga os sistemas do cliente
+local StarterGui = game:GetService("StarterGui")
+
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) -- usamos nossa barra de vida
+end)
+
+local UI = require(script.UI)
+local HUD = require(script.HUD)
+local Menu = require(script.Menu)
+local ArmasCliente = require(script.ArmasCliente)
+local LojaUI = require(script.LojaUI)
+local Camera = require(script.Camera)
+local Movimento = require(script.Movimento)
+local InventarioUI = require(script.InventarioUI)
+local TrabalhoCliente = require(script.TrabalhoCliente)
+local AlertasCliente = require(script.AlertasCliente)
+local Socos = require(script.Socos)
+
+local gui = UI.criarTela()
+task.spawn(HUD.iniciar, gui)
+task.spawn(Menu.iniciar, gui)
+task.spawn(ArmasCliente.iniciar, gui)
+task.spawn(LojaUI.iniciar, gui)
+task.spawn(Camera.iniciar, gui)
+task.spawn(Movimento.iniciar, gui)
+task.spawn(InventarioUI.iniciar, gui)
+task.spawn(TrabalhoCliente.iniciar)
+task.spawn(AlertasCliente.iniciar, gui)
+task.spawn(Socos.iniciar, gui)

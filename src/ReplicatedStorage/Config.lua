@@ -1,0 +1,271 @@
+--[[
+	CONFIG — todos os números do jogo ficam aqui.
+	Quer balancear? Mude só este arquivo.
+]]
+
+local Config = {}
+
+Config.NomeDataStore = "CrimeCidade_v2" -- trocar o nome zera os saves (útil em testes)
+Config.DinheiroInicial = 0 -- começa sem nada: trabalhe no posto ou no restaurante
+Config.TempoRespawn = 5 -- segundos depois de morrer
+
+-- Salário que cada policial recebe periodicamente
+Config.SalarioPolicia = 100
+Config.IntervaloSalario = 60
+
+-- Por enquanto só existem criminosos. A polícia vai entrar no futuro como NPCs.
+-- (Quando entrar: Policia = { nome = "Polícia", cor = "Bright blue", spawn = "SpawnPolicia" },
+--                 Presos  = { nome = "Presos",  cor = "Bright orange", spawn = "SpawnPresos" })
+Config.Times = {
+	Ladroes = { nome = "Criminosos", cor = "Bright red", spawn = "SpawnLadroes" },
+}
+
+-- Cor da etiqueta acima da cabeça ("05 | Nick") por lado
+Config.CorEtiqueta = {
+	Ladroes = Color3.fromRGB(255, 70, 70), -- bandido: vermelho
+	Policia = Color3.fromRGB(80, 160, 255), -- policial: azul
+	Presos = Color3.fromRGB(255, 160, 60),
+}
+
+Config.Assalto = {
+	estoqueCofre = 3000, -- quanto dinheiro o cofre tem
+	valorPorSegundo = 100, -- quanto entra na bolsa por segundo
+	maxBolsa = 1500, -- limite que um ladrão consegue carregar
+	distanciaMax = 14, -- se afastar mais que isso do cofre interrompe o assalto
+	recargaCofre = 120, -- segundos para o cofre encher de novo
+}
+
+-- Movimento: correr com Shift gasta energia
+Config.Movimento = {
+	velocidadeNormal = 16,
+	velocidadeCorrida = 26,
+	energiaMax = 100,
+	gastoPorSegundo = 22, -- ~4,5 s de corrida com a barra cheia
+	recargaPorSegundo = 16,
+	atrasoRecarga = 1, -- segundos parado de correr antes de começar a recarregar
+	energiaMinima = 20, -- se zerar, só volta a correr depois de recarregar até aqui
+	fovNormal = 70,
+	fovCorrida = 82,
+
+	-- Rolagem (Ctrl): um impulso rápido para o lado que você anda
+	rolagemCusto = 30, -- % da energia
+	rolagemVelocidade = 42,
+	rolagemDuracao = 0.4, -- segundos
+	rolagemEspera = 0.5, -- segundos entre uma rolagem e outra
+
+	-- Agachar (C): mais lento, mira mais firme
+	velocidadeAgachado = 8,
+	alturaCameraAgachado = 0, -- extra na câmera (0 = só o corpo abaixa, a câmera acompanha)
+	recuoAgachado = 0.6, -- agachado, o recuo cai para 60%
+}
+
+Config.Protecao = {
+	duracao = 300, -- 5 minutos de proteção ao entrar no servidor (acaba se atirar, assaltar ou algemar)
+}
+
+Config.Procurado = {
+	duracao = 180, -- segundos sem cometer crime (e sem bolsa) para deixar de ser procurado
+}
+
+Config.Prisao = {
+	tempo = 45, -- segundos na cadeia
+	distanciaAlgemar = 10,
+	recompensaMin = 150, -- policial ganha no mínimo isso por prisão
+	porcentagemBolsa = 0.5, -- ...ou 50% da bolsa do ladrão, o que for maior
+}
+
+Config.Morte = {
+	porcentagemPolicia = 0.25, -- (futuro, polícia NPC) parte da bolsa para quem abate
+}
+
+Config.Colete = {
+	preco = 800,
+	protecao = 50, -- pontos de colete
+	absorcao = 0.6, -- colete absorve 60% de cada tiro enquanto durar
+}
+
+--[[
+	ARMAS
+	dano          dano por projétil
+	cadencia      segundos entre tiros
+	automatica    segura o botão para atirar sem parar
+	pente         balas por pente
+	recarga       segundos para recarregar
+	alcance       distância máxima do tiro (studs)
+	espalhamento  imprecisão em graus. 0 = a bala vai exatamente no centro da mira
+	projeteis     quantos projéteis por tiro (escopeta > 1)
+	multCabeca    multiplicador de headshot
+	preco         preço na loja de armas
+	municao       qual item de munição a arma usa (ver Config.Itens)
+	cor           cor do modelo provisório (some quando você colocar o modelo 3D)
+	recuo         (só fuzil e submetralhadora) quanto a mira sobe a cada tiro:
+	                vertical     graus que a mira sobe por tiro
+	                horizontal   graus de tremida para os lados (aleatório, pra esquerda ou direita)
+	                maximo       limite de quanto a mira pode subir somando os tiros
+	                recuperacao  graus por segundo que a mira volta quando você para de atirar
+	                crescimento  segurando o tiro, cada bala seguida chuta +X a mais (0.10 = +10% por bala)
+	                crescimentoMax  limite desse aumento (3.0 = no máximo 3x o recuo da primeira bala)
+	A pistola é semiautomática: 1 clique = 1 tiro, com intervalo mínimo (cadencia) para não virar spray.
+]]
+Config.Armas = {
+	Pistola = {
+		dano = 24, cadencia = 0.42, automatica = false, pente = 12, recarga = 1.4,
+		alcance = 300, espalhamento = 0, projeteis = 1, multCabeca = 2,
+		preco = 300, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
+	},
+	Escopeta = {
+		dano = 11, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
+		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
+		preco = 1500, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
+	},
+	Submetralhadora = {
+		dano = 12, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
+		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
+		preco = 2500, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
+		recuo = { vertical = 0.35, horizontal = 0.4, crescimento = 0.10, crescimentoMax = 3.0, maximo = 14, recuperacao = 16 },
+	},
+	Fuzil = {
+		dano = 18, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
+		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
+		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
+		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12 },
+	},
+}
+-- SOCO (mãos vazias): clique esquerdo sem nenhuma arma na mão
+Config.Soco = {
+	dano = 9,
+	alcance = 5.5, -- studs à frente do personagem
+	intervalo = 0.55, -- segundos entre socos
+	custoEnergia = 5,
+	empurrao = 18, -- força do empurrão em quem apanha
+	duracaoAnimacao = 0.22,
+}
+
+Config.ArmaInicial = nil -- ninguém começa armado: compre a pistola com o dinheiro do trabalho
+
+--[[
+	ITENS (aparecem no inventário, tecla I)
+	tipo: "municao" (usada ao recarregar), "roubado" (vende no receptador),
+	      "consumivel" (usa pelo inventário)
+	pacote: quantas unidades vêm numa compra
+]]
+Config.Itens = {
+	Municao9mm = { nome = "Munição 9mm", emoji = "🔹", tipo = "municao", pacote = 30, preco = 60, ordem = 1 },
+	Cartucho12 = { nome = "Cartucho calibre 12", emoji = "🔸", tipo = "municao", pacote = 12, preco = 80, ordem = 2 },
+	Municao556 = { nome = "Munição 5.56", emoji = "🔺", tipo = "municao", pacote = 30, preco = 120, ordem = 3 },
+	Joia = { nome = "Anel de ouro", emoji = "💍", tipo = "roubado", valor = 220, ordem = 10 },
+	Relogio = { nome = "Relógio de luxo", emoji = "⌚", tipo = "roubado", valor = 350, ordem = 11 },
+	Colar = { nome = "Colar de diamante", emoji = "💎", tipo = "roubado", valor = 600, ordem = 12 },
+	Marmita = { nome = "Marmita", emoji = "🍱", tipo = "consumivel", cura = 40, preco = 40, pacote = 1, ordem = 20 },
+	Energetico = { nome = "Energético", emoji = "🥤", tipo = "consumivel", energia = true, preco = 30, pacote = 1, ordem = 21 },
+}
+
+-- O que cada balcão vende. tipo: "arma", "item" ou "colete"
+Config.Lojas = {
+	BalcaoLoja = {
+		titulo = "🔫 LOJA DE ARMAS",
+		produtos = {
+			{ tipo = "arma", id = "Pistola" }, { tipo = "arma", id = "Escopeta" },
+			{ tipo = "arma", id = "Submetralhadora" }, { tipo = "arma", id = "Fuzil" },
+			{ tipo = "item", id = "Municao9mm" }, { tipo = "item", id = "Cartucho12" },
+			{ tipo = "item", id = "Municao556" }, { tipo = "colete" },
+		},
+	},
+	BalcaoConveniencia = {
+		titulo = "⛽ CONVENIÊNCIA DO POSTO",
+		produtos = { { tipo = "item", id = "Energetico" }, { tipo = "item", id = "Marmita" } },
+	},
+	BalcaoRestaurante = {
+		titulo = "🍽 RESTAURANTE",
+		produtos = { { tipo = "item", id = "Marmita" } },
+	},
+}
+
+-- Trabalhos honestos: dinheiro vai direto para o banco (seguro)
+Config.Trabalhos = {
+	Posto = { pagamento = 35, tempoAbastecer = 3 },
+	Restaurante = { pagamento = 45, tempoCozinhar = 4, tempoServir = 1 },
+}
+
+-- HABILIDADES: cada trabalho tem nível próprio (1 a maxNivel).
+-- Cada tarefa feita dá XP; subir de nível paga mais e deixa o trabalho mais rápido.
+Config.Habilidades = {
+	maxNivel = 10,
+	xpPorTarefa = 10,
+	xpBase = 40, -- XP para ir do nível 1 ao 2
+	xpCrescimento = 20, -- cada nível pede +20 XP a mais que o anterior
+	bonusPagamentoPorNivel = 0.12, -- +12% de pagamento por nível acima do 1
+	reducaoTempoPorNivel = 0.07, -- -7% no tempo de segurar E por nível acima do 1
+	tempoMinimo = 0.4, -- nunca fica mais rápido que 40% do tempo original
+	nomes = { Posto = "⛽ Frentista", Restaurante = "🍳 Cozinheiro" },
+}
+
+-- NÍVEL DO PERSONAGEM: qualquer atividade dá XP; cada nível dá 1 ponto
+-- para distribuir nos atributos abaixo (no inventário, tecla I).
+Config.Personagem = {
+	maxNivel = 50,
+	xpBase = 100, -- XP para ir do nível 1 ao 2
+	xpCrescimento = 40, -- cada nível pede +40 XP a mais que o anterior
+	xp = {
+		trabalho = 10, -- por carro abastecido / prato servido
+		vitrine = 25, -- por vitrine da joalheria
+		bancoPorSegundo = 3, -- enquanto enche a bolsa no cofre
+		abate = 40, -- por jogador abatido
+		vendaPor100 = 2, -- a cada $100 vendidos no receptador
+		lavagemPor100 = 2, -- a cada $100 lavados
+	},
+	atributos = {
+		Vida = { nome = "Vida", emoji = "❤", porPonto = 10, max = 10, ordem = 1, descricao = "+10 de vida máxima por ponto" },
+		Energia = { nome = "Energia", emoji = "⚡", porPonto = 10, max = 10, ordem = 2, descricao = "+10 de energia máxima por ponto" },
+		Folego = { nome = "Fôlego", emoji = "💨", porPonto = 0.08, max = 10, ordem = 3, descricao = "+8% na recarga da energia por ponto" },
+		Velocidade = { nome = "Velocidade", emoji = "👟", porPonto = 0.6, max = 10, ordem = 4, descricao = "+0,6 de velocidade (andar e correr) por ponto" },
+		Carga = { nome = "Carga", emoji = "🎒", porPonto = 150, max = 10, ordem = 5, descricao = "+$150 de dinheiro sujo na bolsa por ponto" },
+	},
+}
+
+-- ESCONDERIJO: guarda dinheiro sujo, mas é precário — os ratos vão comendo.
+Config.Esconderijo = {
+	intervaloRatos = 600, -- a cada 10 minutos...
+	perdaRatos = 0.05, -- ...os ratos comem 5% do que está guardado
+}
+
+-- MISSÕES (aparecem no celular). Uma de cada vez, em ordem.
+-- tipo: "trabalho" (tarefas), "compraArma", "vitrine", "venda", "lavagem" ($ sujo lavado),
+--       "banco" ($ tirado do cofre), "abate"
+Config.Missoes = {
+	{ titulo = "Primeiro emprego", texto = "Faça 3 trabalhos no posto ou no restaurante.", tipo = "trabalho", meta = 3, dinheiro = 60, xp = 50 },
+	{ titulo = "Ferramenta de trabalho", texto = "Compre uma arma na loja de armas.", tipo = "compraArma", meta = 1, dinheiro = 0, xp = 60 },
+	{ titulo = "Brilho fácil", texto = "Quebre 2 vitrines da joalheria (segurando a arma).", tipo = "vitrine", meta = 2, dinheiro = 0, xp = 80 },
+	{ titulo = "Conhecendo o receptador", texto = "Venda itens roubados na van do receptador (canto nordeste da cidade).", tipo = "venda", meta = 1, dinheiro = 0, xp = 80 },
+	{ titulo = "Dinheiro limpo", texto = "Lave $300 sujos (lava-jato, lavanderia ou clube).", tipo = "lavagem", meta = 300, dinheiro = 100, xp = 100 },
+	{ titulo = "O grande golpe", texto = "Tire $500 do cofre do banco.", tipo = "banco", meta = 500, dinheiro = 0, xp = 150 },
+	{ titulo = "Lei da rua", texto = "Abata 3 jogadores.", tipo = "abate", meta = 3, dinheiro = 0, xp = 200 },
+}
+
+-- LAVAGEM DE DINHEIRO: o único jeito de o dinheiro sujo virar dinheiro do banco.
+-- Fique perto do balcão enquanto lava; se sair, morrer ou o dinheiro acabar, para.
+-- Mais rápido = taxa maior.
+Config.Lavagem = {
+	distanciaMax = 14,
+	locais = {
+		LavaJato = { nome = "Lava-jato", taxa = 0.30, porSegundo = 80 },
+		Lavanderia = { nome = "Lavanderia", taxa = 0.20, porSegundo = 50 },
+		Clube = { nome = "Clube noturno", taxa = 0.10, porSegundo = 30 },
+	},
+}
+
+-- Joalheria: só dá para roubar segurando uma arma de fogo
+Config.Joalheria = {
+	tempoQuebrar = 1.5, -- segundos segurando E na vitrine
+	reposicao = 180, -- segundos para a vitrine voltar
+	premios = { -- sorteio por vitrine
+		{ item = "Joia", chance = 0.6, quantidade = 2 },
+		{ item = "Relogio", chance = 0.3, quantidade = 1 },
+		{ item = "Colar", chance = 0.1, quantidade = 1 },
+	},
+}
+
+-- Saque que cai no chão quando alguém morre (ou larga itens)
+Config.Saque = { duracao = 180 } -- segundos até sumir
+
+return Config

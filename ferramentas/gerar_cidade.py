@@ -1,0 +1,327 @@
+"""Gera src/ServerStorage/MontarCidade.lua: layout da cidade com os modelos da Kenney."""
+import json, random, math, sys, os
+random.seed(7)
+M = {k.split('/', 1)[1]: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'medidas.json'), encoding='utf-8')).items()}
+OUT = sys.argv[1]
+
+def largura(nome):  # largura em X (unidades Kenney)
+    v = M[nome]; return round(v[1] - v[0], 3)
+def prof(nome):
+    v = M[nome]; return round(v[5] - v[4], 3)
+
+S = 20  # studs por unidade Kenney
+LIM = 300
+RUAS_H = [-120, 0, 120]   # ruas no eixo X (z fixo)
+RUAS_V = [-160, 0, 200]   # ruas no eixo Z (x fixo)
+MEIA_RUA = 12
+
+# áreas reservadas (prédios do jogo, spawns, etc.) xmin,xmax,zmin,zmax
+M_ = 5
+reservas = [
+    (-95, -25, -105, -55),   # banco
+    (50, 90, -85, -55),      # loja de armas
+    (-130, -70, 50, 90),     # delegacia
+    (235, 265, 217, 243), (212, 228, 222, 238),  # esconderijo + spawn
+    (-275, -205, -255, -185),  # prisão
+    (55, 95, 58, 102),       # posto + conveniência
+    (130, 170, 60, 90),      # restaurante
+    (-145, -105, -165, -135),  # joalheria
+    (251, 259, -253, -237),  # receptador (canto nordeste, longe do esconderijo)
+    (213, 247, -72, -48),    # lava-jato
+    (-215, -185, 138, 162),  # lavanderia
+    (38, 82, 153, 187),      # clube
+    (34, 66, 34, 46),        # bonecos de treino
+]
+reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
+for rz in RUAS_H:
+    reservas.append((-LIM - 20, LIM + 20, rz - MEIA_RUA, rz + MEIA_RUA))
+for rx in RUAS_V:
+    reservas.append((rx - MEIA_RUA, rx + MEIA_RUA, -LIM - 20, LIM + 20))
+
+ocupado = []
+def livre(r):
+    a, b, c, d = r
+    if a < -LIM or b > LIM or c < -LIM or d > LIM:
+        return False
+    for (e, f, g, h) in reservas + ocupado:
+        if a < f and b > e and c < h and d > g:
+            return False
+    return True
+
+pecas = []  # (modelo, x, z, rotGraus)
+def add(modelo, x, z, rot):
+    pecas.append((modelo, round(x, 2), round(z, 2), rot))
+
+# --- RUAS ---
+def eh_cruzamento(x, z):
+    return x in RUAS_V and z in RUAS_H
+for rz in RUAS_H:
+    for x in range(-LIM, LIM + 1, 20):
+        if x in RUAS_V:
+            add("road-crossroad", x, rz, 0)
+        elif x == -LIM:
+            add("road-end", x, rz, 0)
+        elif x == LIM:
+            add("road-end", x, rz, 180)
+        else:
+            add("road-straight", x, rz, 0)
+for rx in RUAS_V:
+    for z in range(-LIM, LIM + 1, 20):
+        if z in RUAS_H:
+            continue  # cruzamento já colocado
+        if z == -LIM:
+            add("road-end", rx, z, -90)
+        elif z == LIM:
+            add("road-end", rx, z, 90)
+        else:
+            add("road-straight", rx, z, 90)
+
+# --- POSTES DE LUZ (braço do modelo aponta para -Z) ---
+def perto_cruz(x, z):
+    return any(abs(x - rx) < 26 and abs(z - rz) < 26 for rx in RUAS_V for rz in RUAS_H)
+for rz in RUAS_H:
+    for x in range(-LIM + 30, LIM, 60):
+        if perto_cruz(x, rz): continue
+        add("light-square", x, rz + 11, 0)      # lado norte, braço para a rua (-Z)
+        add("light-square", x + 30, rz - 11, 180)  # lado sul
+for rx in RUAS_V:
+    for z in range(-LIM + 30, LIM, 60):
+        if perto_cruz(rx, z): continue
+        add("light-square", rx + 11, z, 90)     # lado leste, braço para -X
+        add("light-square", rx - 11, z + 30, -90)  # lado oeste
+# semáforos nos cruzamentos
+for rx in RUAS_V:
+    for rz in RUAS_H:
+        add("traffic-light", rx + 11, rz + 11, 180)
+        add("traffic-light", rx - 11, rz - 11, 0)
+
+# --- PRÉDIOS NOS LOTES (frente do modelo = +Z; ajustável no Lua) ---
+COMERCIAL = ["building-" + c for c in "abcdefghijklmn"]
+ARRANHA = ["building-skyscraper-" + c for c in "abcde"]
+CASAS = ["building-type-" + c for c in "abcdefghijklmnopqrstu"]
+def zona_centro(x, z):
+    return -160 < x < 200 and -120 < z < 120
+
+def tentar(modelo, cx, cz, rot):
+    w, d = largura(modelo) * S, prof(modelo) * S
+    if rot in (90, -90):
+        w, d = d, w
+    r = (cx - w / 2 - 3, cx + w / 2 + 3, cz - d / 2 - 3, cz + d / 2 + 3)
+    if livre(r):
+        ocupado.append(r)
+        add(modelo, cx, cz, rot)
+        return w, d
+    return None
+
+def escolher(x, z):
+    if zona_centro(x, z):
+        return random.choice(ARRANHA) if random.random() < 0.25 else random.choice(COMERCIAL)
+    return random.choice(CASAS)
+
+for rz in RUAS_H:
+    for lado in (1, -1):
+        x = -LIM + 10
+        while x < LIM:
+            m = escolher(x, rz + lado * 30)
+            d = prof(m) * S
+            cz = rz + lado * (MEIA_RUA + 4 + d / 2)
+            rot = 180 if lado == 1 else 0
+            res = tentar(m, x + largura(m) * S / 2, cz, rot)
+            x += (res[0] if res else 10) + 6
+for rx in RUAS_V:
+    for lado in (1, -1):
+        z = -LIM + 10
+        while z < LIM:
+            m = escolher(rx + lado * 30, z)
+            w = largura(m) * S  # vira profundidade quando gira 90
+            cx = rx + lado * (MEIA_RUA + 4 + w / 2)
+            rot = -90 if lado == 1 else 90
+            res = tentar(m, cx, z + prof(m) * S / 2, rot)
+            z += (res[1] if res else 10) + 6
+
+# --- ÁRVORES nos espaços que sobraram (fora do centro) ---
+for _ in range(900):
+    x, z = random.uniform(-LIM + 8, LIM - 8), random.uniform(-LIM + 8, LIM - 8)
+    if zona_centro(x, z): continue
+    m = random.choice(["tree-large", "tree-small"])
+    r = (x - 5, x + 5, z - 5, z + 5)
+    if livre(r):
+        ocupado.append(r)
+        add(m, x, z, random.choice([0, 90, 180, -90]))
+    if sum(1 for p in pecas if p[0].startswith("tree")) >= 90: break
+
+# --- HORIZONTE: prédios simples em volta do mapa, de frente para o centro ---
+BAIXO = ["low-detail-building-" + c for c in "abcdefghijklmn"] + ["low-detail-building-wide-a", "low-detail-building-wide-b"]
+for lado, (fixo, eixo, rot) in enumerate([(345, "z", 180), (-345, "z", 0), (345, "x", -90), (-345, "x", 90)]):
+    t = -360
+    while t < 360:
+        m = random.choice(BAIXO)
+        w = largura(m) * S
+        if eixo == "z":
+            add(m, t + w / 2, fixo + random.uniform(-15, 15), rot)
+        else:
+            add(m, fixo + random.uniform(-15, 15), t + w / 2, rot)
+        t += w + random.uniform(2, 10)
+
+# --- ENFEITES ---
+for (x, z) in [(232, 214), (268, 246), (-150, -170), (40, 92)]:
+    add("dumpster", x, z, random.choice([0, 90]))
+for (x, z) in [(212, -40), (216, -40), (220, -40)]:
+    add("construction-cone", x, z, 0)
+
+usados = sorted(set(p[0] for p in pecas))
+contagem = {}
+for p in pecas:
+    contagem[p[0]] = contagem.get(p[0], 0) + 1
+
+# --- GERA O LUA ---
+L = []
+L.append('''--[[
+	MONTAR CIDADE — coloca os modelos da Kenney (ruas, prédios, casas, postes, árvores)
+	em volta dos prédios do jogo. Gerado automaticamente; o layout está na tabela PECAS.
+
+	COMO USAR
+	1. Importe os modelos (.glb) da Kenney no Studio e coloque todos numa pasta
+	   ServerStorage > KitCidade (o script também acha os que ficaram soltos no Workspace).
+	2. Aperte Play: a cidade é montada sozinha.
+	   Para VER no modo de edição, cole na barra de comandos (View > Command Bar):
+	       require(game.ServerStorage.MontarCidade).montar(true)
+	   (cria a pasta Workspace > CidadeGerada; apague-a antes de publicar, o jogo monta de novo ao rodar)
+
+	AJUSTES
+	- ESCALA: quantos studs vale 1 bloco da Kenney (rua = 1 bloco).
+	- FRENTE: se as fachadas dos prédios ficarem de costas para a rua, troque para 180.
+]]
+local ServerStorage = game:GetService("ServerStorage")
+
+local MontarCidade = {}
+
+local ESCALA = %d
+local FRENTE = 0 -- graus extras de giro só para prédios e casas
+
+-- largura original de cada modelo (eixo X, em blocos Kenney) para acertar o tamanho
+local LARGURA = {''' % S)
+for u in usados:
+    L.append('\t["%s"] = %s,' % (u, largura(u)))
+L.append('}')
+L.append('')
+L.append('-- { modelo, x, z, giro em graus }')
+L.append('local PECAS = {')
+for p in pecas:
+    L.append('\t{ "%s", %s, %s, %s },' % p)
+L.append('}')
+L.append('''
+-- peças de teste que a cidade de verdade substitui
+local PROVISORIOS = { AvenidaPrincipal = true, AvenidaCruzada = true, Faixa = true, Predio = true, Cobertura = true }
+
+local function ehPredio(nome: string): boolean
+	return nome:sub(1, 9) == "building-"
+end
+
+local function acharKit(): Folder?
+	local kit = ServerStorage:FindFirstChild("KitCidade")
+	-- modelos importados e esquecidos no Workspace: move para o kit
+	for _, obj in workspace:GetChildren() do
+		if LARGURA[obj.Name] and (obj:IsA("Model") or obj:IsA("BasePart")) then
+			if not kit then
+				kit = Instance.new("Folder")
+				kit.Name = "KitCidade"
+				kit.Parent = ServerStorage
+			end
+			obj.Parent = kit
+		end
+	end
+	return kit
+end
+
+local function prepararModelo(molde: Instance): Model
+	local m = molde:Clone()
+	if m:IsA("BasePart") then
+		local caixa = Instance.new("Model")
+		caixa.Name = molde.Name
+		m.Parent = caixa
+		m = caixa
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+		elseif d:IsA("Script") or d:IsA("LocalScript") then
+			d:Destroy() -- segurança: modelo de cenário não precisa de script
+		end
+	end
+	return m
+end
+
+-- verAgora = true: monta no modo de edição (pela barra de comandos), em Workspace.CidadeGerada
+function MontarCidade.montar(verAgora: boolean?)
+	local kit = acharKit()
+	if not kit or #kit:GetChildren() == 0 then
+		warn("[Cidade] Pasta ServerStorage > KitCidade não encontrada ou vazia. Usando o mapa provisório.")
+		return false
+	end
+
+	local antiga = workspace:FindFirstChild("CidadeGerada")
+	if antiga then
+		antiga:Destroy()
+	end
+	for _, obj in workspace:GetChildren() do
+		if PROVISORIOS[obj.Name] then
+			obj:Destroy()
+		end
+	end
+
+	local pasta = Instance.new("Folder")
+	pasta.Name = "CidadeGerada"
+	pasta.Parent = workspace
+
+	-- um molde por modelo, já no tamanho certo
+	local moldes, faltando = {}, {}
+	for nome, larguraBlocos in LARGURA do
+		local original = kit:FindFirstChild(nome)
+		if original then
+			local m = prepararModelo(original)
+			local tamanho = m:GetExtentsSize()
+			if tamanho.X > 0 then
+				m:ScaleTo(m:GetScale() * (larguraBlocos * ESCALA) / tamanho.X)
+			end
+			moldes[nome] = m
+		else
+			table.insert(faltando, nome)
+		end
+	end
+	if #faltando > 0 then
+		warn("[Cidade] Modelos que faltam no KitCidade (essas peças ficam de fora): " .. table.concat(faltando, ", "))
+	end
+
+	local colocadas = 0
+	for i, p in PECAS do
+		local molde = moldes[p[1]]
+		if molde then
+			local m = molde:Clone()
+			-- encosta a base no chão (y = 0) e gira em volta do centro
+			local cf, tamanho = m:GetBoundingBox()
+			local pivo = m:GetPivot()
+			local base = cf.Position - Vector3.new(0, tamanho.Y / 2, 0)
+			local deslocamento = pivo.Position - base
+			local giro = p[4] + (if ehPredio(p[1]) then FRENTE else 0)
+			m:PivotTo(CFrame.new(p[2], 0, p[3]) * CFrame.Angles(0, math.rad(giro), 0) * CFrame.new(deslocamento) * pivo.Rotation)
+			m.Parent = pasta
+			colocadas += 1
+			if verAgora == nil and i %% 60 == 0 then
+				task.wait() -- não trava o servidor enquanto monta
+			end
+		end
+	end
+	for _, m in moldes do
+		m:Destroy()
+	end
+	print(("[Cidade] Cidade montada: %%d peças."):format(colocadas))
+	return true
+end
+
+return MontarCidade''')
+open(OUT, 'w', encoding='utf-8').write("\n".join(L) + "\n")
+print("pecas", len(pecas), "modelos", len(usados))
+for k in sorted(contagem, key=lambda k: -contagem[k])[:12]:
+    print(" ", k, contagem[k])
+print("predios+casas", sum(v for k, v in contagem.items() if k.startswith('building-')))

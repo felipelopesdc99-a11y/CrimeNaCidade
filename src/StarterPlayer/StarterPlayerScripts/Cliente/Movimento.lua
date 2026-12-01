@@ -1,0 +1,260 @@
+--[[
+	MOVIMENTO (todos os números ficam em Config.Movimento)
+	- SHIFT segurado andando: corre e gasta energia (celular: botão 🏃).
+	- CTRL: rola para o lado que está andando; gasta 30% da energia.
+	- C: agacha / levanta. Agachado anda devagar e o recuo das armas diminui.
+	- A energia recarrega depois de 1 segundo sem correr. Se zerar, fica cansado até recarregar um pouco.
+]]
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Poses = require(ReplicatedStorage:WaitForChild("Poses"))
+local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local UI = require(script.Parent.UI)
+
+local player = Players.LocalPlayer
+local M = Config.Movimento
+local Movimento = {}
+
+local energia = M.energiaMax
+local cansado = false
+local ultimoGasto = 0
+local shiftApertado = false
+local correrCelular = false
+local agachado = false
+local rolando = false
+local ultimaRolagem = 0
+
+local function setAgachado(valor: boolean)
+	if agachado == valor then
+		return
+	end
+	agachado = valor
+	player:SetAttribute("Agachado", valor)
+	-- mostra na hora para mim e avisa o servidor (que avisa os outros jogadores)
+	if player.Character then
+		player.Character:SetAttribute("Agachado", valor)
+	end
+	remotes:WaitForChild("Agachar"):FireServer(valor)
+end
+
+-- valores com os pontos do personagem (Energia, Fôlego, Velocidade)
+local function energiaMaxima(): number
+	return M.energiaMax + Niveis.bonus(player, "Energia")
+end
+
+-- gasta energia (devolve false se não tiver o suficiente)
+function Movimento.gastar(quantidade: number): boolean
+	if cansado or energia < quantidade then
+		player:SetAttribute("SemEnergia", os.clock())
+		return false
+	end
+	energia -= quantidade
+	ultimoGasto = os.clock()
+	return true
+end
+
+function Movimento.rolar()
+	local personagem = player.Character
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	if not hum or not raiz or hum.Health <= 0 then
+		return
+	end
+	if rolando or os.clock() - ultimaRolagem < M.rolagemEspera then
+		return
+	end
+	if hum.FloorMaterial == Enum.Material.Air then
+		return -- só rola no chão
+	end
+	if energia < M.rolagemCusto then
+		player:SetAttribute("SemEnergia", os.clock()) -- a HUD pisca a barra
+		return
+	end
+
+	energia -= M.rolagemCusto
+	ultimoGasto = os.clock()
+	ultimaRolagem = os.clock()
+	rolando = true
+	player:SetAttribute("Rolando", true)
+	setAgachado(false)
+	personagem:SetAttribute("RolagemInicio", workspace:GetServerTimeNow())
+	remotes:WaitForChild("Rolar"):FireServer()
+
+	-- direção: para onde está andando; parado, rola para frente
+	local direcao = hum.MoveDirection
+	if direcao.Magnitude < 0.1 then
+		direcao = raiz.CFrame.LookVector
+	end
+	direcao = Vector3.new(direcao.X, 0, direcao.Z).Unit
+
+	local anexo = Instance.new("Attachment")
+	anexo.Name = "Rolagem"
+	anexo.Parent = raiz
+	local impulso = Instance.new("LinearVelocity")
+	impulso.Attachment0 = anexo
+	impulso.RelativeTo = Enum.ActuatorRelativeTo.World
+	impulso.VelocityConstraintMode = Enum.VelocityConstraintMode.Line
+	impulso.LineDirection = direcao
+	impulso.LineVelocity = M.rolagemVelocidade
+	impulso.MaxForce = 1e6
+	impulso.Parent = raiz
+
+	task.delay(M.rolagemDuracao, function()
+		impulso:Destroy()
+		anexo:Destroy()
+		rolando = false
+		player:SetAttribute("Rolando", false)
+	end)
+end
+
+function Movimento.alternarAgachar()
+	if rolando then
+		return
+	end
+	setAgachado(not agachado)
+end
+
+function Movimento.iniciar(gui: ScreenGui)
+	local function ehShift(k)
+		return k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift
+	end
+	local function ehCtrl(k)
+		return k == Enum.KeyCode.LeftControl or k == Enum.KeyCode.RightControl
+	end
+
+	UserInputService.InputBegan:Connect(function(input, processado)
+		if processado then
+			return
+		end
+		local k = input.KeyCode
+		if ehShift(k) then
+			shiftApertado = true
+		elseif ehCtrl(k) then
+			Movimento.rolar()
+		elseif k == Enum.KeyCode.C then
+			Movimento.alternarAgachar()
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if ehShift(input.KeyCode) then
+			shiftApertado = false
+		end
+	end)
+
+	-- botões para celular
+	if UserInputService.TouchEnabled then
+		local corOff, corOn = Color3.fromRGB(60, 60, 72), Color3.fromRGB(230, 180, 40)
+		local correr = UI.botao({ Size = UDim2.fromOffset(64, 64), Position = UDim2.new(1, -164, 1, -170), BackgroundColor3 = corOff, Text = "🏃", Parent = gui })
+		local rolar = UI.botao({ Size = UDim2.fromOffset(64, 64), Position = UDim2.new(1, -238, 1, -170), BackgroundColor3 = corOff, Text = "🤸", Parent = gui })
+		local agachar = UI.botao({ Size = UDim2.fromOffset(64, 64), Position = UDim2.new(1, -312, 1, -170), BackgroundColor3 = corOff, Text = "🧎", Parent = gui })
+		correr.MouseButton1Click:Connect(function()
+			correrCelular = not correrCelular
+			correr.BackgroundColor3 = if correrCelular then corOn else corOff
+		end)
+		rolar.MouseButton1Click:Connect(Movimento.rolar)
+		agachar.MouseButton1Click:Connect(Movimento.alternarAgachar)
+		player:GetAttributeChangedSignal("Agachado"):Connect(function()
+			agachar.BackgroundColor3 = if agachado then corOn else corOff
+		end)
+	end
+
+	local alturaQuadril: number? = nil -- altura normal guardada enquanto está abaixado
+	player.CharacterAdded:Connect(function(personagem)
+		energia = energiaMaxima()
+		cansado = false
+		rolando = false
+		agachado = false
+		player:SetAttribute("Rolando", false)
+		player:SetAttribute("Agachado", false)
+		alturaQuadril = nil
+	end)
+
+	-- aplica a pose (agachado/rolando) em TODOS os personagens que eu vejo, depois das animações
+	RunService.Stepped:Connect(function()
+		local agora = workspace:GetServerTimeNow()
+		for _, p in Players:GetPlayers() do
+			if p.Character then
+				Poses.aplicar(p.Character, agora)
+			end
+		end
+		-- meu boneco: abaixa o quadril para os pés continuarem no chão
+		local personagem = player.Character
+		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		if hum then
+			local queda = Poses.quedaQuadril(personagem, agora)
+			if queda > 0 then
+				alturaQuadril = alturaQuadril or hum.HipHeight
+				hum.HipHeight = alturaQuadril * (1 - queda)
+			elseif alturaQuadril then
+				hum.HipHeight = alturaQuadril -- levantou: volta à altura normal
+				alturaQuadril = nil
+			end
+		end
+	end)
+
+	-- energético do inventário: enche a energia
+	remotes:WaitForChild("Energia").OnClientEvent:Connect(function()
+		energia = energiaMaxima()
+		cansado = false
+	end)
+
+	local camera = workspace.CurrentCamera
+	RunService.Heartbeat:Connect(function(dt)
+		local personagem = player.Character
+		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		if not hum or hum.Health <= 0 then
+			return
+		end
+
+		local maxima = energiaMaxima()
+		local recarga = M.recargaPorSegundo * (1 + Niveis.bonus(player, "Folego"))
+		local extraVelocidade = Niveis.bonus(player, "Velocidade")
+		energia = math.min(energia, maxima)
+
+		local quer = shiftApertado or correrCelular
+		local andando = hum.MoveDirection.Magnitude > 0.1
+		local correr = quer and andando and not cansado and energia > 0 and not rolando
+
+		if correr and agachado then
+			setAgachado(false) -- correr levanta o personagem
+		end
+
+		if correr then
+			energia -= M.gastoPorSegundo * dt
+			ultimoGasto = os.clock()
+			if energia <= 0 then
+				energia = 0
+				cansado = true
+			end
+		elseif os.clock() - ultimoGasto > M.atrasoRecarga then
+			energia = math.min(maxima, energia + recarga * dt)
+			if cansado and energia >= M.energiaMinima then
+				cansado = false
+			end
+		end
+
+		if agachado then
+			hum.WalkSpeed = M.velocidadeAgachado + extraVelocidade / 2
+		elseif correr then
+			hum.WalkSpeed = M.velocidadeCorrida + extraVelocidade
+		else
+			hum.WalkSpeed = M.velocidadeNormal + extraVelocidade
+		end
+
+		player:SetAttribute("Correndo", correr)
+		player:SetAttribute("Energia", energia)
+		player:SetAttribute("EnergiaMax", maxima)
+		player:SetAttribute("Cansado", cansado)
+
+		-- efeito de velocidade: a visão abre um pouco ao correr e ao rolar
+		local alvoFov = if correr or rolando then M.fovCorrida else M.fovNormal
+		camera.FieldOfView += (alvoFov - camera.FieldOfView) * math.min(1, dt * 8)
+	end)
+end
+
+return Movimento

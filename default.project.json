@@ -1,0 +1,27 @@
+{
+  "name": "CrimeNaCidade",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Config": { "$path": "src/ReplicatedStorage/Config.lua" },
+      "Niveis": { "$path": "src/ReplicatedStorage/Niveis.lua" },
+      "Poses": { "$path": "src/ReplicatedStorage/Poses.lua" }
+    },
+    "ServerScriptService": {
+      "$path": "src/ServerScriptService",
+      "$ignoreUnknownInstances": true
+    },
+    "ServerStorage": {
+      "$ignoreUnknownInstances": true,
+      "MontarCidade": { "$path": "src/ServerStorage/MontarCidade.lua" }
+    },
+    "StarterPlayer": {
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$path": "src/StarterPlayer/StarterPlayerScripts",
+        "$ignoreUnknownInstances": true
+      }
+    }
+  }
+}
