@@ -16,22 +16,40 @@ numa conversa longa no app do Claude (claude.ai), de onde o projeto veio.
 - **Fonte da verdade do código = a pasta `src/`.** A estrutura já é compatível com o **Rojo**
   (`*.server.lua` = Script, `*.client.lua` = LocalScript, `init.client.lua` = o próprio LocalScript, `*.lua` = ModuleScript).
   `default.project.json` sincroniza só os scripts (não mexe no mapa nem na pasta KitCidade).
-- **Studio MCP**: o Studio tem servidor MCP embutido (Assistente > … > Gerenciar Servidores MCP >
-  Ativar Studio como servidor MCP). Use-o para ler o jogo aberto, rodar Luau, apertar Play e ler a Saída (Output).
-  Comando para Claude Code no Windows (o próprio Studio mostra):
-  `claude mcp add --transport stdio Roblox_Studio -- "cmd.exe" "/c" "cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat"`
+- **Studio MCP** (confirmado na doc oficial em 01/12/2026 — https://create.roblox.com/docs/studio/mcp):
+  o servidor MCP é embutido no Studio. Ligar: **Assistente > … > Gerenciar Servidores MCP >
+  Ativar Studio como servidor MCP**. O **Claude Code está na lista de "Quick connect"**, então NÃO precisa
+  digitar comando: em **Configurações do Assistente > Servidores MCP**, abra **Quick connect** e ligue o Claude Code.
+  Depois **reinicie o Claude Code**. Confirmação = indicador verde com o número de clientes conectados.
+  (Se algum dia precisar da forma manual, o comando atual é `cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat`
+  — o comando com `cd /d ... && .\mcp.bat` que estava aqui antes está desatualizado.)
+
+  **O que o MCP permite fazer** (muito mais do que se supunha; é o ciclo de teste completo):
+  - `start_stop_play` aperta Play / para · `get_console_output` lê a Saída · `get_studio_state` diz se está rodando
+  - `execute_luau` roda Luau (datamodel Edit, Client ou Server) · `script_read`, `multi_edit` (CRIA o script se
+    o caminho não existir), `script_search`, `script_grep` leem e editam os scripts
+  - `screen_capture` tira print do viewport — e grava **vídeo** durante o playtest
+  - `user_keyboard_input` e `user_mouse_input` simulam teclado e mouse · `character_navigation` move o personagem
+    → dá para testar de verdade o I do celular, o V da câmera, o Shift de correr e o tiro
+  - `search_game_tree`, `inspect_instance` exploram a hierarquia · `insert_asset`, `search_asset` trazem modelos
+  - `save_place` salva como File > Save (nunca publica) · `subagent` tipo `playtest` roda cenários
+  - Todo tool call leva um `studio_id`; use `list_roblox_studios` para descobrir o ID do Studio aberto.
+  Pré-requisito: Studio na última versão. Aviso da Roblox: cliente MCP lê e modifica o lugar aberto — só conecte
+  clientes de confiança.
 - **Não mande mais arquivos .rbxlx inteiros**: eles substituem o lugar dele e apagam os modelos importados
-  (KitCidade). Edite os scripts no Studio (via Rojo ou MCP) em vez disso.
+  (KitCidade). Edite os scripts no Studio em vez disso. Com o MCP, o `multi_edit` cria/edita script por script,
+  então **o Rojo é opcional** — serve para a primeira carga dos 38 arquivos e para manter `src/` em sincronia.
 - `build.py` gera um .rbxlx do zero a partir de `src/` + um mapa provisório de blocos (usado no começo,
   antes do MCP). `python build.py saida.rbxlx`. Se a variável `KIT_RBXMX` apontar para um .rbxmx da pasta
   KitCidade, ela entra no arquivo.
 - **Nada disto foi testado rodando no Studio pelo Claude** (foi escrito sem acesso ao Studio). Ao conectar o MCP,
   a primeira tarefa é: apertar Play, ler a Saída e corrigir os erros que aparecerem.
 - **`ferramentas/verificar.py`** confere o código sem abrir o Studio (`python ferramentas/verificar.py`).
-  Checa 4 coisas: (1) `Modulo.funcao()` que não existe no módulo, (2) `Config.Chave` não definida em Config.lua,
+  Checa 5 coisas: (1) `Modulo.funcao()` que não existe no módulo, (2) `Config.Chave` não definida em Config.lua,
   (3) `Remotes.Canal` fora da lista EVENTOS/FUNCOES, (4) API do Roblox — `Instance.new`, `GetService`, `IsA`,
   `FindFirstChildOfClass` e todo `Enum.X.Y` — validada contra o `ferramentas/API-Dump.json` oficial
-  (baixa sozinho se faltar). Rode isso SEMPRE depois de mexer no código: pega erro de digitação de API e de
+  (baixa sozinho se faltar), (5) `%%` fora de string (erro de sintaxe Luau) e `%%d` dentro de string
+  (imprime `%d` literal) — foi exatamente o bug que travava a cidade, ver abaixo. Rode isso SEMPRE depois de mexer no código: pega erro de digitação de API e de
   nome de função, que são a maior parte do que quebra no Play.
   O verificador foi validado com erros injetados de propósito (pega todos). **Em 01/12/2026 passou com 0 problemas
   nos 38 arquivos / 5.833 linhas.** Isso NÃO substitui rodar no Studio: ele não pega erro de lógica, de ordem de
@@ -91,7 +109,19 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   (chamado no Main) ou no editor: `require(game.ServerStorage.MontarCidade).montar(true)`.
   ESCALA = 20 studs por bloco Kenney. **FRENTE** (giro das fachadas) não confirmado: se os prédios ficarem de costas, use 180.
   As reservas de área (prédios do jogo) estão no topo de `gerar_cidade.py`; `ver_mapa.py` desenha a vista de cima.
-- Status: o Felipe importou os modelos mas ainda **não confirmou se a cidade apareceu**. Primeiro passo: rodar a montagem e checar a Saída ("[Cidade] ...").
+- **BUG ACHADO E CORRIGIDO em 01/12/2026** — motivo pelo qual a cidade nunca apareceu:
+  `MontarCidade.lua` tinha `if verAgora == nil and i %% 60 == 0 then` (linha 847). Em Luau, `%%` fora de string
+  é **erro de sintaxe**: o módulo não compilava, então `require(...MontarCidade)` falhava e a cidade nunca era
+  montada. Como a chamada no `Main` está dentro de um `task.spawn`, o erro ficava isolado nessa thread e o resto
+  do servidor subia normalmente — por isso o sintoma era "a cidade simplesmente não aparece", sem quebrar o jogo.
+  Havia um segundo caso na linha 855 (`"%%d peças"`), que imprimia `%d` literal justo na linha de diagnóstico.
+  **Causa raiz:** em `gerar_cidade.py`, o bloco da linha 179 usa `''' % S` (aí `%%` vira `%` certo), mas o bloco
+  da linha 213 é string literal — o `%%` passava direto. Corrigidos **o gerador e o arquivo gerado**; conferido
+  que `python ferramentas/gerar_cidade.py <saida>` agora produz arquivo idêntico ao que está em `src/`.
+  O verificador passou a checar isso (checagem 5).
+- Status: os modelos foram importados pelo Felipe; **a montagem ainda não foi vista rodando**. Com o bug de sintaxe
+  corrigido, o primeiro passo é apertar Play e checar a Saída: deve sair `[Cidade] Cidade montada: N peças.`
+  Se sair `[Cidade] Pasta ServerStorage > KitCidade não encontrada ou vazia`, os modelos não estão no lugar certo.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,

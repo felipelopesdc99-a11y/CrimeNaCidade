@@ -844,7 +844,7 @@ function MontarCidade.montar(verAgora: boolean?)
 			m:PivotTo(CFrame.new(p[2], 0, p[3]) * CFrame.Angles(0, math.rad(giro), 0) * CFrame.new(deslocamento) * pivo.Rotation)
 			m.Parent = pasta
 			colocadas += 1
-			if verAgora == nil and i %% 60 == 0 then
+			if verAgora == nil and i % 60 == 0 then
 				task.wait() -- não trava o servidor enquanto monta
 			end
 		end
@@ -852,7 +852,7 @@ function MontarCidade.montar(verAgora: boolean?)
 	for _, m in moldes do
 		m:Destroy()
 	end
-	print(("[Cidade] Cidade montada: %%d peças."):format(colocadas))
+	print(("[Cidade] Cidade montada: %d peças."):format(colocadas))
 	return true
 end
 

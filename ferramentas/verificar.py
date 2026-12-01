@@ -132,6 +132,43 @@ for p, s in files.items():
         if mo.group(1) not in canais:
             erro(p, s, mo.start(), f"Remotes.{mo.group(1)} nao esta na lista de canais")
 
+# ---------------------------------------------------- 3b. %% fora de string
+# "%%" so faz sentido DENTRO de uma string Lua (escape de "%" no :format).
+# Fora de string, "i %% 60" e ERRO DE SINTAXE e o arquivo nem compila.
+# Dentro de string, "%%d" quase sempre e engano: a pessoa queria "%d".
+# (Esse bug real existiu em MontarCidade.lua: o gerador escapava %% num
+#  bloco de texto que nao passava por formatacao do Python.)
+def fora_de_string(linha, pos):
+    """True se a coluna pos da linha esta fora de string e fora de comentario"""
+    i = 0; q = None
+    while i < len(linha):
+        c = linha[i]
+        if q is None:
+            if linha.startswith("--", i): return i > pos
+            if c in ('"', "'"): q = c
+            elif linha.startswith("[[", i):
+                q = "]]"; i += 1
+        else:
+            if q == "]]":
+                if linha.startswith("]]", i): q = None; i += 1
+            elif c == "\\": i += 1
+            elif c == q: q = None
+        if i == pos: return q is None
+        i += 1
+    return q is None
+
+for p_, s_ in files.items():
+    for n, linha in enumerate(s_.split("\n"), start=1):
+        for mo in re.finditer(r"%%", linha):
+            if fora_de_string(linha, mo.start()):
+                erros.append((rel(p_), n,
+                    "'%%' FORA de string e erro de sintaxe Luau (o arquivo nao compila). "
+                    "Deveria ser '%'?  ->  " + linha.strip()[:70]))
+            elif re.match(r"%%[dsfiqxgeEG]", linha[mo.start():]):
+                erros.append((rel(p_), n,
+                    "'%%" + linha[mo.start()+2] + "' dentro de string imprime literalmente "
+                    "'%" + linha[mo.start()+2] + "'. Queria '%" + linha[mo.start()+2] + "'?  ->  " + linha.strip()[:60]))
+
 # ---------------------------------------------------- 4. API do Roblox
 api = None
 if not os.path.exists(DUMP):
