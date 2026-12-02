@@ -11,6 +11,7 @@
 	  👥 Facção    — criar, convites, membros (líder convida e expulsa), sair
 	  🏆 Ranking   — ranking mundial de jogadores e facções
 	  🗺 Mapa      — mapa da cidade inteira; tocar num lugar marca o GPS (ver Mapa.lua)
+	  👕 Estilo    — abre a tela de personalizar o boneco (Menu.personalizar)
 	Tela inicial: relógio, data, cartão com banco / sujo / missão e a grade de apps (ícones da folha
 	Config.Celular; o 👥 mostra uma bolinha vermelha quando há convite de facção).
 	Para adicionar um app novo: crie uma função em APPS e um ícone em ICONES.
@@ -23,6 +24,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local UI = require(script.Parent.UI)
 local Mapa = require(script.Parent.Mapa)
+local Menu = require(script.Parent.Menu)
 
 local player = Players.LocalPlayer
 local InventarioUI = {}
@@ -191,8 +193,9 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			Size = UDim2.new(largura, -12, 0, 20), Position = UDim2.fromOffset(8, if detalhe then 6 else 9),
 			Text = texto, TextXAlignment = Enum.TextXAlignment.Left, Parent = l,
 		})
+		local rotuloDetalhe = nil
 		if detalhe then
-			UI.texto({
+			rotuloDetalhe = UI.texto({
 				Size = UDim2.new(largura, -12, 0, 16), Position = UDim2.fromOffset(8, 29), Text = detalhe, TextScaled = false,
 				TextSize = 11, TextWrapped = true, Font = Enum.Font.Gotham, TextColor3 = CINZA,
 				TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = l,
@@ -205,6 +208,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			})
 			botao.MouseButton1Click:Connect(b.acao)
 		end
+		return l, rotuloDetalhe
 	end
 	local function barra(fracao: number, cor: Color3)
 		ordem += 1
@@ -495,7 +499,10 @@ function InventarioUI.iniciar(gui: ScreenGui)
 
 	-- MAPA -----------------------------------------------------------------
 	local mapaGrande = nil -- criado uma vez e reaproveitado (o desenho da cidade tem muitas peças)
+	local distanciasMapa = {} -- [id do lugar] = TextLabel (atualizado sem redesenhar a lista: o clique não se perde)
+	local rotuloRota = nil
 	function APPS.Mapa()
+		table.clear(distanciasMapa)
 		if not mapaGrande then
 			mapaGrande = Mapa.novoMapaGrande(LARGURA - 52)
 		end
@@ -515,10 +522,12 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		linha("Toque num ícone do mapa para marcar o GPS", "Seta amarela = você · 🚨 = assalto agora", nil)
 
 		secao("📍 GPS")
+		rotuloRota = nil
 		if Mapa.destino then
-			linha(("%s %s"):format(Mapa.destino.emoji, Mapa.destino.nome), "Siga o 📍 vermelho (minimapa e na rua)", {
+			local _, r = linha(("%s %s"):format(Mapa.destino.emoji, Mapa.destino.nome), Mapa.textoRota(), {
 				{ rotulo = "Tirar", cor = VERMELHO, acao = function() Mapa.marcar(nil) end },
 			})
+			rotuloRota = r
 		else
 			linha("Nenhum destino", "Escolha um lugar abaixo ou no mapa", nil)
 		end
@@ -526,10 +535,24 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		for _, lugar in Config.Mapa.lugares do
 			local m = Mapa.distancia(lugar)
 			local marcado = Mapa.destino ~= nil and Mapa.destino.id == lugar.id
-			linha(("%s %s"):format(lugar.emoji, lugar.nome), if m then ("%d m daqui"):format(m) else nil, {
+			local _, r = linha(("%s %s"):format(lugar.emoji, lugar.nome), if m then ("%d m daqui"):format(m) else "", {
 				if marcado then { rotulo = "✔", cor = Color3.fromRGB(70, 74, 92), acao = function() Mapa.marcar(nil) end }
 				else { rotulo = "GPS", cor = VERDE, acao = function() Mapa.marcar(lugar) end },
 			})
+			distanciasMapa[lugar.id] = r
+		end
+	end
+	-- só os números mudam (a cada 2 s), a lista fica parada
+	local function atualizarDistancias()
+		for _, lugar in Config.Mapa.lugares do
+			local r = distanciasMapa[lugar.id]
+			local m = Mapa.distancia(lugar)
+			if r and r.Parent and m then
+				r.Text = ("%d m daqui"):format(m)
+			end
+		end
+		if rotuloRota and rotuloRota.Parent then
+			rotuloRota.Text = Mapa.textoRota()
 		end
 	end
 
@@ -549,6 +572,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		linha("Clique sem arma: soco 👊", "Aperte o número da arma de novo para guardar", nil)
 	end
 
+	local abrir, fecharCelular -- definidas mais abaixo (os ícones com "acao" fecham o celular)
 	local ICONES = {
 		{ id = "Mochila", icone = "mochila", nome = "Mochila", cor = Color3.fromRGB(220, 120, 45) },
 		{ id = "Mapa", icone = "mapa", nome = "Mapa", cor = Color3.fromRGB(40, 170, 120) },
@@ -558,6 +582,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Faccao", icone = "faccao", nome = "Facção", cor = Color3.fromRGB(205, 55, 60) },
 		{ id = "Ranking", icone = "ranking", nome = "Ranking", cor = Color3.fromRGB(240, 145, 25) },
 		{ id = "Guia", icone = "guia", nome = "Guia", cor = Color3.fromRGB(80, 90, 120) },
+		-- apps com "acao" não abrem tela no celular: fazem outra coisa (e fecham o celular)
+		{ id = "Estilo", icone = "roupa", nome = "Estilo", cor = Color3.fromRGB(220, 70, 150), acao = function() Menu.personalizar() end },
 	}
 	local DIAS = { "domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado" }
 	local MESES = { "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro" }
@@ -643,10 +669,16 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = selo })
 		selos[ic.id] = selo
 		botao.MouseButton1Click:Connect(function()
-			abrirApp(ic.id)
+			if ic.acao then
+				fecharCelular()
+				ic.acao()
+			else
+				abrirApp(ic.id)
+			end
 		end)
 	end
-	-- o app Mapa se atualiza quando o GPS muda e, aberto, a cada 2 s (distâncias)
+	-- o app Mapa se redesenha quando o GPS muda; aberto, só as distâncias mudam a cada 2 s
+	-- (antes a lista inteira era refeita a cada 2 s e o clique no botão GPS às vezes se perdia)
 	Mapa.aoMudar(function()
 		if appAtual == "Mapa" then
 			desenhar()
@@ -656,7 +688,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		while true do
 			task.wait(2)
 			if aberto and appAtual == "Mapa" then
-				desenhar()
+				atualizarDistancias()
 			end
 		end
 	end)
@@ -680,7 +712,10 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		Font = Enum.Font.GothamMedium, TextColor3 = CINZA, ZIndex = 21, Parent = aba,
 	})
 
-	local function abrir(valor: boolean)
+	function fecharCelular()
+		abrir(false)
+	end
+	function abrir(valor: boolean)
 		aberto = valor
 		aba.Visible = not valor
 		player:SetAttribute("CelularAberto", valor)

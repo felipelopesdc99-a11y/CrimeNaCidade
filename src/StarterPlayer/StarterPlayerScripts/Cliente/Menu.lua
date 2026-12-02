@@ -1,61 +1,428 @@
--- Tela inicial: por enquanto todo mundo é criminoso, então é só um botão "Jogar".
--- (Quando a polícia NPC entrar, nada muda aqui: policiais serão NPCs, não jogadores.)
+--[[
+	TELA INICIAL + PERSONALIZAR PERSONAGEM
+	- Esquerda: abas Corpo (homem/mulher, tom de pele) · Cabelo · Rosto · Roupa (camisa e calça), com as fotos
+	  dos itens do catálogo; "Usar meu avatar do Roblox"; botão JOGAR.
+	- Direita: prévia 3D do boneco girando (arraste para girar). O servidor monta o boneco (Sistemas/Visual.lua).
+	- Menu.personalizar() abre a mesma tela no meio do jogo (app 👕 Estilo do celular), com SALVAR.
+	Os itens estão em Config.Visual.
+]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
 
 local player = Players.LocalPlayer
 local Menu = {}
+local V = Config.Visual
+local C = UI.CORES
 
 -- posição da câmera enquanto o jogador está na tela inicial (vista da cidade)
 local CAMERA_MENU = CFrame.lookAt(Vector3.new(140, 110, 170), Vector3.new(0, 0, -30))
+local LARG, ALT = 1040, 600
+
+local abrirTela -- definida em iniciar (Menu.personalizar usa)
+
+function Menu.personalizar()
+	if abrirTela then
+		abrirTela("editar")
+	end
+end
 
 function Menu.iniciar(gui: ScreenGui)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local entrar = remotes:WaitForChild("EscolherTime")
+	local funcVisual = remotes:WaitForChild("Visual")
 
+	local escolha = table.clone(V.padrao)
+	local modo = "entrar"
+	local abaAtual = "Corpo"
+
+	-- FUNDO escuro + desfoque da cidade
 	local fundo = UI.novo("Frame", {
-		Name = "TelaInicial", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.4, ZIndex = 10, Parent = gui,
+		Name = "TelaInicial", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.fundo,
+		BackgroundTransparency = 0.35, ZIndex = 10, Parent = gui,
 	})
-	local caixa = UI.painel({
-		Size = UDim2.fromOffset(480, 300), Position = UDim2.fromScale(0.5, 0.5),
-		AnchorPoint = Vector2.new(0.5, 0.5), Parent = fundo,
+	UI.novo("UIGradient", {
+		Transparency = NumberSequence.new(0.1, 0.6), Rotation = 0, Parent = fundo,
 	})
-	UI.texto({ Size = UDim2.new(1, -40, 0, 46), Position = UDim2.fromOffset(20, 20), Text = "BEM-VINDO À CIDADE", Font = Enum.Font.GothamBlack, Parent = caixa })
+	local desfoque = UI.novo("BlurEffect", { Name = "DesfoqueMenu", Size = 14, Parent = Lighting })
+	local area = UI.novo("Frame", {
+		Size = UDim2.fromOffset(LARG, ALT), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1, Parent = fundo,
+	})
+	local escala = UI.novo("UIScale", { Parent = area })
+	local function ajustar()
+		local tela = workspace.CurrentCamera.ViewportSize
+		escala.Scale = math.clamp(math.min((tela.Y - 90) / ALT, (tela.X - 20) / LARG), 0.45, 1.25) -- 90: barra do Roblox no topo
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar)
+	ajustar()
+
+	-- CARTÃO DA ESQUERDA -----------------------------------------------------
+	local cartao = UI.painel({ Size = UDim2.fromOffset(460, ALT), BackgroundColor3 = C.fundo, BackgroundTransparency = 0.05, Parent = area })
 	UI.texto({
-		Size = UDim2.new(1, -40, 0, 66), Position = UDim2.fromOffset(20, 74), Font = Enum.Font.Gotham,
-		TextScaled = false, TextSize = 17, TextWrapped = true, TextColor3 = Color3.fromRGB(200, 200, 210),
-		Text = ("Aqui todo mundo é criminoso. Você entra com %d minutos de proteção; depois disso, tudo que carrega pode ser roubado.")
-			:format(Config.Protecao.duracao // 60),
-		Parent = caixa,
+		Size = UDim2.new(1, -40, 0, 40), Position = UDim2.fromOffset(20, 16), Text = "CRIME NA CIDADE",
+		Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Parent = cartao,
 	})
-	local jogar = UI.botao({
-		Size = UDim2.new(1, -80, 0, 80), Position = UDim2.new(0, 40, 0, 170),
-		BackgroundColor3 = Color3.fromRGB(200, 45, 45), Text = "🦹 JOGAR", Parent = caixa,
+	local subtitulo = UI.texto({
+		Size = UDim2.new(1, -40, 0, 18), Position = UDim2.fromOffset(20, 58), TextScaled = false, TextSize = 15,
+		Font = Enum.Font.GothamMedium, TextColor3 = C.cinza, TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "Monte seu criminoso e entre na cidade", Parent = cartao,
 	})
 
+	-- abas
+	local ABAS = {
+		{ id = "Corpo", icone = "pessoa" },
+		{ id = "Cabelo", icone = "cabelo" },
+		{ id = "Rosto", icone = "rosto" },
+		{ id = "Roupa", icone = "roupa" },
+	}
+	local barraAbas = UI.novo("Frame", { Size = UDim2.new(1, -32, 0, 46), Position = UDim2.fromOffset(16, 90), BackgroundTransparency = 1, Parent = cartao })
+	UI.novo("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = barraAbas })
+	local botoesAbas = {}
+	local desenharAba -- definida abaixo
+	for _, a in ABAS do
+		local b = UI.novo("TextButton", {
+			Size = UDim2.new(0.25, -5, 1, 0), BackgroundColor3 = C.linha, Text = "", AutoButtonColor = true, Parent = barraAbas,
+		})
+		UI.cantos(b, 10)
+		local ic = UI.icone(a.icone, { Size = UDim2.fromOffset(22, 22), Position = UDim2.new(0, 10, 0.5, -11), ImageColor3 = C.cinza, Parent = b })
+		local tx = UI.texto({
+			Size = UDim2.new(1, -40, 0, 18), Position = UDim2.new(0, 36, 0.5, -9), Text = a.id, TextScaled = false, TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.cinza, Parent = b,
+		})
+		botoesAbas[a.id] = { botao = b, icone = ic, texto = tx }
+		b.MouseButton1Click:Connect(function()
+			abaAtual = a.id
+			desenharAba()
+		end)
+	end
+
+	local lista = UI.novo("ScrollingFrame", {
+		Size = UDim2.new(1, -32, 0, 318), Position = UDim2.fromOffset(16, 146), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 5, ScrollBarImageColor3 = C.borda, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
+		Parent = cartao,
+	})
+	UI.novo("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = lista })
+	local tampa = UI.novo("TextLabel", { -- aparece por cima quando "usar meu avatar" está ligado
+		Size = UDim2.new(1, -32, 0, 318), Position = UDim2.fromOffset(16, 146), BackgroundColor3 = C.fundo, BackgroundTransparency = 0.25,
+		Text = "Usando seu avatar do Roblox", Font = Enum.Font.GothamBold, TextSize = 18, TextColor3 = C.texto, Visible = false,
+		ZIndex = 5, Parent = cartao,
+	})
+	UI.cantos(tampa, 12)
+
+	-- "usar meu avatar"
+	local botaoAvatar = UI.novo("TextButton", {
+		Size = UDim2.new(1, -32, 0, 40), Position = UDim2.fromOffset(16, 472), BackgroundColor3 = C.linha, Text = "",
+		AutoButtonColor = true, Parent = cartao,
+	})
+	UI.cantos(botaoAvatar, 10)
+	local caixinha = UI.novo("Frame", { Size = UDim2.fromOffset(22, 22), Position = UDim2.new(0, 10, 0.5, -11), BackgroundColor3 = C.fundo, Parent = botaoAvatar })
+	UI.cantos(caixinha, 6)
+	UI.borda(caixinha, C.cinza, 0.2, 1.5)
+	local marcado = UI.novo("Frame", { Size = UDim2.fromScale(0.64, 0.64), Position = UDim2.fromScale(0.18, 0.18), BackgroundColor3 = C.verde, Visible = false, Parent = caixinha })
+	UI.cantos(marcado, 4)
+	UI.texto({
+		Size = UDim2.new(1, -50, 0, 18), Position = UDim2.new(0, 42, 0.5, -9), Text = "Usar meu avatar do Roblox", TextScaled = false,
+		TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Parent = botaoAvatar,
+	})
+
+	local aviso = UI.texto({
+		Size = UDim2.new(1, -32, 0, 14), Position = UDim2.fromOffset(16, 518), TextScaled = false, TextSize = 12,
+		Font = Enum.Font.GothamMedium, TextColor3 = C.cinza,
+		Text = ("Você entra com %d minutos de proteção. Depois, tudo que carrega pode ser roubado."):format(Config.Protecao.duracao // 60),
+		Parent = cartao,
+	})
+	local principal = UI.novo("TextButton", {
+		Size = UDim2.new(1, -32, 0, 50), Position = UDim2.fromOffset(16, 538), BackgroundColor3 = C.vermelho, Text = "",
+		AutoButtonColor = true, Modal = true, Parent = cartao,
+	})
+	UI.cantos(principal, 12)
+	UI.brilho(principal, 0.7)
+	local textoPrincipal = UI.texto({
+		Size = UDim2.new(1, -20, 0, 28), Position = UDim2.new(0, 10, 0.5, -14), Text = "JOGAR", Font = Enum.Font.GothamBlack, Parent = principal,
+	})
+	local cancelar = UI.novo("TextButton", {
+		Size = UDim2.fromOffset(110, 50), Position = UDim2.new(1, -126, 0, 538), BackgroundColor3 = C.linha, Text = "Cancelar",
+		Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = C.texto, Visible = false, Parent = cartao,
+	})
+	UI.cantos(cancelar, 12)
+
+	-- PALCO (prévia 3D) ------------------------------------------------------
+	local palco = UI.painel({ Size = UDim2.fromOffset(LARG - 480, ALT), Position = UDim2.fromOffset(480, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, Parent = area })
+	UI.novo("UIGradient", {
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(64, 44, 120)),
+			ColorSequenceKeypoint.new(0.6, Color3.fromRGB(26, 26, 54)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 12, 22)),
+		}), Rotation = 90, Parent = palco,
+	})
+	local chao = UI.novo("Frame", {
+		Size = UDim2.fromOffset(300, 46), Position = UDim2.new(0.5, 0, 1, -78), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(120, 90, 220), BackgroundTransparency = 0.6, Parent = palco,
+	})
+	UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = chao })
+	local vp = UI.novo("ViewportFrame", {
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 150, 170),
+		LightColor = Color3.fromRGB(255, 245, 235), LightDirection = Vector3.new(-0.4, -1, 0.6), Parent = palco,
+	})
+	local mundoVp = UI.novo("WorldModel", { Parent = vp })
+	local cameraVp = UI.novo("Camera", { FieldOfView = 30, CFrame = CFrame.lookAt(Vector3.new(0, 0.6, -16), Vector3.new(0, -0.2, 0)), Parent = vp })
+	vp.CurrentCamera = cameraVp
+	UI.texto({
+		Size = UDim2.new(1, -40, 0, 30), Position = UDim2.fromOffset(20, 18), Text = player.DisplayName, Font = Enum.Font.GothamBlack, Parent = palco,
+	})
+	local carregando = UI.texto({
+		Size = UDim2.fromOffset(200, 20), Position = UDim2.new(0.5, -100, 0.5, -10), Text = "Carregando...", TextScaled = false,
+		TextSize = 16, TextColor3 = C.cinza, Parent = palco,
+	})
+	local dica = UI.novo("Frame", { Size = UDim2.fromOffset(190, 30), Position = UDim2.new(0.5, -95, 1, -42), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, Parent = palco })
+	UI.cantos(dica, 15)
+	UI.icone("girar", { Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(12, 6), Parent = dica })
+	UI.texto({ Size = UDim2.new(1, -44, 0, 16), Position = UDim2.fromOffset(36, 7), Text = "Arraste para girar", TextScaled = false, TextSize = 13, Font = Enum.Font.GothamMedium, Parent = dica })
+
+	-- PRÉVIA: o servidor monta o boneco em PlayerGui > PreviaVisual; copiamos para a ViewportFrame
+	local modeloVp: Model? = nil
+	local giro = 180
+	local pedidos = 0
+	local function pedirPrevia()
+		pedidos += 1
+		local meu = pedidos
+		carregando.Visible = true
+		task.delay(0.15, function()
+			if meu == pedidos then
+				funcVisual:InvokeServer("previa", escolha)
+			end
+		end)
+	end
+	task.spawn(function()
+		local pasta = player:WaitForChild("PlayerGui"):WaitForChild("PreviaVisual", 60)
+		if not pasta then
+			return
+		end
+		local function receber(m)
+			if not m:IsA("Model") then
+				return
+			end
+			task.wait() -- deixa as peças chegarem
+			local copia = m:Clone()
+			if modeloVp then
+				modeloVp:Destroy()
+			end
+			modeloVp = copia
+			copia.Parent = mundoVp
+			carregando.Visible = false
+		end
+		pasta.ChildAdded:Connect(receber)
+		for _, m in pasta:GetChildren() do
+			receber(m)
+		end
+	end)
+
+	-- girar: sozinho devagar, ou arrastando
+	local arrastando, ultimoX = false, 0
+	palco.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			arrastando, ultimoX = true, input.Position.X
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if arrastando and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			giro += (input.Position.X - ultimoX) * 0.6
+			ultimoX = input.Position.X
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			arrastando = false
+		end
+	end)
+	RunService.RenderStepped:Connect(function(dt)
+		if not fundo.Visible or not modeloVp then
+			return
+		end
+		if not arrastando then
+			giro += dt * 22
+		end
+		modeloVp:PivotTo(CFrame.Angles(0, math.rad(giro), 0))
+	end)
+
+	-- CONTEÚDO DAS ABAS -------------------------------------------------------
+	local ordem = 0
+	local function secao(titulo: string)
+		ordem += 1
+		UI.texto({
+			Size = UDim2.new(1, -8, 0, 20), Text = titulo, TextScaled = false, TextSize = 13, TextColor3 = C.amarelo,
+			TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = ordem, Parent = lista,
+		})
+	end
+	local function grade(celula: Vector2)
+		ordem += 1
+		local g = UI.novo("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = ordem, Parent = lista })
+		UI.novo("UIGridLayout", { CellSize = UDim2.fromOffset(celula.X, celula.Y), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = g })
+		return g
+	end
+	local function destacar(botao: GuiObject, sim: boolean)
+		local s = UI.borda(botao, if sim then C.amarelo else C.borda, if sim then 0 else 0.6, if sim then 3 else 1)
+		botao.BackgroundColor3 = if sim then Color3.fromRGB(58, 52, 30) else C.linha
+		return s
+	end
+	local function escolher(campo: string, valor)
+		escolha[campo] = valor
+		desenharAba()
+		pedirPrevia()
+	end
+	-- grade de itens do catálogo, com a foto de cada um
+	local function itens(listaItens, campo: string)
+		local g = grade(Vector2.new(96, 116))
+		for i, item in listaItens do
+			local b = UI.novo("TextButton", { Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = g })
+			UI.cantos(b, 12)
+			destacar(b, escolha[campo] == i)
+			if item.id > 0 then
+				UI.novo("ImageLabel", {
+					Size = UDim2.fromOffset(80, 80), Position = UDim2.fromOffset(8, 6), BackgroundTransparency = 1,
+					Image = ("rbxthumb://type=Asset&id=%d&w=150&h=150"):format(item.id), Parent = b,
+				})
+			else
+				UI.icone("fechar", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(26, 24), ImageColor3 = C.cinza, Parent = b })
+			end
+			UI.texto({
+				Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 1, -22), Text = item.nome, TextScaled = false, TextSize = 12,
+				Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd, Parent = b,
+			})
+			b.MouseButton1Click:Connect(function()
+				escolher(campo, i)
+			end)
+		end
+	end
+
+	function desenharAba()
+		for id, a in botoesAbas do
+			local ativo = id == abaAtual
+			a.botao.BackgroundColor3 = if ativo then C.roxo else C.linha
+			a.icone.ImageColor3 = if ativo then Color3.new(1, 1, 1) else C.cinza
+			a.texto.TextColor3 = if ativo then Color3.new(1, 1, 1) else C.cinza
+		end
+		for _, c in lista:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		ordem = 0
+		tampa.Visible = escolha.avatar
+		marcado.Visible = escolha.avatar
+		if abaAtual == "Corpo" then
+			secao("CORPO")
+			local g = grade(Vector2.new(206, 64))
+			for i, genero in { "Homem", "Mulher" } do
+				local b = UI.novo("TextButton", { Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = g })
+				UI.cantos(b, 12)
+				destacar(b, escolha.genero == genero)
+				UI.selo(if genero == "Homem" then "homem" else "mulher", if genero == "Homem" then C.azul else Color3.fromRGB(230, 80, 150), 40, {
+					Position = UDim2.fromOffset(12, 12), Parent = b,
+				})
+				UI.texto({ Size = UDim2.new(1, -70, 0, 22), Position = UDim2.fromOffset(62, 21), Text = genero, TextXAlignment = Enum.TextXAlignment.Left, Parent = b })
+				b.MouseButton1Click:Connect(function()
+					-- se o rosto ainda é o padrão de um gênero, troca junto
+					if escolha.rosto == 1 or escolha.rosto == 2 then
+						escolha.rosto = if genero == "Mulher" then 2 else 1
+					end
+					escolher("genero", genero)
+				end)
+			end
+			secao("TOM DE PELE")
+			local gp = grade(Vector2.new(42, 42))
+			for i, cor in V.peles do
+				local b = UI.novo("TextButton", { Text = "", BackgroundColor3 = cor, AutoButtonColor = true, LayoutOrder = i, Parent = gp })
+				UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = b })
+				UI.borda(b, if escolha.pele == i then C.amarelo else Color3.new(0, 0, 0), if escolha.pele == i then 0 else 0.6, if escolha.pele == i then 3 else 1)
+				b.MouseButton1Click:Connect(function()
+					escolher("pele", i)
+				end)
+			end
+		elseif abaAtual == "Cabelo" then
+			secao("CABELO")
+			itens(V.cabelos, "cabelo")
+		elseif abaAtual == "Rosto" then
+			secao("ROSTO")
+			itens(V.rostos, "rosto")
+		else
+			secao("CAMISA")
+			itens(V.camisas, "camisa")
+			secao("CALÇA")
+			itens(V.calcas, "calca")
+		end
+	end
+
+	botaoAvatar.MouseButton1Click:Connect(function()
+		escolher("avatar", not escolha.avatar)
+	end)
+
+	-- ABRIR / FECHAR ---------------------------------------------------------
 	local camera = workspace.CurrentCamera
+	local function fecharTela()
+		fundo.Visible = false
+		desfoque.Enabled = false
+		UI.janelaAberta("Menu", false)
+	end
+	function abrirTela(novoModo: string)
+		modo = novoModo
+		fundo.Visible = true
+		desfoque.Enabled = true
+		UI.janelaAberta("Menu", true)
+		textoPrincipal.Text = if modo == "entrar" then "JOGAR" else "SALVAR"
+		principal.Size = if modo == "entrar" then UDim2.new(1, -32, 0, 50) else UDim2.new(1, -158, 0, 50)
+		cancelar.Visible = modo == "editar"
+		subtitulo.Text = if modo == "entrar" then "Monte seu criminoso e entre na cidade" else "Mude o visual do seu personagem"
+		aviso.Visible = modo == "entrar"
+		task.spawn(function()
+			local ok, e = funcVisual:InvokeServer("pegar")
+			if ok and typeof(e) == "table" then
+				escolha = e
+			end
+			desenharAba()
+			pedirPrevia()
+		end)
+	end
+
+	principal.MouseButton1Click:Connect(function()
+		textoPrincipal.Text = if modo == "entrar" then "ENTRANDO..." else "SALVANDO..."
+		task.spawn(function()
+			funcVisual:InvokeServer("salvar", escolha)
+			if modo == "entrar" then
+				entrar:FireServer()
+			else
+				fecharTela()
+			end
+		end)
+	end)
+	cancelar.MouseButton1Click:Connect(fecharTela)
+
 	if not player.Character then
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = CAMERA_MENU
 	end
-
 	player.CharacterAdded:Connect(function(personagem)
 		camera.CameraType = Enum.CameraType.Custom
 		camera.CameraSubject = personagem:WaitForChild("Humanoid")
 	end)
-
-	jogar.MouseButton1Click:Connect(function()
-		entrar:FireServer()
-	end)
 	entrar.OnClientEvent:Connect(function(ok)
 		if ok then
-			fundo.Visible = false
+			fecharTela()
 		end
 	end)
+
+	desenharAba()
+	if player.Character then
+		fecharTela()
+	else
+		abrirTela("entrar")
+	end
 end
 
 return Menu

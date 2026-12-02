@@ -10,7 +10,11 @@ sys.path.append(site.getusersitepackages())
 from PIL import Image
 
 ORDEM = ["backpack", "star", "assignment", "explore", "directions_car", "groups",
-         "emoji_events", "map", "place", "my_location", "navigation", "whatshot"]
+         "emoji_events", "map", "place", "my_location", "navigation", "whatshot",
+         # 12 em diante: HUD, menu inicial e janelas (02/12/2026). Só ACRESCENTE no fim: o índice é a posição.
+         "favorite", "shield", "bolt", "account_balance", "payments", "male", "female", "face",
+         "checkroom", "content_cut", "palette", "person", "shopping_cart", "build", "close", "notifications",
+         "home", "timer", "lock", "refresh"]
 CEL, COLS = 128, 4
 pasta = sys.argv[1]
 linhas = (len(ORDEM) + COLS - 1) // COLS

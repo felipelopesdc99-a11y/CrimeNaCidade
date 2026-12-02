@@ -17,6 +17,7 @@ local Missoes = require(ServerScriptService.Servicos.Missoes)
 local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
 local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
+local Visual = require(ServerScriptService.Sistemas.Visual)
 
 local Times = {}
 Times.objetos = {}
@@ -58,7 +59,7 @@ end
 
 function Times.definir(player: Player, chave: string)
 	player.Team = Times.objetos[chave]
-	player:LoadCharacter()
+	Visual.carregarPersonagem(player) -- nasce com o visual escolhido no menu
 end
 
 local function aoPersonagem(player: Player, personagem: Model)
@@ -89,7 +90,7 @@ local function aoPersonagem(player: Player, personagem: Model)
 		task.delay(Config.TempoRespawn, function()
 			-- só renasce se ninguém já trocou o personagem (ex.: foi preso)
 			if player.Parent and player.Character == personagem then
-				player:LoadCharacter()
+				Visual.carregarPersonagem(player)
 			end
 		end)
 	end)
@@ -110,6 +111,7 @@ local function aoEntrar(player: Player)
 	Veiculos.carregar(player, salvo and salvo.Veiculos)
 	Ranking.carregar(player, salvo and salvo.Stats)
 	Faccoes.carregar(player, salvo and salvo.Faccao)
+	Visual.carregar(player, salvo and salvo.Visual)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
 end

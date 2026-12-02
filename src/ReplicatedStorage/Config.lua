@@ -233,14 +233,101 @@ Config.Ranking = {
 -- CELULAR: folha de ícones (entregas/IconesCelular.png, montada por ferramentas/assets/montar_icones.py
 -- com ícones do Material Icons do Google, licença Apache 2.0). Cada ícone é uma célula de 128 px, 4 por linha.
 Config.Celular = {
-	folhaIcones = "rbxassetid://75011794399551",
+	folhaIcones = "rbxassetid://93338824675209",
 	celula = 128,
 	colunas = 4,
 	-- posição de cada ícone na folha (0 = primeiro, mesma ordem da lista ORDEM do montar_icones.py)
 	icones = {
 		mochila = 0, skills = 1, missoes = 2, guia = 3, garagem = 4, faccao = 5,
 		ranking = 6, mapa = 7, lugar = 8, alvo = 9, seta = 10, fogo = 11,
+		vida = 12, escudo = 13, energia = 14, banco = 15, dinheiro = 16, homem = 17, mulher = 18, rosto = 19,
+		roupa = 20, cabelo = 21, paleta = 22, pessoa = 23, carrinho = 24, ferramenta = 25, fechar = 26, sino = 27,
+		casa = 28, tempo = 29, cadeado = 30, girar = 31,
 	},
+}
+
+-- VISUAL DO PERSONAGEM (menu inicial e app 👕 Estilo do celular). Itens do catálogo da própria Roblox,
+-- grátis, conferidos no Studio em 02/12/2026 (AvatarEditorService:SearchCatalogAsync + GetProductInfo).
+-- A escolha fica salva (Dados "Visual"). "Usar meu avatar" usa o avatar do Roblox do jogador.
+Config.Visual = {
+	corpos = { -- partes dos pacotes "Homem" (238) e "Mulher" (239) da Roblox
+		Homem = { Torso = 86500008, RightArm = 86500036, LeftArm = 86500054, LeftLeg = 86500064, RightLeg = 86500078 },
+		Mulher = { Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793 },
+	},
+	peles = {
+		Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 155), Color3.fromRGB(224, 172, 126), Color3.fromRGB(198, 134, 92),
+		Color3.fromRGB(161, 102, 64), Color3.fromRGB(125, 78, 48), Color3.fromRGB(92, 58, 36), Color3.fromRGB(62, 42, 30),
+	},
+	cabelos = { -- id 0 = careca
+		{ id = 0, nome = "Careca" },
+		{ id = 62234425, nome = "Castanho" },
+		{ id = 63690008, nome = "Parceiro" },
+		{ id = 9243992729, nome = "Curto preto" },
+		{ id = 9243987340, nome = "Curto loiro" },
+		{ id = 9244021842, nome = "Pro lado" },
+		{ id = 3814474927, nome = "Raspado" },
+		{ id = 376524487, nome = "Espetado" },
+		{ id = 9174353649, nome = "Surfista" },
+		{ id = 9174355709, nome = "Dreads" },
+		{ id = 7193450455, nome = "Afro" },
+		{ id = 7193452166, nome = "Cacheado" },
+		{ id = 9244089488, nome = "Médio" },
+		{ id = 62724852, nome = "Coque" },
+		{ id = 7193442167, nome = "Rabo preto" },
+		{ id = 9244095135, nome = "Rabo loiro" },
+		{ id = 2956239660, nome = "Ruivo longo" },
+		{ id = 376526888, nome = "Loiro liso" },
+		{ id = 7193448258, nome = "Ondulado" },
+		{ id = 6993754725, nome = "Franja" },
+		{ id = 7193454569, nome = "Trançado" },
+		{ id = 3814476174, nome = "Tranças" },
+		{ id = 451220849, nome = "Lavanda" },
+		{ id = 451221329, nome = "Azul" },
+	},
+	rostos = { -- cabeças com rosto (tipo "DynamicHead"; o rosto 2D antigo não gruda na cabeça nova da Roblox)
+		{ id = 10725826963, nome = "Homem" },
+		{ id = 10725626210, nome = "Mulher" },
+		{ id = 11308945948, nome = "Saca só" },
+		{ id = 15938951781, nome = "Pateta" },
+		{ id = 10723855306, nome = "Devon" },
+		{ id = 10687288296, nome = "Dylan" },
+		{ id = 10638267973, nome = "Stevie" },
+		{ id = 11572085825, nome = "Anime 1" },
+		{ id = 11584333045, nome = "Anime 2" },
+		{ id = 11702291006, nome = "Addison" },
+		{ id = 11702751287, nome = "Harper" },
+		{ id = 11709148634, nome = "Robin" },
+		{ id = 11709871094, nome = "Dawson" },
+		{ id = 11714044513, nome = "Rene" },
+		{ id = 11715265417, nome = "Andi" },
+		{ id = 11740063830, nome = "Jordan" },
+		{ id = 11748988354, nome = "Billie" },
+	},
+	camisas = {
+		{ id = 0, nome = "Nenhuma" },
+		{ id = 607785314, nome = "Jaqueta" },
+		{ id = 144076358, nome = "Motoqueiro" },
+		{ id = 398633584, nome = "Jeans e moletom" },
+		{ id = 382538059, nome = "Blusão verde" },
+		{ id = 398635081, nome = "Flanela" },
+		{ id = 398634295, nome = "Top e jaqueta" },
+		{ id = 4047886060, nome = "Roxa" },
+		{ id = 144076436, nome = "Listrada" },
+		{ id = 4047884046, nome = "Guitarra" },
+		{ id = 382537702, nome = "Verde-azulada" },
+	},
+	calcas = {
+		{ id = 0, nome = "Nenhuma" },
+		{ id = 382537569, nome = "Jeans preto" },
+		{ id = 398633812, nome = "Jeans e tênis" },
+		{ id = 398635338, nome = "Rasgada" },
+		{ id = 144076760, nome = "Jeans verde" },
+		{ id = 382538503, nome = "Esportiva" },
+		{ id = 382537806, nome = "Shorts" },
+		{ id = 398634487, nome = "Jeans claro" },
+	},
+	-- escolha de quem ainda não personalizou (índices das listas acima)
+	padrao = { genero = "Homem", pele = 3, cabelo = 2, rosto = 1, camisa = 2, calca = 2, avatar = false },
 }
 
 -- MAPA: minimapa (canto superior direito) e app 🗺 Mapa do celular, com GPS.

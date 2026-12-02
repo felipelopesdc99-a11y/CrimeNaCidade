@@ -105,21 +105,35 @@ function BarraArmas.iniciar(gui: ScreenGui)
 		for i, tool in atuais do
 			local naMao = tool.Parent == player.Character
 			local slot = UI.novo("TextButton", {
-				Size = UDim2.fromOffset(96, 58), BackgroundColor3 = if naMao then Color3.fromRGB(70, 60, 20) else Color3.fromRGB(18, 18, 24),
-				BackgroundTransparency = 0.15, Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = barra,
+				Size = UDim2.fromOffset(104, 60), BackgroundColor3 = if naMao then Color3.fromRGB(64, 54, 18) else UI.CORES.painel,
+				BackgroundTransparency = if naMao then 0.05 else 0.15, Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = barra,
 			})
-			UI.cantos(slot, 8)
-			UI.novo("UIStroke", { Color = if naMao then AMARELO else Color3.fromRGB(80, 80, 95), Thickness = if naMao then 2 else 1, Parent = slot })
+			UI.cantos(slot, 12)
+			UI.borda(slot, if naMao then AMARELO else UI.CORES.borda, if naMao then 0 else 0.45, if naMao then 2 else 1)
+			if naMao then
+				UI.brilho(slot, 0.6)
+			end
+			-- número da tecla num selo redondo
+			local numero = UI.novo("Frame", {
+				Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(6, 6),
+				BackgroundColor3 = if naMao then AMARELO else UI.CORES.linha, Parent = slot,
+			})
+			UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = numero })
 			UI.texto({
-				Size = UDim2.fromOffset(18, 16), Position = UDim2.fromOffset(5, 3), Text = tostring(i),
-				TextColor3 = AMARELO, TextXAlignment = Enum.TextXAlignment.Left, Parent = slot,
+				Size = UDim2.fromScale(1, 1), Text = tostring(i), TextScaled = false, TextSize = 12, Font = Enum.Font.GothamBlack,
+				TextColor3 = if naMao then Color3.fromRGB(50, 36, 0) else UI.CORES.cinza, Parent = numero,
 			})
-			UI.texto({ Size = UDim2.new(1, -8, 0, 18), Position = UDim2.fromOffset(4, 18), Text = tool.Name, Parent = slot })
+			UI.texto({
+				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = string.upper(tool.Name), TextScaled = false,
+				TextSize = 12, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+				TextColor3 = if naMao then AMARELO else UI.CORES.texto, Parent = slot,
+			})
 			local municao = textoMunicao(tool)
 			if municao then
+				UI.icone("fogo", { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(8, 36), ImageColor3 = UI.CORES.cinza, Parent = slot })
 				rotulosMunicao[tool] = UI.texto({
-					Size = UDim2.new(1, -8, 0, 14), Position = UDim2.fromOffset(4, 39), Text = municao,
-					Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(190, 190, 200), Parent = slot,
+					Size = UDim2.new(1, -30, 0, 16), Position = UDim2.fromOffset(26, 35), Text = municao, TextScaled = false, TextSize = 14,
+					Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(200, 204, 220), Parent = slot,
 				})
 			end
 			slot.MouseButton1Click:Connect(function()

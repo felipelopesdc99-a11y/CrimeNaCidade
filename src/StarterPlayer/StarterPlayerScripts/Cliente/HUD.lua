@@ -1,7 +1,16 @@
--- HUD: dinheiro, bolsa, procurado, vida, colete, munição, avisos e cadeia
+--[[
+	HUD
+	- Canto superior esquerdo: nível (selo com estrela + barra de XP), banco, dinheiro sujo (com barra da bolsa),
+	  proteção e missão atual.
+	- Canto inferior esquerdo: VIDA, COLETE e ENERGIA com ícones; a barra deixa um "rastro" branco quando cai,
+	  a tela pisca vermelho ao levar dano e o coração pulsa com pouca vida.
+	- Canto inferior direito: munição da arma na mão.
+	- Avisos no topo (com faixa colorida), objetivo e cadeia.
+]]
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
@@ -10,48 +19,81 @@ local InventarioUI = require(script.Parent.InventarioUI)
 
 local player = Players.LocalPlayer
 local HUD = {}
+local C = UI.CORES
 
 local ESQ = Enum.TextXAlignment.Left
 local DIR = Enum.TextXAlignment.Right
+local COR_VIDA = Color3.fromRGB(232, 64, 76)
+local COR_COLETE = Color3.fromRGB(70, 150, 255)
+local COR_ENERGIA, COR_CANSADO = Color3.fromRGB(250, 196, 48), Color3.fromRGB(220, 96, 40)
 
 function HUD.iniciar(gui: ScreenGui)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 
-	-- STATUS (canto superior esquerdo)
+	-- STATUS (canto superior esquerdo) -------------------------------------------------
 	local status = UI.painel({
-		Name = "Status", Size = UDim2.fromOffset(240, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		Name = "Status", Size = UDim2.fromOffset(252, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		Position = UDim2.fromOffset(12, 12), Parent = gui,
 	})
 	UI.novo("UIPadding", {
 		PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
-		PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), Parent = status,
+		PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8), Parent = status,
 	})
-	UI.novo("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder, Parent = status })
-	local lblDinheiro = UI.texto({
-		Size = UDim2.new(1, 0, 0, 28), Text = "🏦 Banco: $0", TextColor3 = Color3.fromRGB(120, 230, 120),
-		TextXAlignment = ESQ, LayoutOrder = 1, Parent = status,
+	UI.novo("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder, Parent = status })
+
+	-- linha com ícone + texto
+	local function linhaIcone(icone: string, cor: Color3, ordem: number, tamanhoTexto: number?)
+		local l = UI.novo("Frame", { Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, LayoutOrder = ordem, Parent = status })
+		UI.icone(icone, { Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(0, 2), ImageColor3 = cor, Parent = l })
+		local t = UI.texto({
+			Size = UDim2.new(1, -26, 1, 0), Position = UDim2.fromOffset(26, 0), Text = "", TextScaled = false,
+			TextSize = tamanhoTexto or 17, TextXAlignment = ESQ, TextColor3 = C.texto, Parent = l,
+		})
+		return t, l
+	end
+
+	-- nível: selo redondo + nome + barra de XP
+	local topo = UI.novo("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = 1, Parent = status })
+	local seloNivel = UI.novo("Frame", { Size = UDim2.fromOffset(40, 40), BackgroundColor3 = C.amarelo, Parent = topo })
+	UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = seloNivel })
+	UI.brilho(seloNivel, 0.7)
+	local numNivel = UI.texto({ Size = UDim2.fromScale(0.7, 0.55), Position = UDim2.fromScale(0.15, 0.22), Text = "1", Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(60, 40, 0), Parent = seloNivel })
+	local lblNivel = UI.texto({
+		Size = UDim2.new(1, -50, 0, 18), Position = UDim2.fromOffset(50, 2), Text = "", TextScaled = false, TextSize = 16,
+		TextColor3 = C.amarelo, TextXAlignment = ESQ, Font = Enum.Font.GothamBlack, Parent = topo,
 	})
-	local lblBolsa = UI.texto({ Size = UDim2.new(1, 0, 0, 22), Text = "💵 Sujo: $0", TextXAlignment = ESQ, LayoutOrder = 2, Parent = status })
+	local fundoXP = UI.novo("Frame", { Size = UDim2.new(1, -50, 0, 8), Position = UDim2.fromOffset(50, 26), BackgroundColor3 = C.linha, BorderSizePixel = 0, Parent = topo })
+	UI.cantos(fundoXP, 4)
+	local barraXP = UI.novo("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.amarelo, BorderSizePixel = 0, Parent = fundoXP })
+	UI.cantos(barraXP, 4)
+	UI.brilho(barraXP, 0.7)
+
+	local lblDinheiro = linhaIcone("banco", C.verde, 2, 18)
+	lblDinheiro.TextColor3 = Color3.fromRGB(130, 236, 150)
+	lblDinheiro.Font = Enum.Font.GothamBlack
+	local lblBolsa = linhaIcone("dinheiro", C.amarelo, 3)
+	local lblProtecao, linhaProtecao = linhaIcone("escudo", COR_COLETE, 4, 16)
+	lblProtecao.TextColor3 = Color3.fromRGB(140, 200, 255)
+	local lblMissao = linhaIcone("missoes", Color3.fromRGB(150, 190, 255), 5, 13)
+	lblMissao.Font = Enum.Font.GothamMedium
+	lblMissao.TextColor3 = Color3.fromRGB(190, 210, 255)
+	lblMissao.TextTruncate = Enum.TextTruncate.AtEnd
 	UI.texto({
-		Size = UDim2.new(1, 0, 0, 16), Text = "[I] ou [M] celular · ALT solta o mouse", Font = Enum.Font.Gotham, TextColor3 = Color3.fromRGB(160, 160, 175),
-		TextXAlignment = ESQ, LayoutOrder = 9, Parent = status,
-	})
-	local lblProtecao = UI.texto({
-		Size = UDim2.new(1, 0, 0, 22), Text = "", TextColor3 = Color3.fromRGB(110, 200, 255),
-		TextXAlignment = ESQ, LayoutOrder = 4, Visible = false, Parent = status,
+		Size = UDim2.new(1, 0, 0, 14), Text = "I/M celular  ·  ALT solta o mouse", Font = Enum.Font.GothamMedium, TextScaled = false,
+		TextSize = 11, TextColor3 = C.cinza, TextXAlignment = ESQ, LayoutOrder = 9, Parent = status,
 	})
 
 	task.spawn(function()
 		local valor = player:WaitForChild("leaderstats"):WaitForChild("Banco")
 		local function atualizar()
-			lblDinheiro.Text = "🏦 Banco: " .. UI.dinheiro(valor.Value)
+			lblDinheiro.Text = UI.dinheiro(valor.Value)
 		end
 		valor.Changed:Connect(atualizar)
 		atualizar()
 	end)
 
 	local function atualizarAtributos()
-		lblBolsa.Text = ("💵 Sujo: %s / %s"):format(
+		lblBolsa.Text = ("%s  /  %s sujo"):format(
 			UI.dinheiro(player:GetAttribute("Bolsa") or 0),
 			UI.dinheiro(player:GetAttribute("MaxBolsa") or Config.Assalto.maxBolsa)
 		)
@@ -59,41 +101,27 @@ function HUD.iniciar(gui: ScreenGui)
 	player:GetAttributeChangedSignal("Bolsa"):Connect(atualizarAtributos)
 	player:GetAttributeChangedSignal("MaxBolsa"):Connect(atualizarAtributos)
 
-	-- MISSÃO ATUAL (resumo no painel; detalhes no celular)
-	local lblMissao = UI.texto({
-		Size = UDim2.new(1, 0, 0, 18), Text = "", Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(140, 190, 255),
-		TextXAlignment = ESQ, LayoutOrder = 8, Parent = status,
-	})
 	local function atualizarMissao()
 		local m = Config.Missoes[player:GetAttribute("MissaoIndice") or 1]
 		local p = player:GetAttribute("MissaoProgresso") or 0
-		lblMissao.Visible = m ~= nil
+		lblMissao.Parent.Visible = m ~= nil
 		if m then
 			local prog = if m.meta >= 100 then ("$%d/$%d"):format(p, m.meta) else ("%d/%d"):format(p, m.meta)
-			lblMissao.Text = ("📋 %s (%s)"):format(m.titulo, prog)
+			lblMissao.Text = ("%s (%s)"):format(m.titulo, prog)
 		end
 	end
 	player:GetAttributeChangedSignal("MissaoIndice"):Connect(atualizarMissao)
 	player:GetAttributeChangedSignal("MissaoProgresso"):Connect(atualizarMissao)
 	atualizarMissao()
 
-	-- NÍVEL DO PERSONAGEM (no topo do painel)
-	local lblNivel = UI.texto({
-		Size = UDim2.new(1, 0, 0, 22), Text = "", TextColor3 = Color3.fromRGB(255, 205, 70),
-		TextXAlignment = ESQ, LayoutOrder = -2, Parent = status,
-	})
-	local fundoXP = UI.novo("Frame", {
-		Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = Color3.fromRGB(50, 50, 58), BorderSizePixel = 0,
-		LayoutOrder = -1, Parent = status,
-	})
-	local barraXP = UI.novo("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(255, 205, 70), BorderSizePixel = 0, Parent = fundoXP })
 	local function atualizarNivel()
 		local nivel = player:GetAttribute("NivelPersonagem") or 1
 		local xp = player:GetAttribute("XPPersonagem") or 0
 		local prox = player:GetAttribute("XPProxPersonagem") or 0
 		local pct = math.floor(Niveis.bonusNivel(nivel, "vida") * 100 + 0.5)
-		lblNivel.Text = ("⭐ Nível %d%s"):format(nivel, if pct > 0 then ("  ·  +%d%% vida/energia"):format(pct) else "")
-		barraXP.Size = UDim2.fromScale(if prox > 0 then math.clamp(xp / prox, 0, 1) else 1, 1)
+		numNivel.Text = tostring(nivel)
+		lblNivel.Text = if pct > 0 then ("Nível %d  ·  +%d%%"):format(nivel, pct) else ("Nível %d"):format(nivel)
+		TweenService:Create(barraXP, TweenInfo.new(0.3), { Size = UDim2.fromScale(if prox > 0 then math.clamp(xp / prox, 0, 1) else 1, 1) }):Play()
 	end
 	for _, nome in { "NivelPersonagem", "XPPersonagem", "XPProxPersonagem" } do
 		player:GetAttributeChangedSignal(nome):Connect(atualizarNivel)
@@ -101,33 +129,65 @@ function HUD.iniciar(gui: ScreenGui)
 	atualizarNivel()
 	atualizarAtributos()
 
-	-- VIDA E COLETE (canto inferior esquerdo)
-	local barras = UI.painel({ Size = UDim2.fromOffset(260, 76), Position = UDim2.new(0, 12, 1, -88), Parent = gui })
-	local function barra(y: number, cor: Color3)
+	-- VIDA, COLETE E ENERGIA (canto inferior esquerdo) ----------------------------------
+	local barras = UI.painel({ Name = "Barras", Size = UDim2.fromOffset(270, 98), Position = UDim2.new(0, 12, 1, -110), Parent = gui })
+	local function barra(y: number, icone: string, cor: Color3)
+		local iconeImg = UI.icone(icone, { Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(10, y), ImageColor3 = cor, Parent = barras })
 		local fundo = UI.novo("Frame", {
-			Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, y),
-			BackgroundColor3 = Color3.fromRGB(50, 50, 58), BorderSizePixel = 0, Parent = barras,
+			Size = UDim2.new(1, -100, 0, 14), Position = UDim2.fromOffset(40, y + 4), BackgroundColor3 = C.linha, BorderSizePixel = 0, Parent = barras,
 		})
-		UI.cantos(fundo, 6)
-		local cheio = UI.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = cor, BorderSizePixel = 0, Parent = fundo })
-		UI.cantos(cheio, 6)
-		local txt = UI.texto({ Size = UDim2.fromScale(1, 1), Text = "", Parent = fundo })
-		return cheio, txt
+		UI.cantos(fundo, 7)
+		local rastro = UI.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.25, BorderSizePixel = 0, Parent = fundo })
+		UI.cantos(rastro, 7)
+		local cheio = UI.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = cor, BorderSizePixel = 0, ZIndex = 2, Parent = fundo })
+		UI.cantos(cheio, 7)
+		UI.brilho(cheio, 0.65)
+		local txt = UI.texto({
+			Size = UDim2.fromOffset(48, 18), Position = UDim2.new(1, -54, 0, y + 2), Text = "", TextScaled = false, TextSize = 16,
+			Font = Enum.Font.GothamBlack, TextXAlignment = DIR, Parent = barras,
+		})
+		return { cheio = cheio, rastro = rastro, txt = txt, icone = iconeImg, valor = 1, rastroValor = 1, caiuEm = 0 }
 	end
-	local vidaCheia, vidaTxt = barra(7, Color3.fromRGB(220, 60, 60))
-	local coleteCheio, coleteTxt = barra(29, Color3.fromRGB(80, 150, 255))
-	local COR_ENERGIA, COR_CANSADO = Color3.fromRGB(240, 200, 50), Color3.fromRGB(200, 90, 40)
-	local energiaCheia, energiaTxt = barra(51, COR_ENERGIA)
+	local bVida = barra(9, "vida", COR_VIDA)
+	local bColete = barra(38, "escudo", COR_COLETE)
+	local bEnergia = barra(67, "energia", COR_ENERGIA)
+	-- o rastro branco espera um pouco e alcança a barra devagar (mostra quanto você acabou de perder)
+	local function definir(b, fracao: number, dt: number)
+		fracao = math.clamp(fracao, 0, 1)
+		if fracao < b.valor - 0.001 then
+			b.caiuEm = os.clock()
+		end
+		b.valor = fracao
+		b.cheio.Size = UDim2.fromScale(fracao, 1)
+		if fracao >= b.rastroValor then
+			b.rastroValor = fracao
+		elseif os.clock() - b.caiuEm > 0.3 then
+			b.rastroValor = math.max(fracao, b.rastroValor - dt * 0.9)
+		end
+		b.rastro.Size = UDim2.fromScale(b.rastroValor, 1)
+	end
 
-	-- MUNIÇÃO (canto inferior direito)
-	local painelMunicao = UI.painel({ Size = UDim2.fromOffset(200, 70), Position = UDim2.new(1, -212, 1, -82), Visible = false, Parent = gui })
-	local lblArma = UI.texto({
-		Size = UDim2.new(1, -16, 0, 22), Position = UDim2.fromOffset(8, 6), TextXAlignment = DIR,
-		TextColor3 = Color3.fromRGB(180, 180, 190), Parent = painelMunicao,
+	-- pisca vermelho na tela ao levar dano
+	local flash = UI.novo("Frame", {
+		Name = "Dano", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(200, 0, 0), BackgroundTransparency = 1,
+		BorderSizePixel = 0, ZIndex = 0, Parent = gui,
 	})
-	local lblMunicao = UI.texto({ Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 30), TextXAlignment = DIR, Parent = painelMunicao })
+	UI.novo("UIGradient", { -- só nas bordas
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0.85), NumberSequenceKeypoint.new(0.8, 0.85), NumberSequenceKeypoint.new(1, 0),
+		}), Parent = flash,
+	})
+	local vidaAntes = nil
 
-	-- CADEIA (topo, centro)
+	-- MUNIÇÃO (canto inferior direito, à esquerda da ponta do celular) -------------------------------------------------
+	local painelMunicao = UI.painel({ Name = "Municao", Size = UDim2.fromOffset(210, 74), Position = UDim2.new(1, -282, 1, -86), Visible = false, Parent = gui })
+	local lblArma = UI.texto({
+		Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 8), TextXAlignment = DIR, TextScaled = false, TextSize = 14,
+		Font = Enum.Font.GothamBold, TextColor3 = C.cinza, Parent = painelMunicao,
+	})
+	local lblMunicao = UI.texto({ Size = UDim2.new(1, -20, 0, 36), Position = UDim2.fromOffset(10, 28), TextXAlignment = DIR, Font = Enum.Font.GothamBlack, Parent = painelMunicao })
+
+	-- OBJETIVO e CADEIA ------------------------------------------------------------------
 	local lblObjetivo = UI.texto({
 		Size = UDim2.fromOffset(420, 30), Position = UDim2.new(0.5, -210, 1, -130), Visible = false,
 		TextColor3 = Color3.fromRGB(255, 220, 120), TextStrokeTransparency = 0.3, Parent = gui,
@@ -145,30 +205,46 @@ function HUD.iniciar(gui: ScreenGui)
 		TextColor3 = Color3.fromRGB(255, 170, 60), TextStrokeTransparency = 0.3, Parent = gui,
 	})
 
-	RunService.RenderStepped:Connect(function()
+	RunService.RenderStepped:Connect(function(dt)
 		local personagem = player.Character
 		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		barras.Visible = hum ~= nil
+		status.Visible = hum ~= nil
 		if hum then
-			vidaCheia.Size = UDim2.fromScale(math.clamp(hum.Health / hum.MaxHealth, 0, 1), 1)
-			vidaTxt.Text = ("❤ %d"):format(math.max(0, math.ceil(hum.Health)))
+			local vida = math.max(0, hum.Health)
+			definir(bVida, vida / hum.MaxHealth, dt)
+			bVida.txt.Text = tostring(math.ceil(vida))
+			if vidaAntes and vida < vidaAntes - 0.5 then
+				flash.BackgroundTransparency = 0.35
+				TweenService:Create(flash, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+			end
+			vidaAntes = vida
+			-- coração pulsa com pouca vida
+			local pouca = vida / hum.MaxHealth < 0.3 and vida > 0
+			local pulso = if pouca then 22 + math.sin(os.clock() * 8) * 4 else 22
+			bVida.icone.Size = UDim2.fromOffset(pulso, pulso)
+			bVida.icone.Position = UDim2.fromOffset(10 + (22 - pulso) / 2, 9 + (22 - pulso) / 2)
+		else
+			vidaAntes = nil
 		end
 		local colete = player:GetAttribute("Colete") or 0
-		coleteCheio.Size = UDim2.fromScale(math.clamp(colete / Config.Colete.protecao, 0, 1), 1)
-		coleteTxt.Text = ("🛡 %d"):format(math.ceil(colete))
+		definir(bColete, colete / Config.Colete.protecao, dt)
+		bColete.txt.Text = tostring(math.ceil(colete))
 
 		local tool = personagem and personagem:FindFirstChildOfClass("Tool")
 		local nome = tool and tool:GetAttribute("Arma")
 		if nome and Config.Armas[nome] then
 			painelMunicao.Visible = true
-			lblArma.Text = nome
+			lblArma.Text = string.upper(nome)
 			if tool:GetAttribute("Recarregando") then
 				lblMunicao.Text = "RECARREGANDO..."
-				lblMunicao.TextColor3 = Color3.fromRGB(255, 205, 70)
+				lblMunicao.TextColor3 = C.amarelo
 			else
 				local m = tool:GetAttribute("Municao") or 0
 				local reserva = InventarioUI.dados.itens[Config.Armas[nome].municao] or 0
-				lblMunicao.Text = ("%d | %d"):format(m, reserva) -- no pente | no inventário
-				lblMunicao.TextColor3 = if m == 0 then Color3.fromRGB(255, 85, 85) else Color3.new(1, 1, 1)
+				lblMunicao.Text = ("%d  <font size=\"20\" color=\"#a0a6bc\">/ %d</font>"):format(m, reserva) -- no pente / no inventário
+				lblMunicao.RichText = true
+				lblMunicao.TextColor3 = if m == 0 then C.vermelho else C.texto
 			end
 		else
 			painelMunicao.Visible = false
@@ -176,18 +252,20 @@ function HUD.iniciar(gui: ScreenGui)
 
 		local energia = player:GetAttribute("Energia") or Config.Movimento.energiaMax
 		local energiaMax = player:GetAttribute("EnergiaMax") or Config.Movimento.energiaMax
-		energiaCheia.Size = UDim2.fromScale(math.clamp(energia / energiaMax, 0, 1), 1)
+		definir(bEnergia, energia / energiaMax, dt)
 		local piscar = os.clock() - (player:GetAttribute("SemEnergia") or 0) < 0.4
-		energiaCheia.BackgroundColor3 = if player:GetAttribute("Cansado") or piscar then COR_CANSADO else COR_ENERGIA
-		energiaTxt.Text = ("⚡ %d"):format(math.floor(energia))
+		local cansado = player:GetAttribute("Cansado") or piscar
+		bEnergia.cheio.BackgroundColor3 = if cansado then COR_CANSADO else COR_ENERGIA
+		bEnergia.icone.ImageColor3 = if cansado then COR_CANSADO else COR_ENERGIA
+		bEnergia.txt.Text = tostring(math.floor(energia))
 
 		local protegidoAte = player:GetAttribute("ProtegidoAte")
 		local restante = protegidoAte and protegidoAte - workspace:GetServerTimeNow()
 		if restante and restante > 0 then
-			lblProtecao.Visible = true
-			lblProtecao.Text = ("🛡 Proteção: %d:%02d"):format(math.floor(restante / 60), math.floor(restante % 60))
+			linhaProtecao.Visible = true
+			lblProtecao.Text = ("Proteção  %d:%02d"):format(math.floor(restante / 60), math.floor(restante % 60))
 		else
-			lblProtecao.Visible = false
+			linhaProtecao.Visible = false
 		end
 
 		local soltura = player:GetAttribute("SolturaEm")
@@ -199,9 +277,9 @@ function HUD.iniciar(gui: ScreenGui)
 		end
 	end)
 
-	-- AVISOS (topo, centro)
+	-- AVISOS (topo, centro): cartão com faixa colorida e sino ------------------------------
 	local avisos = UI.novo("Frame", {
-		Size = UDim2.new(0, 440, 0, 220), Position = UDim2.new(0.5, -220, 0, 84), BackgroundTransparency = 1, Parent = gui,
+		Size = UDim2.new(0, 460, 0, 240), Position = UDim2.new(0.5, -230, 0, 84), BackgroundTransparency = 1, Parent = gui,
 	})
 	UI.novo("UIListLayout", {
 		Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -210,13 +288,23 @@ function HUD.iniciar(gui: ScreenGui)
 	local contador = 0
 	remotes:WaitForChild("Notificar").OnClientEvent:Connect(function(texto, cor)
 		contador += 1
-		local aviso = UI.painel({ Size = UDim2.new(1, 0, 0, 36), LayoutOrder = contador, Parent = avisos })
-		UI.texto({
-			Size = UDim2.new(1, -16, 1, -10), Position = UDim2.fromOffset(8, 5),
-			Text = texto, TextColor3 = cor or Color3.new(1, 1, 1), Parent = aviso,
+		cor = cor or C.texto
+		local aviso = UI.painel({ Size = UDim2.new(1, 0, 0, 40), LayoutOrder = contador, BackgroundTransparency = 0.08, Parent = avisos })
+		local faixa = UI.novo("Frame", { Size = UDim2.new(0, 5, 1, -12), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = cor, BorderSizePixel = 0, Parent = aviso })
+		UI.cantos(faixa, 3)
+		UI.icone("sino", { Size = UDim2.fromOffset(18, 18), Position = UDim2.new(0, 18, 0.5, -9), ImageColor3 = cor, Parent = aviso })
+		local t = UI.texto({
+			Size = UDim2.new(1, -54, 1, -12), Position = UDim2.fromOffset(44, 6), Text = texto, TextColor3 = C.texto,
+			TextXAlignment = ESQ, Parent = aviso,
 		})
+		UI.novo("UITextSizeConstraint", { MaxTextSize = 17, Parent = t })
 		task.delay(4, function()
-			aviso:Destroy()
+			if aviso.Parent then
+				TweenService:Create(aviso, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
+				TweenService:Create(t, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+				task.wait(0.3)
+				aviso:Destroy()
+			end
 		end)
 		local lista = {}
 		for _, c in avisos:GetChildren() do

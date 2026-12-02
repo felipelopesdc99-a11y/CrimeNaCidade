@@ -67,7 +67,7 @@ O código da polícia antiga está dormente (ver "Polícia" abaixo). O perigo s�
 Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifact/KMwYRGBczhbHXX617RjHMx
 
 ## Sistemas prontos (todos os números em `src/ReplicatedStorage/Config.lua`)
-- **Entrada**: tela "BEM-VINDO À CIDADE" com botão JOGAR (Menu.lua). Personagem só nasce depois.
+- **Entrada**: tela "CRIME NA CIDADE" com personalização do boneco e botão JOGAR (Menu.lua, ver seção "Visual"). Personagem só nasce depois.
 - **Proteção inicial 5 min** (Estado.lua): escudo + contador; acaba se atirar, assaltar, algemar ou socar.
   Pendente: sair e voltar renova (ideia: só renovar após 1 h).
 - **Câmera FPS** (Camera.lua): 1ª pessoa travada (LockFirstPerson); **V** alterna 3ª pessoa por cima do ombro
@@ -232,6 +232,33 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
     distância e botão GPS. Tocar no ícone do lugar no mapa também marca.
   - GPS: placa 📍 3D vista através das paredes + linha "📍 Banco · 109 m" embaixo do minimapa; some ao chegar (18 studs).
   - Lugares em `Config.Mapa.lugares` (alvo = nome do prédio no Workspace; `pos` é a reserva).
+
+## Visual do personagem e tema novo das telas (02/12/2026, testado no Play)
+- **Personalizar boneco** (`Sistemas/Visual.lua` + `Cliente/Menu.lua` + `Config.Visual`): menu inicial com abas
+  Corpo (Homem/Mulher = partes dos pacotes 238/239 da Roblox, 8 tons de pele) · Cabelo (24) · Rosto · Roupa
+  (camisa e calça 2D), fotos via `rbxthumb://type=Asset&id=...`, prévia 3D girando (arraste) e "Usar meu avatar do Roblox".
+  Todos os itens são grátis e da própria Roblox, achados com `AvatarEditorService:SearchCatalogAsync` (CreatorName
+  "Roblox", MaxPrice 0) e conferidos com `GetProductInfo`/`GetBundleDetailsAsync` no Studio.
+  - **Rosto = cabeça inteira** (`HumanoidDescription.Head`, tipo DynamicHead 79): com `Head = 0` a Roblox usa a
+    cabeça nova e o rosto 2D antigo (`Face`) NÃO aparece. As 17 cabeças vêm dos pacotes de rosto/corpo base.
+  - Servidor: RemoteFunction `Visual` ("pegar" / "previa" / "salvar"); a escolha é validada (índices) e salva em
+    `Dados.registrar("Visual")`. `Times` faz o boneco nascer com `Visual.carregarPersonagem` (LoadCharacterWithHumanoidDescription).
+    Atributo `TemVisual`. Salvar no meio do jogo aplica na hora (`ApplyDescription`).
+  - Prévia: `CreateHumanoidModelFromDescription` só roda no servidor → o modelo vai para `PlayerGui.PreviaVisual`
+    (só o dono vê) e o menu copia para a ViewportFrame. Fora do Workspace os acessórios (cabelo) ficam fora do lugar:
+    `posicionar()` acerta pelas soldas antes de ancorar.
+  - App **👕 Estilo** no celular (ícone com `acao`) abre a mesma tela com SALVAR/Cancelar (`Menu.personalizar()`).
+- **Tema** (`UI.lua`): `UI.CORES`, `UI.painel` (vidro com borda), `UI.brilho`, `UI.borda`, `UI.selo(icone, cor, tam)`,
+  `UI.janela({titulo, subtitulo, icone, cor, tamanho})` = janela com cabeçalho colorido e X (usada na Loja e no Dev).
+  Folha de ícones nova com 32 ícones: `rbxassetid://93338824675209` (índices novos em `Config.Celular.icones`;
+  `montar_icones.py` só ACRESCENTA no fim da lista).
+- **HUD** (`HUD.lua`): selo de nível + barra de XP, linhas com ícone (banco, sujo, proteção, missão); barras de vida,
+  colete e energia com ícone, "rastro" branco quando cai, coração pulsa com <30% de vida, bordas vermelhas ao levar dano;
+  munição à esquerda da ponta do celular; avisos com faixa colorida e sino.
+- **Loja** (cor e ícone por balcão, saldo no cabeçalho, cartões), **Dev** (roxo, botões com selo) e **barra de armas**
+  (número em selo, arma na mão em amarelo) no tema novo.
+- Sincronizar com o Studio sem colar código: `python -m http.server 8766 --directory src` e, no `execute_luau` (Edit),
+  `HttpService:GetAsync("http://127.0.0.1:8766/<caminho>")` → `.Source` (funciona; conferir o hash depois).
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
