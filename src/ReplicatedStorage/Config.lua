@@ -56,7 +56,7 @@ Config.Movimento = {
 	fovCorrida = 82,
 
 	-- Rolagem (Ctrl): um impulso rápido para o lado que você anda
-	rolagemCusto = 20, -- pontos de energia por rolagem
+	rolagemCusto = 35, -- pontos de energia por rolagem (barra cheia = 2 rolagens seguidas; era 20)
 	rolagemVelocidade = 42,
 	rolagemDuracao = 0.4, -- segundos
 	rolagemEspera = 0.5, -- segundos entre uma rolagem e outra
