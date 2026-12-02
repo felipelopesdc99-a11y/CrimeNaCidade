@@ -105,7 +105,10 @@ Config.Colete = {
 	multCabeca    multiplicador de headshot
 	preco         preço na loja de armas
 	municao       qual item de munição a arma usa (ver Config.Itens)
-	cor           cor do modelo provisório (some quando você colocar o modelo 3D)
+	cor           cor do modelo provisório (só aparece se o modelo 3D não for achado)
+	modelo        nome do modelo 3D em ServerStorage > Armas (Quaternius)
+	comprimento   tamanho da arma na mão (studs)
+	giroModelo    graus extras para virar o modelo (0 = normal; 180 se o cano apontar para trás)
 	recuo         (só fuzil e submetralhadora) quanto a mira sobe a cada tiro:
 	                vertical     graus que a mira sobe por tiro
 	                horizontal   graus de tremida para os lados (aleatório, pra esquerda ou direita)
@@ -120,22 +123,26 @@ Config.Armas = {
 		dano = 24, cadencia = 0.42, automatica = false, pente = 12, recarga = 1.4,
 		alcance = 300, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 300, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
+		modelo = "Pistol_1", comprimento = 1.7, giroModelo = 180,
 	},
 	Escopeta = {
 		dano = 11, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
 		preco = 1500, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
+		modelo = "Shotgun_1", comprimento = 4.2, giroModelo = 180,
 	},
 	Submetralhadora = {
 		dano = 12, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 2500, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
+		modelo = "SubmachineGun_1", comprimento = 2.6, giroModelo = 180,
 		recuo = { vertical = 0.35, horizontal = 0.4, crescimento = 0.10, crescimentoMax = 3.0, maximo = 14, recuperacao = 16 },
 	},
 	Fuzil = {
 		dano = 18, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
+		modelo = "AssaultRifle_1", comprimento = 3.8, giroModelo = 180,
 		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12 },
 	},
 }

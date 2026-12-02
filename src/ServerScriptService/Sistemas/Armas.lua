@@ -2,8 +2,9 @@
 	ARMAS (servidor)
 	- O cliente só "pede" o tiro. O SERVIDOR confere tudo (munição, cadência,
 	  posição) e faz o raycast de verdade. Isso dificulta hack de tiro.
-	- Para trocar o modelo de uma arma: coloque uma Tool com o MESMO nome
-	  (ex.: "Pistola") em ServerStorage > Modelos > Armas. Ela precisa ter uma
+	- Modelo 3D de cada arma: Config.Armas[nome].modelo aponta para ServerStorage > Armas (Quaternius);
+	  a Tool é montada sozinha. Para usar uma Tool feita à mão, coloque-a com o MESMO nome
+	  (ex.: "Pistola") em ServerStorage > Modelos > Armas (tem prioridade). Ela precisa ter uma
 	  peça "Handle" e, de preferência, um Attachment chamado "Cano" na ponta.
 ]]
 local Players = game:GetService("Players")
@@ -37,14 +38,72 @@ local function criarPlaceholder(nome: string, cor: string): Tool
 	return tool
 end
 
+-- Monta a Tool a partir do modelo 3D (ServerStorage > Armas > info.modelo): um Handle invisível na mão
+-- e a malha soldada nele, virada com o cano para a frente (-Z) e o "Cano" (Attachment) na ponta.
+local function montarDoModelo3D(nome: string): Tool?
+	local info = Config.Armas[nome]
+	local pasta = ServerStorage:FindFirstChild("Armas")
+	local fonte = info and info.modelo and pasta and pasta:FindFirstChild(info.modelo)
+	if not fonte then
+		return nil
+	end
+	local malha = if fonte:IsA("BasePart") then fonte else fonte:FindFirstChildWhichIsA("BasePart", true)
+	if not malha then
+		return nil
+	end
+	local tool = Instance.new("Tool")
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.3, 0.3, 0.3)
+	handle.Transparency = 1
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+
+	local m = malha:Clone()
+	for _, d in m:GetDescendants() do
+		if d:IsA("LuaSourceContainer") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then
+			d:Destroy()
+		end
+	end
+	m.Name = "Modelo"
+	m.Anchored = false
+	m.CanCollide = false
+	m.CanQuery = false
+	m.CanTouch = false
+	m.Massless = true
+	local s = m.Size
+	m.Size = s * ((info.comprimento or 2) / math.max(s.X, s.Y, s.Z))
+	s = m.Size
+	-- leva o lado comprido do modelo para a frente da mão (-Z); giroModelo = 180 se o cano ficar para trás
+	local comprimento = math.max(s.X, s.Z)
+	local altura = s.Y
+	local giro = (if s.X >= s.Z then 90 else 0) + (info.giroModelo or 0)
+	local rel = CFrame.new(0, altura * 0.15, -comprimento * 0.22) * CFrame.Angles(0, math.rad(giro), 0)
+	m.CFrame = handle.CFrame * rel
+	m.Parent = tool
+	local solda = Instance.new("WeldConstraint")
+	solda.Part0 = handle
+	solda.Part1 = m
+	solda.Parent = m
+
+	local cano = Instance.new("Attachment")
+	cano.Name = "Cano"
+	cano.Position = Vector3.new(0, altura * 0.3, -comprimento * 0.22 - comprimento / 2)
+	cano.Parent = handle
+	return tool
+end
+
 local function obterModelo(nome: string): Tool?
+	-- 1) Tool pronta feita à mão em ServerStorage > Modelos > Armas (tem prioridade)
 	local pasta = ServerStorage:FindFirstChild("Modelos")
 	local pastaArmas = pasta and pasta:FindFirstChild("Armas")
 	local modelo = pastaArmas and pastaArmas:FindFirstChild(nome)
 	if modelo and modelo:IsA("Tool") then
 		return modelo:Clone()
 	end
-	return nil
+	-- 2) modelo 3D importado (ServerStorage > Armas), indicado em Config.Armas[nome].modelo
+	return montarDoModelo3D(nome)
 end
 
 function Armas.criarArma(nome: string): Tool
