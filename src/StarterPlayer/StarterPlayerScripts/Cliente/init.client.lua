@@ -21,6 +21,7 @@ local DevUI = require(script.DevUI)
 local BarraArmas = require(script.BarraArmas)
 local Mapa = require(script.Mapa)
 local Prompts = require(script.Prompts)
+local Marcadores = require(script.Marcadores)
 
 local gui = UI.criarTela()
 task.spawn(HUD.iniciar, gui)
@@ -38,3 +39,4 @@ task.spawn(DevUI.iniciar, gui)
 task.spawn(BarraArmas.iniciar, gui)
 task.spawn(Mapa.iniciar, gui)
 task.spawn(Prompts.iniciar) -- visual dos botões de interação (E / F)
+task.spawn(Marcadores.iniciar) -- ícones flutuantes acima dos lugares

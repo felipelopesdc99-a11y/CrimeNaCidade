@@ -481,7 +481,31 @@ Config.Mapa = {
 		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-200, 149) },
 		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(60, 169) },
 		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-256, 244) },
+		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-100, 70) },
+		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-240, -220) },
 	},
+}
+
+-- ÍCONES FLUTUANTES acima dos lugares (Cliente/Marcadores.lua): meio transparentes, dá para ver de longe.
+-- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
+-- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.
+Config.Marcadores = {
+	folha = "rbxassetid://95828500818076",
+	celula = 128,
+	colunas = 4,
+	icones = { banco = 0, armas = 1, joalheria = 2, posto = 3, restaurante = 4, concessionaria = 5, clube = 6, lavajato = 7,
+		lavanderia = 8, receptador = 9, esconderijo = 10, pesqueiro = 11, delegacia = 12, prisao = 13 },
+	-- lugar (id do Config.Mapa.lugares) -> ícone
+	porLugar = {
+		Banco = "banco", LojaDeArmas = "armas", Joalheria = "joalheria", Posto = "posto", Restaurante = "restaurante",
+		Concessionaria = "concessionaria", Clube = "clube", LavaJato = "lavajato", Lavanderia = "lavanderia",
+		Receptador = "receptador", Esconderijo = "esconderijo", Pesqueiro = "pesqueiro", Delegacia = "delegacia", Prisao = "prisao",
+	},
+	acima = 10, -- studs acima do telhado
+	tamanho = 64, -- pixels na tela
+	transparencia = 0.3, -- 0 = sólido, 1 = invisível
+	pertoSome = 28, -- studs: perto do lugar o ícone some (não atrapalha a visão)
+	longeMax = 1200, -- studs: mais longe que isso não aparece
 }
 
 -- Trabalhos honestos: dinheiro vai direto para o banco (seguro)

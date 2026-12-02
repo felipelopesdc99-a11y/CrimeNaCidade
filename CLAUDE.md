@@ -334,6 +334,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - **GPS**: o botão GPS do app Mapa não redesenha mais a lista a cada 2 s (o clique se perdia). Trajeto pelas ruas
   (Dijkstra nos cruzamentos de `MapaCidade`): linha vermelha no minimapa/mapa e faixa neon no chão; distância "pelas ruas".
 - **Raridade na joalheria** (`Config.Joalheria.premios` por raridade + `Config.Raridades`); itens novos no Config.Itens.
+- **Ícones flutuantes acima dos lugares** (`Cliente/Marcadores.lua`, `Config.Marcadores`): folha
+  `entregas/IconesLugares.png` (game-icons.net, CC BY — crédito em CREDITOS.md) = rbxassetid://95828500818076;
+  círculo na cor do lugar, meio transparente, balança devagar, some a 28 studs. Delegacia e Prisão entraram em
+  `Config.Mapa.lugares` (aparecem no GPS também).
 - Sincronizar `src/` → Studio em lote: `python -I -m http.server 8791 --bind 127.0.0.1 --directory src` e, no
   execute_luau (Edit), `HttpService:GetAsync("http://127.0.0.1:8791/<caminho>")` → `.Source` (normalizar \r\n).
   (A porta 8766 pode estar ocupada por outro processo.)

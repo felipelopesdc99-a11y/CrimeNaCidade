@@ -23,5 +23,17 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - Material Icons, Google (https://github.com/google/material-design-icons) — licença Apache 2.0.
   Usados na folha `entregas/IconesCelular.png` (montada por `ferramentas/assets/montar_icones.py`).
 
+## Ícones dos lugares (CC BY 3.0 — crédito obrigatório)
+- game-icons.net (https://game-icons.net), licença CC BY 3.0: Lorc (swap-bag, knife-fork, locked-chest, handcuffs),
+  Delapouite (diamond-ring, gas-pump, musical-notes, soap, washing-machine, cardboard-box-closed, fishing-pole,
+  police-officer-head), John Colburn (pistol-gun), Skoll (race-car).
+  Folha `entregas/IconesLugares.png` (montada por `ferramentas/assets/montar_icones_lugares.py`).
+
+## Prédios dos lugares (modelos grátis da Creator Store da Roblox)
+- Gun Shop 2, Boston Jewelry (C4lv3ry), Cafe Czech (Modelncorp), Bank Building, Small Police Station, Prison Building
+  (SurviveAllDays), Small Gas Station (Duckyduckcloud), "The Wave" Nightclub (visionpsyche7), Laundromat (DeadZMercury),
+  Car Dealership (Tarton), Car Wash (crazybrandon999000), Steel Warehouse — uso permitido pela Creator Store
+  (scripts e sons removidos).
+
 ## Texto curto para o jogo
 Modelos 3D: Kenney, Quaternius, rgsdev (CC0); motos e bicicletas por Corentin Fatus, jeremy e Zsky (CC-BY 3.0, via Poly Pizza).
