@@ -1,0 +1,603 @@
+--[[
+	VISTA DA ARMA (1ª pessoa) + efeitos de tiro
+	- Em 1ª pessoa os braços e a arma de verdade ficam escondidos e aparece uma CÓPIA presa à câmera
+	  ("viewmodel", como nos jogos de tiro): as duas mãos seguram a arma (mesmo cálculo de braço da PoseArma).
+	- A arma balança ao andar, atrasa um pouco quando você gira a câmera, abaixa ao correr e ao recarregar,
+	  sobe ao sacar e dá um coice a cada tiro.
+	- BOTÃO DIREITO (segurar) = MIRAR: a arma vai para o meio da tela, a visão aproxima (zoom),
+	  o recuo e o espalhamento diminuem e você anda mais devagar. No celular: botão 🎯.
+	- Clarão no cano, luz, som do tiro, cápsula voando e marcador de acerto (X) confirmado pelo servidor.
+	- Manda ao servidor para onde você mira (cima/baixo): os outros veem seu tronco e arma inclinarem.
+]]
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local PoseArma = require(ReplicatedStorage:WaitForChild("PoseArma"))
+local UI = require(script.Parent.UI)
+local Camera = require(script.Parent.Camera)
+
+local player = Players.LocalPlayer
+local VistaArma = {}
+
+local FINO = 0.55 -- grossura dos braços copiados (1 = igual ao boneco)
+local BRACOS = { "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand" }
+
+local remotes
+local ferramenta: Tool? = nil
+local info = nil
+local vista: Model? = nil
+local partes = {}
+local armaVista: BasePart? = nil
+local relModelo = CFrame.identity
+local canoLocal = Vector3.new(0, 0, -1)
+local miraLocal = Vector3.new(0, 0.4, 0)
+local apoioLocal = CFrame.identity
+local gripLocal = CFrame.identity
+local geoD, geoE = nil, nil
+local caboAtual: CFrame? = nil
+
+local mirandoBotao = false
+local mirandoToque = false
+local mirando = false
+local tMira, tSacar, tRecarga, tCorrida = 0, 0, 0, 0
+local chuteZ, chuteRot = 0, 0
+local balancoX, balancoY = 0, 0
+local passo = 0
+local ultimaRot: CFrame? = nil
+local ultimoPitch, ultimoEnvio = 0, 0
+
+local function suave(atual: number, alvo: number, velocidade: number, dt: number): number
+	return atual + (alvo - atual) * math.min(1, dt * velocidade)
+end
+
+-- CÓPIA DOS BRAÇOS E DA ARMA ---------------------------------------------------------------
+local function limpar()
+	if vista then
+		vista:Destroy()
+	end
+	vista, armaVista, geoD, geoE, caboAtual = nil, nil, nil, nil, nil
+	table.clear(partes)
+	PoseArma.ocultarLocal = false
+	player:SetAttribute("VistaArma", false)
+end
+
+local function copiar(p: BasePart): BasePart
+	local c = p:Clone()
+	for _, d in c:GetChildren() do
+		if not (d:IsA("Attachment") or d:IsA("SurfaceAppearance") or d:IsA("SpecialMesh")) then
+			d:Destroy()
+		end
+	end
+	c.Anchored = true
+	c.CanCollide = false
+	c.CanQuery = false
+	c.CanTouch = false
+	c.CastShadow = false
+	c.Massless = true
+	c.LocalTransparencyModifier = 0
+	return c
+end
+
+local function geometria(lado: string)
+	local braco, antebraco, mao = partes[lado .. "UpperArm"], partes[lado .. "LowerArm"], partes[lado .. "Hand"]
+	local function at(p: Instance, nome: string): CFrame?
+		local a = p:FindFirstChild(nome)
+		return if a and a:IsA("Attachment") then a.CFrame else nil
+	end
+	local aS, aE = at(braco, lado .. "ShoulderRigAttachment"), at(braco, lado .. "ElbowRigAttachment")
+	local bE, bW = at(antebraco, lado .. "ElbowRigAttachment"), at(antebraco, lado .. "WristRigAttachment")
+	local cW, cG = at(mao, lado .. "WristRigAttachment"), at(mao, lado .. "GripAttachment")
+	if not (aS and aE and bE and bW and cW and cG) then
+		return nil
+	end
+	return {
+		aS = aS.Position, aE = aE.Position, bE = bE.Position, bW = bW.Position, cW = cW.Position, cG = cG,
+		alcance = (aE.Position - aS.Position).Magnitude + (bW.Position - bE.Position).Magnitude,
+	}
+end
+
+local function montar(): boolean
+	limpar()
+	local personagem = player.Character
+	local handle = ferramenta and ferramenta:FindFirstChild("Handle")
+	if not personagem or not handle or not handle:IsA("BasePart") then
+		return false
+	end
+	local modelo = Instance.new("Model")
+	modelo.Name = "VistaArma"
+	for _, nome in BRACOS do
+		local p = personagem:FindFirstChild(nome)
+		if not (p and p:IsA("BasePart")) then
+			return false -- boneco R6: fica com o corpo normal
+		end
+		local c = copiar(p)
+		-- braços mais finos na visão em 1ª pessoa (o braço do boneco é grosso e taparia a tela)
+		c.Size = Vector3.new(c.Size.X * FINO, c.Size.Y, c.Size.Z * FINO)
+		for _, a in c:GetChildren() do
+			if a:IsA("Attachment") then
+				a.Position = Vector3.new(a.Position.X * FINO, a.Position.Y, a.Position.Z * FINO)
+			end
+		end
+		c.Parent = modelo
+		partes[nome] = c
+	end
+	geoD, geoE = geometria("Right"), geometria("Left")
+	if not geoD or not geoE then
+		table.clear(partes)
+		return false
+	end
+	-- a camisa aparece nos braços copiados (o Roblox veste peças com esses nomes se houver um Humanoid)
+	local camisa = personagem:FindFirstChildOfClass("Shirt")
+	if camisa then
+		local h = Instance.new("Humanoid")
+		h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		h.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		h.RequiresNeck = false
+		h.BreakJointsOnDeath = false
+		h.Parent = modelo
+		camisa:Clone().Parent = modelo
+	end
+
+	local fonte = ferramenta:FindFirstChild("Modelo")
+	if not (fonte and fonte:IsA("BasePart")) then
+		fonte = handle
+	end
+	local arma = copiar(fonte :: BasePart)
+	arma.Name = "Arma"
+	arma.Transparency = if fonte == handle then 0 else (fonte :: BasePart).Transparency
+	arma.Parent = modelo
+	armaVista = arma
+	relModelo = handle.CFrame:ToObjectSpace((fonte :: BasePart).CFrame)
+	local cano = handle:FindFirstChild("Cano")
+	canoLocal = if cano and cano:IsA("Attachment") then cano.Position else Vector3.new(0, 0, -(info.comprimento or 2))
+	local mira = handle:FindFirstChild("Mira")
+	miraLocal = if mira and mira:IsA("Attachment") then mira.Position else Vector3.new(0, 0.4, 0)
+	apoioLocal = PoseArma.apoio(ferramenta, info)
+	gripLocal = (ferramenta :: Tool).Grip
+
+	modelo.Parent = workspace.CurrentCamera
+	vista = modelo
+	PoseArma.ocultarLocal = true
+	player:SetAttribute("VistaArma", true)
+	return true
+end
+
+-- posiciona um braço copiado: mão no lugar "mao", ombro atrás/abaixo da câmera
+local function bracoVista(lado: string, g, mao: CFrame, cam: CFrame, dirOmbro: Vector3, polo: Vector3)
+	local W = mao * g.cW
+	local S = W + cam:VectorToWorldSpace(dirOmbro.Unit) * g.alcance * 0.86
+	local braco, antebraco = PoseArma.braco(S, W, g, cam:VectorToWorldSpace(polo), cam.Rotation)
+	partes[lado .. "UpperArm"].CFrame = braco
+	partes[lado .. "LowerArm"].CFrame = antebraco
+	partes[lado .. "Hand"].CFrame = mao
+end
+
+-- EFEITOS ------------------------------------------------------------------------------------
+local function efeitoParte(): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	return p
+end
+
+local function tocar(id: string?, pai: Instance, volume: number, tom: number, duracao: number?)
+	if not id or id == "" then
+		return
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume
+	s.PlaybackSpeed = tom * (0.94 + math.random() * 0.12)
+	s.RollOffMinDistance = 12
+	s.RollOffMaxDistance = 400
+	s.Parent = pai
+	s:Play()
+	Debris:AddItem(s, duracao or 3)
+end
+
+-- clarão no cano: bola + chama comprida + luz, some em 0,05 s
+local function clarao(cano: CFrame, escala: number)
+	local pasta = workspace.CurrentCamera
+	local bola = efeitoParte()
+	bola.Shape = Enum.PartType.Ball
+	bola.Size = Vector3.one * 0.45 * escala
+	bola.Color = Color3.fromRGB(255, 210, 110)
+	bola.CFrame = cano
+	bola.Parent = pasta
+	local chama = efeitoParte()
+	chama.Size = Vector3.new(0.18, 0.18, 0.9) * escala
+	chama.Color = Color3.fromRGB(255, 160, 60)
+	chama.Transparency = 0.2
+	chama.CFrame = cano * CFrame.new(0, 0, -0.4 * escala) * CFrame.Angles(0, 0, math.random() * math.pi)
+	chama.Parent = pasta
+	local luz = Instance.new("PointLight")
+	luz.Color = Color3.fromRGB(255, 190, 110)
+	luz.Brightness = 6
+	luz.Range = 12
+	luz.Shadows = false
+	luz.Parent = bola
+	Debris:AddItem(bola, 0.05)
+	Debris:AddItem(chama, 0.04)
+end
+
+-- cápsula dourada (vermelha na escopeta) pulando para a direita
+local function capsula(onde: CFrame, tamanho: number, vermelha: boolean)
+	local c = Instance.new("Part")
+	c.Size = Vector3.new(0.07, 0.07, 0.2) * tamanho
+	c.Color = if vermelha then Color3.fromRGB(170, 35, 30) else Color3.fromRGB(214, 170, 70)
+	c.Material = Enum.Material.Metal
+	c.CanQuery = false
+	c.CanTouch = false
+	c.CastShadow = false
+	c.CFrame = onde
+	c.AssemblyLinearVelocity = onde:VectorToWorldSpace(Vector3.new(7 + math.random() * 3, 5 + math.random() * 3, 1))
+	c.AssemblyAngularVelocity = Vector3.new(math.random() * 30, math.random() * 30, math.random() * 30)
+	c.Parent = workspace.CurrentCamera
+	Debris:AddItem(c, 1.2)
+end
+
+-- cano da arma de alguém no mundo (3ª pessoa / outros jogadores)
+local function canoMundo(tool: Tool): CFrame?
+	local handle = tool:FindFirstChild("Handle")
+	if not handle or not handle:IsA("BasePart") then
+		return nil
+	end
+	local cano = handle:FindFirstChild("Cano")
+	return if cano and cano:IsA("Attachment") then cano.WorldCFrame else handle.CFrame
+end
+
+-- ponto de onde sai o rastro da bala: o cano da cópia em 1ª pessoa (nil se não está em 1ª pessoa)
+function VistaArma.pontoCano(): Vector3?
+	if vista and caboAtual then
+		return (caboAtual * CFrame.new(canoLocal)).Position
+	end
+	return nil
+end
+
+function VistaArma.mirando(): boolean
+	return mirando
+end
+
+-- o MEU tiro (chamado pelo ArmasCliente na hora do clique)
+function VistaArma.disparou(tool: Tool, dados)
+	local escala = if dados.projeteis > 1 then 1.4 else (if dados.automatica then 0.9 else 1)
+	local fator = if mirando then 0.5 else 1
+	chuteZ += 0.14 * (dados.chute or 1) * fator
+	chuteRot += 0.06 * (dados.chute or 1) * fator
+	local cano, ejetor, paiSom
+	if vista and caboAtual and armaVista then
+		cano = caboAtual * CFrame.new(canoLocal)
+		ejetor = caboAtual * CFrame.new(0.12, miraLocal.Y * 0.6, -0.2)
+		paiSom = armaVista
+	else
+		cano = canoMundo(tool)
+		local handle = tool:FindFirstChild("Handle")
+		ejetor = handle and (handle :: BasePart).CFrame * CFrame.new(0.12, miraLocal.Y * 0.6, -0.2)
+		paiSom = handle
+	end
+	if cano then
+		clarao(cano, escala)
+	end
+	if ejetor then
+		capsula(ejetor, dados.capsula or 1, dados.projeteis > 1)
+	end
+	if paiSom then
+		tocar(dados.som, paiSom, dados.volume or 0.6, dados.tom or 1, dados.somDuracao)
+	end
+end
+
+-- tiro de OUTRO jogador (chega pelo EfeitoTiro)
+function VistaArma.tiroDeOutro(tool: Tool)
+	local dados = Config.Armas[tool:GetAttribute("Arma") or ""]
+	local cano = canoMundo(tool)
+	if not dados or not cano then
+		return
+	end
+	clarao(cano, if dados.projeteis > 1 then 1.4 else 1)
+	tocar(dados.som, tool:FindFirstChild("Handle") or tool, dados.volume or 0.6, dados.tom or 1, dados.somDuracao)
+	local camera = workspace.CurrentCamera
+	if (camera.CFrame.Position - cano.Position).Magnitude < 60 then
+		capsula(cano * CFrame.new(0.1, 0.1, (dados.comprimento or 2) * 0.6), dados.capsula or 1, dados.projeteis > 1)
+	end
+end
+
+-- MARCADOR DE ACERTO (X em volta da mira) ------------------------------------------------------
+local marcador: Frame? = nil
+local tracosMarcador = {}
+function VistaArma.marcarAcerto(cabeca: boolean, matou: boolean)
+	if not marcador then
+		return
+	end
+	local cor = if matou then Color3.fromRGB(255, 60, 60) elseif cabeca then Color3.fromRGB(255, 210, 60) else Color3.new(1, 1, 1)
+	for _, t in tracosMarcador do
+		t.BackgroundColor3 = cor
+		t.BackgroundTransparency = 0
+		TweenService:Create(t, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
+	end
+	local tam = if matou then 34 else 26
+	marcador.Size = UDim2.fromOffset(tam + 8, tam + 8)
+	TweenService:Create(marcador, TweenInfo.new(0.12), { Size = UDim2.fromOffset(tam, tam) }):Play()
+	tocar(Config.Mira.somAcerto, workspace.CurrentCamera, 0.6, if cabeca then 1.25 else 1)
+	if matou then
+		tocar(Config.Mira.somAbate, workspace.CurrentCamera, 0.9, 1)
+	end
+end
+
+-- NÚMERO DE DANO subindo do ponto acertado (amarelo na cabeça)
+function VistaArma.numeroDano(dano: number, ponto: Vector3, cabeca: boolean)
+	if dano <= 0 then
+		return
+	end
+	local ancora = efeitoParte()
+	ancora.Transparency = 1
+	ancora.Size = Vector3.one * 0.1
+	ancora.Position = ponto
+	ancora.Parent = workspace.CurrentCamera
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(80, 30)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.StudsOffsetWorldSpace = Vector3.new(math.random() * 1.2 - 0.6, 1, 0)
+	bb.Parent = ancora
+	local txt = UI.texto({
+		Size = UDim2.fromScale(1, 1), Text = tostring(dano), TextScaled = true, Font = Enum.Font.GothamBlack,
+		TextColor3 = if cabeca then Color3.fromRGB(255, 215, 60) else Color3.new(1, 1, 1),
+		TextStrokeTransparency = 0.3, Parent = bb,
+	})
+	TweenService:Create(bb, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffsetWorldSpace = bb.StudsOffsetWorldSpace + Vector3.new(0, 2.2, 0) }):Play()
+	TweenService:Create(txt, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	Debris:AddItem(ancora, 0.75)
+end
+
+-- IMPACTO: faísca + marca de bala na parede; "sangue" se for um boneco
+function VistaArma.impacto(parte: Instance?, ponto: Vector3, normal: Vector3?, marcar: boolean)
+	local camera = workspace.CurrentCamera
+	if (camera.CFrame.Position - ponto).Magnitude > 250 then
+		return
+	end
+	local modelo = parte and parte:FindFirstAncestorOfClass("Model")
+	local boneco = modelo ~= nil and modelo:FindFirstChildOfClass("Humanoid") ~= nil
+	local n = normal or (camera.CFrame.Position - ponto).Unit
+	for _ = 1, if boneco then 5 else 4 do
+		local f = Instance.new("Part")
+		f.Size = Vector3.one * (if boneco then 0.14 else 0.08)
+		f.Color = if boneco then Color3.fromRGB(150, 15, 15) else Color3.fromRGB(255, 210, 120)
+		f.Material = if boneco then Enum.Material.SmoothPlastic else Enum.Material.Neon
+		f.CanCollide = false
+		f.CanQuery = false
+		f.CanTouch = false
+		f.CastShadow = false
+		f.Position = ponto + n * 0.1
+		f.AssemblyLinearVelocity = (n + Vector3.new(math.random() - 0.5, math.random() - 0.3, math.random() - 0.5)).Unit * (8 + math.random() * 8)
+		f.Parent = camera
+		Debris:AddItem(f, if boneco then 0.4 else 0.2)
+	end
+	if marcar and not boneco and parte and parte:IsA("BasePart") and parte.Anchored and normal then
+		local marca = efeitoParte()
+		marca.Material = Enum.Material.SmoothPlastic
+		marca.Color = Color3.fromRGB(25, 25, 25)
+		marca.Shape = Enum.PartType.Cylinder
+		marca.Size = Vector3.new(0.03, 0.28, 0.28)
+		marca.CFrame = CFrame.lookAt(ponto + normal * 0.02, ponto + normal * 2) * CFrame.Angles(0, math.rad(90), 0)
+		marca.Parent = camera
+		Debris:AddItem(marca, 10)
+	end
+end
+
+-- LISTA DE ABATES (canto superior direito, embaixo do minimapa)
+local listaAbates: Frame? = nil
+function VistaArma.abate(matador: string, vitima: string, arma: string)
+	if not listaAbates then
+		return
+	end
+	local eu = player.DisplayName
+	local linha = UI.novo("Frame", {
+		Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = Color3.fromRGB(15, 15, 20),
+		BackgroundTransparency = if matador == eu or vitima == eu then 0.1 else 0.35, Parent = listaAbates,
+	})
+	UI.novo("UICorner", { CornerRadius = UDim.new(0, 6), Parent = linha })
+	UI.texto({
+		Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), RichText = true, TextScaled = false, TextSize = 13,
+		Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Right,
+		Text = ('<font color="#ff6060">%s</font>  [%s]  <font color="#ffffff">%s</font>'):format(matador, arma, vitima),
+		TextColor3 = Color3.fromRGB(200, 200, 210), Parent = linha,
+	})
+	task.delay(6, function()
+		linha:Destroy()
+	end)
+	local filhos = {}
+	for _, c in listaAbates:GetChildren() do
+		if c:IsA("Frame") then
+			table.insert(filhos, c)
+		end
+	end
+	if #filhos > 5 then
+		filhos[1]:Destroy()
+	end
+end
+
+local function criarMarcador(pai: Instance)
+	local tela = Instance.new("ScreenGui")
+	tela.Name = "MarcadorAcerto"
+	tela.IgnoreGuiInset = true
+	tela.ResetOnSpawn = false
+	tela.DisplayOrder = 6
+	tela.Parent = pai
+	listaAbates = UI.novo("Frame", {
+		Name = "Abates", Size = UDim2.fromOffset(300, 160), AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -(Config.Mapa.minimapa + 80), 0, 70), BackgroundTransparency = 1, Parent = tela,
+	})
+	UI.novo("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder, Parent = listaAbates })
+	marcador = UI.novo("Frame", {
+		Size = UDim2.fromOffset(26, 26), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1, Parent = tela,
+	})
+	for i, canto in { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) } do
+		local t = UI.novo("Frame", {
+			Size = UDim2.fromOffset(9, 2), Position = UDim2.fromScale(canto.X, canto.Y), AnchorPoint = Vector2.new(0.5, 0.5),
+			Rotation = if i == 1 or i == 4 then 45 else -45, BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 1, BorderSizePixel = 0, Parent = marcador,
+		})
+		table.insert(tracosMarcador, t)
+	end
+end
+
+-- A CADA QUADRO ----------------------------------------------------------------------------------
+local function atualizar(dt: number)
+	local camera = workspace.CurrentCamera
+	local cam = camera.CFrame
+	local personagem = player.Character
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	PoseArma.personagemLocal = personagem
+	PoseArma.pitchLocal = math.asin(math.clamp(cam.LookVector.Y, -1, 1))
+
+	-- arma na mão?
+	local tool = personagem and personagem:FindFirstChildOfClass("Tool")
+	local dados = tool and Config.Armas[tool:GetAttribute("Arma") or ""]
+	local armaNaMao = if dados then tool else nil
+	if armaNaMao ~= ferramenta then
+		ferramenta = armaNaMao
+		info = dados
+		tSacar = 0
+		limpar()
+	end
+
+	local vivo = hum ~= nil and hum.Health > 0 and raiz ~= nil
+	local dirigindo = vivo and hum.SeatPart ~= nil
+	local janela = player:GetAttribute("UIAberta") == true
+	local querVista = ferramenta ~= nil and vivo and not dirigindo and Camera.emPrimeiraPessoa()
+
+	-- MIRAR (botão direito / 🎯)
+	local mirarAgora = ferramenta ~= nil and vivo and not dirigindo and not janela and (mirandoBotao or mirandoToque)
+		and not (player:GetAttribute("Rolando") == true)
+	if mirarAgora ~= mirando then
+		mirando = mirarAgora
+		player:SetAttribute("Mirando", mirando)
+	end
+	if info then
+		player:SetAttribute("MiraFov", info.zoom or 60)
+	end
+	tMira = suave(tMira, if mirando then 1 else 0, 1 / (Config.Mira.tempo * 0.35), dt)
+
+	-- manda a mira (cima/baixo) ao servidor, no máximo 10x por segundo
+	if ferramenta and os.clock() - ultimoEnvio > 0.1 and math.abs(PoseArma.pitchLocal - ultimoPitch) > 0.03 then
+		ultimoEnvio = os.clock()
+		ultimoPitch = PoseArma.pitchLocal
+		remotes.Mirar:FireServer(ultimoPitch)
+	end
+
+	if not querVista then
+		if vista then
+			limpar()
+		end
+		ultimaRot = nil
+		return
+	end
+	if not vista and not montar() then
+		return
+	end
+
+	-- balanço quando gira a câmera (a arma "atrasa" um pouco)
+	local giro = if ultimaRot then ultimaRot:ToObjectSpace(cam.Rotation) else CFrame.identity
+	ultimaRot = cam.Rotation
+	local gx, gy = giro:ToEulerAnglesYXZ()
+	local fatorMira = 1 - 0.7 * tMira
+	balancoX = suave(balancoX, math.clamp(-gx / math.max(dt, 1e-3) * 0.012, -0.12, 0.12) * fatorMira, 10, dt)
+	balancoY = suave(balancoY, math.clamp(-gy / math.max(dt, 1e-3) * 0.012, -0.12, 0.12) * fatorMira, 10, dt)
+
+	-- balanço ao andar
+	local vel = (raiz :: BasePart).AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	local noChao = hum.FloorMaterial ~= Enum.Material.Air
+	local rapidez = if noChao then vel.Magnitude else 0
+	passo += dt * rapidez * 0.55
+	local amp = math.min(rapidez / 16, 1.6) * (1 - 0.85 * tMira)
+	local balancoAndar = Vector3.new(math.sin(passo) * 0.045 * amp, -math.abs(math.cos(passo)) * 0.04 * amp, 0)
+
+	tSacar = math.min(1, tSacar + dt / 0.28)
+	tRecarga = suave(tRecarga, if ferramenta:GetAttribute("Recarregando") then 1 else 0, 10, dt)
+	tCorrida = suave(tCorrida, if player:GetAttribute("Correndo") == true and not mirando then 1 else 0, 9, dt)
+	chuteZ *= math.exp(-dt * 14)
+	chuteRot *= math.exp(-dt * 12)
+
+	local sacar = 1 - (1 - tSacar) ^ 3
+	local v = info.vista or { 0.5, -0.6, -1.1 }
+	local quadril = Vector3.new(v[1], v[2], v[3])
+	local olho = Vector3.new(-miraLocal.X, -miraLocal.Y, -(info.miraDist or 1) - miraLocal.Z)
+	local m = tMira * tMira * (3 - 2 * tMira)
+	local pos = quadril:Lerp(olho, m)
+		+ balancoAndar
+		+ Vector3.new(-0.12, -0.18, 0.12) * tCorrida
+		+ Vector3.new(0, -0.3, 0.05) * tRecarga
+		+ Vector3.new(0, -0.8, 0.2) * (1 - sacar)
+		+ Vector3.new(0, 0, chuteZ)
+	local rot = CFrame.Angles(balancoX + chuteRot - 0.45 * tCorrida - 0.3 * tRecarga - 0.8 * (1 - sacar), balancoY + 0.55 * tCorrida, math.sin(passo) * 0.02 * amp + 0.3 * tCorrida + 0.55 * tRecarga)
+	local cabo = cam * CFrame.new(pos) * rot
+	caboAtual = cabo
+	;(armaVista :: BasePart).CFrame = cabo * relModelo
+
+	-- mão direita no cabo (mão * pega = cabo * Grip), mão esquerda no Apoio
+	local pega = cabo * gripLocal
+	bracoVista("Right", geoD, pega * geoD.cG:Inverse(), cam, Vector3.new(0.3, -0.75, 0.55), Vector3.new(1, -1, 0.3))
+	local alvoE = CFrame.new((cabo * apoioLocal).Position) * pega.Rotation * CFrame.Angles(0, 0, math.rad(info.giroMaoEsquerda or 0))
+	bracoVista("Left", geoE, alvoE * geoE.cG:Inverse(), cam, Vector3.new(-0.35, -0.8, 0.45), Vector3.new(-1, -1, 0.2))
+end
+
+function VistaArma.iniciar(gui: ScreenGui)
+	remotes = ReplicatedStorage:WaitForChild("Remotes")
+	criarMarcador(gui.Parent)
+
+	UserInputService.InputBegan:Connect(function(input, processado)
+		if input.UserInputType == Enum.UserInputType.MouseButton2 and not processado then
+			mirandoBotao = true
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton2 then
+			mirandoBotao = false
+		end
+	end)
+
+	-- botão de mirar no celular (liga/desliga)
+	local botao = UI.botao({
+		Size = UDim2.fromOffset(70, 70), Position = UDim2.new(1, -170, 1, -170),
+		BackgroundColor3 = Color3.fromRGB(60, 60, 72), Text = "🎯", Visible = false, Parent = gui,
+	})
+	botao.MouseButton1Click:Connect(function()
+		mirandoToque = not mirandoToque
+	end)
+	task.spawn(function()
+		while true do
+			botao.Visible = UserInputService.TouchEnabled and ferramenta ~= nil
+			if not ferramenta then
+				mirandoToque = false
+			end
+			task.wait(0.2)
+		end
+	end)
+
+	-- som de recarregar
+	player.CharacterAdded:Connect(function()
+		limpar()
+	end)
+	local recarregandoAntes = false
+	RunService:BindToRenderStep("VistaArma", Enum.RenderPriority.Camera.Value + 3, function(dt)
+		atualizar(dt)
+		local recarregando = ferramenta ~= nil and ferramenta:GetAttribute("Recarregando") == true
+		if recarregando and not recarregandoAntes then
+			tocar(Config.Mira.somRecarga, workspace.CurrentCamera, 0.6, 1)
+		end
+		recarregandoAntes = recarregando
+	end)
+end
+
+return VistaArma

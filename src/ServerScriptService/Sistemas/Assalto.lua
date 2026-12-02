@@ -10,6 +10,7 @@ local Estado = require(ServerScriptService.Servicos.Estado)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Alertas = require(ServerScriptService.Servicos.Alertas)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
+local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Armas = require(ServerScriptService.Sistemas.Armas)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
 
@@ -27,87 +28,71 @@ local function criarPrompt(parte: BasePart, acao: string, objeto: string, segura
 	return prompt
 end
 
+-- COFRE DO BANCO: só abre com uma ESMERILHADEIRA (achada em caixas/baús, 0,1%; é gasta).
+-- Corta a porta segurando E (Config.Caixas.banco.tempo) com arma na mão e dá de 2 a 3x um cofre normal, SUJO na bolsa.
 local function iniciarCofre(cofre: BasePart)
-	cofre:SetAttribute("Estoque", Config.Assalto.estoqueCofre)
-	local prompt = criarPrompt(cofre, "Assaltar o cofre", "", 2)
-	local reabastecendo = false
+	local S = Config.Caixas
+	cofre:SetAttribute("Estoque", 1) -- 1 = cheio, 0 = vazio (enche de novo em Config.Assalto.recargaCofre)
+	local prompt = criarPrompt(cofre, "Cortar o cofre (⚙ esmerilhadeira)", "", S.banco.tempo)
+	local minimo = math.floor(S.cofre.valor[1] * S.banco.multiplicador[1])
+	local maximo = math.floor(S.cofre.valor[2] * S.banco.multiplicador[2])
 
 	local function atualizarTexto()
-		prompt.ObjectText = ("Cofre do Banco — $%d"):format(cofre:GetAttribute("Estoque"))
+		local cheio = cofre:GetAttribute("Estoque") > 0
+		prompt.Enabled = cheio
+		prompt.ObjectText = if cheio then ("Cofre do Banco — até $%d"):format(maximo) else "Cofre do Banco — vazio"
 	end
 	cofre:GetAttributeChangedSignal("Estoque"):Connect(atualizarTexto)
 	atualizarTexto()
 
-	local function talvezReabastecer()
-		if cofre:GetAttribute("Estoque") > 0 or reabastecendo then
-			return
+	local function podeCortar(player: Player, avisar: boolean): boolean
+		local motivo
+		if Estado.time(player) ~= "Ladroes" then
+			motivo = "Só ladrões podem assaltar."
+		elseif cofre:GetAttribute("Estoque") <= 0 then
+			motivo = "O cofre está vazio. Volte mais tarde."
+		elseif Inventario.qtd(player, "Esmerilhadeira") <= 0 then
+			motivo = "⚙ Você precisa de uma ESMERILHADEIRA. Ache revirando caixas e baús (0,1% de chance)."
+		elseif not Armas.armaNaMao(player) then
+			motivo = "🔫 Para assaltar o banco você precisa estar segurando uma arma de fogo."
 		end
-		reabastecendo = true
-		task.delay(Config.Assalto.recargaCofre, function()
-			cofre:SetAttribute("Estoque", Config.Assalto.estoqueCofre)
-			reabastecendo = false
-			Remotes.notificarTodos("💰 O cofre do banco foi reabastecido.", Remotes.Cores.Amarelo)
-		end)
+		if motivo and avisar then
+			Remotes.notificar(player, motivo, Remotes.Cores.Vermelho)
+		end
+		return motivo == nil
 	end
 
+	-- começou a cortar: alarme para o servidor inteiro
+	prompt.PromptButtonHoldBegan:Connect(function(player)
+		if podeCortar(player, true) then
+			Estado.encerrarProtecao(player)
+			Estado.marcarProcurado(player)
+			Alertas.disparar("Banco", "BANCO", "Alguém está cortando o cofre do banco!", cofre.Position, 30)
+		end
+	end)
+
 	prompt.Triggered:Connect(function(player)
-		if Estado.time(player) ~= "Ladroes" then
-			Remotes.notificar(player, "Só ladrões podem assaltar.", Remotes.Cores.Vermelho)
+		if assaltando[player] or not podeCortar(player, false) then
 			return
 		end
-		if assaltando[player] then
+		if Inventario.tirar(player, "Esmerilhadeira", 1) < 1 then
 			return
 		end
-		if not Armas.armaNaMao(player) then
-			Remotes.notificar(player, "🔫 Para assaltar o banco você precisa estar segurando uma arma de fogo.", Remotes.Cores.Vermelho)
-			return
-		end
-		if cofre:GetAttribute("Estoque") <= 0 then
-			Remotes.notificar(player, "O cofre está vazio. Volte mais tarde.", Remotes.Cores.Vermelho)
-			return
-		end
-		if Estado.getBolsa(player) >= Personagem.maxBolsa(player) then
-			Remotes.notificar(player, "Sua bolsa está cheia! Leve ao esconderijo.", Remotes.Cores.Amarelo)
-			return
-		end
-
 		assaltando[player] = true
-		Estado.encerrarProtecao(player)
+		cofre:SetAttribute("Estoque", 0)
+		local valor = math.random(minimo, maximo)
+		Estado.setBolsa(player, Estado.getBolsa(player) + valor) -- passa do limite da bolsa: é a bolada do banco
+		Ranking.ganho(player, valor)
 		Estado.marcarProcurado(player)
-		Remotes.notificar(player, "Enchendo a bolsa... fique perto do cofre!", Remotes.Cores.Amarelo)
-		-- o alarme avisa o SERVIDOR INTEIRO (faixa vermelha + marcador no mapa)
-		Alertas.disparar("Banco", "BANCO", "Alguém está esvaziando o cofre!", cofre.Position, 30)
-
-		task.spawn(function()
-			while assaltando[player] do
-				task.wait(1)
-				local personagem = player.Character
-				local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
-				local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-				if not player.Parent or not raiz or not hum or hum.Health <= 0 or Estado.time(player) ~= "Ladroes" then
-					break
-				end
-				if (raiz.Position - cofre.Position).Magnitude > Config.Assalto.distanciaMax then
-					Remotes.notificar(player, "Você se afastou do cofre.", Remotes.Cores.Vermelho)
-					break
-				end
-				local estoque = cofre:GetAttribute("Estoque")
-				local espaco = Personagem.maxBolsa(player) - Estado.getBolsa(player)
-				local valor = math.min(Config.Assalto.valorPorSegundo, estoque, espaco)
-				if valor <= 0 then
-					local msg = if espaco <= 0 then "Bolsa cheia! Corra para o esconderijo!" else "Cofre vazio! Fuja!"
-					Remotes.notificar(player, msg, Remotes.Cores.Amarelo)
-					break
-				end
-				Estado.setBolsa(player, Estado.getBolsa(player) + valor)
-				Ranking.ganho(player, valor)
-				Estado.marcarProcurado(player)
-				Personagem.ganhar(player, Config.Personagem.xp.bancoPorSegundo)
-				Missoes.registrar(player, "banco", valor)
-				cofre:SetAttribute("Estoque", estoque - valor)
-			end
-			assaltando[player] = nil
-			talvezReabastecer()
+		Personagem.ganhar(player, S.xpCofre * 2)
+		Missoes.registrar(player, "banco", valor)
+		Remotes.notificar(player, ("💰 COFRE DO BANCO ABERTO! +$%d SUJO na bolsa. Fuja para o esconderijo!"):format(valor), Remotes.Cores.Verde)
+		Remotes.notificarTodos("🚨 O cofre do banco foi arrombado!", Remotes.Cores.Vermelho)
+		task.spawn(Dados.salvar, player)
+		assaltando[player] = nil
+		task.delay(Config.Assalto.recargaCofre, function()
+			cofre:SetAttribute("Estoque", 1)
+			Remotes.notificarTodos("💰 O cofre do banco foi reabastecido.", Remotes.Cores.Amarelo)
 		end)
 	end)
 end

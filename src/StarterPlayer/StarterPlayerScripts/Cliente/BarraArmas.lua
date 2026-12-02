@@ -124,7 +124,7 @@ function BarraArmas.iniciar(gui: ScreenGui)
 				TextColor3 = if naMao then Color3.fromRGB(50, 36, 0) else UI.CORES.cinza, Parent = numero,
 			})
 			UI.texto({
-				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = string.upper(tool.Name), TextScaled = false,
+				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = string.upper((Config.Armas[tool:GetAttribute("Arma") or ""] or {}).nome or tool.Name), TextScaled = false,
 				TextSize = 12, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 				TextColor3 = if naMao then AMARELO else UI.CORES.texto, Parent = slot,
 			})

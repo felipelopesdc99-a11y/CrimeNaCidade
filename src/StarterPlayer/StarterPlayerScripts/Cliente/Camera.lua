@@ -33,6 +33,12 @@ local ultimoMouseVeiculo = 0
 local camVeiculo: CFrame? = nil
 local deltaToque = Vector2.zero
 local alturaExtra = 0 -- suaviza a descida da câmera ao agachar/rolar
+local aproximar = 0 -- 0 a 1: mirando (botão direito) em 3ª pessoa a câmera chega mais perto do ombro
+local BRACOS = {
+	RightUpperArm = true, RightLowerArm = true, RightHand = true,
+	LeftUpperArm = true, LeftLowerArm = true, LeftHand = true,
+	UpperTorso = true, LowerTorso = true, -- o tronco tapava a arma: com arma na mão em 1ª pessoa só as pernas aparecem
+}
 
 local function janelaAberta(): boolean
 	return player:GetAttribute("UIAberta") == true
@@ -82,6 +88,21 @@ function Camera.girar(dPitch: number, dYaw: number)
 	end
 end
 
+-- A cruz da mira abre (px a mais do centro) quando o tiro espalha mais. Chamado a cada quadro pelo ArmasCliente.
+local tracosMira = {}
+local abertura = 0
+function Camera.abrirMira(px: number)
+	abertura += (math.clamp(px, 0, 120) - abertura) * 0.35
+	local d = 7 + abertura
+	for _, t in tracosMira do
+		t[1].Position = UDim2.new(0.5, t[2].X * d, 0.5, t[2].Y * d)
+	end
+end
+
+function Camera.emPrimeiraPessoa(): boolean
+	return primeiraPessoa
+end
+
 function Camera.alternar()
 	if not player.Character then
 		return
@@ -107,16 +128,19 @@ function Camera.iniciar(gui: ScreenGui)
 		Name = "Mira", Size = UDim2.fromOffset(20, 20), Position = UDim2.fromScale(0.5, 0.5),
 		AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Visible = false, Parent = telaMira,
 	})
-	local function traco(tam: UDim2, pos: UDim2)
-		UI.novo("Frame", {
+	local function traco(tam: UDim2, pos: UDim2): Frame
+		return UI.novo("Frame", {
 			Size = tam, Position = pos, AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Parent = mira,
 		})
 	end
-	traco(UDim2.fromOffset(2, 6), UDim2.new(0.5, 0, 0, 3))
-	traco(UDim2.fromOffset(2, 6), UDim2.new(0.5, 0, 1, -3))
-	traco(UDim2.fromOffset(6, 2), UDim2.new(0, 3, 0.5, 0))
-	traco(UDim2.fromOffset(6, 2), UDim2.new(1, -3, 0.5, 0))
+	-- os 4 tracinhos se afastam do centro quando o tiro espalha mais (Camera.abrirMira)
+	tracosMira = {
+		{ traco(UDim2.fromOffset(2, 6), UDim2.new(0.5, 0, 0, 3)), Vector2.new(0, -1) },
+		{ traco(UDim2.fromOffset(2, 6), UDim2.new(0.5, 0, 1, -3)), Vector2.new(0, 1) },
+		{ traco(UDim2.fromOffset(6, 2), UDim2.new(0, 3, 0.5, 0)), Vector2.new(-1, 0) },
+		{ traco(UDim2.fromOffset(6, 2), UDim2.new(1, -3, 0.5, 0)), Vector2.new(1, 0) },
+	}
 	traco(UDim2.fromOffset(2, 2), UDim2.fromScale(0.5, 0.5))
 
 	-- BOTÃO / INDICADOR da câmera (canto superior direito, embaixo do minimapa e longe da ponta do celular)
@@ -234,10 +258,13 @@ function Camera.iniciar(gui: ScreenGui)
 				pitch = math.clamp(pitch - d.Y, -PITCH_MAX, PITCH_MAX)
 			end
 
-			-- posição por cima do ombro, sem atravessar paredes
+			-- posição por cima do ombro, sem atravessar paredes (mirando: mais perto)
+			aproximar += ((if player:GetAttribute("Mirando") == true then 1 else 0) - aproximar) * math.min(1, dt * 12)
 			local giro = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			local foco = raiz.Position + Vector3.new(0, OMBRO_ALTURA + alturaExtra, 0)
-			local desejada = foco + giro:VectorToWorldSpace(Vector3.new(OMBRO_LADO, 0, DISTANCIA))
+			local lado = OMBRO_LADO - 0.4 * aproximar
+			local distancia = DISTANCIA - 4.5 * aproximar
+			local desejada = foco + giro:VectorToWorldSpace(Vector3.new(lado, 0, distancia))
 			params.FilterDescendantsInstances = { personagem, camera }
 			local bateu = workspace:Raycast(foco, desejada - foco, params)
 			local pos = if bateu then bateu.Position + (foco - desejada).Unit * 0.5 else desejada
@@ -260,18 +287,23 @@ function Camera.iniciar(gui: ScreenGui)
 			if etiqueta then
 				etiqueta.Enabled = not primeiraPessoa or dirigindo
 			end
+			-- com arma na mão em 1ª pessoa, os braços e a arma de verdade somem: aparece a cópia presa à câmera (VistaArma)
+			local vistaArma = player:GetAttribute("VistaArma") == true
 			for _, d in personagem:GetDescendants() do
 				if d:IsA("BasePart") or d:IsA("Decal") then
 					local naCabeca = d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head")
 					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil
-					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio)
+					local daArma = vistaArma and (BRACOS[d.Name] == true or d:FindFirstAncestorOfClass("Tool") ~= nil)
+					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio or daArma)
 					d.LocalTransparencyModifier = if esconder then 1 else 0
 				end
 			end
 		end
 
 		local travado = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
-		mira.Visible = jogando and travado and not dirigindo
+		-- mirando em 1ª pessoa a massa de mira da arma faz o papel da cruz
+		local mirandoArma = primeiraPessoa and player:GetAttribute("Mirando") == true
+		mira.Visible = jogando and travado and not dirigindo and not mirandoArma
 		UserInputService.MouseIconEnabled = not (jogando and travado)
 	end)
 end

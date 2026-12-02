@@ -14,7 +14,7 @@ local function descreverProduto(p)
 	if p.tipo == "arma" then
 		local a = Config.Armas[p.id]
 		local extra = if a.projeteis > 1 then (" ×%d"):format(a.projeteis) else ""
-		return "🔫", p.id, ("Dano %d%s · pente %d · %s%s"):format(
+		return "🔫", a.nome or p.id, ("Dano %d%s · pente %d · %s%s"):format(
 			a.dano, extra, a.pente, Config.Itens[a.municao].nome, if a.automatica then " · automática" else ""
 		), a.preco, Color3.fromRGB(150, 60, 60)
 	elseif p.tipo == "item" then

@@ -235,7 +235,7 @@ function HUD.iniciar(gui: ScreenGui)
 		local nome = tool and tool:GetAttribute("Arma")
 		if nome and Config.Armas[nome] then
 			painelMunicao.Visible = true
-			lblArma.Text = string.upper(nome)
+			lblArma.Text = string.upper(Config.Armas[nome].nome or nome)
 			if tool:GetAttribute("Recarregando") then
 				lblMunicao.Text = "RECARREGANDO..."
 				lblMunicao.TextColor3 = C.amarelo

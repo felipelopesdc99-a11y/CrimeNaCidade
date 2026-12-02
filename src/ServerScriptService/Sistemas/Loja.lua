@@ -92,7 +92,7 @@ function Loja.iniciar()
 			Armas.darArma(player, id)
 			Missoes.registrar(player, "compraArma", 1)
 			task.spawn(Dados.salvar, player)
-			return true, id .. " comprada! Não esqueça a munição."
+			return true, (info.nome or id) .. " comprada! Não esqueça a munição."
 		elseif tipo == "item" then
 			local info = Config.Itens[id]
 			if not cobrar(player, info.preco) then

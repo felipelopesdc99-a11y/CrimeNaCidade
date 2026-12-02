@@ -9,13 +9,18 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
+local PoseArma = require(ReplicatedStorage:WaitForChild("PoseArma"))
+
 local Poses = {}
 local rad = math.rad
+local aplicarPernas -- definida mais abaixo
 
-local function motor(personagem: Model, parte: string, nome: string): Motor6D?
+-- junta do boneco: Motor6D (rig antigo) ou AnimationConstraint (rig novo do Roblox, padrão desde 2026).
+-- As duas têm Transform, e C0/C1 para leitura, com a mesma conta.
+local function motor(personagem: Model, parte: string, nome: string): any
 	local p = personagem:FindFirstChild(parte)
 	local m = p and p:FindFirstChild(nome)
-	return if m and m:IsA("Motor6D") then m else nil
+	return if m and (m:IsA("AnimationConstraint") or m:IsA("Motor6D")) then m else nil
 end
 
 function Poses.rolando(personagem: Model, agora: number): (boolean, number)
@@ -53,8 +58,14 @@ end
 
 function Poses.aplicar(personagem: Model, agora: number)
 	aplicarSoco(personagem, agora)
-	local agachado = personagem:GetAttribute("Agachado") == true
 	local rolando, progresso = Poses.rolando(personagem, agora)
+	aplicarPernas(personagem, agora, rolando, progresso)
+	-- segurar a arma com as duas mãos (depois das pernas: usa a posição do quadril)
+	PoseArma.aplicar(personagem, rolando)
+end
+
+function aplicarPernas(personagem: Model, agora: number, rolando: boolean, progresso: number)
+	local agachado = personagem:GetAttribute("Agachado") == true
 	if not agachado and not rolando then
 		return
 	end

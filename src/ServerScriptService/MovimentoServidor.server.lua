@@ -37,7 +37,7 @@ Players.PlayerRemoving:Connect(function(p)
 	ultimaRolagem[p] = nil
 end)
 
-RunService.Stepped:Connect(function()
+RunService.PreSimulation:Connect(function() -- depois do Animator: a pose não é apagada
 	local agora = workspace:GetServerTimeNow()
 	for _, p in Players:GetPlayers() do
 		if p.Character then

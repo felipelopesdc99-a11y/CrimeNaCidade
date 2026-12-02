@@ -40,7 +40,7 @@ Config.Assalto = {
 	valorPorSegundo = 100, -- quanto entra na bolsa por segundo
 	maxBolsa = 1500, -- limite que um ladrão consegue carregar
 	distanciaMax = 14, -- se afastar mais que isso do cofre interrompe o assalto
-	recargaCofre = 120, -- segundos para o cofre encher de novo
+	recargaCofre = 1800, -- segundos para o cofre do banco encher de novo (abre com esmerilhadeira: Config.Caixas)
 }
 
 -- Movimento: correr com Shift gasta energia
@@ -57,8 +57,8 @@ Config.Movimento = {
 
 	-- Rolagem (Ctrl): um impulso rápido para o lado que você anda
 	rolagemCusto = 35, -- pontos de energia por rolagem (barra cheia = 2 rolagens seguidas; era 20)
-	rolagemVelocidade = 42,
-	rolagemDuracao = 0.4, -- segundos
+	rolagemVelocidade = 34, -- 34 x 0,35 s = uns 12 studs (antes 17: rolava longe demais)
+	rolagemDuracao = 0.35, -- segundos
 	rolagemEspera = 0.5, -- segundos entre uma rolagem e outra
 
 	-- Agachar (C): mais lento, mira mais firme
@@ -109,7 +109,7 @@ Config.Colete = {
 	modelo        nome do modelo 3D em ServerStorage > Armas (Quaternius)
 	comprimento   tamanho da arma na mão (studs)
 	giroModelo    graus extras para virar o modelo (0 = normal; 180 se o cano apontar para trás)
-	recuo         (só fuzil e submetralhadora) quanto a mira sobe a cada tiro:
+	recuo         (só AK-47 e Uzi; a Glock e a 12 não têm) quanto a mira sobe a cada tiro:
 	                vertical     graus que a mira sobe por tiro
 	                horizontal   graus de tremida para os lados (aleatório, pra esquerda ou direita)
 	                maximo       limite de quanto a mira pode subir somando os tiros
@@ -120,32 +120,140 @@ Config.Colete = {
 ]]
 Config.Armas = {
 	Pistola = {
-		dano = 24, cadencia = 0.42, automatica = false, pente = 12, recarga = 1.4,
+		nome = "Glock",
+		dano = 18, cadencia = 0.42, automatica = false, pente = 12, recarga = 1.4,
 		alcance = 300, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 300, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
-		modelo = "Pistol_1", comprimento = 1.7, giroModelo = 180,
+		modelo = "Pistol_1", comprimento = 1.2, giroModelo = 180,
+		-- como segura (ver "COMO A ARMA É SEGURADA" abaixo)
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.45, -0.6, -1.9 }, miraDist = 1.5, zoom = 58,
+		apoio = 0.02, apoioLado = -0.12, chute = 0.7, capsula = 0.6, espalhamentoQuadril = 0.6, tremor = 0.5,
+		som = "rbxassetid://77245791056472", volume = 0.8, tom = 1, somDuracao = 1.2,
 	},
 	Escopeta = {
-		dano = 11, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
+		nome = "Escopeta 12",
+		dano = 8, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
 		preco = 1500, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
-		modelo = "Shotgun_1", comprimento = 4.2, giroModelo = 180,
+		modelo = "Shotgun_1", comprimento = 3.3, giroModelo = 180,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.75, -1.7 }, miraDist = 0.8, zoom = 60,
+		apoio = 0.36, chute = 1.6, capsula = 1.4, espalhamentoQuadril = 0, tremor = 1.6,
+		som = "rbxassetid://82651111765871", volume = 0.9, tom = 1, somDuracao = 1.5,
 	},
 	Submetralhadora = {
-		dano = 12, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
+		nome = "Uzi",
+		dano = 9, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 2500, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
-		modelo = "SubmachineGun_1", comprimento = 2.6, giroModelo = 180,
-		recuo = { vertical = 0.35, horizontal = 0.4, crescimento = 0.10, crescimentoMax = 3.0, maximo = 14, recuperacao = 16 },
+		modelo = "SubmachineGun_1", comprimento = 2.1, giroModelo = 180,
+		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.55, -0.7, -1.7 }, miraDist = 0.9, zoom = 55,
+		apoio = 0.3, chute = 0.45, capsula = 0.6, espalhamentoQuadril = 1.4, tremor = 0.35,
+		som = "rbxassetid://136659495852659", volume = 0.6, tom = 1, somDuracao = 0.4,
+		recuo = { vertical = 0.35, horizontal = 0.4, crescimento = 0.10, crescimentoMax = 3.0, maximo = 14, recuperacao = 16,
+			padrao = { 0.3, -0.4, 0.5, -0.5, 0.6, -0.6, 0.4, -0.3 } }, -- zigue-zague
 	},
 	Fuzil = {
-		dano = 18, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
+		nome = "AK-47",
+		dano = 14, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
-		modelo = "AssaultRifle_1", comprimento = 3.8, giroModelo = 180,
-		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12 },
+		modelo = "AssaultRifle_1", comprimento = 3.0, giroModelo = 180,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.75, -1.7 }, miraDist = 0.75, zoom = 45,
+		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
+		som = "rbxassetid://2404810760", volume = 0.6, tom = 1, somDuracao = 0.7,
+		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12,
+			padrao = { 0, 0.4, 0.8, 1, 0.6, -0.3, -0.8, -1, -0.7, -0.2, 0.4, 0.8 } }, -- sobe, puxa p/ direita e depois p/ esquerda
 	},
 }
+--[[
+	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
+	mundo     = posição do cabo em relação ao peito (direita, cima, frente negativa) - o que os OUTROS veem e a 3ª pessoa
+	vista     = posição do cabo em relação à câmera na 1ª pessoa (direita, baixo, frente negativa)
+	miraDist  = distância da massa de mira até o olho quando mira com o botão direito
+	zoom      = campo de visão (FOV) mirando: menor = mais zoom
+	apoio     = onde a mão esquerda segura, em fração do comprimento à frente do cabo (apoioLado = para o lado)
+	chute     = força do coice visual da arma a cada tiro; capsula = tamanho da cápsula que voa
+	som/volume/tom = som do tiro (id do Roblox), volume e tom (maior = mais agudo)
+	espalhamentoQuadril = graus de imprecisão atirando SEM mirar (cresce andando/pulando/atirando: Config.Mira.bloom)
+	tremor    = tremida da câmera a cada tiro (graus; volta sozinha, não muda a mira)
+	recuo.padrao = lado para onde cada tiro seguido puxa a mira (repete): sempre igual, dá para aprender a compensar
+	somDuracao = corta o eco do som depois de X segundos (nas automáticas evita embolar muitos sons)
+	nome      = nome que aparece para o jogador (a chave, ex. "Pistola", continua igual por causa do salvamento)
+]]
+Config.Mira = {
+	tempo = 0.16, -- segundos para levantar a arma até o olho (botão direito)
+	velocidade = 0.6, -- andar mirando: 60% da velocidade (e não corre)
+	recuo = 0.65, -- mirando, o recuo é 65% do normal
+	espalhamento = 0.6, -- escopeta mirando espalha 60%
+	somAcerto = "rbxassetid://138148057831879", -- "tic" do marcador de acerto (hitmarker)
+	somRecarga = "rbxassetid://139048584127232",
+	somVazio = "rbxasset://sounds/clickfast.wav",
+	somAbate = "rbxassetid://75881627871349", -- "tic" mais forte quando você mata
+	esperaAposCorrer = 0.2, -- segundos para levantar a arma depois de parar de correr (correndo não atira)
+	multPerna = 0.75, -- tiro na perna/pé tira 75%
+	-- ESPALHAMENTO sem mirar (graus somados ao espalhamentoQuadril da arma). A cruz da mira abre e fecha mostrando isso.
+	-- O 1º tiro parado (sem andar e sem ter atirado agora) vai sempre no centro.
+	bloom = {
+		andando = 1.5, correndo = 3, pulando = 5, -- pular espalha mais que andar
+		porTiro = 0.5, -- cada tiro seguido abre mais...
+		maximo = 6, -- ...até este limite
+		volta = 7, -- graus por segundo que fecha quando para de atirar
+		agachado = 0.6, -- agachado espalha 60%
+		mirando = 0.1, -- mirando com o botão direito quase não espalha
+	},
+	-- REGISTRO DE ACERTO: o seu jogo diz o que acertou e o servidor confere (com folga para o lag)
+	conferir = {
+		angulo = 8, -- graus de diferença aceitos entre a direção do tiro e o ponto acertado
+		folgaParte = 7, -- studs: o alvo pode ter andado isso desde o tiro (ping)
+	},
+}
+
+--[[
+	CAIXAS, BAÚS E COFRES (Sistemas/Saque.lua): caixas e baús espalhados pelos lugares + cofres
+	- Caixa/baú: segure E para revirar. Dá itens roubados (venda no receptador) e tem chance pequena
+	  de dar uma CHAVE DE COFRE (1%) ou uma ESMERILHADEIRA (0,1%). Some e volta em outro canto depois de um tempo.
+	- Cofre (boate, restaurante, posto): precisa de 1 chave (gasta). Dá dinheiro SUJO direto na bolsa
+	  (pode passar do limite da bolsa) e dispara o alarme para o servidor inteiro.
+	- Cofre do BANCO (Assalto.lua): precisa de 1 esmerilhadeira (gasta) e dá 2 a 3x um cofre normal.
+]]
+Config.Caixas = {
+	-- prédio no Workspace -> quantas caixas, baús e se tem cofre
+	lugares = {
+		Clube = { caixas = 4, baus = 1, cofre = true },
+		Restaurante = { caixas = 4, baus = 1, cofre = true },
+		Posto = { caixas = 3, baus = 1, cofre = true },
+		LavaJato = { caixas = 3, baus = 1 },
+		Lavanderia = { caixas = 3, baus = 1 },
+		Joalheria = { caixas = 2, baus = 1 },
+		Banco = { caixas = 2, baus = 1 },
+	},
+	caixa = {
+		tempo = 2.5, -- segundos segurando E
+		reposicao = 300, -- segundos para aparecer outra
+		sorteios = 1, -- quantos itens dá
+		premios = { { id = "Fone", peso = 30 }, { id = "Perfume", peso = 25 }, { id = "Celular", peso = 30 }, { id = "Tenis", peso = 15 } },
+	},
+	bau = {
+		tempo = 4,
+		reposicao = 600,
+		sorteios = 2,
+		premios = { { id = "Celular", peso = 20 }, { id = "Tenis", peso = 25 }, { id = "Notebook", peso = 30 }, { id = "BolsaGrife", peso = 20 }, { id = "BarraOuro", peso = 5 } },
+	},
+	chanceChave = 0.01, -- 1% por caixa/baú
+	chanceEsmerilhadeira = 0.001, -- 0,1% por caixa/baú
+	cofre = {
+		tempo = 6, -- segundos segurando E para abrir com a chave
+		valor = { 50000, 100000 }, -- dinheiro sujo sorteado entre esses valores
+		reposicao = 1200, -- segundos para o cofre encher de novo
+	},
+	banco = {
+		tempo = 12, -- segundos cortando a porta com a esmerilhadeira
+		multiplicador = { 2, 3 }, -- o cofre do banco dá 2 a 3x um cofre normal
+	},
+	xpCaixa = 5,
+	xpCofre = 150,
+}
+
 -- SOCO (mãos vazias): clique esquerdo sem nenhuma arma na mão
 Config.Soco = {
 	dano = 9,
@@ -173,6 +281,17 @@ Config.Itens = {
 	Colar = { nome = "Colar de diamante", emoji = "💎", tipo = "roubado", valor = 600, ordem = 12 },
 	Marmita = { nome = "Marmita", emoji = "🍱", tipo = "consumivel", cura = 40, preco = 40, pacote = 1, ordem = 20 },
 	Energetico = { nome = "Energético", emoji = "🥤", tipo = "consumivel", energia = true, preco = 30, pacote = 1, ordem = 21 },
+	-- achados em caixas e baús (Config.Caixas): vendidos no receptador
+	Fone = { nome = "Fone de ouvido", emoji = "🎧", tipo = "roubado", raridade = "comum", valor = 90, ordem = 50 },
+	Perfume = { nome = "Perfume importado", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 120, ordem = 51 },
+	Celular = { nome = "Celular", emoji = "📱", tipo = "roubado", raridade = "normal", valor = 150, ordem = 52 },
+	Tenis = { nome = "Tênis de marca", emoji = "👟", tipo = "roubado", raridade = "normal", valor = 250, ordem = 53 },
+	Notebook = { nome = "Notebook", emoji = "💻", tipo = "roubado", raridade = "raro", valor = 900, ordem = 54 },
+	BolsaGrife = { nome = "Bolsa de grife", emoji = "👜", tipo = "roubado", raridade = "raro", valor = 1200, ordem = 55 },
+	BarraOuro = { nome = "Barra de ouro", emoji = "🧈", tipo = "roubado", raridade = "lendario", valor = 3000, ordem = 56 },
+	-- ferramentas de roubo (raras): abrem os cofres
+	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", ordem = 60 },
+	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", ordem = 61 },
 }
 
 -- O que cada balcão vende. tipo: "arma", "item" ou "colete"

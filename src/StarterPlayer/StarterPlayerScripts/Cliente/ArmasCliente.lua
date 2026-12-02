@@ -13,6 +13,7 @@ local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
+local VistaArma = require(script.Parent.VistaArma)
 
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
@@ -57,22 +58,13 @@ local function desenharRastro(origem: Vector3, fim: Vector3, cor: Color3?)
 	Debris:AddItem(p, 0.06)
 end
 
-local function desenharImpacto(pos: Vector3)
-	local p = efeitoBase()
-	p.Shape = Enum.PartType.Ball
-	p.Size = Vector3.new(0.4, 0.4, 0.4)
-	p.Color = Color3.fromRGB(255, 200, 90)
-	p.Position = pos
-	p.Parent = workspace.CurrentCamera
-	Debris:AddItem(p, 0.08)
-end
-
-local function direcoesComEspalhamento(origem: Vector3, alvo: Vector3, info)
+local function direcoesComEspalhamento(origem: Vector3, alvo: Vector3, info, extra: number)
 	local base = CFrame.lookAt(origem, alvo)
 	local lista = {}
 	for i = 1, info.projeteis do
 		local giro = math.random() * math.pi * 2
-		local angulo = math.rad(math.random() * info.espalhamento)
+		-- espalhamento da arma (chumbos da 12) + o do quadril/movimento (bloom), em graus
+		local angulo = math.rad(math.random() * info.espalhamento + math.sqrt(math.random()) * extra)
 		lista[i] = (base * CFrame.Angles(0, 0, giro) * CFrame.Angles(angulo, 0, 0)).LookVector
 	end
 	return lista
@@ -112,10 +104,48 @@ local function aplicarRecuo(info)
 	tirosSeguidos += 1
 	local crescimento = math.min(1 + (tirosSeguidos - 1) * (r.crescimento or 0), r.crescimentoMax or 1)
 	local fator = crescimento * (if player:GetAttribute("Agachado") then Config.Movimento.recuoAgachado else 1)
+	if VistaArma.mirando() then
+		fator *= Config.Mira.recuo -- mirando com o botão direito: recuo menor
+	end
 	recuoVertical = math.min(recuoVertical + math.rad(r.vertical * fator), math.rad(r.maximo))
-	recuoHorizontal += math.rad((math.random() * 2 - 1) * r.horizontal * fator)
+	-- lado: padrão FIXO da arma (dá para aprender a compensar) + um tiquinho de variação
+	local padrao = r.padrao
+	local lado = if padrao then padrao[(tirosSeguidos - 1) % #padrao + 1] + (math.random() * 2 - 1) * 0.15 else math.random() * 2 - 1
+	recuoHorizontal += math.rad(lado * r.horizontal * fator)
 	recuoHorizontal = math.clamp(recuoHorizontal, -math.rad(r.maximo) / 2, math.rad(r.maximo) / 2)
 	ultimoTiroRecuo = os.clock()
+end
+
+-- ESPALHAMENTO DO QUADRIL ("bloom"): cresce andando, correndo, pulando e atirando seguido; volta sozinho
+local bloomTiros = 0 -- graus que vieram dos tiros seguidos
+local ultimoCorrendo = 0
+local tremorV, tremorH = 0, 0 -- tremida da câmera (volta a zero, não muda a mira)
+
+function ArmasCliente.espalhamentoAtual(info): number
+	local B = Config.Mira.bloom
+	local personagem = player.Character
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	if not info or not hum or not raiz then
+		return 0
+	end
+	local vel = (raiz.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+	local movimento = if hum.FloorMaterial == Enum.Material.Air then B.pulando
+		elseif player:GetAttribute("Correndo") == true then B.correndo
+		elseif vel > 2 then B.andando
+		else 0
+	-- parado e sem ter atirado agora: 1º tiro sempre no centro
+	if movimento == 0 and bloomTiros < 0.05 then
+		return 0
+	end
+	local s = math.min((info.espalhamentoQuadril or 0) + bloomTiros + movimento, B.maximo)
+	if player:GetAttribute("Agachado") == true then
+		s *= B.agachado
+	end
+	if VistaArma.mirando() then
+		s *= B.mirando
+	end
+	return s
 end
 
 -- ponto exato no centro da tela (onde está a mira)
@@ -145,13 +175,25 @@ local function disparar()
 	if tool:GetAttribute("Recarregando") then
 		return
 	end
+	local agora = os.clock()
 	if (tool:GetAttribute("Municao") or 0) <= 0 then
+		if agora - ultimoTiro >= info.cadencia then
+			ultimoTiro = agora
+			local s = Instance.new("Sound")
+			s.SoundId = Config.Mira.somVazio -- "clic" de arma vazia
+			s.Volume = 0.6
+			s.Parent = workspace.CurrentCamera
+			s:Play()
+			Debris:AddItem(s, 1)
+		end
 		ArmasCliente.recarregar()
 		return
 	end
-	local agora = os.clock()
 	if agora - ultimoTiro < info.cadencia then
 		return
+	end
+	if agora - ultimoCorrendo < Config.Mira.esperaAposCorrer then
+		return -- correndo (ou acabou de parar) não atira: a arma ainda está subindo
 	end
 	ultimoTiro = agora
 
@@ -160,21 +202,42 @@ local function disparar()
 	if (alvo - origem).Magnitude < 2 then
 		alvo = origem + cabeca.CFrame.LookVector * 50
 	end
-	local direcoes = direcoesComEspalhamento(origem, alvo, info)
-	remotes.Disparar:FireServer(tool, origem, direcoes)
-	aplicarRecuo(info)
+	local dadosTiro = info
+	if VistaArma.mirando() and info.espalhamento > 0 then
+		dadosTiro = table.clone(info)
+		dadosTiro.espalhamento = info.espalhamento * Config.Mira.espalhamento
+	end
+	local direcoes = direcoesComEspalhamento(origem, alvo, dadosTiro, ArmasCliente.espalhamentoAtual(info))
 
-	-- efeito local imediato
+	-- o que cada bala acertou AQUI (o servidor confere e aceita, com folga para o ping)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { personagem }
-	local inicio = pontoCano(tool)
-	for _, dir in direcoes do
+	params.FilterDescendantsInstances = { personagem, workspace.CurrentCamera }
+	local resultados, alegados = {}, {}
+	for i, dir in direcoes do
 		local r = workspace:Raycast(origem, dir * info.alcance, params)
+		resultados[i] = r
+		local modelo = r and r.Instance:FindFirstAncestorOfClass("Model")
+		if modelo and modelo:FindFirstChildOfClass("Humanoid") then
+			alegados[i] = { parte = r.Instance, pos = r.Position }
+		end
+	end
+	remotes.Disparar:FireServer(tool, origem, direcoes, alegados)
+	aplicarRecuo(info)
+	bloomTiros = math.min(bloomTiros + Config.Mira.bloom.porTiro, Config.Mira.bloom.maximo)
+	local t = math.rad(info.tremor or 0.5) * (if VistaArma.mirando() then 0.5 else 1)
+	tremorV += t
+	tremorH += t * (math.random() * 2 - 1) * 0.6
+	VistaArma.disparou(tool, info) -- clarão, som, cápsula e coice da arma
+
+	-- efeito local imediato: rastro, faísca e marca na parede, "sangue" no boneco
+	local inicio = VistaArma.pontoCano() or pontoCano(tool)
+	for i, dir in direcoes do
+		local r = resultados[i]
 		local fim = if r then r.Position else origem + dir * info.alcance
 		desenharRastro(inicio, fim)
 		if r then
-			desenharImpacto(fim)
+			VistaArma.impacto(r.Instance, r.Position, r.Normal, true)
 		end
 	end
 end
@@ -236,6 +299,19 @@ end
 function ArmasCliente.iniciar(gui: ScreenGui)
 	remotes = ReplicatedStorage:WaitForChild("Remotes")
 	mouse.TargetFilter = workspace.CurrentCamera -- ignora os efeitos
+	task.spawn(VistaArma.iniciar, gui)
+
+	-- marcador de acerto: o servidor confirma que o tiro tirou vida
+	remotes:WaitForChild("Acerto").OnClientEvent:Connect(function(cabeca, matou, dano, ponto)
+		VistaArma.marcarAcerto(cabeca == true, matou == true)
+		if typeof(dano) == "number" and typeof(ponto) == "Vector3" then
+			VistaArma.numeroDano(dano, ponto, cabeca == true)
+		end
+	end)
+	-- lista de abates (quem matou quem, com qual arma)
+	remotes:WaitForChild("Abate").OnClientEvent:Connect(function(matador, vitima, arma)
+		VistaArma.abate(tostring(matador), tostring(vitima), tostring(arma))
+	end)
 
 	-- RECUO: a cada quadro, gira a câmera só pela DIFERENÇA desde o último quadro.
 	-- Assim a mira sobe a cada tiro e volta sozinha, sem ficar subindo sem parar.
@@ -254,8 +330,22 @@ function ArmasCliente.iniciar(gui: ScreenGui)
 				recuoHorizontal = math.min(0, recuoHorizontal + passo)
 			end
 		end
-		Camera.girar(recuoVertical - aplicadoV, recuoHorizontal - aplicadoH)
-		aplicadoV, aplicadoH = recuoVertical, recuoHorizontal
+		-- tremida da câmera: some rápido (multiplicado por dt: igual em qualquer FPS)
+		tremorV *= math.exp(-dt * 18)
+		tremorH *= math.exp(-dt * 18)
+		local totalV, totalH = recuoVertical + tremorV, recuoHorizontal + tremorH
+		Camera.girar(totalV - aplicadoV, totalH - aplicadoH)
+		aplicadoV, aplicadoH = totalV, totalH
+
+		-- espalhamento: fecha sozinho; a cruz da mira abre/fecha mostrando quanto está espalhando
+		bloomTiros = math.max(0, bloomTiros - Config.Mira.bloom.volta * dt)
+		if player:GetAttribute("Correndo") == true then
+			ultimoCorrendo = os.clock()
+		end
+		local graus = if info then ArmasCliente.espalhamentoAtual(info) + info.espalhamento else 0
+		local camera = workspace.CurrentCamera
+		local px = math.tan(math.rad(graus)) / math.tan(math.rad(camera.FieldOfView / 2)) * camera.ViewportSize.Y / 2
+		Camera.abrirMira(px)
 	end)
 
 	local function aoPersonagem(personagem: Model)
@@ -295,6 +385,12 @@ function ArmasCliente.iniciar(gui: ScreenGui)
 		local inicio = pontoCano(tool)
 		for _, fim in pairs(acertos) do
 			desenharRastro(inicio, fim, Color3.fromRGB(255, 190, 90))
+			if typeof(fim) == "Vector3" then
+				VistaArma.impacto(nil, fim, nil, false)
+			end
+		end
+		if tool:IsA("Tool") then
+			VistaArma.tiroDeOutro(tool) -- clarão e som do tiro dele
 		end
 	end)
 end

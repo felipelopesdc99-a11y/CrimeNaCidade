@@ -179,7 +179,8 @@ function Movimento.iniciar(gui: ScreenGui)
 	end)
 
 	-- aplica a pose (agachado/rolando) em TODOS os personagens que eu vejo, depois das animações
-	RunService.Stepped:Connect(function()
+	-- PreSimulation (e não Stepped): é o momento certo, depois do Animator, para a pose não ser apagada
+	RunService.PreSimulation:Connect(function()
 		local agora = workspace:GetServerTimeNow()
 		for _, p in Players:GetPlayers() do
 			if p.Character then
@@ -222,7 +223,8 @@ function Movimento.iniciar(gui: ScreenGui)
 
 		local quer = shiftApertado or correrCelular
 		local andando = hum.MoveDirection.Magnitude > 0.1
-		local correr = quer and andando and not cansado and energia > 0 and not rolando
+		local mirando = player:GetAttribute("Mirando") == true -- botão direito com arma: não corre
+		local correr = quer and andando and not cansado and energia > 0 and not rolando and not mirando
 
 		if correr and agachado then
 			setAgachado(false) -- correr levanta o personagem
@@ -249,6 +251,9 @@ function Movimento.iniciar(gui: ScreenGui)
 		else
 			hum.WalkSpeed = M.velocidadeNormal * fatorVelocidade
 		end
+		if mirando then
+			hum.WalkSpeed *= Config.Mira.velocidade
+		end
 
 		player:SetAttribute("Correndo", correr)
 		player:SetAttribute("Energia", energia)
@@ -257,7 +262,12 @@ function Movimento.iniciar(gui: ScreenGui)
 
 		-- efeito de velocidade: a visão abre um pouco ao correr e ao rolar
 		local alvoFov = if correr or rolando then M.fovCorrida else M.fovNormal
-		camera.FieldOfView += (alvoFov - camera.FieldOfView) * math.min(1, dt * 8)
+		local rapidezFov = 8
+		if mirando then
+			alvoFov = player:GetAttribute("MiraFov") or alvoFov -- zoom da arma ao mirar
+			rapidezFov = 16
+		end
+		camera.FieldOfView += (alvoFov - camera.FieldOfView) * math.min(1, dt * rapidezFov)
 	end)
 end
 

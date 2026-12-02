@@ -18,7 +18,29 @@ local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Estado = require(ServerScriptService.Servicos.Estado)
 
 local Armas = {}
+local conferirAlegado -- definida mais abaixo
 local ultimoTiro = setmetatable({}, { __mode = "k" })
+
+-- Pontos da arma usados pela pose de duas mãos e pela mira (botão direito):
+-- "Apoio" = onde a mão esquerda segura; "Mira" = massa de mira (fica no centro da tela ao mirar)
+local function criarPontos(handle: BasePart, nome: string, altura: number, comprimento: number)
+	local info = Config.Armas[nome]
+	if not info then
+		return
+	end
+	if not handle:FindFirstChild("Apoio") then
+		local apoio = Instance.new("Attachment")
+		apoio.Name = "Apoio"
+		apoio.Position = Vector3.new(info.apoioLado or 0, -altura * 0.05, -comprimento * (info.apoio or 0.3))
+		apoio.Parent = handle
+	end
+	if not handle:FindFirstChild("Mira") then
+		local mira = Instance.new("Attachment")
+		mira.Name = "Mira"
+		mira.Position = Vector3.new(0, altura * 0.62, 0)
+		mira.Parent = handle
+	end
+end
 
 local function criarPlaceholder(nome: string, cor: string): Tool
 	local tool = Instance.new("Tool")
@@ -35,6 +57,7 @@ local function criarPlaceholder(nome: string, cor: string): Tool
 	cano.Name = "Cano"
 	cano.Position = Vector3.new(0, 0.2, -1)
 	cano.Parent = handle
+	criarPontos(handle, nome, 0.8, 2)
 	return tool
 end
 
@@ -91,6 +114,7 @@ local function montarDoModelo3D(nome: string): Tool?
 	cano.Name = "Cano"
 	cano.Position = Vector3.new(0, altura * 0.3, -comprimento * 0.22 - comprimento / 2)
 	cano.Parent = handle
+	criarPontos(handle, nome, altura, comprimento)
 	return tool
 end
 
@@ -111,7 +135,7 @@ function Armas.criarArma(nome: string): Tool
 	local tool = obterModelo(nome) or criarPlaceholder(nome, info.cor)
 	tool.Name = nome
 	tool.CanBeDropped = false
-	tool.ToolTip = nome
+	tool.ToolTip = info.nome or nome
 	tool:SetAttribute("Arma", nome)
 	tool:SetAttribute("Municao", info.pente)
 	tool:SetAttribute("Recarregando", false)
@@ -193,13 +217,14 @@ function Armas.podeDanificar(atacante: Player, alvo: Player?): boolean
 	return true
 end
 
-local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number)
+-- devolve true se o golpe/tiro tirou vida (usado pelo marcador de acerto)
+local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, arma: string?): boolean
 	if humanoid.Health <= 0 or humanoid:GetAttribute("NPC") then
-		return -- vendedores/atendentes (NPCs) não levam dano
+		return false -- vendedores/atendentes (NPCs) não levam dano
 	end
 	local alvo = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if not Armas.podeDanificar(atacante, alvo) then
-		return
+		return false
 	end
 
 	if alvo then
@@ -215,7 +240,55 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number)
 	end
 
 	humanoid:SetAttribute("UltimoAtacante", atacante.UserId)
+	local antes = humanoid.Health
 	humanoid:TakeDamage(dano) -- respeita o ForceField de spawn
+	if antes > 0 and humanoid.Health <= 0 then
+		-- lista de abates (canto da tela de todo mundo): quem matou quem e com o quê
+		local vitima = alvo and alvo.DisplayName or (humanoid.Parent and humanoid.Parent.Name) or "?"
+		Remotes.Abate:FireAllClients(atacante.DisplayName, vitima, arma or "Soco")
+	end
+	return humanoid.Health < antes
+end
+
+--[[
+	REGISTRO DE ACERTO: o cliente manda { parte, pos } do que acertou. O servidor aceita se:
+	- é parte de um boneco com Humanoid (não o próprio atirador) e está dentro do alcance;
+	- a direção do tiro aponta para o ponto (tolerância Config.Mira.conferir.angulo);
+	- o ponto está perto da parte AGORA (o alvo pode ter andado um pouco por causa do ping);
+	- não tem parede no caminho (linha de visão).
+	Se não passar, o servidor usa o próprio raio (como antes).
+]]
+function conferirAlegado(personagem: Model, origem: Vector3, dir: Vector3, info, alegado): (BasePart?, Vector3?)
+	if typeof(alegado) ~= "table" then
+		return nil, nil
+	end
+	local parte, pos = alegado.parte, alegado.pos
+	if typeof(parte) ~= "Instance" or not parte:IsA("BasePart") or typeof(pos) ~= "Vector3" or not parte:IsDescendantOf(workspace) then
+		return nil, nil
+	end
+	local modelo = parte:FindFirstAncestorOfClass("Model")
+	if not modelo or modelo == personagem or not modelo:FindFirstChildOfClass("Humanoid") then
+		return nil, nil
+	end
+	local v = pos - origem
+	local C = Config.Mira.conferir
+	if v.Magnitude > info.alcance + 3 or v.Magnitude < 0.1 then
+		return nil, nil
+	end
+	if math.deg(math.acos(math.clamp(v.Unit:Dot(dir), -1, 1))) > C.angulo then
+		return nil, nil
+	end
+	if (pos - parte.Position).Magnitude > parte.Size.Magnitude / 2 + C.folgaParte then
+		return nil, nil
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { personagem, modelo }
+	local parede = workspace:Raycast(origem, v * 0.97, params)
+	if parede and parede.Instance.CanCollide and parede.Instance.Transparency < 0.9 then
+		return nil, nil
+	end
+	return parte, pos
 end
 
 -- Tira a ferramenta de uma arma das mãos/mochila (quando larga ou perde a arma)
@@ -297,7 +370,15 @@ end
 
 function Armas.iniciar()
 	Remotes.Socar.OnServerEvent:Connect(socar)
-	Remotes.Disparar.OnServerEvent:Connect(function(player, tool, origem, direcoes)
+
+	-- para onde cada jogador mira (cima/baixo): todo mundo vê o tronco e a arma inclinarem (PoseArma)
+	Remotes.Mirar.OnServerEvent:Connect(function(player, pitch)
+		local personagem = player.Character
+		if personagem and typeof(pitch) == "number" and pitch == pitch then
+			personagem:SetAttribute("MiraPitch", math.round(math.clamp(pitch, -1.3, 1.3) * 100) / 100)
+		end
+	end)
+	Remotes.Disparar.OnServerEvent:Connect(function(player, tool, origem, direcoes, alegados)
 		local info = armaEquipada(player, tool)
 		if not info then
 			return
@@ -342,31 +423,57 @@ function Armas.iniciar()
 		params.FilterDescendantsInstances = { personagem }
 
 		local acertos = {}
+		local acertou, naCabeca, matou = false, false, false
+		local danoTotal, pontoDano = 0, nil
+		local nomeArma = info.nome or tool:GetAttribute("Arma")
 		for i, dir in direcoes do
 			if typeof(dir) == "Vector3" and dir.Magnitude > 0.5 then
 				dir = dir.Unit
 				local fim = origem + dir * info.alcance
-				local resultado = workspace:Raycast(origem, dir * info.alcance, params)
-				if resultado then
-					fim = resultado.Position
-					local modelo = resultado.Instance:FindFirstAncestorOfClass("Model")
+				-- 1) o cliente diz o que acertou: se passar na conferência, vale (justo para quem tem ping)
+				local parte, ponto = conferirAlegado(personagem, origem, dir, info, alegados and alegados[i])
+				-- 2) senão, o servidor faz o próprio raio
+				if not parte then
+					local resultado = workspace:Raycast(origem, dir * info.alcance, params)
+					if resultado then
+						parte, ponto = resultado.Instance, resultado.Position
+					end
+				end
+				if parte and ponto then
+					fim = ponto
+					local modelo = parte:FindFirstAncestorOfClass("Model")
 					local hum = modelo and modelo:FindFirstChildOfClass("Humanoid")
 					if hum then
 						local dano = info.dano
 						-- queda de dano: depois de metade do alcance, cai até 50%
-						local dist = (resultado.Position - origem).Magnitude
+						local dist = (ponto - origem).Magnitude
 						local meio = info.alcance * 0.5
 						if dist > meio then
 							dano *= 1 - 0.5 * ((dist - meio) / meio)
 						end
-						if resultado.Instance.Name == "Head" then
+						local cabecaAtingida = parte.Name == "Head"
+						if cabecaAtingida then
 							dano *= info.multCabeca
+						elseif string.find(parte.Name, "Leg") or string.find(parte.Name, "Foot") then
+							dano *= Config.Mira.multPerna
 						end
-						aplicarDano(player, hum, dano)
+						local vidaAntes = hum.Health
+						if aplicarDano(player, hum, dano, nomeArma) then
+							acertou = true
+							naCabeca = naCabeca or cabecaAtingida
+							matou = matou or hum.Health <= 0
+							danoTotal += vidaAntes - hum.Health
+							pontoDano = ponto
+						end
 					end
 				end
 				acertos[i] = fim
 			end
+		end
+
+		-- marcador de acerto (hitmarker) e número de dano só quando o SERVIDOR confirma o dano
+		if acertou then
+			Remotes.Acerto:FireClient(player, naCabeca, matou, math.round(danoTotal), pontoDano)
 		end
 
 		-- os outros jogadores veem o rastro da bala
