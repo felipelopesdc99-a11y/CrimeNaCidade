@@ -132,6 +132,28 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - Detalhe visto no teste: o indicador "📷 3ª pessoa [V] trocar" (canto superior direito) fica parcialmente
   escondido atrás da ponta do celular fechado.
 
+## Modelos 3D extras (importados em 01/12/2026, ainda NÃO usados pelo código)
+Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CREDITOS.md` (motos e bikes são CC-BY: crédito obrigatório).
+- `CarrosCenario` (14, Kenney Car Kit) — só enfeite de rua, o Felipe achou feios para comprar.
+- `VeiculosCompraveis` (18) — o que o jogador vai **comprar e dirigir**: 10 da rgsdev (Sports, Roadster, Muscle, Muscle2,
+  Limousine, Hatchback, Pickup, SUV, MonsterTruck, PoliceSports) com **carroceria + 4 rodas como MeshParts separados**
+  (`<Nome> wheel front left` etc.); 4 Quaternius (RaceCar, BasicCar, CopCar, Taxi, peça única); motos Moto_jeremy e
+  Moto_CorentinFatus (3 partes); bicicletas Bike_Zsky e Bike_jeremy. Tamanhos de importação variados: escalar ao usar.
+- `Armas` (9, Quaternius: pistolas, revólver, escopetas, submetralhadoras, fuzis) — para trocar os modelos de bloco das armas.
+- `ArmasBrancas` (21, 3DModelsCC0, com textura) — ideia do Felipe: **caixas** compradas pelo jogador com chance (não garantida)
+  de tirar arma boa. Se a caixa puder ser paga com Robux (direto ou indireto), a Roblox OBRIGA mostrar a chance de cada item.
+- `Comida` (12), `Moveis` (18), `Palmeiras` (5, gigantes: escalar), `KitIndustrial` (26, nomes `industrial-*`).
+- **Cuidado com nomes**: `MontarCidade.acharKit` puxa para o KitCidade qualquer coisa solta no Workspace com nome da tabela
+  LARGURA (ex.: `building-a`). Por isso os industriais foram renomeados com prefixo.
+- **Importar no Studio**: o Felipe faz o Importar 3D (Início > Importar, Ctrl+A na pasta, Abrir, Iniciar importação) — o
+  controle de tela pelo Claude abre uma 2ª janela do Studio e se perde. Os modelos chegam no Workspace ~1–3 min depois.
+- **Cor no Roblox**: o importador ignora cor por material (FBX/OBJ/glTF baseColorFactor) e deixa cinza. Solução usada:
+  converter para .glb com a cor numa textura-paleta embutida — scripts em `ferramentas/assets/`
+  (`obj_para_glb.py`, `glb_cor_para_textura.py [--por-no]` mantém rodas separadas; `blender_exportar.py`/`blender_melee.py`
+  rodam no Blender 5.3 instalado em `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`).
+  Arquivos-fonte e pastas ParaImportar* ficam em `C:\Users\Lucas\Documents\AssetsCidade`.
+- Próximos passos combinados: dirigir carros/motos/bikes, loja de veículos, sistema de caixas (com chances na tela).
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).
