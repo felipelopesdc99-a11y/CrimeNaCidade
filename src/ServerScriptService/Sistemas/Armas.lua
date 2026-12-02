@@ -194,8 +194,8 @@ function Armas.podeDanificar(atacante: Player, alvo: Player?): boolean
 end
 
 local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number)
-	if humanoid.Health <= 0 then
-		return
+	if humanoid.Health <= 0 or humanoid:GetAttribute("NPC") then
+		return -- vendedores/atendentes (NPCs) não levam dano
 	end
 	local alvo = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if not Armas.podeDanificar(atacante, alvo) then

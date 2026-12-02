@@ -178,6 +178,20 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   crie um `Script` temporário em ServerScriptService com o código (some ao parar o Play).
 - O gerador da cidade agora só usa modelos que existem em `entregas/KitCidade.zip` (antes sorteava modelos fora do kit).
 
+## Cidade v2 e NPCs (02/12/2026)
+- `gerar_cidade.py`: avenidas DUPLAS em z = 0 e x = 0 (duas pistas a ±20, canteiro com `light-square-double` e
+  árvores), faixas de pedestre (`road-crossing`) ao lado de todo cruzamento, `CHANCE_LOTE_VAZIO = 0.2` (menos casas),
+  e só usa modelos que estão em `entregas/KitCidade.zip`. Peças novas entram no zip com
+  `ferramentas/assets/adicionar_ao_kit.py` (e o Felipe importa no Studio para ServerStorage > KitCidade).
+  O Banco foi movido 10 studs para oeste no lugar (cabia na avenida dupla). Vista: `entregas/VistaDeCima_Cidade.png`.
+- `Sistemas/NPCs.lua` + `Config.NPCs`: 8 atendentes R15 atrás dos balcões (armas, conveniência, restaurante,
+  concessionária, banco, lava-jato, lavanderia, clube). O ProximityPrompt do balcão é movido para o NPC.
+  NPC tem atributo `NPC` no Humanoid e `Armas.aplicarDano` ignora. Se houver parede atrás do balcão, fica ao lado.
+- Armas: `Config.Armas[x].modelo` = modelo Quaternius em ServerStorage > Armas; `giroModelo = 180` (o pacote vem
+  com o cano para trás). Barra de armas própria (`Cliente/BarraArmas.lua`), a do Roblox fica desligada.
+- CUIDADO no PowerShell 5.1: `Get-Content`/`Set-Content` sem `-Encoding` estraga acentos (já aconteceu). Edite
+  arquivos com a ferramenta de edição ou com Python.
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).

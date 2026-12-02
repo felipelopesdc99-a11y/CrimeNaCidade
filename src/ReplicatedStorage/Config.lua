@@ -196,6 +196,22 @@ Config.Lojas = {
 	},
 }
 
+--[[
+	NPCs (vendedores e atendentes). Cada um fica atrás do balcão "alvo", de frente para a entrada.
+	O "E" daquele lugar (Comprar, Lavar...) passa a ficar no NPC, com o nome dele.
+	Cores: pele, camisa e calça (Color3). Não levam dano.
+]]
+Config.NPCs = {
+	{ alvo = "BalcaoLoja", nome = "Zé Bala", papel = "Loja de armas", pele = Color3.fromRGB(150, 100, 70), camisa = Color3.fromRGB(70, 80, 50), calca = Color3.fromRGB(35, 35, 40) },
+	{ alvo = "BalcaoConveniencia", nome = "Dona Cida", papel = "Conveniência", pele = Color3.fromRGB(230, 190, 160), camisa = Color3.fromRGB(200, 40, 40), calca = Color3.fromRGB(40, 50, 90) },
+	{ alvo = "BalcaoRestaurante", nome = "Chef Juca", papel = "Restaurante", pele = Color3.fromRGB(200, 150, 110), camisa = Color3.fromRGB(240, 240, 240), calca = Color3.fromRGB(30, 30, 30) },
+	{ alvo = "BalcaoConcessionaria", nome = "Ricardo", papel = "Vendedor de carros", pele = Color3.fromRGB(240, 200, 170), camisa = Color3.fromRGB(40, 70, 140), calca = Color3.fromRGB(30, 30, 40) },
+	{ alvo = "BalcaoBanco", nome = "Sr. Almeida", papel = "Caixa do banco", pele = Color3.fromRGB(110, 75, 55), camisa = Color3.fromRGB(230, 230, 235), calca = Color3.fromRGB(30, 35, 50) },
+	{ alvo = "Lavagem_LavaJato", nome = "Tonhão", papel = "Lava-jato", pele = Color3.fromRGB(120, 80, 55), camisa = Color3.fromRGB(30, 120, 200), calca = Color3.fromRGB(50, 50, 55) },
+	{ alvo = "Lavagem_Lavanderia", nome = "Dona Rosa", papel = "Lavanderia", pele = Color3.fromRGB(235, 195, 165), camisa = Color3.fromRGB(220, 120, 170), calca = Color3.fromRGB(60, 60, 70) },
+	{ alvo = "Lavagem_Clube", nome = "DJ Kiko", papel = "Clube noturno", pele = Color3.fromRGB(90, 60, 45), camisa = Color3.fromRGB(120, 40, 160), calca = Color3.fromRGB(20, 20, 25) },
+}
+
 -- Trabalhos honestos: dinheiro vai direto para o banco (seguro)
 Config.Trabalhos = {
 	Posto = { pagamento = 35, tempoAbastecer = 3 },

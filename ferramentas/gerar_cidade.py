@@ -14,11 +14,21 @@ LIM = 300
 RUAS_H = [-120, 0, 120]   # ruas no eixo X (z fixo)
 RUAS_V = [-160, 0, 200]   # ruas no eixo Z (x fixo)
 MEIA_RUA = 12
+# AVENIDAS DUPLAS (bulevar): duas pistas a ±PISTA do centro, canteiro gramado no meio com postes duplos
+DUPLAS_H = {0}
+DUPLAS_V = {0}
+PISTA = 20
+def meia_faixa(centro, duplas):  # meia largura ocupada pela rua (até a calçada)
+    return (PISTA + MEIA_RUA) if centro in duplas else MEIA_RUA
+def pistas(centro, duplas):
+    return [centro - PISTA, centro + PISTA] if centro in duplas else [centro]
+HZ = sorted(z for rz in RUAS_H for z in pistas(rz, DUPLAS_H))   # z de cada pista horizontal
+VX = sorted(x for rx in RUAS_V for x in pistas(rx, DUPLAS_V))   # x de cada pista vertical
 
 # áreas reservadas (prédios do jogo, spawns, etc.) xmin,xmax,zmin,zmax
 M_ = 5
 reservas = [
-    (-95, -25, -105, -55),   # banco
+    (-105, -35, -105, -55),  # banco (mudou 10 para oeste por causa da avenida dupla x = 0)
     (50, 90, -85, -55),      # loja de armas
     (-130, -70, 50, 90),     # delegacia
     (235, 265, 217, 243), (212, 228, 222, 238),  # esconderijo + spawn
@@ -35,9 +45,11 @@ reservas = [
 ]
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 for rz in RUAS_H:
-    reservas.append((-LIM - 20, LIM + 20, rz - MEIA_RUA, rz + MEIA_RUA))
+    m = meia_faixa(rz, DUPLAS_H)
+    reservas.append((-LIM - 20, LIM + 20, rz - m, rz + m))
 for rx in RUAS_V:
-    reservas.append((rx - MEIA_RUA, rx + MEIA_RUA, -LIM - 20, LIM + 20))
+    m = meia_faixa(rx, DUPLAS_V)
+    reservas.append((rx - m, rx + m, -LIM - 20, LIM + 20))
 
 ocupado = []
 def livre(r):
@@ -53,48 +65,69 @@ pecas = []  # (modelo, x, z, rotGraus)
 def add(modelo, x, z, rot):
     pecas.append((modelo, round(x, 2), round(z, 2), rot))
 
-# --- RUAS ---
-def eh_cruzamento(x, z):
-    return x in RUAS_V and z in RUAS_H
-for rz in RUAS_H:
+# --- RUAS --- (cada pista é uma fileira de peças de 20 studs; avenidas duplas têm 2 pistas)
+# perto de um cruzamento, a peça vira faixa de pedestre (road-crossing)
+for z in HZ:
     for x in range(-LIM, LIM + 1, 20):
-        if x in RUAS_V:
-            add("road-crossroad", x, rz, 0)
+        if x in VX:
+            add("road-crossroad", x, z, 0)
         elif x == -LIM:
-            add("road-end", x, rz, 0)
+            add("road-end", x, z, 0)
         elif x == LIM:
-            add("road-end", x, rz, 180)
+            add("road-end", x, z, 180)
+        elif (x - 20) in VX or (x + 20) in VX:
+            add("road-crossing", x, z, 0)
         else:
-            add("road-straight", x, rz, 0)
-for rx in RUAS_V:
+            add("road-straight", x, z, 0)
+for x in VX:
     for z in range(-LIM, LIM + 1, 20):
-        if z in RUAS_H:
+        if z in HZ:
             continue  # cruzamento já colocado
         if z == -LIM:
-            add("road-end", rx, z, -90)
+            add("road-end", x, z, -90)
         elif z == LIM:
-            add("road-end", rx, z, 90)
+            add("road-end", x, z, 90)
+        elif (z - 20) in HZ or (z + 20) in HZ:
+            add("road-crossing", x, z, 90)
         else:
-            add("road-straight", rx, z, 90)
+            add("road-straight", x, z, 90)
 
 # --- POSTES DE LUZ (braço do modelo aponta para -Z) ---
 def perto_cruz(x, z):
-    return any(abs(x - rx) < 26 and abs(z - rz) < 26 for rx in RUAS_V for rz in RUAS_H)
+    return any(abs(x - rx) < meia_faixa(rx, DUPLAS_V) + 14 and abs(z - rz) < meia_faixa(rz, DUPLAS_H) + 14
+               for rx in RUAS_V for rz in RUAS_H)
 for rz in RUAS_H:
+    m = meia_faixa(rz, DUPLAS_H) - 1  # na calçada de fora
     for x in range(-LIM + 30, LIM, 60):
-        if perto_cruz(x, rz): continue
-        add("light-square", x, rz + 11, 0)      # lado norte, braço para a rua (-Z)
-        add("light-square", x + 30, rz - 11, 180)  # lado sul
+        if not perto_cruz(x, rz + m):
+            add("light-square", x, rz + m, 0)      # lado norte, braço para a rua (-Z)
+        if not perto_cruz(x + 30, rz - m):
+            add("light-square", x + 30, rz - m, 180)  # lado sul
+    if rz in DUPLAS_H:  # canteiro central: poste duplo e árvore alternados
+        for x in range(-LIM + 20, LIM, 40):
+            if not perto_cruz(x, rz):
+                add("light-square-double", x, rz, 0)
+                if not perto_cruz(x + 20, rz):
+                    add("tree-large", x + 20, rz, random.choice([0, 90, 180, -90]))
 for rx in RUAS_V:
+    m = meia_faixa(rx, DUPLAS_V) - 1
     for z in range(-LIM + 30, LIM, 60):
-        if perto_cruz(rx, z): continue
-        add("light-square", rx + 11, z, 90)     # lado leste, braço para -X
-        add("light-square", rx - 11, z + 30, -90)  # lado oeste
-# semáforos nos cruzamentos
+        if not perto_cruz(rx + m, z):
+            add("light-square", rx + m, z, 90)     # lado leste, braço para -X
+        if not perto_cruz(rx - m, z + 30):
+            add("light-square", rx - m, z + 30, -90)  # lado oeste
+    if rx in DUPLAS_V:
+        for z in range(-LIM + 20, LIM, 40):
+            if not perto_cruz(rx, z):
+                add("light-square-double", rx, z, 90)
+                if not perto_cruz(rx, z + 20):
+                    add("tree-large", rx, z + 20, random.choice([0, 90, 180, -90]))
+# semáforos nos cruzamentos (nas esquinas de fora)
 for rx in RUAS_V:
     for rz in RUAS_H:
-        add("traffic-light", rx + 11, rz + 11, 180)
-        add("traffic-light", rx - 11, rz - 11, 0)
+        mx, mz = meia_faixa(rx, DUPLAS_V) - 1, meia_faixa(rz, DUPLAS_H) - 1
+        add("traffic-light", rx + mx, rz + mz, 180)
+        add("traffic-light", rx - mx, rz - mz, 0)
 
 # --- PRÉDIOS NOS LOTES (frente do modelo = +Z; ajustável no Lua) ---
 # só usa modelos que existem no KitCidade.zip (o que o Felipe importa no Studio)
@@ -120,28 +153,39 @@ def tentar(modelo, cx, cz, rot):
         return w, d
     return None
 
+CHANCE_LOTE_VAZIO = 0.2  # fora do centro, 1 em cada 5 lotes de casa fica vazio (quintal / árvore)
 def escolher(x, z):
     if zona_centro(x, z):
         return random.choice(ARRANHA) if random.random() < 0.25 else random.choice(COMERCIAL)
+    if random.random() < CHANCE_LOTE_VAZIO:
+        return None
     return random.choice(CASAS)
 
 for rz in RUAS_H:
+    mf = meia_faixa(rz, DUPLAS_H)
     for lado in (1, -1):
         x = -LIM + 10
         while x < LIM:
-            m = escolher(x, rz + lado * 30)
+            m = escolher(x, rz + lado * (mf + 18))
+            if m is None:
+                x += 30
+                continue
             d = prof(m) * S
-            cz = rz + lado * (MEIA_RUA + 4 + d / 2)
+            cz = rz + lado * (mf + 4 + d / 2)
             rot = 180 if lado == 1 else 0
             res = tentar(m, x + largura(m) * S / 2, cz, rot)
             x += (res[0] if res else 10) + 6
 for rx in RUAS_V:
+    mf = meia_faixa(rx, DUPLAS_V)
     for lado in (1, -1):
         z = -LIM + 10
         while z < LIM:
-            m = escolher(rx + lado * 30, z)
+            m = escolher(rx + lado * (mf + 18), z)
+            if m is None:
+                z += 30
+                continue
             w = largura(m) * S  # vira profundidade quando gira 90
-            cx = rx + lado * (MEIA_RUA + 4 + w / 2)
+            cx = rx + lado * (mf + 4 + w / 2)
             rot = -90 if lado == 1 else 90
             res = tentar(m, cx, z + prof(m) * S / 2, rot)
             z += (res[1] if res else 10) + 6

@@ -18,7 +18,7 @@ for m,x,z,r in pecas:
         ax.plot(x,-z,'o',color=c,ms=2)
     else:
         ax.add_patch(Rectangle((x-w/2,-z-d/2),w,d,color=c,ec='k' if m.startswith('building') else None,lw=0.3))
-jogo={'Banco':(-60,-80,70,50),'Armas':(70,-70,40,30),'Delegacia':(-100,70,60,40),'Esconderijo':(250,230,30,26),'Prisão':(-240,-220,70,70),'Posto':(75,80,40,44),'Restaurante':(150,75,40,30),'Joalheria':(-125,-150,40,30),'Receptador':(255,-245,8,16),'Lava-jato':(230,-60,34,24),'Lavanderia':(-200,150,30,24),'Clube':(60,170,44,34)}
+jogo={'Concessionária':(237,160,38,40),'Banco':(-70,-80,70,50),'Armas':(70,-70,40,30),'Delegacia':(-100,70,60,40),'Esconderijo':(250,230,30,26),'Prisão':(-240,-220,70,70),'Posto':(75,80,40,44),'Restaurante':(150,75,40,30),'Joalheria':(-125,-150,40,30),'Receptador':(255,-245,8,16),'Lava-jato':(230,-60,34,24),'Lavanderia':(-200,150,30,24),'Clube':(60,170,44,34)}
 for n,(x,z,w,d) in jogo.items():
     ax.add_patch(Rectangle((x-w/2,-z-d/2),w,d,color='#c0392b',alpha=0.85))
     ax.text(x,-z,n,ha='center',va='center',fontsize=7,color='white',weight='bold')
