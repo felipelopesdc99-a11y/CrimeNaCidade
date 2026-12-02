@@ -245,8 +245,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
     `Dados.registrar("Visual")`. `Times` faz o boneco nascer com `Visual.carregarPersonagem` (LoadCharacterWithHumanoidDescription).
     Atributo `TemVisual`. Salvar no meio do jogo aplica na hora (`ApplyDescription`).
   - Prévia: `CreateHumanoidModelFromDescription` só roda no servidor → o modelo vai para `PlayerGui.PreviaVisual`
-    (só o dono vê) e o menu copia para a ViewportFrame. Fora do Workspace os acessórios (cabelo) ficam fora do lugar:
-    `posicionar()` acerta pelas soldas antes de ancorar.
+    (só o dono vê) e o menu copia para a ViewportFrame. **Cabelos 3D (WrapLayer) só encaixam no Workspace**: montado
+    fora dele, o cabelo ficava ~2 studs abaixo da cabeça (bug relatado pelo Felipe). Por isso a prévia passa 6 Heartbeats
+    no Workspace em (0, 3000, 0) e só depois é ancorada e movida. Conferido: 46 combinações cabelo × corpo, nascer com o
+    visual e trocar no meio do jogo.
   - App **👕 Estilo** no celular (ícone com `acao`) abre a mesma tela com SALVAR/Cancelar (`Menu.personalizar()`).
 - **Tema** (`UI.lua`): `UI.CORES`, `UI.painel` (vidro com borda), `UI.brilho`, `UI.borda`, `UI.selo(icone, cor, tam)`,
   `UI.janela({titulo, subtitulo, icone, cor, tamanho})` = janela com cabeçalho colorido e X (usada na Loja e no Dev).

@@ -10,6 +10,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -97,36 +98,10 @@ function Visual.carregar(player: Player, salvo)
 	end)
 end
 
--- o boneco criado fora do Workspace ainda não teve as peças (cabelo, acessórios) colocadas no lugar
--- pelas juntas; aqui cada peça de acessório é posicionada seguindo a solda dela (Weld)
-local function posicionar(modelo: Model)
-	-- as partes do corpo (filhas diretas do modelo) já estão no lugar; faltam as dos acessórios
-	local feitas = {}
-	for _, p in modelo:GetChildren() do
-		if p:IsA("BasePart") then
-			feitas[p] = true
-		end
-	end
-	local juntas = {}
-	for _, j in modelo:GetDescendants() do
-		if j:IsA("JointInstance") and j.Part0 and j.Part1 then
-			table.insert(juntas, j)
-		end
-	end
-	local mudou = true
-	while mudou do
-		mudou = false
-		for _, j in juntas do
-			if feitas[j.Part0] and not feitas[j.Part1] then
-				j.Part1.CFrame = j.Part0.CFrame * j.C0 * j.C1:Inverse()
-				feitas[j.Part1], mudou = true, true
-			elseif feitas[j.Part1] and not feitas[j.Part0] then
-				j.Part0.CFrame = j.Part1.CFrame * j.C1 * j.C0:Inverse()
-				feitas[j.Part0], mudou = true, true
-			end
-		end
-	end
-end
+-- Onde a prévia é montada por um instante: longe da cidade, no alto (ninguém vê).
+-- Cabelos 3D (com WrapLayer) e roupas 3D só se encaixam no corpo quando o boneco está no Workspace;
+-- montado fora dele, o cabelo ficava ~2 studs abaixo da cabeça na prévia.
+local LUGAR_PREVIA = CFrame.new(0, 3000, 0)
 
 local ACOES = {}
 
@@ -152,16 +127,35 @@ function ACOES.previa(player: Player, e)
 		modelo:Destroy() -- já chegou um pedido mais novo
 		return false
 	end
-	posicionar(modelo)
 	for _, d in modelo:GetDescendants() do
 		if d:IsA("BaseScript") then
 			d:Destroy() -- sem scripts (o modelo vai para a PlayerGui)
-		elseif d:IsA("BasePart") then
-			d.Anchored = true
 		end
 	end
-	modelo.Name = "Previa"
+	local raiz = modelo:FindFirstChild("HumanoidRootPart")
+	local hum = modelo:FindFirstChildOfClass("Humanoid")
+	if not raiz or not hum then
+		modelo:Destroy()
+		return false
+	end
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	raiz.Anchored = true
+	modelo:PivotTo(LUGAR_PREVIA)
+	modelo.Parent = workspace -- a Roblox encaixa cabelo e acessórios no corpo
+	for _ = 1, 6 do
+		RunService.Heartbeat:Wait()
+	end
+	if minha ~= versaoPrevia[player] or not player.Parent then
+		modelo:Destroy()
+		return false
+	end
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true -- congela do jeito que ficou encaixado
+		end
+	end
 	modelo:PivotTo(CFrame.new(0, 0, 0))
+	modelo.Name = "Previa"
 	local pasta = player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("PreviaVisual")
 	if not pasta then
 		modelo:Destroy()
