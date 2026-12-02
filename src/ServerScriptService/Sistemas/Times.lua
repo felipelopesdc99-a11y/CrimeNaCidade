@@ -67,7 +67,7 @@ local function aoPersonagem(player: Player, personagem: Model)
 		Estado.aoNascer(player) -- liga a proteção de 5 min na primeira vez
 	end
 	Armas.darFerramentas(player)
-	Personagem.aplicarVida(player) -- vida máxima com os pontos de Vida
+	Personagem.aplicarVida(player) -- vida máxima com o bônus do nível
 
 	humanoid.Died:Connect(function()
 		-- só conta como morte de verdade (o boneco sendo removido ao sair do jogo também dispara "Died")

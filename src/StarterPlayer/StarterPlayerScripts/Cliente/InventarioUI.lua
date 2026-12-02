@@ -4,7 +4,7 @@
 	Aberto, a câmera continua girando com o mouse; para clicar nos apps, segure ALT.
 	Tela inicial com aplicativos:
 	  🎒 Mochila   — dinheiro, armas, munição, itens roubados, consumíveis (Usar / Largar)
-	  ⭐ Skills    — nível do personagem (pontos +1) e nível dos trabalhos
+	  ⭐ Skills    — nível do personagem (bônus automático em tudo) e nível dos trabalhos
 	  📋 Missões   — missão atual com progresso e a lista de missões
 	  🗺 Guia      — onde fica cada coisa e as teclas
 	  🚗 Garagem   — veículos comprados: Chamar / Guardar
@@ -252,23 +252,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		local nivel = player:GetAttribute("NivelPersonagem") or 1
 		local xp = player:GetAttribute("XPPersonagem") or 0
 		local prox = player:GetAttribute("XPProxPersonagem") or 0
-		local livres = player:GetAttribute("PontosLivres") or 0
-		secao(("🧍 PERSONAGEM — NÍVEL %d"):format(nivel))
+		local P = Config.Personagem
+		local pct = math.floor(Niveis.bonusNivel(nivel) * 100 + 0.5)
+		secao(("🧍 PERSONAGEM — NÍVEL %d / %d"):format(nivel, P.maxNivel))
 		barra(if prox > 0 then xp / prox else 1, AMARELO)
 		linha(if prox > 0 then ("%d / %d XP"):format(xp, prox) else "Nível máximo",
-			if livres > 0 then ("✨ %d ponto(s) para distribuir"):format(livres) else "Ganhe XP em qualquer atividade", nil)
-		local atributos = {}
-		for id in Config.Personagem.atributos do
-			table.insert(atributos, id)
-		end
-		table.sort(atributos, function(a, b)
-			return Config.Personagem.atributos[a].ordem < Config.Personagem.atributos[b].ordem
-		end)
-		for _, id in atributos do
-			local info = Config.Personagem.atributos[id]
-			local pts = player:GetAttribute("Ponto_" .. id) or 0
-			linha(("%s %s %d/%d"):format(info.emoji, info.nome, pts, info.max), info.descricao,
-				if livres > 0 and pts < info.max then { { rotulo = "+1", cor = VERDE, acao = function() remotes.DistribuirPonto:FireServer(id) end } } else nil)
+			("Cada nível: ~1%% em tudo · no nível %d tudo dobra"):format(P.maxNivel), nil)
+		for _, a in P.exibicao do
+			local ativo = P.afeta[a.id]
+			linha(("%s %s"):format(a.emoji, a.nome), if ativo then ("+%d%%"):format(pct) else "não muda com o nível", nil)
 		end
 
 		secao("💼 TRABALHOS")
@@ -473,9 +465,9 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		InventarioUI.dados = dados
 		desenhar()
 	end)
-	local RELEVANTES = { Bolsa = true, SujoGuardado = true, PontosLivres = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true }
+	local RELEVANTES = { Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true }
 	player.AttributeChanged:Connect(function(nome)
-		if RELEVANTES[nome] or nome:sub(1, 3) == "XP_" or nome:sub(1, 6) == "Nivel_" or nome:sub(1, 6) == "Ponto_" then
+		if RELEVANTES[nome] or nome:sub(1, 3) == "XP_" or nome:sub(1, 6) == "Nivel_" then
 			desenhar()
 		end
 	end)

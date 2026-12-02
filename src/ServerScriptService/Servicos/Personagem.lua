@@ -1,9 +1,9 @@
 --[[
 	NÍVEL DO PERSONAGEM
 	- ganhar(player, xp): toda atividade chama isto.
-	- Cada nível dá 1 ponto. O jogador distribui no inventário (Vida, Energia, Fôlego, Velocidade, Carga).
-	- Publica atributos no jogador para a tela: NivelPersonagem, XPPersonagem, XPProxPersonagem,
-	  PontosLivres, Ponto_<Atributo>, MaxBolsa.
+	- Cada nível melhora TODOS os atributos um pouco (~1% por nível; no nível máximo tudo dobra).
+	  Não tem ponto para escolher. Contas em Niveis.bonusNivel / Niveis.fator; números em Config.Personagem.
+	- Publica atributos no jogador para a tela: NivelPersonagem, XPPersonagem, XPProxPersonagem, MaxBolsa.
 	- Vida e Carga são aplicadas aqui (servidor); Energia, Fôlego e Velocidade no Movimento (cliente).
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,15 +16,6 @@ local Remotes = require(ServerScriptService.Servicos.Remotes)
 local Personagem = {}
 local dados = {}
 local VIDA_BASE = 100
-local P = Config.Personagem
-
-local function pontosGastos(d): number
-	local total = 0
-	for _, n in d.pontos do
-		total += n
-	end
-	return total
-end
 
 local function publicar(player: Player)
 	local d = dados[player]
@@ -35,17 +26,11 @@ local function publicar(player: Player)
 	player:SetAttribute("NivelPersonagem", nivel)
 	player:SetAttribute("XPPersonagem", dentro)
 	player:SetAttribute("XPProxPersonagem", prox)
-	player:SetAttribute("PontosLivres", math.max(0, (nivel - 1) - pontosGastos(d)))
-	for atributo in P.atributos do
-		player:SetAttribute("Ponto_" .. atributo, d.pontos[atributo] or 0)
-	end
 	player:SetAttribute("MaxBolsa", Personagem.maxBolsa(player))
 end
 
 function Personagem.maxBolsa(player: Player): number
-	local d = dados[player]
-	local carga = d and d.pontos.Carga or 0
-	return Config.Assalto.maxBolsa + carga * P.atributos.Carga.porPonto
+	return math.floor(Config.Assalto.maxBolsa * Niveis.fator(player, "carga"))
 end
 
 function Personagem.aplicarVida(player: Player)
@@ -54,7 +39,7 @@ function Personagem.aplicarVida(player: Player)
 	if not d or not hum or hum.Health <= 0 then
 		return
 	end
-	local novaMax = VIDA_BASE + (d.pontos.Vida or 0) * P.atributos.Vida.porPonto
+	local novaMax = math.floor(VIDA_BASE * Niveis.fator(player, "vida"))
 	local ganho = novaMax - hum.MaxHealth
 	hum.MaxHealth = novaMax
 	if ganho > 0 then
@@ -63,20 +48,9 @@ function Personagem.aplicarVida(player: Player)
 end
 
 function Personagem.carregar(player: Player, salvo)
-	local pontos = {}
-	for atributo, info in P.atributos do
-		local v = salvo and salvo.pontos and salvo.pontos[atributo]
-		pontos[atributo] = if typeof(v) == "number" then math.clamp(math.floor(v), 0, info.max) else 0
-	end
+	-- (saves antigos tinham "pontos" de atributo; agora o bônus vem só do nível, então são ignorados)
 	local xp = salvo and salvo.xp
-	dados[player] = { xp = if typeof(xp) == "number" and xp >= 0 then math.floor(xp) else 0, pontos = pontos }
-	-- se o save tiver mais pontos que o nível permite (mudança de balanceamento), zera os pontos
-	local nivel = Niveis.personagem(dados[player].xp)
-	if pontosGastos(dados[player]) > nivel - 1 then
-		for atributo in pontos do
-			pontos[atributo] = 0
-		end
-	end
+	dados[player] = { xp = if typeof(xp) == "number" and xp >= 0 then math.floor(xp) else 0 }
 	publicar(player)
 end
 
@@ -90,13 +64,26 @@ function Personagem.ganhar(player: Player, quantidade: number)
 	local depois = Niveis.personagem(d.xp)
 	publicar(player)
 	if depois > antes then
-		Remotes.notificar(player, ("⭐ NÍVEL %d! Você ganhou ponto para distribuir — abra o inventário (I)"):format(depois), Remotes.Cores.Amarelo)
+		Personagem.aplicarVida(player)
+		local pct = math.floor(Niveis.bonusNivel(depois) * 100 + 0.5)
+		Remotes.notificar(player, ("⭐ NÍVEL %d! Agora +%d%% em vida, energia, velocidade e carga"):format(depois, pct), Remotes.Cores.Amarelo)
 	end
+end
+
+-- (usado pelo menu de dev) define o XP total direto
+function Personagem.definirXP(player: Player, xp: number)
+	local d = dados[player]
+	if not d then
+		return
+	end
+	d.xp = math.max(0, math.floor(xp))
+	publicar(player)
+	Personagem.aplicarVida(player)
 end
 
 function Personagem.exportar(player: Player)
 	local d = dados[player]
-	return d and { xp = d.xp, pontos = table.clone(d.pontos) } or nil
+	return d and { xp = d.xp } or nil
 end
 
 function Personagem.remover(player: Player)
@@ -104,25 +91,7 @@ function Personagem.remover(player: Player)
 end
 
 function Personagem.iniciar()
-	Remotes.DistribuirPonto.OnServerEvent:Connect(function(player, atributo)
-		local d = dados[player]
-		local info = typeof(atributo) == "string" and P.atributos[atributo]
-		if not d or not info then
-			return
-		end
-		local nivel = Niveis.personagem(d.xp)
-		if pontosGastos(d) >= nivel - 1 then
-			return -- sem pontos livres
-		end
-		if (d.pontos[atributo] or 0) >= info.max then
-			return
-		end
-		d.pontos[atributo] = (d.pontos[atributo] or 0) + 1
-		publicar(player)
-		if atributo == "Vida" then
-			Personagem.aplicarVida(player)
-		end
-	end)
+	-- nada a ligar: o bônus é automático (o remote DistribuirPonto não é mais usado)
 end
 
 return Personagem

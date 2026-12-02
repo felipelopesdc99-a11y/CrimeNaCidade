@@ -42,9 +42,9 @@ local function setAgachado(valor: boolean)
 	remotes:WaitForChild("Agachar"):FireServer(valor)
 end
 
--- valores com os pontos do personagem (Energia, Fôlego, Velocidade)
+-- valores com o bônus do nível do personagem (energia, fôlego, velocidade)
 local function energiaMaxima(): number
-	return M.energiaMax + Niveis.bonus(player, "Energia")
+	return M.energiaMax * Niveis.fator(player, "energia")
 end
 
 -- gasta energia (devolve false se não tiver o suficiente)
@@ -216,8 +216,8 @@ function Movimento.iniciar(gui: ScreenGui)
 		end
 
 		local maxima = energiaMaxima()
-		local recarga = M.recargaPorSegundo * (1 + Niveis.bonus(player, "Folego"))
-		local extraVelocidade = Niveis.bonus(player, "Velocidade")
+		local recarga = M.recargaPorSegundo * Niveis.fator(player, "folego")
+		local fatorVelocidade = Niveis.fator(player, "velocidade")
 		energia = math.min(energia, maxima)
 
 		local quer = shiftApertado or correrCelular
@@ -243,11 +243,11 @@ function Movimento.iniciar(gui: ScreenGui)
 		end
 
 		if agachado then
-			hum.WalkSpeed = M.velocidadeAgachado + extraVelocidade / 2
+			hum.WalkSpeed = M.velocidadeAgachado * fatorVelocidade
 		elseif correr then
-			hum.WalkSpeed = M.velocidadeCorrida + extraVelocidade
+			hum.WalkSpeed = M.velocidadeCorrida * fatorVelocidade
 		else
-			hum.WalkSpeed = M.velocidadeNormal + extraVelocidade
+			hum.WalkSpeed = M.velocidadeNormal * fatorVelocidade
 		end
 
 		player:SetAttribute("Correndo", correr)

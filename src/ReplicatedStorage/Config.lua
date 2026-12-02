@@ -6,6 +6,14 @@
 local Config = {}
 
 Config.NomeDataStore = "CrimeCidade_v2" -- trocar o nome zera os saves (útil em testes)
+
+-- MENU DE DEV (botão 🛠 DEV no canto esquerdo, ou tecla F2): dinheiro, armas, itens, veículos, nível.
+-- Só aparece para os UserIds abaixo, e só no Studio (o servidor confere; ninguém mais consegue usar).
+-- foraDoStudio = true libera também no jogo publicado (cuidado: o que ganhar lá fica salvo).
+Config.Dev = {
+	ids = { 11747125903 }, -- conta do Felipe no Studio
+	foraDoStudio = false,
+}
 Config.DinheiroInicial = 0 -- começa sem nada: trabalhe no posto ou no restaurante
 Config.TempoRespawn = 5 -- segundos depois de morrer
 
@@ -40,7 +48,7 @@ Config.Movimento = {
 	velocidadeNormal = 16,
 	velocidadeCorrida = 26,
 	energiaMax = 100,
-	gastoPorSegundo = 22, -- ~4,5 s de corrida com a barra cheia
+	gastoPorSegundo = 12, -- ~8 s de corrida com a barra cheia
 	recargaPorSegundo = 16,
 	atrasoRecarga = 1, -- segundos parado de correr antes de começar a recarregar
 	energiaMinima = 20, -- se zerar, só volta a correr depois de recarregar até aqui
@@ -48,7 +56,7 @@ Config.Movimento = {
 	fovCorrida = 82,
 
 	-- Rolagem (Ctrl): um impulso rápido para o lado que você anda
-	rolagemCusto = 30, -- % da energia
+	rolagemCusto = 20, -- pontos de energia por rolagem
 	rolagemVelocidade = 42,
 	rolagemDuracao = 0.4, -- segundos
 	rolagemEspera = 0.5, -- segundos entre uma rolagem e outra
@@ -136,7 +144,7 @@ Config.Soco = {
 	dano = 9,
 	alcance = 5.5, -- studs à frente do personagem
 	intervalo = 0.55, -- segundos entre socos
-	custoEnergia = 5,
+	custoEnergia = 3,
 	empurrao = 18, -- força do empurrão em quem apanha
 	duracaoAnimacao = 0.22,
 }
@@ -200,12 +208,16 @@ Config.Habilidades = {
 	nomes = { Posto = "⛽ Frentista", Restaurante = "🍳 Cozinheiro" },
 }
 
--- NÍVEL DO PERSONAGEM: qualquer atividade dá XP; cada nível dá 1 ponto
--- para distribuir nos atributos abaixo (no inventário, tecla I).
+-- NÍVEL DO PERSONAGEM: qualquer atividade dá XP. Cada nível melhora um pouco TODOS os atributos
+-- (vida, energia, recarga da energia, velocidade e carga da bolsa), sem precisar escolher nada.
+-- Do nível 1 ao maxNivel o bônus vai de +0% até bonusNoMaximo (1.0 = +100%, ou seja, tudo dobra no 100).
+-- São ~1% por nível. Quer tirar a velocidade disso? Ponha velocidade = false em afeta.
 Config.Personagem = {
-	maxNivel = 50,
+	maxNivel = 100,
+	bonusNoMaximo = 1.0,
+	afeta = { vida = true, energia = true, folego = true, velocidade = true, carga = true },
 	xpBase = 100, -- XP para ir do nível 1 ao 2
-	xpCrescimento = 40, -- cada nível pede +40 XP a mais que o anterior
+	xpCrescimento = 20, -- cada nível pede +20 XP a mais que o anterior
 	xp = {
 		trabalho = 10, -- por carro abastecido / prato servido
 		vitrine = 25, -- por vitrine da joalheria
@@ -214,12 +226,13 @@ Config.Personagem = {
 		vendaPor100 = 2, -- a cada $100 vendidos no receptador
 		lavagemPor100 = 2, -- a cada $100 lavados
 	},
-	atributos = {
-		Vida = { nome = "Vida", emoji = "❤", porPonto = 10, max = 10, ordem = 1, descricao = "+10 de vida máxima por ponto" },
-		Energia = { nome = "Energia", emoji = "⚡", porPonto = 10, max = 10, ordem = 2, descricao = "+10 de energia máxima por ponto" },
-		Folego = { nome = "Fôlego", emoji = "💨", porPonto = 0.08, max = 10, ordem = 3, descricao = "+8% na recarga da energia por ponto" },
-		Velocidade = { nome = "Velocidade", emoji = "👟", porPonto = 0.6, max = 10, ordem = 4, descricao = "+0,6 de velocidade (andar e correr) por ponto" },
-		Carga = { nome = "Carga", emoji = "🎒", porPonto = 150, max = 10, ordem = 5, descricao = "+$150 de dinheiro sujo na bolsa por ponto" },
+	-- como cada atributo aparece no app Skills do celular
+	exibicao = {
+		{ id = "vida", emoji = "❤", nome = "Vida máxima" },
+		{ id = "energia", emoji = "⚡", nome = "Energia máxima" },
+		{ id = "folego", emoji = "💨", nome = "Recarga da energia" },
+		{ id = "velocidade", emoji = "👟", nome = "Velocidade" },
+		{ id = "carga", emoji = "🎒", nome = "Carga da bolsa" },
 	},
 }
 

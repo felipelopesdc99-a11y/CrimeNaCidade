@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local UI = require(script.Parent.UI)
 local InventarioUI = require(script.Parent.InventarioUI)
 
@@ -90,11 +91,11 @@ function HUD.iniciar(gui: ScreenGui)
 		local nivel = player:GetAttribute("NivelPersonagem") or 1
 		local xp = player:GetAttribute("XPPersonagem") or 0
 		local prox = player:GetAttribute("XPProxPersonagem") or 0
-		local livres = player:GetAttribute("PontosLivres") or 0
-		lblNivel.Text = ("⭐ Nível %d%s"):format(nivel, if livres > 0 then ("  ·  %d ponto(s) livre(s) [I]"):format(livres) else "")
+		local pct = math.floor(Niveis.bonusNivel(nivel) * 100 + 0.5)
+		lblNivel.Text = ("⭐ Nível %d%s"):format(nivel, if pct > 0 then ("  ·  +%d%% em tudo"):format(pct) else "")
 		barraXP.Size = UDim2.fromScale(if prox > 0 then math.clamp(xp / prox, 0, 1) else 1, 1)
 	end
-	for _, nome in { "NivelPersonagem", "XPPersonagem", "XPProxPersonagem", "PontosLivres" } do
+	for _, nome in { "NivelPersonagem", "XPPersonagem", "XPProxPersonagem" } do
 		player:GetAttributeChangedSignal(nome):Connect(atualizarNivel)
 	end
 	atualizarNivel()
