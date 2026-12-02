@@ -132,8 +132,12 @@ function Movimento.iniciar(gui: ScreenGui)
 			return
 		end
 		local k = input.KeyCode
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local sentado = hum ~= nil and hum.SeatPart ~= nil -- dirigindo: Ctrl e C não fazem nada
 		if ehShift(k) then
 			shiftApertado = true
+		elseif sentado then
+			return
 		elseif ehCtrl(k) then
 			Movimento.rolar()
 		elseif k == Enum.KeyCode.C then

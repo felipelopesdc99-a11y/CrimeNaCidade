@@ -14,6 +14,7 @@ local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Habilidades = require(ServerScriptService.Servicos.Habilidades)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
+local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
 
 local Times = {}
 Times.objetos = {}
@@ -103,6 +104,7 @@ local function aoEntrar(player: Player)
 	Habilidades.carregar(player, salvo and salvo.Habilidades)
 	Personagem.carregar(player, salvo and salvo.Personagem)
 	Missoes.carregar(player, salvo and salvo.Missoes)
+	Veiculos.carregar(player, salvo and salvo.Veiculos)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
 end

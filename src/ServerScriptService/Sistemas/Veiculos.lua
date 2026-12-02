@@ -1,0 +1,577 @@
+--[[
+	VEÍCULOS: concessionária, garagem (app do celular) e direção.
+	- Os modelos 3D ficam em ServerStorage > VeiculosCompraveis; preço e velocidade em Config.Veiculos.
+	- Cada veículo é montado na hora:
+	    chassi invisível (é ele que bate nas coisas) + 4 rodas físicas com dobradiças
+	    (motor nas 4 rodas; as da frente viram girando o encaixe) + o modelo 3D por cima, sem colisão.
+	  Nos carros que têm as rodas separadas no modelo, as rodas do modelo giram junto.
+	  Motos e bicicletas usam 4 rodas invisíveis (mais estável) e uma força que as mantém em pé.
+	- Só o dono dirige (E perto do veículo). Um veículo por jogador: some ao chamar outro,
+	  ao guardar pelo celular ou ao sair do jogo.
+	- Compras ficam salvas (Dados.registrar "Veiculos").
+]]
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Config)
+local Remotes = require(ServerScriptService.Servicos.Remotes)
+local Dados = require(ServerScriptService.Servicos.Dados)
+
+local Veiculos = {}
+
+local donos = {} -- [Player] = { ids comprados }
+local ativos = {} -- [Player] = dados do veículo na rua
+local ultimaChamada = {} -- [Player] = os.clock()
+
+local pastaRua: Folder? = nil -- Workspace > Veiculos
+
+-- sentido do motor e da direção (se o carro andar de ré com W ou virar ao contrário, troque o sinal)
+local SINAL_MOTOR = -1
+local SINAL_DIRECAO = -1
+
+---------------------------------------------------------------------------
+-- DONOS (compras)
+---------------------------------------------------------------------------
+local function publicarLista(player: Player)
+	player:SetAttribute("VeiculosComprados", table.concat(donos[player] or {}, ","))
+end
+
+function Veiculos.carregar(player: Player, salvo)
+	local lista = {}
+	if typeof(salvo) == "table" then
+		for _, id in salvo do
+			if typeof(id) == "string" and Config.Veiculos[id] and not table.find(lista, id) then
+				table.insert(lista, id)
+			end
+		end
+	end
+	donos[player] = lista
+	publicarLista(player)
+	player:SetAttribute("VeiculoAtivo", "")
+end
+
+function Veiculos.tem(player: Player, id: string): boolean
+	return donos[player] ~= nil and table.find(donos[player], id) ~= nil
+end
+
+function Veiculos.adicionar(player: Player, id: string)
+	if not donos[player] or not Config.Veiculos[id] or Veiculos.tem(player, id) then
+		return
+	end
+	table.insert(donos[player], id)
+	publicarLista(player)
+end
+
+---------------------------------------------------------------------------
+-- MODELO 3D: clona, deixa o comprimento no eixo Z (frente para -Z), escala e
+-- encosta a base no chão (y = 0), centralizado em x/z = 0
+---------------------------------------------------------------------------
+local function caixa(objeto: Instance): (Vector3, Vector3)
+	local mn = Vector3.one * math.huge
+	local mx = -Vector3.one * math.huge
+	local partes = if objeto:IsA("BasePart") then { objeto } else objeto:GetDescendants()
+	for _, p in partes do
+		if p:IsA("BasePart") then
+			local h = p.Size / 2
+			for _, s in { Vector3.new(1, 1, 1), Vector3.new(1, 1, -1), Vector3.new(1, -1, 1), Vector3.new(1, -1, -1),
+				Vector3.new(-1, 1, 1), Vector3.new(-1, 1, -1), Vector3.new(-1, -1, 1), Vector3.new(-1, -1, -1) } do
+				local w = p.CFrame:PointToWorldSpace(h * s)
+				mn = mn:Min(w)
+				mx = mx:Max(w)
+			end
+		end
+	end
+	return mn, mx
+end
+
+local function prepararVisual(id: string): Model?
+	local info = Config.Veiculos[id]
+	local pasta = ServerStorage:FindFirstChild("VeiculosCompraveis")
+	local molde = pasta and pasta:FindFirstChild(id)
+	if not info or not molde or not molde:IsA("Model") then
+		warn("[Veiculos] Modelo não encontrado em ServerStorage > VeiculosCompraveis:", id)
+		return nil
+	end
+	local visual = molde:Clone()
+	for _, d in visual:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			d.Massless = true
+		elseif d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		end
+	end
+	visual:PivotTo(CFrame.new())
+	local mn, mx = caixa(visual)
+	local tam = mx - mn
+	local giro = info.giro or 0
+	if tam.X > tam.Z then
+		giro += 90 -- modelo deitado no eixo X: gira para o comprimento ficar em Z
+	end
+	visual:PivotTo(CFrame.Angles(0, math.rad(giro), 0) * visual:GetPivot())
+	mn, mx = caixa(visual)
+	tam = mx - mn
+	if tam.Z > 0 then
+		visual:ScaleTo(visual:GetScale() * info.comprimento / tam.Z)
+	end
+	mn, mx = caixa(visual)
+	local centro = (mn + mx) / 2
+	visual:PivotTo(visual:GetPivot() + Vector3.new(-centro.X, -mn.Y, -centro.Z))
+	visual.Name = "Modelo"
+	return visual
+end
+
+---------------------------------------------------------------------------
+-- MONTAGEM do veículo que anda (tudo ancorado na origem; quem chama posiciona e solta)
+---------------------------------------------------------------------------
+local function novaParte(props): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in props do
+		(p :: any)[k] = v
+	end
+	return p
+end
+
+local function anexo(pai: BasePart, posMundo: Vector3, orientacao: Vector3?): Attachment
+	local a = Instance.new("Attachment")
+	a.Position = pai.CFrame:PointToObjectSpace(posMundo)
+	if orientacao then
+		a.Orientation = orientacao
+	end
+	a.Parent = pai
+	return a
+end
+
+local function montar(player: Player, id: string)
+	local info = Config.Veiculos[id]
+	local visual = prepararVisual(id)
+	if not visual then
+		return nil
+	end
+	local mn, mx = caixa(visual)
+	local tam = mx - mn
+	local duasRodas = info.tipo == "moto" or info.tipo == "bike"
+
+	local modelo = Instance.new("Model")
+	modelo.Name = "Veiculo_" .. player.Name
+	modelo:SetAttribute("Dono", player.UserId)
+	modelo:SetAttribute("VeiculoId", id)
+
+	-- RODAS: usa as rodas do modelo quando existem (carros da rgsdev), senão calcula
+	local rodasModelo = {} -- { parte, pos, raio, largura }
+	for _, p in visual:GetDescendants() do
+		if p:IsA("BasePart") and p.Name:lower():find("wheel") then
+			local a, b = caixa(p)
+			local t = b - a
+			table.insert(rodasModelo, { parte = p, pos = (a + b) / 2, raio = math.max(t.Y, t.Z) / 2, largura = t.X })
+		end
+	end
+	local rodas = {} -- { pos, raio, largura, frente, visual }
+	if #rodasModelo == 4 then
+		for _, r in rodasModelo do
+			table.insert(rodas, { pos = r.pos, raio = r.raio, largura = math.max(r.largura, 0.6), frente = r.pos.Z < 0, visual = r.parte })
+		end
+	else
+		local raio = if duasRodas then math.clamp(tam.Z * 0.16, 0.7, 1.6) else math.clamp(tam.Y * 0.22, 0.9, 2.2)
+		local meiaBitola = if duasRodas then 1.3 else math.max(tam.X / 2 - 0.5, 1.2)
+		local meioEixo = tam.Z / 2 - raio * 1.1
+		for _, z in { -meioEixo, meioEixo } do
+			for _, x in { -meiaBitola, meiaBitola } do
+				table.insert(rodas, { pos = Vector3.new(x, raio, z), raio = raio, largura = 0.8, frente = z < 0 })
+			end
+		end
+	end
+	local raio = rodas[1].raio
+
+	-- CHASSI = casco de colisão (fica acima do chão para não raspar no meio-fio)
+	local base = raio * 0.9
+	local topo = math.max(base + 1, tam.Y * (if duasRodas then 0.55 else 0.75))
+	local chassi = novaParte({
+		Name = "Chassi", Size = Vector3.new(math.max(tam.X * 0.92, 2), topo - base, tam.Z * 0.94),
+		CFrame = CFrame.new(0, (base + topo) / 2, 0), Transparency = 1, CanCollide = true,
+		CustomPhysicalProperties = PhysicalProperties.new(0.6, 0.3, 0, 1, 1), Parent = modelo,
+	})
+	modelo.PrimaryPart = chassi
+
+	-- BANCO do motorista
+	local xBanco = if duasRodas then 0 else -tam.X * 0.18
+	local zBanco = if duasRodas then tam.Z * 0.08 else tam.Z * 0.02
+	local yBanco = if duasRodas then tam.Y * 0.42 else base + 0.4
+	local banco = Instance.new("VehicleSeat")
+	banco.Name = "Banco"
+	banco.Size = Vector3.new(1.6, 0.4, 1.6)
+	banco.CFrame = CFrame.new(xBanco, yBanco, zBanco)
+	banco.Transparency = 1
+	banco.CanCollide = false
+	banco.Anchored = true
+	banco.Massless = true
+	banco.MaxSpeed = 0 -- quem move o veículo é este script, não o banco
+	banco.Torque = 0
+	banco.HeadsUpDisplay = false
+	banco:SetAttribute("DistanciaCamera", math.max(14, tam.Z * 1.15))
+	banco.Parent = modelo
+	local soldaBanco = Instance.new("WeldConstraint")
+	soldaBanco.Part0 = chassi
+	soldaBanco.Part1 = banco
+	soldaBanco.Parent = banco
+
+	-- MODELO 3D soldado no chassi (as rodas do modelo vão soldadas nas rodas físicas, mais abaixo)
+	visual.Parent = modelo
+	local ehRodaVisual = {}
+	for _, r in rodas do
+		if r.visual then
+			ehRodaVisual[r.visual] = true
+		end
+	end
+	for _, p in visual:GetDescendants() do
+		if p:IsA("BasePart") and not ehRodaVisual[p] then
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = chassi
+			w.Part1 = p
+			w.Parent = p
+		end
+	end
+
+	-- RODAS FÍSICAS com dobradiças (motor). As da frente viram girando o ponto de encaixe
+	-- delas no chassi (Attachment) em volta do eixo vertical — sem peça intermediária, mais estável.
+	local motores, direcao, partesFisicas = {}, {}, { chassi }
+	for i, r in rodas do
+		local roda = novaParte({
+			Name = "Roda" .. i, Shape = Enum.PartType.Cylinder, Size = Vector3.new(r.largura, r.raio * 2, r.raio * 2),
+			CFrame = CFrame.new(r.pos), Transparency = 1, CanCollide = true,
+			CustomPhysicalProperties = PhysicalProperties.new(0.9, 1.4, 0, 100, 1), Parent = modelo,
+		})
+		table.insert(partesFisicas, roda)
+		local encaixe = anexo(chassi, r.pos)
+		if r.frente then
+			table.insert(direcao, { anexo = encaixe, base = encaixe.CFrame })
+		end
+		local motor = Instance.new("HingeConstraint")
+		motor.ActuatorType = Enum.ActuatorType.Motor
+		motor.Attachment0 = encaixe
+		motor.Attachment1 = anexo(roda, r.pos)
+		motor.MotorMaxTorque = 0
+		motor.AngularVelocity = 0
+		motor.Parent = roda
+		table.insert(motores, motor)
+		if r.visual then
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = roda
+			w.Part1 = r.visual
+			w.Parent = r.visual
+		end
+	end
+
+	-- MANTER EM PÉ: não deixa capotar (e segura motos e bicicletas de pé)
+	local alinhar = Instance.new("AlignOrientation")
+	alinhar.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	alinhar.AlignType = Enum.AlignType.PrimaryAxisParallel
+	alinhar.PrimaryAxis = Vector3.yAxis
+	alinhar.Attachment0 = anexo(chassi, chassi.Position, Vector3.new(0, 0, 90))
+	alinhar.Responsiveness = 12
+	alinhar.Parent = chassi
+
+	-- PROMPT para entrar
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Dirigir"
+	prompt.ObjectText = info.nome
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.MaxActivationDistance = math.max(10, tam.X)
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = banco
+
+	return {
+		modelo = modelo, info = info, id = id, banco = banco, chassi = chassi, prompt = prompt,
+		motores = motores, direcao = direcao, raio = raio, partes = partesFisicas, alinhar = alinhar,
+		tamanho = Vector3.new(chassi.Size.X, topo, tam.Z),
+	}
+end
+
+---------------------------------------------------------------------------
+-- RUA: chamar / guardar
+---------------------------------------------------------------------------
+function Veiculos.guardar(player: Player)
+	local v = ativos[player]
+	ativos[player] = nil
+	if v and v.modelo then
+		v.modelo:Destroy()
+	end
+	if player.Parent then
+		player:SetAttribute("VeiculoAtivo", "")
+	end
+end
+
+-- procura um lugar livre no chão perto do jogador
+local function lugarLivre(raiz: BasePart, tamanho: Vector3, ignorar: { Instance }): CFrame?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignorar
+	local sobrep = OverlapParams.new()
+	sobrep.FilterType = Enum.RaycastFilterType.Exclude
+	sobrep.FilterDescendantsInstances = ignorar
+
+	local olhar = raiz.CFrame.LookVector
+	local frente = Vector3.new(olhar.X, 0, olhar.Z)
+	frente = if frente.Magnitude > 0.01 then frente.Unit else Vector3.new(0, 0, -1)
+	local direita = frente:Cross(Vector3.yAxis)
+	local dist = tamanho.X / 2 + 5
+	for _, desloc in { direita * dist, -direita * dist, frente * (tamanho.Z / 2 + 5), -frente * (tamanho.Z / 2 + 5) } do
+		local alvo = raiz.Position + desloc
+		local bateu = workspace:Raycast(alvo + Vector3.new(0, 15, 0), Vector3.new(0, -60, 0), params)
+		if bateu and bateu.Normal.Y > 0.85 then
+			local cf = CFrame.lookAt(bateu.Position, bateu.Position + frente)
+			local centro = cf * CFrame.new(0, tamanho.Y / 2 + 0.6, 0)
+			if #workspace:GetPartBoundsInBox(centro, tamanho, sobrep) == 0 then
+				return cf + Vector3.new(0, 0.3, 0)
+			end
+		end
+	end
+	return nil
+end
+
+function Veiculos.chamar(player: Player, id: string): (boolean, string)
+	if not Veiculos.tem(player, id) then
+		return false, "Você não tem esse veículo."
+	end
+	local espera = Config.Concessionaria.esperaChamar
+	if os.clock() - (ultimaChamada[player] or 0) < espera then
+		return false, "Espere um pouco para chamar de novo."
+	end
+	local personagem = player.Character
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	if not raiz or not hum or hum.Health <= 0 then
+		return false, "Você precisa estar vivo."
+	end
+	if hum.SeatPart then
+		return false, "Saia do veículo primeiro."
+	end
+	ultimaChamada[player] = os.clock()
+	Veiculos.guardar(player)
+
+	local v = montar(player, id)
+	if not v then
+		return false, "Esse modelo não está no jogo (ServerStorage > VeiculosCompraveis)."
+	end
+	local ignorar = { pastaRua :: Instance }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignorar, p.Character)
+		end
+	end
+	local cf = lugarLivre(raiz :: BasePart, v.tamanho, ignorar)
+	if not cf then
+		v.modelo:Destroy()
+		return false, "Sem espaço aqui. Vá para a rua e tente de novo."
+	end
+	v.modelo:PivotTo(cf)
+	v.modelo.Parent = pastaRua
+	for _, d in v.modelo:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+		end
+	end
+	local massa = 0
+	for _, d in v.modelo:GetDescendants() do
+		if d:IsA("BasePart") and not d.Massless then
+			massa += d:GetMass()
+		end
+	end
+	v.massa = massa
+	v.alinhar.MaxTorque = massa * (if v.info.tipo == "carro" then 300 else 600)
+	for _, p in v.partes do
+		pcall(function()
+			p:SetNetworkOwner(player) -- o dono simula a física: direção sem atraso
+		end)
+	end
+
+	-- só o dono senta
+	v.prompt.Triggered:Connect(function(quem)
+		local h = quem.Character and quem.Character:FindFirstChildOfClass("Humanoid")
+		if quem ~= player then
+			Remotes.notificar(quem, "Esse veículo é de " .. player.DisplayName .. ".", Remotes.Cores.Vermelho)
+			return
+		end
+		if h and h.Health > 0 and not h.SeatPart and not v.banco.Occupant then
+			v.banco:Sit(h)
+		end
+	end)
+	v.banco:GetPropertyChangedSignal("Occupant"):Connect(function()
+		local ocupante = v.banco.Occupant
+		v.prompt.Enabled = ocupante == nil
+		if ocupante then
+			local quem = Players:GetPlayerFromCharacter(ocupante.Parent)
+			if quem ~= player then
+				ocupante.Sit = false -- encostou e sentou sem ser o dono: tira
+			end
+		end
+	end)
+
+	ativos[player] = v
+	player:SetAttribute("VeiculoAtivo", id)
+	return true, v.info.nome .. " chegou! Aperte E perto dele para dirigir."
+end
+
+---------------------------------------------------------------------------
+-- DIREÇÃO: lê o banco (W/S/A/D do motorista) e move os motores
+---------------------------------------------------------------------------
+local function dirigir(dt: number)
+	for player, v in ativos do
+		if not v.modelo.Parent or v.chassi.Position.Y < workspace.FallenPartsDestroyHeight + 50 then
+			Veiculos.guardar(player)
+			continue
+		end
+		local info = v.info
+		local acel = v.banco.ThrottleFloat
+		local virar = v.banco.SteerFloat
+		local ocupado = v.banco.Occupant ~= nil
+		local frente = v.chassi.CFrame.LookVector
+		local velFrente = v.chassi.AssemblyLinearVelocity:Dot(frente)
+		local nMotores = #v.motores
+		local torqueBase = v.massa * info.aceleracao * v.raio / nMotores
+		local torqueFreio = v.massa * 90 * v.raio / nMotores
+
+		local alvo, torque = 0, torqueFreio
+		if not ocupado then
+			alvo, torque = 0, torqueFreio -- parado: freio de mão
+		elseif acel ~= 0 and velFrente * acel < -3 then
+			alvo, torque = 0, torqueFreio -- apertou o contrário: freia
+		elseif acel > 0 then
+			alvo, torque = info.velocidade / v.raio, torqueBase
+		elseif acel < 0 then
+			alvo, torque = -info.re / v.raio, torqueBase
+		else
+			alvo, torque = 0, torqueBase * 0.12 -- soltou: perde velocidade aos poucos
+		end
+		for _, m in v.motores do
+			m.AngularVelocity = alvo * SINAL_MOTOR
+			m.MotorMaxTorque = torque
+		end
+		-- quanto mais rápido, menos a roda vira (fica mais fácil de controlar); o volante gira suave
+		local fator = 1 - math.clamp(math.abs(velFrente) / (info.velocidade * 1.4), 0, 0.6)
+		local alvoVolante = virar * info.direcao * fator * SINAL_DIRECAO
+		v.volante = (v.volante or 0) + (alvoVolante - (v.volante or 0)) * math.min(1, dt * 8)
+		local giro = CFrame.Angles(0, math.rad(v.volante), 0)
+		for _, d in v.direcao do
+			d.anexo.CFrame = d.base * giro
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- CONCESSIONÁRIA (prédio montado por código, no lote reservado em gerar_cidade.py)
+---------------------------------------------------------------------------
+local function criarConcessionaria()
+	if workspace:FindFirstChild("Concessionaria") then
+		return
+	end
+	local c = Config.Concessionaria
+	local base = CFrame.new(c.posicao) * CFrame.Angles(0, math.rad(c.giro), 0)
+	local predio = Instance.new("Model")
+	predio.Name = "Concessionaria"
+
+	local LARG, PROF, ALT = 40, 36, 12 -- frente (-Z local) virada para a avenida
+	local function bloco(nome, tamanho, pos, cor, material, transp)
+		return novaParte({
+			Name = nome, Size = tamanho, CFrame = base * CFrame.new(pos), Color = cor,
+			Material = material or Enum.Material.SmoothPlastic, Transparency = transp or 0, Parent = predio,
+		})
+	end
+	bloco("Piso", Vector3.new(LARG, 0.4, PROF), Vector3.new(0, 0.2, 0), Color3.fromRGB(225, 225, 230), Enum.Material.Marble)
+	bloco("Fundo", Vector3.new(LARG, ALT, 0.6), Vector3.new(0, ALT / 2, PROF / 2), Color3.fromRGB(245, 245, 245))
+	bloco("LadoEsq", Vector3.new(0.6, ALT, PROF), Vector3.new(-LARG / 2, ALT / 2, 0), Color3.fromRGB(245, 245, 245))
+	bloco("LadoDir", Vector3.new(0.6, ALT, PROF), Vector3.new(LARG / 2, ALT / 2, 0), Color3.fromRGB(245, 245, 245))
+	bloco("Teto", Vector3.new(LARG + 2, 0.6, PROF + 2), Vector3.new(0, ALT + 0.3, 0), Color3.fromRGB(40, 40, 48))
+	bloco("Vidro", Vector3.new(LARG, ALT - 4, 0.3), Vector3.new(0, ALT / 2 + 2, -PROF / 2), Color3.fromRGB(150, 210, 255), Enum.Material.Glass, 0.6).CanCollide = false
+	for _, x in { -LARG / 2, LARG / 2 } do
+		bloco("Coluna", Vector3.new(1.2, ALT, 1.2), Vector3.new(x, ALT / 2, -PROF / 2), Color3.fromRGB(40, 40, 48))
+	end
+
+	-- balcão (a Loja coloca o "E Comprar" nele)
+	local balcao = bloco("BalcaoConcessionaria", Vector3.new(8, 3.4, 2.4), Vector3.new(0, 1.9, PROF / 2 - 4), Color3.fromRGB(120, 80, 50), Enum.Material.Wood)
+
+	-- letreiro
+	local letreiro = bloco("Letreiro", Vector3.new(26, 3.6, 0.4), Vector3.new(0, ALT + 2.4, -PROF / 2 - 0.6), Color3.fromRGB(20, 20, 26))
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = face
+		sg.LightInfluence = 0
+		sg.Parent = letreiro
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(1, 1)
+		t.BackgroundTransparency = 1
+		t.Text = "🏎 CONCESSIONÁRIA"
+		t.TextScaled = true
+		t.Font = Enum.Font.GothamBlack
+		t.TextColor3 = Color3.fromRGB(255, 205, 70)
+		t.Parent = sg
+	end
+
+	-- vitrine: modelos parados no salão
+	local n = #c.vitrine
+	for i, id in c.vitrine do
+		local enfeite = prepararVisual(id)
+		if enfeite then
+			for _, d in enfeite:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CanCollide = true
+					d.CanQuery = true
+				end
+			end
+			local x = -LARG / 2 + LARG * (i - 0.5) / n
+			enfeite:PivotTo(base * CFrame.new(x, 0.4, -2) * CFrame.Angles(0, math.rad(-30), 0) * enfeite:GetPivot())
+			enfeite.Name = "Vitrine_" .. id
+			enfeite.Parent = predio
+		end
+	end
+
+	predio.Parent = workspace
+	return balcao
+end
+
+---------------------------------------------------------------------------
+function Veiculos.iniciar()
+	pastaRua = workspace:FindFirstChild("Veiculos") or Instance.new("Folder")
+	pastaRua.Name = "Veiculos"
+	pastaRua.Parent = workspace
+
+	criarConcessionaria()
+
+	Dados.registrar("Veiculos", function(player)
+		return donos[player] or {}
+	end)
+
+	Remotes.Veiculo.OnServerEvent:Connect(function(player, acao, id)
+		if acao == "chamar" and typeof(id) == "string" then
+			local ok, msg = Veiculos.chamar(player, id)
+			Remotes.notificar(player, msg, if ok then Remotes.Cores.Verde else Remotes.Cores.Vermelho)
+		elseif acao == "guardar" then
+			if ativos[player] then
+				Veiculos.guardar(player)
+				Remotes.notificar(player, "Veículo guardado na garagem.", Remotes.Cores.Azul)
+			end
+		end
+	end)
+
+	Players.PlayerRemoving:Connect(function(player)
+		Veiculos.guardar(player)
+		ultimaChamada[player] = nil
+		-- o salvamento (Dados) roda no mesmo evento; espera ele ler a lista antes de apagar
+		task.delay(10, function()
+			donos[player] = nil
+		end)
+	end)
+
+	RunService.Heartbeat:Connect(dirigir)
+end
+
+return Veiculos

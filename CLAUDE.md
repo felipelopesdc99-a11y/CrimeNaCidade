@@ -152,7 +152,26 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   (`obj_para_glb.py`, `glb_cor_para_textura.py [--por-no]` mantém rodas separadas; `blender_exportar.py`/`blender_melee.py`
   rodam no Blender 5.3 instalado em `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`).
   Arquivos-fonte e pastas ParaImportar* ficam em `C:\Users\Lucas\Documents\AssetsCidade`.
-- Próximos passos combinados: dirigir carros/motos/bikes, loja de veículos, sistema de caixas (com chances na tela).
+- Próximo passo combinado: sistema de caixas de armas (com chances na tela).
+
+## Veículos (feito em 01/12/2026, testado no Play)
+- `Sistemas/Veiculos.lua` (servidor) + `Config.Veiculos` (13 veículos: preço, velocidade, aceleração, ré, comprimento,
+  giro, direção) + `Config.Concessionaria`. A concessionária é **montada por código** em (237, 0, 160), frente para a
+  avenida x = 200; o lote está reservado em `gerar_cidade.py`. O balcão `BalcaoConcessionaria` usa a Loja normal
+  (`Config.Lojas.BalcaoConcessionaria`, produtos tipo "veiculo"). Compras salvas via `Dados.registrar("Veiculos")`;
+  atributos do jogador `VeiculosComprados` ("id,id") e `VeiculoAtivo`.
+- Celular: app **🚗 Garagem** (Chamar / Guardar) → remote `Veiculo` ("chamar", id) / ("guardar").
+- Física: chassi invisível (casco de colisão) + 4 rodas cilíndricas com HingeConstraint Motor; as da frente viram
+  girando o **Attachment** do encaixe no chassi (servo com peça intermediária ficou instável — não voltar a ele).
+  AlignOrientation (PrimaryAxisParallel) mantém em pé (motos/bikes usam 4 rodas invisíveis). Dono da rede = motorista.
+  `SINAL_MOTOR = -1` e `SINAL_DIRECAO = -1` conferidos no teste (W anda para frente, A vira à esquerda).
+- Câmera: `Camera.lua` tem modo de direção (atrás do veículo, mouse olha em volta). `VeiculosCliente.lua` = velocímetro.
+- Testado: compra ($ certo, recusa repetida), Chamar, Esportivo 127 studs reto a 71 km/h, curva A/D, moto em pé.
+  NÃO testado ainda: o visual na tela (o Studio não desenhava o 3D enquanto estava atrás de outra janela), bicicletas,
+  limusine e monster truck. Só o dono dirige; roubar carro de outro jogador pode virar mecânica no futuro.
+- Testar pelo MCP: `require` no execute_luau gera cópia separada dos módulos; para mexer no estado do jogo rodando,
+  crie um `Script` temporário em ServerScriptService com o código (some ao parar o Play).
+- O gerador da cidade agora só usa modelos que existem em `entregas/KitCidade.zip` (antes sorteava modelos fora do kit).
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,

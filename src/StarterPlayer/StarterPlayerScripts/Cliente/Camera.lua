@@ -26,6 +26,11 @@ local PITCH_MAX = math.rad(70)
 
 local primeiraPessoa = true
 local yaw, pitch = 0, 0
+-- dirigindo: câmera atrás do veículo; o mouse olha em volta e ela volta sozinha para trás do carro
+local dirigindoAntes = false
+local orbitaYaw, orbitaPitch = 0, 0
+local ultimoMouseVeiculo = 0
+local camVeiculo: CFrame? = nil
 local deltaToque = Vector2.zero
 local alturaExtra = 0 -- suaviza a descida da câmera ao agachar/rolar
 
@@ -160,7 +165,56 @@ function Camera.iniciar(gui: ScreenGui)
 		local alvoAltura = if abaixar then Config.Movimento.alturaCameraAgachado else 0
 		alturaExtra += (alvoAltura - alturaExtra) * math.min(1, dt * 12)
 
-		if jogando and primeiraPessoa then
+		local assento = hum and hum.SeatPart
+		local dirigindo = jogando and assento ~= nil and assento:IsA("VehicleSeat")
+
+		if dirigindo then
+			-- CÂMERA DE DIREÇÃO (não gira o boneco: ele está preso no banco)
+			hum.CameraOffset = Vector3.zero
+			if not dirigindoAntes then
+				dirigindoAntes = true
+				player.CameraMode = Enum.CameraMode.Classic
+				orbitaYaw, orbitaPitch = 0, 0
+				camVeiculo = nil
+			end
+			if camera.CameraType ~= Enum.CameraType.Scriptable then
+				camera.CameraType = Enum.CameraType.Scriptable
+			end
+			if janelaAberta() then
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+				deltaToque = Vector2.zero
+			else
+				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+				local d = UserInputService:GetMouseDelta() * SENSIBILIDADE_MOUSE + deltaToque * SENSIBILIDADE_TOQUE
+				deltaToque = Vector2.zero
+				if d.Magnitude > 0.0005 then
+					ultimoMouseVeiculo = os.clock()
+				end
+				orbitaYaw -= d.X
+				orbitaPitch = math.clamp(orbitaPitch - d.Y, math.rad(-35), math.rad(40))
+			end
+			-- sem mexer o mouse por 1,5 s, a câmera volta para trás do veículo
+			if os.clock() - ultimoMouseVeiculo > 1.5 then
+				orbitaYaw += (0 - orbitaYaw) * math.min(1, dt * 3)
+				orbitaPitch += (0 - orbitaPitch) * math.min(1, dt * 3)
+			end
+			local olhar = assento.CFrame.LookVector
+			local yawCarro = math.atan2(-olhar.X, -olhar.Z)
+			local giro = CFrame.Angles(0, yawCarro + orbitaYaw, 0) * CFrame.Angles(math.rad(-12) + orbitaPitch, 0, 0)
+			local distancia = assento:GetAttribute("DistanciaCamera") or 16
+			local foco = assento.Position + Vector3.new(0, 3.5, 0)
+			local desejada = foco + giro:VectorToWorldSpace(Vector3.new(0, 0, distancia))
+			params.FilterDescendantsInstances = { personagem, camera, assento.Parent }
+			local bateu = workspace:Raycast(foco, desejada - foco, params)
+			local pos = if bateu then bateu.Position + (foco - desejada).Unit * 0.5 else desejada
+			local alvoCF = CFrame.lookAt(pos, foco + giro.LookVector * 10)
+			camVeiculo = if camVeiculo then camVeiculo:Lerp(alvoCF, math.min(1, dt * 10)) else alvoCF
+			camera.CFrame = camVeiculo
+		elseif dirigindoAntes and jogando then
+			-- saiu do veículo: volta ao modo de câmera de antes
+			dirigindoAntes = false
+			aplicarModo()
+		elseif jogando and primeiraPessoa then
 			hum.CameraOffset = Vector3.new(0, alturaExtra, 0)
 		elseif jogando then
 			hum.CameraOffset = Vector3.zero
@@ -203,20 +257,20 @@ function Camera.iniciar(gui: ScreenGui)
 			local cabeca = personagem:FindFirstChild("Head")
 			local etiqueta = cabeca and cabeca:FindFirstChild("Etiqueta")
 			if etiqueta then
-				etiqueta.Enabled = not primeiraPessoa
+				etiqueta.Enabled = not primeiraPessoa or dirigindo
 			end
 			for _, d in personagem:GetDescendants() do
 				if d:IsA("BasePart") or d:IsA("Decal") then
 					local naCabeca = d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head")
 					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil
-					local esconder = jogando and primeiraPessoa and (naCabeca or acessorio)
+					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio)
 					d.LocalTransparencyModifier = if esconder then 1 else 0
 				end
 			end
 		end
 
 		local travado = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
-		mira.Visible = jogando and travado
+		mira.Visible = jogando and travado and not dirigindo
 		UserInputService.MouseIconEnabled = not (jogando and travado)
 	end)
 end

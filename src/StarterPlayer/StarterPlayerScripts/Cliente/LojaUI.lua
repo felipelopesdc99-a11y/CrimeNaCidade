@@ -1,4 +1,4 @@
--- Janela das lojas: cada balcão (armas, conveniência, restaurante) mostra os produtos dele
+-- Janela das lojas: cada balcão (armas, conveniência, restaurante, concessionária) mostra os produtos dele
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,9 +24,17 @@ local function descreverProduto(p)
 			elseif i.energia then "Enche a energia (use pelo inventário)"
 			else ""
 		return ("%s %s"):format(i.emoji, i.nome), desc, i.preco
+	elseif p.tipo == "veiculo" then
+		local v = Config.Veiculos[p.id]
+		local emoji = if v.tipo == "moto" then "🏍" elseif v.tipo == "bike" then "🚲" else "🚗"
+		return ("%s %s"):format(emoji, v.nome), ("Vel. máx %d km/h · fica salvo na Garagem"):format(v.velocidade), v.preco
 	else
 		return "🦺 Colete à prova de balas", "Absorve parte dos tiros. Perde ao morrer.", Config.Colete.preco
 	end
+end
+
+local function jaTemVeiculo(id: string): boolean
+	return table.find(string.split(player:GetAttribute("VeiculosComprados") or "", ","), id) ~= nil
 end
 
 function LojaUI.iniciar(gui: ScreenGui)
@@ -79,7 +87,8 @@ function LojaUI.iniciar(gui: ScreenGui)
 				Size = UDim2.new(0.64, 0, 0, 18), Position = UDim2.fromOffset(12, 34), Text = desc, Font = Enum.Font.Gotham,
 				TextColor3 = Color3.fromRGB(170, 170, 185), TextXAlignment = Enum.TextXAlignment.Left, Parent = linha,
 			})
-			local jaTem = p.tipo == "arma" and table.find(InventarioUI.dados.armas, p.id) ~= nil
+			local jaTem = (p.tipo == "arma" and table.find(InventarioUI.dados.armas, p.id) ~= nil)
+				or (p.tipo == "veiculo" and jaTemVeiculo(p.id))
 			local comprar = UI.botao({
 				Size = UDim2.new(0.28, 0, 0, 42), Position = UDim2.new(0.7, 0, 0, 9),
 				BackgroundColor3 = if jaTem then Color3.fromRGB(70, 70, 80) else Color3.fromRGB(40, 160, 80),

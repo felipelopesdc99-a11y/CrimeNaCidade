@@ -1,6 +1,6 @@
 --[[
 	LOJAS: cada balcão do mapa vende o que está em Config.Lojas
-	(loja de armas, conveniência do posto, restaurante). Paga com o dinheiro do BANCO.
+	(loja de armas, conveniência do posto, restaurante, concessionária). Paga com o dinheiro do BANCO.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -12,6 +12,7 @@ local Estado = require(ServerScriptService.Servicos.Estado)
 local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Armas = require(ServerScriptService.Sistemas.Armas)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
+local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
 
 local Loja = {}
 local DISTANCIA_LOJA = 25
@@ -99,6 +100,17 @@ function Loja.iniciar()
 			end
 			Inventario.adicionar(player, id, info.pacote or 1)
 			return true, ("%s x%d no inventário (tecla I)."):format(info.nome, info.pacote or 1)
+		elseif tipo == "veiculo" then
+			local info = Config.Veiculos[id]
+			if Veiculos.tem(player, id) then
+				return false, "Você já tem esse veículo."
+			end
+			if not cobrar(player, info.preco) then
+				return false, "Dinheiro insuficiente no banco."
+			end
+			Veiculos.adicionar(player, id)
+			task.spawn(Dados.salvar, player)
+			return true, info.nome .. " é seu! Chame pelo app 🚗 Garagem do celular (I)."
 		end
 		return false, "Pedido inválido."
 	end

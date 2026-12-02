@@ -7,6 +7,7 @@
 	  ⭐ Skills    — nível do personagem (pontos +1) e nível dos trabalhos
 	  📋 Missões   — missão atual com progresso e a lista de missões
 	  🗺 Guia      — onde fica cada coisa e as teclas
+	  🚗 Garagem   — veículos comprados: Chamar / Guardar
 	Para adicionar um app novo: crie uma função em APPS e um ícone em ICONES.
 ]]
 local Players = game:GetService("Players")
@@ -305,8 +306,43 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		end
 	end
 
+	function APPS.Garagem()
+		local comprados = {}
+		for _, id in string.split(player:GetAttribute("VeiculosComprados") or "", ",") do
+			if Config.Veiculos[id] then
+				table.insert(comprados, id)
+			end
+		end
+		table.sort(comprados, function(a, b)
+			return Config.Veiculos[a].ordem < Config.Veiculos[b].ordem
+		end)
+		local ativo = player:GetAttribute("VeiculoAtivo") or ""
+		local evento = remotes:WaitForChild("Veiculo")
+		secao("🚗 SEUS VEÍCULOS")
+		for _, id in comprados do
+			local v = Config.Veiculos[id]
+			local emoji = if v.tipo == "moto" then "🏍" elseif v.tipo == "bike" then "🚲" else "🚗"
+			if id == ativo then
+				linha(("%s %s"):format(emoji, v.nome), "Na rua agora · E perto dele para dirigir", {
+					{ rotulo = "Guardar", cor = VERMELHO, acao = function() evento:FireServer("guardar") end },
+				})
+			else
+				linha(("%s %s"):format(emoji, v.nome), ("Vel. máx %d km/h"):format(v.velocidade), {
+					{ rotulo = "Chamar", cor = VERDE, acao = function() evento:FireServer("chamar", id) end },
+				})
+			end
+		end
+		if #comprados == 0 then
+			linha("Nenhum veículo ainda", "Compre na 🏎 concessionária, perto do spawn", nil)
+		end
+		secao("🎮 COMO DIRIGIR")
+		linha("E perto do veículo: entrar", "W/S acelera e freia · A/D vira · Espaço sai", nil)
+		linha("Chamar de novo troca o veículo", "Só você dirige os seus veículos", nil)
+	end
+
 	function APPS.Guia()
 		secao("🗺 ONDE FICA")
+		linha("🏎 Concessionária (perto do spawn)", "Carros, motos e bicicletas. Chame pelo app Garagem", nil)
 		linha("⛽ Posto / 🍳 Restaurante", "Trabalho honesto: dinheiro direto no banco", nil)
 		linha("🔫 Loja de armas", "Armas, munição e colete", nil)
 		linha("💍 Joalheria / 🏦 Banco", "Roubo: precisa SEGURAR uma arma", nil)
@@ -324,6 +360,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Skills", emoji = "⭐", nome = "Skills", cor = Color3.fromRGB(210, 170, 40) },
 		{ id = "Missoes", emoji = "📋", nome = "Missões", cor = Color3.fromRGB(60, 140, 220) },
 		{ id = "Guia", emoji = "🗺", nome = "Guia", cor = Color3.fromRGB(60, 170, 110) },
+		{ id = "Garagem", emoji = "🚗", nome = "Garagem", cor = Color3.fromRGB(150, 70, 200) },
 	}
 
 	local appAtual: string? = nil
@@ -436,7 +473,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		InventarioUI.dados = dados
 		desenhar()
 	end)
-	local RELEVANTES = { Bolsa = true, SujoGuardado = true, PontosLivres = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true }
+	local RELEVANTES = { Bolsa = true, SujoGuardado = true, PontosLivres = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true }
 	player.AttributeChanged:Connect(function(nome)
 		if RELEVANTES[nome] or nome:sub(1, 3) == "XP_" or nome:sub(1, 6) == "Nivel_" or nome:sub(1, 6) == "Ponto_" then
 			desenhar()

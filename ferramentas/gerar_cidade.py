@@ -31,6 +31,7 @@ reservas = [
     (-215, -185, 138, 162),  # lavanderia
     (38, 82, 153, 187),      # clube
     (34, 66, 34, 46),        # bonecos de treino
+    (216, 258, 138, 182),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 for rz in RUAS_H:
@@ -96,9 +97,15 @@ for rx in RUAS_V:
         add("traffic-light", rx - 11, rz - 11, 0)
 
 # --- PRÉDIOS NOS LOTES (frente do modelo = +Z; ajustável no Lua) ---
-COMERCIAL = ["building-" + c for c in "abcdefghijklmn"]
-ARRANHA = ["building-skyscraper-" + c for c in "abcde"]
-CASAS = ["building-type-" + c for c in "abcdefghijklmnopqrstu"]
+# só usa modelos que existem no KitCidade.zip (o que o Felipe importa no Studio)
+import zipfile
+_zip = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'entregas', 'KitCidade.zip')
+NO_KIT = {os.path.splitext(os.path.basename(n))[0] for n in zipfile.ZipFile(_zip).namelist() if n.endswith('.glb')}
+def so_kit(lista):
+    return [m for m in lista if m in NO_KIT]
+COMERCIAL = so_kit(["building-" + c for c in "abcdefghijklmn"])
+ARRANHA = so_kit(["building-skyscraper-" + c for c in "abcde"])
+CASAS = so_kit(["building-type-" + c for c in "abcdefghijklmnopqrstu"])
 def zona_centro(x, z):
     return -160 < x < 200 and -120 < z < 120
 
@@ -151,7 +158,7 @@ for _ in range(900):
     if sum(1 for p in pecas if p[0].startswith("tree")) >= 90: break
 
 # --- HORIZONTE: prédios simples em volta do mapa, de frente para o centro ---
-BAIXO = ["low-detail-building-" + c for c in "abcdefghijklmn"] + ["low-detail-building-wide-a", "low-detail-building-wide-b"]
+BAIXO = so_kit(["low-detail-building-" + c for c in "abcdefghijklmn"] + ["low-detail-building-wide-a", "low-detail-building-wide-b"])
 for lado, (fixo, eixo, rot) in enumerate([(345, "z", 180), (-345, "z", 0), (345, "x", -90), (-345, "x", 90)]):
     t = -360
     while t < 360:

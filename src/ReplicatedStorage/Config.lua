@@ -268,4 +268,53 @@ Config.Joalheria = {
 -- Saque que cai no chão quando alguém morre (ou larga itens)
 Config.Saque = { duracao = 180 } -- segundos até sumir
 
+--[[
+	VEÍCULOS (compra na concessionária, chama pelo app Garagem do celular)
+	A chave é o nome do modelo em ServerStorage > VeiculosCompraveis.
+	tipo         "carro", "moto" ou "bike"
+	preco        pago com o dinheiro do banco
+	velocidade   velocidade máxima (studs/s ≈ km/h no velocímetro)
+	aceleracao   quanto ganha de velocidade por segundo
+	re           velocidade máxima de ré
+	comprimento  tamanho do veículo no jogo (studs). Um boneco tem ~5 de altura.
+	giro         graus extras se o modelo aparecer de costas (180) ou de lado (90)
+	direcao      ângulo máximo das rodas da frente ao virar (graus)
+]]
+Config.Veiculos = {
+	Bike_Zsky = { nome = "Bicicleta Trilha", tipo = "bike", preco = 150, velocidade = 32, aceleracao = 18, re = 8, comprimento = 6.5, giro = 0, direcao = 30, ordem = 1 },
+	Bike_jeremy = { nome = "Bicicleta Dupla", tipo = "bike", preco = 250, velocidade = 30, aceleracao = 16, re = 8, comprimento = 8, giro = 0, direcao = 28, ordem = 2 },
+	Moto_jeremy = { nome = "Moto Street", tipo = "moto", preco = 1500, velocidade = 75, aceleracao = 40, re = 12, comprimento = 8, giro = 0, direcao = 28, ordem = 3 },
+	Moto_CorentinFatus = { nome = "Moto Custom", tipo = "moto", preco = 3000, velocidade = 82, aceleracao = 42, re = 12, comprimento = 8.5, giro = 0, direcao = 28, ordem = 4 },
+	Hatchback = { nome = "Hatch Popular", tipo = "carro", preco = 2500, velocidade = 58, aceleracao = 22, re = 18, comprimento = 13, giro = 0, direcao = 32, ordem = 5 },
+	Pickup = { nome = "Picape", tipo = "carro", preco = 4000, velocidade = 60, aceleracao = 22, re = 18, comprimento = 14.5, giro = 0, direcao = 30, ordem = 6 },
+	SUV = { nome = "SUV", tipo = "carro", preco = 5000, velocidade = 62, aceleracao = 24, re = 18, comprimento = 14.5, giro = 0, direcao = 30, ordem = 7 },
+	Muscle = { nome = "Muscle Car", tipo = "carro", preco = 8000, velocidade = 80, aceleracao = 32, re = 20, comprimento = 15.5, giro = 0, direcao = 30, ordem = 8 },
+	Muscle2 = { nome = "Muscle Car GT", tipo = "carro", preco = 10000, velocidade = 85, aceleracao = 34, re = 20, comprimento = 15.5, giro = 0, direcao = 30, ordem = 9 },
+	Roadster = { nome = "Conversível", tipo = "carro", preco = 14000, velocidade = 90, aceleracao = 36, re = 20, comprimento = 15, giro = 0, direcao = 30, ordem = 10 },
+	Sports = { nome = "Esportivo", tipo = "carro", preco = 20000, velocidade = 100, aceleracao = 40, re = 20, comprimento = 15, giro = 0, direcao = 30, ordem = 11 },
+	Limousine = { nome = "Limusine", tipo = "carro", preco = 25000, velocidade = 65, aceleracao = 22, re = 15, comprimento = 26, giro = 0, direcao = 26, ordem = 12 },
+	MonsterTruck = { nome = "Monster Truck", tipo = "carro", preco = 30000, velocidade = 70, aceleracao = 30, re = 18, comprimento = 16, giro = 0, direcao = 30, ordem = 13 },
+}
+
+-- Concessionária: o prédio é montado pelo servidor (Sistemas/Veiculos.lua) neste ponto do mapa.
+-- giro = 90 deixa a frente virada para a avenida x = 200.
+Config.Concessionaria = {
+	posicao = Vector3.new(237, 0, 160),
+	giro = 90,
+	vitrine = { "Sports", "Moto_jeremy", "Bike_Zsky" }, -- modelos expostos no salão (só enfeite)
+	esperaChamar = 4, -- segundos entre um "Chamar" e outro
+}
+
+-- a concessionária vende todos os veículos acima, em ordem
+do
+	local produtos = {}
+	for id, v in Config.Veiculos do
+		table.insert(produtos, { tipo = "veiculo", id = id, ordem = v.ordem })
+	end
+	table.sort(produtos, function(a, b)
+		return a.ordem < b.ordem
+	end)
+	Config.Lojas.BalcaoConcessionaria = { titulo = "🏎 CONCESSIONÁRIA", produtos = produtos }
+end
+
 return Config
