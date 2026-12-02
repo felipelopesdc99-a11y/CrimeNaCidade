@@ -42,8 +42,13 @@ numa conversa longa no app do Claude (claude.ai), de onde o projeto veio.
 - `build.py` gera um .rbxlx do zero a partir de `src/` + um mapa provisório de blocos (usado no começo,
   antes do MCP). `python build.py saida.rbxlx`. Se a variável `KIT_RBXMX` apontar para um .rbxmx da pasta
   KitCidade, ela entra no arquivo.
-- **Nada disto foi testado rodando no Studio pelo Claude** (foi escrito sem acesso ao Studio). Ao conectar o MCP,
-  a primeira tarefa é: apertar Play, ler a Saída e corrigir os erros que aparecerem.
+- **Testado no Studio pelo Claude via MCP em 01/12/2026**: Play sobe limpo (`[Jogo] Servidor pronto ✔` e
+  `[Cidade] Cidade montada: 661 peças.`, nenhum erro na Saída). JOGAR faz nascer no SpawnLadroes; **I abre o celular
+  sem Shift** (bug antigo resolvido); V troca para 3ª pessoa (Scriptable); Shift corre (16 → 26, gasta energia).
+  Os 38 scripts do Studio conferem byte a byte com `src/`.
+- No PC do Felipe o MCP foi configurado no Claude Code com
+  `claude mcp add --scope user --transport stdio Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"`.
+  O lugar aberto é o arquivo local `JogoCrime_v0.4.5.rbxlx` (save_place grava nele).
 - **`ferramentas/verificar.py`** confere o código sem abrir o Studio (`python ferramentas/verificar.py`).
   Checa 5 coisas: (1) `Modulo.funcao()` que não existe no módulo, (2) `Config.Chave` não definida em Config.lua,
   (3) `Remotes.Canal` fora da lista EVENTOS/FUNCOES, (4) API do Roblox — `Instance.new`, `GetService`, `IsA`,
@@ -82,7 +87,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   **I ou M** (lido por UserInputService e ContextActionService prioridade 100000, com trava de 0,25 s) ou clicando na ponta.
   **ALT segurado solta o mouse** (botão Modal invisível) para clicar. Com o celular aberto a câmera continua girando.
   Apps: Mochila, Skills, Missões, Guia.
-  ⚠ Bug relatado: o I só abria com Shift apertado (câmera do Roblox usa I para zoom). Corrigido em tese; confirmar no teste.
+  Bug antigo (o I só abria com Shift apertado) **confirmado corrigido** no teste de 01/12/2026.
 - **Dinheiro**: Banco (seguro, salvo, leaderstats "Banco") × **Dinheiro sujo** (atributo "Bolsa", cai ao morrer).
   **Receptador** (van, canto nordeste, longe do esconderijo de propósito) compra itens roubados e paga **sujo**.
   **Lavagem** (Lavagem.lua) é o único jeito de sujo virar banco: Lava-jato 30%/rápido, Lavanderia 20%, Clube noturno 10%/lento;
@@ -119,9 +124,13 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   da linha 213 é string literal — o `%%` passava direto. Corrigidos **o gerador e o arquivo gerado**; conferido
   que `python ferramentas/gerar_cidade.py <saida>` agora produz arquivo idêntico ao que está em `src/`.
   O verificador passou a checar isso (checagem 5).
-- Status: os modelos foram importados pelo Felipe; **a montagem ainda não foi vista rodando**. Com o bug de sintaxe
-  corrigido, o primeiro passo é apertar Play e checar a Saída: deve sair `[Cidade] Cidade montada: N peças.`
+- Status (01/12/2026): **a cidade monta e aparece** (661 peças). Os modelos importados no PC antigo se perderam;
+  foram reimportados neste PC a partir de `entregas/KitCidade.zip` (Importar 3D com os 58 .glb, todos chegaram com
+  textura) e movidos para ServerStorage > KitCidade, ancorados. O lugar no Studio ainda tinha o MontarCidade com o
+  bug do `%%`; foi trocado pela versão de `src/`.
   Se sair `[Cidade] Pasta ServerStorage > KitCidade não encontrada ou vazia`, os modelos não estão no lugar certo.
+- Detalhe visto no teste: o indicador "📷 3ª pessoa [V] trocar" (canto superior direito) fica parcialmente
+  escondido atrás da ponta do celular fechado.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
