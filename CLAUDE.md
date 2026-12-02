@@ -184,6 +184,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   e só usa modelos que estão em `entregas/KitCidade.zip`. Peças novas entram no zip com
   `ferramentas/assets/adicionar_ao_kit.py` (e o Felipe importa no Studio para ServerStorage > KitCidade).
   O Banco foi movido 10 studs para oeste no lugar (cabia na avenida dupla). Vista: `entregas/VistaDeCima_Cidade.png`.
+  road-crossing e light-square-double importados em 02/12/2026: KitCidade tem 60 modelos e a cidade monta **680 peças**
+  sem aviso de modelo faltando.
 - `Sistemas/NPCs.lua` + `Config.NPCs`: 8 atendentes R15 atrás dos balcões (armas, conveniência, restaurante,
   concessionária, banco, lava-jato, lavanderia, clube). O ProximityPrompt do balcão é movido para o NPC.
   NPC tem atributo `NPC` no Humanoid e `Armas.aplicarDano` ignora. Se houver parede atrás do balcão, fica ao lado.
