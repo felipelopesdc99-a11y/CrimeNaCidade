@@ -16,6 +16,7 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - Kenney (kenney.nl): City Kit Roads/Commercial/Suburban/Industrial, Car Kit, Furniture Kit, Food Kit
 - Quaternius (quaternius.com): Ultimate Gun Pack, LowPoly Cars
 - rgsdev: Free Low Poly Vehicles Pack
+- 3DModelsCC0: Free CC0 Melee Weapons Pack (armas brancas)
 - Exotic Palms Lowpoly style (OpenGameArt)
 
 ## Texto curto para o jogo
