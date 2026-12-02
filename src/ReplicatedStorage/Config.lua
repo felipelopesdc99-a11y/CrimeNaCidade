@@ -223,7 +223,7 @@ Config.Caixas = {
 		Restaurante = { caixas = 4, baus = 1, cofre = true },
 		Posto = { caixas = 3, baus = 1, cofre = true },
 		LavaJato = { caixas = 3, baus = 1 },
-		Lavanderia = { caixas = 3, baus = 1 },
+		Lavanderia = { caixas = 2, baus = 1 }, -- é pequena: mais que isso não cabe
 		Joalheria = { caixas = 2, baus = 1 },
 		Banco = { caixas = 2, baus = 1 },
 	},

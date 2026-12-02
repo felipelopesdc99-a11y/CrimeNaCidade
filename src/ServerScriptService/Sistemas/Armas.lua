@@ -32,7 +32,8 @@ local function criarPontos(handle: BasePart, nome: string, altura: number, compr
 	if not handle:FindFirstChild("Apoio") then
 		local apoio = Instance.new("Attachment")
 		apoio.Name = "Apoio"
-		apoio.Position = Vector3.new(info.apoioLado or 0, -altura * 0.05, -comprimento * (info.apoio or 0.3))
+		-- embaixo do cano (a mão esquerda por dentro da arma ficava invisível)
+		apoio.Position = Vector3.new(info.apoioLado or 0, -altura * 0.3, -comprimento * (info.apoio or 0.3))
 		apoio.Parent = handle
 	end
 	if not handle:FindFirstChild("Mira") then

@@ -284,6 +284,16 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Nomes para o jogador: `Config.Armas[x].nome` = Glock / Escopeta 12 / Uzi / AK-47 (a chave "Pistola" etc. NÃO muda:
   está nos saves). Dano ~25% menor (pedido do Felipe). Recuo da AK/Uzi = o combinado de antes (o Felipe aprovou).
 - Sons do Creator Store conferidos no Play (carregam). Para trocar: `search_asset` tipo Audio e conferir `TimeLength`.
+- **Testado no Play em 02/12/2026**: AK em 1ª pessoa (braços finos + arma, tronco escondido), 3ª pessoa com as duas mãos
+  (cabo e Apoio medidos no peito; print feito com uma cópia congelada do boneco de frente), rajada com clarão/rastro/marcas,
+  boneco de treino levou 14 por tiro, lista de abates "p4st0rzin [AK-47] BonecoTeste", cofre do clube com chave (+$79.632),
+  cofre do banco com esmerilhadeira (+$278.567). Sem erros dos scripts na Saída. Ainda falta ver a mão esquerda em 1ª pessoa
+  (fica atrás do corpo da AK) e testar com 2 jogadores (MiraPitch, registro de acerto com ping).
+- Testar pelo MCP: ProximityPrompt só ativa se estiver NA TELA; vire a câmera (`camera.CFrame = lookAt`) e use
+  `prompt:InputHoldBegin()`/`InputHoldEnd()` no Client. Clique sintético no mouse não gira a câmera em 1ª pessoa.
+- Sincronizar sem colar código: `python -m http.server` numa pasta temporária + `HttpService:GetAsync("http://127.0.0.1:...")`
+  no execute_luau (Edit) e `ScriptEditorService:UpdateSourceAsync`. Em arquivo compartilhado (Config/Main/InventarioUI),
+  leve só os seus trechos por cima da versão do Studio.
 
 ## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
 - Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,
