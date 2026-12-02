@@ -43,6 +43,7 @@ reservas = [
     (34, 66, 34, 46),        # bonecos de treino
     (216, 258, 138, 182),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
+AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio do jogo"
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 for rz in RUAS_H:
     m = meia_faixa(rz, DUPLAS_H)
@@ -150,8 +151,11 @@ def tentar(modelo, cx, cz, rot):
     if livre(r):
         ocupado.append(r)
         add(modelo, cx, cz, rot)
+        tipo = 2 if "skyscraper" in modelo else (3 if "type" in modelo else 1)  # 1 comercial · 2 arranha-céu · 3 casa
+        predios_mapa.append((round(cx, 1), round(cz, 1), round(w, 1), round(d, 1), tipo))
         return w, d
     return None
+predios_mapa = []  # (x, z, largura, profundidade, tipo) para o mapa do celular
 
 CHANCE_LOTE_VAZIO = 0.2  # fora do centro, 1 em cada 5 lotes de casa fica vazio (quintal / árvore)
 def escolher(x, z):
@@ -376,3 +380,37 @@ print("pecas", len(pecas), "modelos", len(usados))
 for k in sorted(contagem, key=lambda k: -contagem[k])[:12]:
     print(" ", k, contagem[k])
 print("predios+casas", sum(v for k, v in contagem.items() if k.startswith('building-')))
+
+# --- DADOS DO MAPA (src/ReplicatedStorage/MapaCidade.lua): o celular e o minimapa desenham a partir daqui ---
+MAPA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'ReplicatedStorage', 'MapaCidade.lua')
+def lista_lua(v):
+    return '{ ' + ', '.join(str(x) for x in v) + ' }'
+ML = ['''--[[
+	DADOS DO MAPA DA CIDADE — gerado por ferramentas/gerar_cidade.py (não edite à mão: rode o gerador).
+	Usado pelo minimapa e pelo app 🗺 Mapa do celular (Cliente/Mapa.lua).
+	Coordenadas em studs (x, z). Norte do mapa = -Z.
+]]
+return {''']
+ML.append('\tlimite = %d, -- a cidade vai de -limite a +limite' % (LIM + 10))
+ML.append('\tlarguraPista = %d, -- cada pista tem esta largura' % S)
+ML.append('\truasH = %s, -- centro das ruas leste-oeste (z)' % lista_lua(RUAS_H))
+ML.append('\truasV = %s, -- centro das ruas norte-sul (x)' % lista_lua(RUAS_V))
+ML.append('\tmeiaRua = { %s }, -- meia largura com calçada, por centro de rua' % ', '.join(
+    '[%d] = %d' % (c, meia_faixa(c, DUPLAS_H if c in RUAS_H else DUPLAS_V)) for c in sorted(set(RUAS_H) | set(RUAS_V))))
+ML.append('\tpistasH = %s, -- z de cada pista' % lista_lua(HZ))
+ML.append('\tpistasV = %s, -- x de cada pista' % lista_lua(VX))
+ML.append('\tcanteirosH = %s, -- avenidas duplas: canteiro no centro' % lista_lua(sorted(DUPLAS_H)))
+ML.append('\tcanteirosV = %s,' % lista_lua(sorted(DUPLAS_V)))
+ML.append('\t-- { x, z, largura, profundidade, tipo } · tipo 1 comercial, 2 arranha-céu, 3 casa')
+ML.append('\tpredios = {')
+for p in predios_mapa:
+    ML.append('\t\t{ %s, %s, %s, %s, %d },' % p)
+ML.append('\t},')
+ML.append('\t-- prédios do jogo { xmin, xmax, zmin, zmax }')
+ML.append('\tareasJogo = {')
+for a in AREAS_JOGO:
+    ML.append('\t\t{ %s, %s, %s, %s },' % a)
+ML.append('\t},')
+ML.append('}')
+open(MAPA, 'w', encoding='utf-8').write("\n".join(ML) + "\n")
+print("mapa:", len(predios_mapa), "predios ->", os.path.abspath(MAPA))

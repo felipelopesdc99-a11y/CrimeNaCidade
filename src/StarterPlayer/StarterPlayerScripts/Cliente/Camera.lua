@@ -2,7 +2,7 @@
 	CÂMERA ESTILO FPS
 	- 1ª pessoa (padrão): o mouse gira o boneco e a mira fica no centro da tela.
 	- 3ª pessoa "por cima do ombro": também guiada pelo mouse, mira no centro.
-	- Troca: tecla V, ou o botão "📷" no canto superior direito (no celular, toque nele).
+	- Troca: tecla V, ou o botão "📷" embaixo do minimapa (no celular, toque nele).
 	- Com uma janela aberta (loja), o mouse fica livre para clicar.
 ]]
 local Players = game:GetService("Players")
@@ -119,10 +119,11 @@ function Camera.iniciar(gui: ScreenGui)
 	traco(UDim2.fromOffset(6, 2), UDim2.new(1, -3, 0.5, 0))
 	traco(UDim2.fromOffset(2, 2), UDim2.fromScale(0.5, 0.5))
 
-	-- BOTÃO / INDICADOR da câmera (canto superior direito)
+	-- BOTÃO / INDICADOR da câmera (canto superior direito, embaixo do minimapa e longe da ponta do celular)
 	local celular = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	local indicador = UI.botao({
-		Name = "TrocarCamera", Size = UDim2.fromOffset(210, 36), Position = UDim2.new(1, -222, 0, 12),
+		Name = "TrocarCamera", Size = UDim2.fromOffset(Config.Mapa.minimapa + 8, 32),
+		Position = UDim2.new(1, -(Config.Mapa.minimapa + 8) - 60, 0, 12 + Config.Mapa.minimapa + 32 + 8),
 		BackgroundColor3 = Color3.fromRGB(40, 40, 50), Visible = false, Parent = gui,
 	})
 	local function atualizarIndicador()

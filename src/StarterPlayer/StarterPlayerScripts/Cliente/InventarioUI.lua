@@ -10,6 +10,9 @@
 	  🚗 Garagem   — veículos comprados: Chamar / Guardar
 	  👥 Facção    — criar, convites, membros (líder convida e expulsa), sair
 	  🏆 Ranking   — ranking mundial de jogadores e facções
+	  🗺 Mapa      — mapa da cidade inteira; tocar num lugar marca o GPS (ver Mapa.lua)
+	Tela inicial: relógio, data, cartão com banco / sujo / missão e a grade de apps (ícones da folha
+	Config.Celular; o 👥 mostra uma bolinha vermelha quando há convite de facção).
 	Para adicionar um app novo: crie uma função em APPS e um ícone em ICONES.
 ]]
 local Players = game:GetService("Players")
@@ -19,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local UI = require(script.Parent.UI)
+local Mapa = require(script.Parent.Mapa)
 
 local player = Players.LocalPlayer
 local InventarioUI = {}
@@ -68,11 +72,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 
 	local tela = UI.novo("Frame", {
 		Size = UDim2.new(1, -20, 1, -20), Position = UDim2.fromOffset(10, 10),
-		BackgroundColor3 = Color3.fromRGB(26, 28, 40), BorderSizePixel = 0, ClipsDescendants = true, Parent = corpo,
+		BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ClipsDescendants = true, Parent = corpo, -- branco: a cor vem do UIGradient
 	})
 	UI.cantos(tela, 26)
 	UI.novo("UIGradient", {
-		Color = ColorSequence.new(Color3.fromRGB(40, 36, 70), Color3.fromRGB(18, 20, 30)), Rotation = 90, Parent = tela,
+		Color = ColorSequence.new({ -- papel de parede: roxo da cidade à noite
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 45, 120)),
+			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(30, 30, 62)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 14, 24)),
+		}), Rotation = 90, Parent = tela,
 	})
 
 	-- barra de cima: hora, sinal, fechar
@@ -83,7 +91,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	UI.texto({ Size = UDim2.fromOffset(60, 16), Position = UDim2.new(1, -110, 0, 9), Text = "📶 🔋", Parent = tela })
 	local fechar = UI.botao({
 		Size = UDim2.fromOffset(30, 22), Position = UDim2.new(1, -42, 0, 6),
-		BackgroundColor3 = Color3.fromRGB(190, 50, 50), Text = "✕", Parent = tela,
+		BackgroundColor3 = Color3.fromRGB(190, 50, 50), Text = "X", Parent = tela, -- (o "✕" não existe na fonte do Roblox)
 	})
 	-- (o celular aberto NÃO solta o mouse: a câmera continua girando; segure ALT para clicar)
 	task.spawn(function()
@@ -114,24 +122,45 @@ function InventarioUI.iniciar(gui: ScreenGui)
 
 	-- TELA INICIAL
 	local telaInicial = UI.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = conteudo })
-	UI.texto({ Size = UDim2.new(1, -32, 0, 40), Position = UDim2.fromOffset(16, 10), Text = "", Font = Enum.Font.GothamBlack, Name = "Relogio", Parent = telaInicial })
-	UI.texto({
-		Size = UDim2.new(1, -32, 0, 18), Position = UDim2.fromOffset(16, 52), Font = Enum.Font.Gotham, TextColor3 = CINZA,
-		Text = "Olá, " .. player.DisplayName, Parent = telaInicial,
+	UI.texto({ Size = UDim2.new(1, -32, 0, 46), Position = UDim2.fromOffset(16, 2), Text = "", Font = Enum.Font.GothamBlack, Name = "Relogio", Parent = telaInicial })
+	local data = UI.texto({
+		Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(16, 48), Font = Enum.Font.GothamMedium, TextColor3 = CINZA,
+		TextScaled = false, TextSize = 13, Text = "", Parent = telaInicial,
 	})
-	local grade = UI.novo("Frame", { Size = UDim2.new(1, -24, 1, -100), Position = UDim2.fromOffset(12, 90), BackgroundTransparency = 1, Parent = telaInicial })
+	-- cartão (widget) com o resumo: banco, sujo e missão
+	local cartao = UI.novo("Frame", {
+		Size = UDim2.new(1, -24, 0, 78), Position = UDim2.fromOffset(12, 72), BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.9, BorderSizePixel = 0, Parent = telaInicial,
+	})
+	UI.cantos(cartao, 16)
+	UI.novo("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.85, Parent = cartao })
+	local function textoCartao(y: number, tamanho: number, cor: Color3)
+		return UI.texto({
+			Size = UDim2.new(1, -24, 0, tamanho + 4), Position = UDim2.fromOffset(12, y), TextScaled = false, TextSize = tamanho,
+			TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = cor, Text = "", TextTruncate = Enum.TextTruncate.AtEnd, Parent = cartao,
+		})
+	end
+	local cartaoBanco = textoCartao(8, 15, Color3.fromRGB(120, 230, 140))
+	local cartaoSujo = textoCartao(30, 13, Color3.fromRGB(255, 220, 120))
+	local cartaoMissao = textoCartao(52, 12, Color3.fromRGB(200, 205, 225))
+	cartaoMissao.Font = Enum.Font.GothamMedium
+
+	local grade = UI.novo("Frame", { Size = UDim2.new(1, -24, 1, -170), Position = UDim2.fromOffset(12, 164), BackgroundTransparency = 1, Parent = telaInicial })
 	UI.novo("UIGridLayout", {
-		CellSize = UDim2.fromOffset(78, 92), CellPadding = UDim2.fromOffset(10, 14),
+		CellSize = UDim2.fromOffset(58, 80), CellPadding = UDim2.fromOffset(8, 8),
 		HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grade,
 	})
 
-	-- TELA DE APP
+	-- TELA DE APP (cabeçalho: voltar, ícone e nome do app)
 	local telaApp = UI.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = conteudo })
 	local voltar = UI.botao({
-		Size = UDim2.fromOffset(40, 30), Position = UDim2.fromOffset(10, 4), BackgroundColor3 = Color3.fromRGB(55, 58, 78), Text = "‹", Parent = telaApp,
+		Size = UDim2.fromOffset(36, 30), Position = UDim2.fromOffset(10, 4), BackgroundColor3 = Color3.fromRGB(55, 58, 78), Text = "‹", Parent = telaApp,
 	})
+	local fundoIconeApp = UI.novo("Frame", { Size = UDim2.fromOffset(30, 30), Position = UDim2.fromOffset(54, 4), BorderSizePixel = 0, Parent = telaApp })
+	UI.cantos(fundoIconeApp, 9)
+	local iconeApp = UI.icone("mochila", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.14), Parent = fundoIconeApp })
 	local tituloApp = UI.texto({
-		Size = UDim2.new(1, -70, 0, 26), Position = UDim2.fromOffset(58, 6), Text = "",
+		Size = UDim2.new(1, -100, 0, 24), Position = UDim2.fromOffset(92, 7), Text = "",
 		TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, Parent = telaApp,
 	})
 	local lista = UI.novo("ScrollingFrame", {
@@ -464,7 +493,48 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		end
 	end
 
+	-- MAPA -----------------------------------------------------------------
+	local mapaGrande = nil -- criado uma vez e reaproveitado (o desenho da cidade tem muitas peças)
+	function APPS.Mapa()
+		if not mapaGrande then
+			mapaGrande = Mapa.novoMapaGrande(LARGURA - 52)
+		end
+		ordem += 1
+		local suporte = UI.novo("Frame", { Size = UDim2.new(1, -6, 0, LARGURA - 52), BackgroundTransparency = 1, LayoutOrder = ordem, Parent = lista })
+		mapaGrande.quadro.AnchorPoint = Vector2.new(0.5, 0)
+		mapaGrande.quadro.Position = UDim2.fromScale(0.5, 0)
+		mapaGrande.quadro.Parent = suporte
+		local botaoZoom = UI.botao({
+			Size = UDim2.fromOffset(84, 26), Position = UDim2.new(1, -90, 0, 6), BackgroundColor3 = Color3.fromRGB(30, 32, 44),
+			Text = if mapaGrande.zoom == 1 then "🔍 Aproximar" else "🔍 Cidade", ZIndex = 20, Parent = suporte,
+		})
+		botaoZoom.MouseButton1Click:Connect(function()
+			mapaGrande.mudarZoom(if mapaGrande.zoom == 1 then 2.5 else 1)
+			desenhar()
+		end)
+		linha("Toque num ícone do mapa para marcar o GPS", "Seta amarela = você · 🚨 = assalto agora", nil)
+
+		secao("📍 GPS")
+		if Mapa.destino then
+			linha(("%s %s"):format(Mapa.destino.emoji, Mapa.destino.nome), "Siga o 📍 vermelho (minimapa e na rua)", {
+				{ rotulo = "Tirar", cor = VERMELHO, acao = function() Mapa.marcar(nil) end },
+			})
+		else
+			linha("Nenhum destino", "Escolha um lugar abaixo ou no mapa", nil)
+		end
+		secao("🏙 LUGARES")
+		for _, lugar in Config.Mapa.lugares do
+			local m = Mapa.distancia(lugar)
+			local marcado = Mapa.destino ~= nil and Mapa.destino.id == lugar.id
+			linha(("%s %s"):format(lugar.emoji, lugar.nome), if m then ("%d m daqui"):format(m) else nil, {
+				if marcado then { rotulo = "✔", cor = Color3.fromRGB(70, 74, 92), acao = function() Mapa.marcar(nil) end }
+				else { rotulo = "GPS", cor = VERDE, acao = function() Mapa.marcar(lugar) end },
+			})
+		end
+	end
+
 	function APPS.Guia()
+		linha("🗺 Perdido? Abra o app Mapa", "Toque num lugar e siga o GPS 📍", nil)
 		secao("🗺 ONDE FICA")
 		linha("🏎 Concessionária (perto do spawn)", "Carros, motos e bicicletas. Chame pelo app Garagem", nil)
 		linha("⛽ Posto / 🍳 Restaurante", "Trabalho honesto: dinheiro direto no banco", nil)
@@ -480,14 +550,18 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end
 
 	local ICONES = {
-		{ id = "Mochila", emoji = "🎒", nome = "Mochila", cor = Color3.fromRGB(200, 120, 50) },
-		{ id = "Skills", emoji = "⭐", nome = "Skills", cor = Color3.fromRGB(210, 170, 40) },
-		{ id = "Missoes", emoji = "📋", nome = "Missões", cor = Color3.fromRGB(60, 140, 220) },
-		{ id = "Guia", emoji = "🗺", nome = "Guia", cor = Color3.fromRGB(60, 170, 110) },
-		{ id = "Garagem", emoji = "🚗", nome = "Garagem", cor = Color3.fromRGB(150, 70, 200) },
-		{ id = "Faccao", emoji = "👥", nome = "Facção", cor = Color3.fromRGB(190, 60, 60) },
-		{ id = "Ranking", emoji = "🏆", nome = "Ranking", cor = Color3.fromRGB(230, 160, 30) },
+		{ id = "Mochila", icone = "mochila", nome = "Mochila", cor = Color3.fromRGB(220, 120, 45) },
+		{ id = "Mapa", icone = "mapa", nome = "Mapa", cor = Color3.fromRGB(40, 170, 120) },
+		{ id = "Missoes", icone = "missoes", nome = "Missões", cor = Color3.fromRGB(55, 135, 230) },
+		{ id = "Skills", icone = "skills", nome = "Skills", cor = Color3.fromRGB(215, 165, 30) },
+		{ id = "Garagem", icone = "garagem", nome = "Garagem", cor = Color3.fromRGB(150, 70, 210) },
+		{ id = "Faccao", icone = "faccao", nome = "Facção", cor = Color3.fromRGB(205, 55, 60) },
+		{ id = "Ranking", icone = "ranking", nome = "Ranking", cor = Color3.fromRGB(240, 145, 25) },
+		{ id = "Guia", icone = "guia", nome = "Guia", cor = Color3.fromRGB(80, 90, 120) },
 	}
+	local DIAS = { "domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado" }
+	local MESES = { "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro" }
+	local selos = {} -- bolinha vermelha em cima do ícone (ex.: convites de facção)
 
 	local appAtual: string? = nil
 
@@ -495,14 +569,30 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		if not aberto then
 			return
 		end
+		local agora = os.date("*t")
 		telaInicial.Relogio.Text = os.date("%H:%M")
 		if not appAtual then
 			telaInicial.Visible = true
 			telaApp.Visible = false
+			-- data, cartão de resumo e selos
+			data.Text = ("%s, %d de %s"):format(DIAS[agora.wday], agora.day, MESES[agora.month])
+			local ls = player:FindFirstChild("leaderstats")
+			local banco = ls and ls:FindFirstChild("Banco")
+			cartaoBanco.Text = "🏦 Banco  " .. UI.dinheiro(banco and banco.Value or 0)
+			cartaoSujo.Text = ("💵 Sujo  %s     🏚 Guardado  %s"):format(UI.dinheiro(player:GetAttribute("Bolsa") or 0), UI.dinheiro(player:GetAttribute("SujoGuardado") or 0))
+			local missao = Config.Missoes[player:GetAttribute("MissaoIndice") or 1]
+			cartaoMissao.Text = if missao then ("▶ %s (%d/%d)"):format(missao.titulo, player:GetAttribute("MissaoProgresso") or 0, missao.meta) else "🏆 Todas as missões feitas"
+			local convites = player:GetAttribute("ConvitesFaccao") or ""
+			local n = if convites == "" then 0 else #string.split(convites, ";")
+			selos.Faccao.Visible = n > 0
+			selos.Faccao.Text = tostring(n)
 			return
 		end
 		telaInicial.Visible = false
 		telaApp.Visible = true
+		if mapaGrande then
+			mapaGrande.quadro.Parent = nil -- guarda o mapa (não apaga junto com a lista)
+		end
 		for _, c in lista:GetChildren() do
 			if c:IsA("GuiObject") then
 				c:Destroy()
@@ -511,31 +601,65 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		ordem = 0
 		for _, ic in ICONES do
 			if ic.id == appAtual then
-				tituloApp.Text = ic.emoji .. " " .. ic.nome
+				tituloApp.Text = ic.nome
+				fundoIconeApp.BackgroundColor3 = ic.cor
+				UI.mudarIcone(iconeApp, ic.icone)
 			end
 		end
 		APPS[appAtual]()
 	end
 
 	local function abrirApp(id: string?)
+		local antes = appAtual
 		appAtual = id
 		lista.CanvasPosition = Vector2.zero
 		desenhar()
+		-- o app entra deslizando da direita, como num celular de verdade
+		if id and not antes then
+			telaApp.Position = UDim2.fromScale(1, 0)
+			TweenService:Create(telaApp, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0, 0) }):Play()
+		end
 	end
 
 	for i, ic in ICONES do
 		local botao = UI.novo("TextButton", { Text = "", BackgroundTransparency = 1, LayoutOrder = i, Parent = grade })
 		local icone = UI.novo("Frame", {
-			Size = UDim2.fromOffset(62, 62), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0),
+			Size = UDim2.fromOffset(54, 54), Position = UDim2.new(0.5, 0, 0, 2), AnchorPoint = Vector2.new(0.5, 0),
 			BackgroundColor3 = ic.cor, BorderSizePixel = 0, Parent = botao,
 		})
-		UI.cantos(icone, 16)
-		UI.texto({ Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.15), Text = ic.emoji, Parent = icone })
-		UI.texto({ Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 68), Text = ic.nome, Font = Enum.Font.GothamMedium, Parent = botao })
+		UI.cantos(icone, 15)
+		UI.novo("UIGradient", { -- brilho de cima para baixo
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(175, 175, 175)), Rotation = 90, Parent = icone,
+		})
+		UI.icone(ic.icone, { Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(11, 11), Parent = icone })
+		UI.texto({
+			Size = UDim2.new(1, 4, 0, 16), Position = UDim2.new(0, -2, 0, 60), Text = ic.nome, Font = Enum.Font.GothamMedium,
+			TextScaled = false, TextSize = 12, Parent = botao,
+		})
+		local selo = UI.texto({
+			Size = UDim2.fromOffset(20, 20), Position = UDim2.new(0.5, 18, 0, -4), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(235, 50, 50),
+			Text = "", TextScaled = false, TextSize = 12, Visible = false, ZIndex = 3, Parent = botao,
+		})
+		UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = selo })
+		selos[ic.id] = selo
 		botao.MouseButton1Click:Connect(function()
 			abrirApp(ic.id)
 		end)
 	end
+	-- o app Mapa se atualiza quando o GPS muda e, aberto, a cada 2 s (distâncias)
+	Mapa.aoMudar(function()
+		if appAtual == "Mapa" then
+			desenhar()
+		end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(2)
+			if aberto and appAtual == "Mapa" then
+				desenhar()
+			end
+		end
+	end)
 	voltar.MouseButton1Click:Connect(function()
 		abrirApp(nil)
 	end)

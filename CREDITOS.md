@@ -19,5 +19,9 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - 3DModelsCC0: Free CC0 Melee Weapons Pack (armas brancas)
 - Exotic Palms Lowpoly style (OpenGameArt)
 
+## Ícones do celular (Apache 2.0)
+- Material Icons, Google (https://github.com/google/material-design-icons) — licença Apache 2.0.
+  Usados na folha `entregas/IconesCelular.png` (montada por `ferramentas/assets/montar_icones.py`).
+
 ## Texto curto para o jogo
 Modelos 3D: Kenney, Quaternius, rgsdev (CC0); motos e bicicletas por Corentin Fatus, jeremy e Zsky (CC-BY 3.0, via Poly Pizza).

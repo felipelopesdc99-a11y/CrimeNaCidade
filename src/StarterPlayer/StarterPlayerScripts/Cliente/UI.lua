@@ -68,6 +68,28 @@ function UI.botao(props)
 	return b
 end
 
+-- Ícone da folha do celular (Config.Celular): UI.icone("mapa", { Size = ..., ImageColor3 = ... })
+function UI.icone(nome: string, props)
+	local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+	local C = Config.Celular
+	local i = C.icones[nome] or 0
+	return UI.novo("ImageLabel", mesclar({
+		BackgroundTransparency = 1,
+		Image = C.folhaIcones,
+		ImageRectOffset = Vector2.new((i % C.colunas) * C.celula, (i // C.colunas) * C.celula),
+		ImageRectSize = Vector2.new(C.celula, C.celula),
+		ScaleType = Enum.ScaleType.Fit,
+	}, props))
+end
+
+-- troca o desenho de um ícone já criado com UI.icone
+function UI.mudarIcone(imagem: ImageLabel, nome: string)
+	local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+	local C = Config.Celular
+	local i = C.icones[nome] or 0
+	imagem.ImageRectOffset = Vector2.new((i % C.colunas) * C.celula, (i // C.colunas) * C.celula)
+end
+
 -- 12345 -> "$12.345"
 function UI.dinheiro(n: number): string
 	local s = tostring(math.floor(n))

@@ -230,6 +230,41 @@ Config.Ranking = {
 	versao = "v1", -- trocar zera o ranking
 }
 
+-- CELULAR: folha de ícones (entregas/IconesCelular.png, montada por ferramentas/assets/montar_icones.py
+-- com ícones do Material Icons do Google, licença Apache 2.0). Cada ícone é uma célula de 128 px, 4 por linha.
+Config.Celular = {
+	folhaIcones = "rbxassetid://75011794399551",
+	celula = 128,
+	colunas = 4,
+	-- posição de cada ícone na folha (0 = primeiro, mesma ordem da lista ORDEM do montar_icones.py)
+	icones = {
+		mochila = 0, skills = 1, missoes = 2, guia = 3, garagem = 4, faccao = 5,
+		ranking = 6, mapa = 7, lugar = 8, alvo = 9, seta = 10, fogo = 11,
+	},
+}
+
+-- MAPA: minimapa (canto superior direito) e app 🗺 Mapa do celular, com GPS.
+-- As ruas e prédios vêm de ReplicatedStorage.MapaCidade (gerado). Aqui ficam os lugares marcados.
+Config.Mapa = {
+	minimapa = 190, -- tamanho em pixels
+	studsNoMinimapa = 260, -- quantos studs de cidade cabem de um lado a outro do minimapa
+	chegou = 18, -- studs: GPS some quando você chega
+	-- alvo = nome do prédio no Workspace (a posição é lida dele); pos = posição reserva (x, z)
+	lugares = {
+		{ id = "Concessionaria", nome = "Concessionária", emoji = "🏎", cor = Color3.fromRGB(150, 70, 200), alvo = "Concessionaria", pos = Vector2.new(237, 160) },
+		{ id = "Esconderijo", nome = "Esconderijo", emoji = "🏚", cor = Color3.fromRGB(120, 90, 60), alvo = "Esconderijo", pos = Vector2.new(250, 230) },
+		{ id = "Posto", nome = "Posto + Conveniência", emoji = "⛽", cor = Color3.fromRGB(40, 160, 80), alvo = "Posto", pos = Vector2.new(75, 80) },
+		{ id = "Restaurante", nome = "Restaurante", emoji = "🍳", cor = Color3.fromRGB(40, 160, 80), alvo = "Restaurante", pos = Vector2.new(150, 74) },
+		{ id = "LojaDeArmas", nome = "Loja de armas", emoji = "🔫", cor = Color3.fromRGB(90, 110, 140), alvo = "LojaDeArmas", pos = Vector2.new(70, -69) },
+		{ id = "Banco", nome = "Banco", emoji = "🏦", cor = Color3.fromRGB(200, 60, 60), alvo = "Banco", pos = Vector2.new(-70, -79) },
+		{ id = "Joalheria", nome = "Joalheria", emoji = "💍", cor = Color3.fromRGB(200, 60, 60), alvo = "Joalheria", pos = Vector2.new(-125, -149) },
+		{ id = "Receptador", nome = "Receptador", emoji = "🚐", cor = Color3.fromRGB(220, 150, 40), alvo = "Receptador", pos = Vector2.new(255, -245) },
+		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(230, -59) },
+		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-200, 149) },
+		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(60, 169) },
+	},
+}
+
 -- Trabalhos honestos: dinheiro vai direto para o banco (seguro)
 Config.Trabalhos = {
 	Posto = { pagamento = 35, tempoAbastecer = 3 },

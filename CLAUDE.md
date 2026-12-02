@@ -210,6 +210,27 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Testar clique pelo MCP: as coordenadas do `user_mouse_input` são as do `AbsolutePosition` da GUI (sem somar o
   inset de 58 px). Segure LeftAlt (keyDown) antes para soltar o mouse.
 
+## Celular novo, minimapa e GPS (02/12/2026, testado no Play)
+- **Ícones**: Material Icons do Google (Apache 2.0, crédito em CREDITOS.md) numa folha só,
+  `entregas/IconesCelular.png` (`ferramentas/assets/montar_icones.py <pasta dos png>`), enviada ao Roblox pelo
+  `upload_image` do MCP → `Config.Celular.folhaIcones = rbxassetid://75011794399551`. `UI.icone(nome, props)` e
+  `UI.mudarIcone` recortam a célula (índices em `Config.Celular.icones`). Para trocar/adicionar ícone: baixe o png,
+  ponha na lista ORDEM do script, gere a folha, suba de novo (servidor local `python -m http.server` + `upload_image`)
+  e troque o id no Config.
+- **Celular** (InventarioUI.lua): papel de parede roxo (o fundo da tela é BRANCO de propósito: a cor vem do UIGradient),
+  data em português, cartão com banco/sujo/guardado/missão, grade de 4 colunas com ícones de imagem, bolinha vermelha
+  no 👥 quando há convite, cabeçalho do app com ícone, app entra deslizando. O "✕" não existe na fonte: use "X".
+- **Mapa** (`Cliente/Mapa.lua` + `Config.Mapa` + `ReplicatedStorage/MapaCidade.lua`):
+  - `MapaCidade.lua` é GERADO pelo `gerar_cidade.py` (ruas, canteiros, prédios, áreas do jogo). Mexeu no layout,
+    rode o gerador: ele reescreve MontarCidade.lua e MapaCidade.lua juntos.
+  - Minimapa no canto superior direito (190 px, ~260 studs), **gira com a câmera** (CanvasGroup + Frame "pivo"
+    rotacionado; ícones contra-giram), "N" na borda, 🚨 dos alarmes, 📍 do GPS (na borda quando está longe).
+    O indicador da câmera (📷 V) foi para baixo do minimapa (não fica mais atrás da ponta do celular).
+  - App 🗺 Mapa: cidade inteira (norte para cima), botão Aproximar (2,5×, segue o jogador), lista de lugares com
+    distância e botão GPS. Tocar no ícone do lugar no mapa também marca.
+  - GPS: placa 📍 3D vista através das paredes + linha "📍 Banco · 109 m" embaixo do minimapa; some ao chegar (18 studs).
+  - Lugares em `Config.Mapa.lugares` (alvo = nome do prédio no Workspace; `pos` é a reserva).
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).
