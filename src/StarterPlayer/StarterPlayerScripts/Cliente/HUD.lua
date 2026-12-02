@@ -91,8 +91,8 @@ function HUD.iniciar(gui: ScreenGui)
 		local nivel = player:GetAttribute("NivelPersonagem") or 1
 		local xp = player:GetAttribute("XPPersonagem") or 0
 		local prox = player:GetAttribute("XPProxPersonagem") or 0
-		local pct = math.floor(Niveis.bonusNivel(nivel) * 100 + 0.5)
-		lblNivel.Text = ("⭐ Nível %d%s"):format(nivel, if pct > 0 then ("  ·  +%d%% em tudo"):format(pct) else "")
+		local pct = math.floor(Niveis.bonusNivel(nivel, "vida") * 100 + 0.5)
+		lblNivel.Text = ("⭐ Nível %d%s"):format(nivel, if pct > 0 then ("  ·  +%d%% vida/energia"):format(pct) else "")
 		barraXP.Size = UDim2.fromScale(if prox > 0 then math.clamp(xp / prox, 0, 1) else 1, 1)
 	end
 	for _, nome in { "NivelPersonagem", "XPPersonagem", "XPProxPersonagem" } do

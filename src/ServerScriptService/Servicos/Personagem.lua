@@ -1,7 +1,8 @@
 --[[
 	NÍVEL DO PERSONAGEM
 	- ganhar(player, xp): toda atividade chama isto.
-	- Cada nível melhora TODOS os atributos um pouco (~1% por nível; no nível máximo tudo dobra).
+	- Cada nível melhora TODOS os atributos um pouco, sozinho, até Config.Personagem.bonusNoMaximo
+	  (vida/energia/fôlego/carga dobram no nível 100; velocidade +25%).
 	  Não tem ponto para escolher. Contas em Niveis.bonusNivel / Niveis.fator; números em Config.Personagem.
 	- Publica atributos no jogador para a tela: NivelPersonagem, XPPersonagem, XPProxPersonagem, MaxBolsa.
 	- Vida e Carga são aplicadas aqui (servidor); Energia, Fôlego e Velocidade no Movimento (cliente).
@@ -65,8 +66,9 @@ function Personagem.ganhar(player: Player, quantidade: number)
 	publicar(player)
 	if depois > antes then
 		Personagem.aplicarVida(player)
-		local pct = math.floor(Niveis.bonusNivel(depois) * 100 + 0.5)
-		Remotes.notificar(player, ("⭐ NÍVEL %d! Agora +%d%% em vida, energia, velocidade e carga"):format(depois, pct), Remotes.Cores.Amarelo)
+		local pct = math.floor(Niveis.bonusNivel(depois, "vida") * 100 + 0.5)
+		local vel = math.floor(Niveis.bonusNivel(depois, "velocidade") * 100 + 0.5)
+		Remotes.notificar(player, ("⭐ NÍVEL %d! Vida, energia e carga +%d%% · velocidade +%d%%"):format(depois, pct, vel), Remotes.Cores.Amarelo)
 	end
 end
 

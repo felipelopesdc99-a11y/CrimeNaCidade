@@ -51,21 +51,24 @@ function Niveis.personagem(xpTotal: number): (number, number, number)
 	return nivel, resto, Niveis.xpPersonagemParaSubir(nivel)
 end
 
--- bônus do nível: 0 no nível 1 até P.bonusNoMaximo no nível máximo (~1% por nível)
-function Niveis.bonusNivel(nivel: number): number
+-- quanto do caminho até o nível máximo já foi feito: 0 no nível 1, 1 no nível máximo
+function Niveis.progresso(nivel: number): number
 	if P.maxNivel <= 1 then
 		return 0
 	end
-	return math.clamp((nivel - 1) / (P.maxNivel - 1), 0, 1) * P.bonusNoMaximo
+	return math.clamp((nivel - 1) / (P.maxNivel - 1), 0, 1)
 end
 
--- multiplicador de um atributo para o jogador ("vida", "energia", "folego", "velocidade", "carga")
--- ex.: nível 100 -> 2.0 (dobra); nível 1 -> 1.0
+-- bônus de um atributo num nível ("vida", "energia", "folego", "velocidade", "carga")
+-- ex.: vida no nível 100 -> 1.0 (+100%); velocidade no nível 100 -> 0.25 (+25%)
+function Niveis.bonusNivel(nivel: number, atributo: string?): number
+	local maximo = P.bonusNoMaximo[atributo or "vida"] or 0
+	return Niveis.progresso(nivel) * maximo
+end
+
+-- multiplicador de um atributo para o jogador (nível 1 -> 1.0)
 function Niveis.fator(player: Player, atributo: string): number
-	if not P.afeta[atributo] then
-		return 1
-	end
-	return 1 + Niveis.bonusNivel(player:GetAttribute("NivelPersonagem") or 1)
+	return 1 + Niveis.bonusNivel(player:GetAttribute("NivelPersonagem") or 1, atributo)
 end
 
 return Niveis

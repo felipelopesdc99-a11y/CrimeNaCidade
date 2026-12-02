@@ -210,12 +210,11 @@ Config.Habilidades = {
 
 -- NÍVEL DO PERSONAGEM: qualquer atividade dá XP. Cada nível melhora um pouco TODOS os atributos
 -- (vida, energia, recarga da energia, velocidade e carga da bolsa), sem precisar escolher nada.
--- Do nível 1 ao maxNivel o bônus vai de +0% até bonusNoMaximo (1.0 = +100%, ou seja, tudo dobra no 100).
--- São ~1% por nível. Quer tirar a velocidade disso? Ponha velocidade = false em afeta.
+-- Do nível 1 ao maxNivel cada atributo cresce aos poucos até o bônus de bonusNoMaximo
+-- (1.0 = +100%, dobra; 0.25 = +25%; 0 = não muda com o nível).
 Config.Personagem = {
 	maxNivel = 100,
-	bonusNoMaximo = 1.0,
-	afeta = { vida = true, energia = true, folego = true, velocidade = true, carga = true },
+	bonusNoMaximo = { vida = 1.0, energia = 1.0, folego = 1.0, velocidade = 0.25, carga = 1.0 },
 	xpBase = 100, -- XP para ir do nível 1 ao 2
 	xpCrescimento = 20, -- cada nível pede +20 XP a mais que o anterior
 	xp = {

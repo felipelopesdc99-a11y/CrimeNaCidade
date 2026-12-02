@@ -253,14 +253,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		local xp = player:GetAttribute("XPPersonagem") or 0
 		local prox = player:GetAttribute("XPProxPersonagem") or 0
 		local P = Config.Personagem
-		local pct = math.floor(Niveis.bonusNivel(nivel) * 100 + 0.5)
 		secao(("🧍 PERSONAGEM — NÍVEL %d / %d"):format(nivel, P.maxNivel))
 		barra(if prox > 0 then xp / prox else 1, AMARELO)
 		linha(if prox > 0 then ("%d / %d XP"):format(xp, prox) else "Nível máximo",
-			("Cada nível: ~1%% em tudo · no nível %d tudo dobra"):format(P.maxNivel), nil)
+			"Cada nível melhora tudo um pouco, sozinho", nil)
 		for _, a in P.exibicao do
-			local ativo = P.afeta[a.id]
-			linha(("%s %s"):format(a.emoji, a.nome), if ativo then ("+%d%%"):format(pct) else "não muda com o nível", nil)
+			local maximo = math.floor((P.bonusNoMaximo[a.id] or 0) * 100 + 0.5)
+			local agora = math.floor(Niveis.bonusNivel(nivel, a.id) * 100 + 0.5)
+			linha(("%s %s: +%d%%"):format(a.emoji, a.nome, agora),
+				if maximo > 0 then ("no nível %d: +%d%%"):format(P.maxNivel, maximo) else "não muda com o nível", nil)
 		end
 
 		secao("💼 TRABALHOS")

@@ -99,7 +99,12 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - **Alarmes** (Alertas.lua + AlertasCliente.lua): todo assalto avisa o servidor inteiro (faixa vermelha + marcador 🚨 com distância).
   Roubo novo só chama `Alertas.disparar(id, titulo, texto, posicao)`.
 - **Habilidades de trabalho** (Habilidades.lua): nível 1–10 por trabalho (Frentista, Cozinheiro): +12% pagamento e −7% tempo por nível.
-- **Nível do personagem** (Personagem.lua): XP de toda atividade; 1 ponto por nível em Vida, Energia, Fôlego, Velocidade, Carga.
+- **Nível do personagem** (Personagem.lua + Niveis.lua): XP de toda atividade; níveis 1–100. Sem pontos para escolher:
+  cada nível melhora tudo sozinho até `Config.Personagem.bonusNoMaximo` (vida, energia, fôlego e carga dobram no 100;
+  velocidade só +25%, pedido do Felipe). Testado: nível 100 = vida 200, energia 200, bolsa $3.000, andar 20, correr 32,5.
+- **Energia** (02/12/2026): correr gasta 12/s (~8 s), rolar 20, soco 3.
+- **Menu de dev** (Sistemas/Dev.lua + Cliente/DevUI.lua): botão 🛠 DEV ou F2; só para `Config.Dev.ids` e só no Studio
+  (servidor confere). Dinheiro, infinito, bolsa cheia, armas+munição, itens, todos os veículos, nível, curar.
 - **Missões** (Missoes.lua): 7 missões em cadeia (Config.Missoes), mostradas no celular e no painel.
 - **Etiqueta acima da cabeça** (Etiquetas.lua): "05 | Nick", vermelho bandido / azul policial (Config.CorEtiqueta).
 - **Salvamento** (Dados.lua, DataStore "CrimeCidade_v2"): banco, inventário, sujo, esconderijo, habilidades, personagem, missões
