@@ -534,6 +534,50 @@ local function criarConcessionaria()
 		end
 	end
 
+	-- PRÉDIO DE VERDADE: se existir ServerStorage > PrediosNovos > Predio_Concessionaria (modelo grátis da
+	-- Creator Store), ele vira a casca do prédio; as paredes simples acima ficam invisíveis (o balcão e os
+	-- carros da vitrine continuam). Giro e tamanho em Config.Concessionaria.modeloGiro / modeloTamanho.
+	local pasta = game:GetService("ServerStorage"):FindFirstChild("PrediosNovos")
+	local molde = pasta and pasta:FindFirstChild("Predio_Concessionaria")
+	if molde then
+		for _, nome in { "Fundo", "LadoEsq", "LadoDir", "Teto", "Vidro", "Coluna", "Letreiro" } do
+			for _, p in predio:GetChildren() do
+				if p.Name == nome and p:IsA("BasePart") then
+					p.Transparency = 1
+					p.CanCollide = false
+					p.CanQuery = false
+					for _, g in p:GetChildren() do
+						if g:IsA("SurfaceGui") then
+							g.Enabled = false
+						end
+					end
+				end
+			end
+		end
+		local visual = molde:Clone()
+		for _, d in visual:GetDescendants() do
+			if d:IsA("LuaSourceContainer") or d:IsA("Sound") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				d.Anchored = true
+			end
+		end
+		-- medidas "de frente" (antes de girar junto com o lote)
+		visual:PivotTo(CFrame.Angles(0, math.rad(c.modeloGiro or 0), 0) * visual:GetPivot())
+		local _, tam = visual:GetBoundingBox()
+		local cabe = c.modeloTamanho or Vector2.new(52, 60)
+		local escala = math.min(1, cabe.X / tam.X, cabe.Y / tam.Z)
+		visual:ScaleTo(visual:GetScale() * escala)
+		local alto, fundo = tam.Y * escala, tam.Z * escala
+		-- gira junto com o lote e põe a fachada na frente do lote (lado -Z local); cresce para trás
+		visual:PivotTo(base.Rotation * visual:GetPivot())
+		local cf = visual:GetBoundingBox()
+		local alvo = base * CFrame.new(0, alto / 2 + 0.05, -PROF / 2 + fundo / 2 - 1)
+		visual:PivotTo(CFrame.new(alvo.Position - cf.Position) * visual:GetPivot())
+		visual.Name = "Visual"
+		visual.Parent = predio
+	end
+
 	predio.Parent = workspace
 	return balcao
 end

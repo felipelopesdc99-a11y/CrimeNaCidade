@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
 local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Estado = require(ServerScriptService.Servicos.Estado)
+local ZonasSeguras = require(ServerScriptService.Sistemas.ZonasSeguras)
 
 local Armas = {}
 local conferirAlegado -- definida mais abaixo
@@ -223,6 +224,9 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 		return false -- vendedores/atendentes (NPCs) não levam dano
 	end
 	local alvo = Players:GetPlayerFromCharacter(humanoid.Parent)
+	if ZonasSeguras.bloqueia(atacante, alvo) then
+		return false -- loja de armas, delegacia, prisão, concessionária, pesqueiro: sem PvP
+	end
 	if not Armas.podeDanificar(atacante, alvo) then
 		return false
 	end

@@ -22,16 +22,20 @@ local Ranking = require(ServerScriptService.Sistemas.Ranking)
 
 local Roubos = {}
 
+-- sorteia a raridade pela chance e depois um item dessa raridade: { item, quantidade, raridade }
 local function sortearPremio()
 	local r = math.random()
 	local soma = 0
+	local faixa = Config.Joalheria.premios[1]
 	for _, p in Config.Joalheria.premios do
 		soma += p.chance
 		if r <= soma then
-			return p
+			faixa = p
+			break
 		end
 	end
-	return Config.Joalheria.premios[1]
+	local escolhido = faixa.itens[math.random(1, #faixa.itens)]
+	return { item = escolhido.item, quantidade = escolhido.quantidade, raridade = faixa.raridade }
 end
 
 local function iniciarVitrine(vitrine: BasePart)
@@ -64,7 +68,8 @@ local function iniciarVitrine(vitrine: BasePart)
 		local premio = sortearPremio()
 		Inventario.adicionar(player, premio.item, premio.quantidade)
 		local info = Config.Itens[premio.item]
-		Remotes.notificar(player, ("%s +%d %s (venda no receptador)"):format(info.emoji, premio.quantidade, info.nome), Remotes.Cores.Amarelo)
+		local rar = Config.Raridades[premio.raridade] or Config.Raridades.comum
+		Remotes.notificar(player, ("%s [%s] +%d %s (venda no receptador)"):format(info.emoji, string.upper(rar.nome), premio.quantidade, info.nome), rar.cor)
 
 		-- o alarme avisa o SERVIDOR INTEIRO (faixa vermelha + marcador no mapa)
 		Alertas.disparar("Joalheria", "JOALHERIA", "Alguém está quebrando as vitrines!", vitrine.Position)

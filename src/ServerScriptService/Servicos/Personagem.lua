@@ -27,10 +27,15 @@ local function publicar(player: Player)
 	player:SetAttribute("NivelPersonagem", nivel)
 	player:SetAttribute("XPPersonagem", dentro)
 	player:SetAttribute("XPProxPersonagem", prox)
-	player:SetAttribute("MaxBolsa", Personagem.maxBolsa(player))
+	local limite = Personagem.maxBolsa(player)
+	player:SetAttribute("MaxBolsa", if limite == math.huge then 0 else limite) -- 0 = sem limite
 end
 
+-- quanto dinheiro sujo dá para carregar (Config.Assalto.maxBolsa = 0 → sem limite)
 function Personagem.maxBolsa(player: Player): number
+	if not Config.Assalto.maxBolsa or Config.Assalto.maxBolsa <= 0 then
+		return math.huge
+	end
 	return math.floor(Config.Assalto.maxBolsa * Niveis.fator(player, "carga"))
 end
 

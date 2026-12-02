@@ -83,6 +83,122 @@ function Mapa.distancia(lugar): number?
 end
 
 ---------------------------------------------------------------------------
+-- ROTA PELAS RUAS: cada pista é uma linha reta (horizontal em z fixo, vertical em x fixo); os cruzamentos
+-- ligam as pistas. Você e o destino são "puxados" para a pista mais perto e o caminho mais curto
+-- (Dijkstra) sai daí. Mapa.rota = { Vector2 } da sua posição até o destino.
+local ALCANCE = L - Dados.larguraPista / 2 -- até onde a pista vai
+Mapa.rota = nil
+Mapa.tamanhoRota = 0
+
+-- ponto da pista mais perto de p: devolve o ponto e a pista ({ h = true/false, fixo = z ou x })
+local function naPista(p: Vector2)
+	local melhor, melhorD, pista = nil, math.huge, nil
+	for _, z in Dados.pistasH do
+		local q = Vector2.new(math.clamp(p.X, -ALCANCE, ALCANCE), z)
+		local d = (q - p).Magnitude
+		if d < melhorD then
+			melhor, melhorD, pista = q, d, { h = true, fixo = z }
+		end
+	end
+	for _, x in Dados.pistasV do
+		local q = Vector2.new(x, math.clamp(p.Y, -ALCANCE, ALCANCE))
+		local d = (q - p).Magnitude
+		if d < melhorD then
+			melhor, melhorD, pista = q, d, { h = false, fixo = x }
+		end
+	end
+	return melhor, pista
+end
+
+local function chave(p: Vector2): string
+	return ("%d,%d"):format(math.floor(p.X * 10 + 0.5), math.floor(p.Y * 10 + 0.5))
+end
+
+function Mapa.calcularRota(de: Vector2, para: Vector2): { Vector2 }
+	local inicio, pistaInicio = naPista(de)
+	local fim, pistaFim = naPista(para)
+	-- pontos de cada pista: cruzamentos, pontas e (se for a pista deles) início e fim
+	local nos, vizinhos = {}, {}
+	local function no(p: Vector2): string
+		local k = chave(p)
+		if not nos[k] then
+			nos[k] = p
+			vizinhos[k] = {}
+		end
+		return k
+	end
+	local function ligarPista(h: boolean, fixo: number)
+		local pts = {}
+		local cruzam = if h then Dados.pistasV else Dados.pistasH
+		for _, c in cruzam do
+			table.insert(pts, c)
+		end
+		table.insert(pts, -ALCANCE)
+		table.insert(pts, ALCANCE)
+		for _, extra in { { inicio, pistaInicio }, { fim, pistaFim } } do
+			if extra[2].h == h and extra[2].fixo == fixo then
+				table.insert(pts, if h then extra[1].X else extra[1].Y)
+			end
+		end
+		table.sort(pts)
+		local anterior = nil
+		for _, t in pts do
+			local p = if h then Vector2.new(t, fixo) else Vector2.new(fixo, t)
+			local k = no(p)
+			if anterior and anterior ~= k then
+				local d = (nos[anterior] - p).Magnitude
+				table.insert(vizinhos[anterior], { k, d })
+				table.insert(vizinhos[k], { anterior, d })
+			end
+			anterior = k
+		end
+	end
+	for _, z in Dados.pistasH do
+		ligarPista(true, z)
+	end
+	for _, x in Dados.pistasV do
+		ligarPista(false, x)
+	end
+	-- Dijkstra (poucos nós: dá para fazer do jeito simples)
+	local ki, kf = chave(inicio), chave(fim)
+	local dist, veio, feito = { [ki] = 0 }, {}, {}
+	while true do
+		local atual, menor = nil, math.huge
+		for k, d in dist do
+			if not feito[k] and d < menor then
+				atual, menor = k, d
+			end
+		end
+		if not atual or atual == kf then
+			break
+		end
+		feito[atual] = true
+		for _, v in vizinhos[atual] or {} do
+			local nd = menor + v[2]
+			if nd < (dist[v[1]] or math.huge) then
+				dist[v[1]] = nd
+				veio[v[1]] = atual
+			end
+		end
+	end
+	local caminho = { para }
+	local k = kf
+	while k do
+		table.insert(caminho, 1, nos[k])
+		k = veio[k]
+	end
+	table.insert(caminho, 1, de)
+	return caminho
+end
+
+function Mapa.textoRota(): string
+	if not Mapa.rota then
+		return "Siga a linha vermelha"
+	end
+	return ("🛣 %d m pelas ruas · siga a linha vermelha"):format(math.floor(Mapa.tamanhoRota / STUDS_POR_METRO))
+end
+
+---------------------------------------------------------------------------
 -- DESENHO DA CIDADE (uma "vista" = um quadro com a cidade numa escala)
 local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	local v = { escala = escala, contraGiro = {}, giro = 0 }
@@ -136,6 +252,13 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	for _, a in Dados.areasJogo do
 		retangulo(a[1], a[2], a[3], a[4], COR.areaJogo, 4, 2)
 	end
+	-- pesqueiro: deck de madeira e a água
+	local PQ = Config.Pesqueiro
+	if PQ then
+		local cx, cz, hx, hz, d = PQ.centro.X, PQ.centro.Z, PQ.tanque.X / 2, PQ.tanque.Y / 2, PQ.passarela
+		retangulo(cx - hx - d, cx + hx + d, cz - hz - d, cz + hz + d, Color3.fromRGB(124, 88, 56), 4, 3)
+		retangulo(cx - hx, cx + hx, cz - hz, cz + hz, Color3.fromRGB(50, 130, 200), 5, 3)
+	end
 
 	-- lugares (ícone redondo colorido)
 	local tam = if aoTocarLugar then 22 else 20
@@ -170,6 +293,23 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 			c:Destroy()
 		end
 		local novos = {}
+		-- trajeto do GPS: linha vermelha pelas ruas (gira junto com o minimapa)
+		if Mapa.rota then
+			local espessura = if girar then 5 else 3
+			for i = 1, #Mapa.rota - 1 do
+				local a = px(Mapa.rota[i].X, Mapa.rota[i].Y)
+				local b = px(Mapa.rota[i + 1].X, Mapa.rota[i + 1].Y)
+				local d = b - a
+				if d.Magnitude > 0.5 then
+					local seg = UI.novo("Frame", {
+						Size = UDim2.fromOffset(d.Magnitude + espessura, espessura), Position = UDim2.fromOffset((a.X + b.X) / 2, (a.Y + b.Y) / 2),
+						AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(math.atan2(d.Y, d.X)), BackgroundColor3 = COR.gps,
+						BorderSizePixel = 0, ZIndex = 8, Parent = v.dinamicos,
+					})
+					UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = seg })
+				end
+			end
+		end
 		for i = #alertas, 1, -1 do
 			if os.clock() > alertas[i].fim then
 				table.remove(alertas, i)
@@ -301,7 +441,66 @@ function Mapa.iniciar(gui: ScreenGui)
 		Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 32), Text = "", TextStrokeTransparency = 0.2, Parent = placa,
 	})
 
+	-- AVISO DE ZONA SEGURA (o servidor marca o atributo "ZonaSegura" com o nome do lugar)
+	local avisoZona = UI.novo("Frame", {
+		Name = "ZonaSegura", Size = UDim2.fromOffset(300, 34), Position = UDim2.new(0.5, 0, 0, 12), AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundColor3 = Color3.fromRGB(30, 120, 70), BackgroundTransparency = 0.1, Visible = false, Parent = gui,
+	})
+	UI.cantos(avisoZona, 17)
+	UI.icone("escudo", { Size = UDim2.fromOffset(20, 20), Position = UDim2.new(0, 12, 0.5, -10), Parent = avisoZona })
+	local textoZona = UI.texto({
+		Size = UDim2.new(1, -46, 0, 18), Position = UDim2.new(0, 38, 0.5, -9), Text = "", TextScaled = false, TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left, Parent = avisoZona,
+	})
+	local function atualizarZona()
+		local zona = player:GetAttribute("ZonaSegura")
+		avisoZona.Visible = zona ~= nil
+		textoZona.Text = if zona then ("ZONA SEGURA · %s · sem PvP"):format(zona) else ""
+	end
+	player:GetAttributeChangedSignal("ZonaSegura"):Connect(atualizarZona)
+	atualizarZona()
+
+	-- TRAJETO 3D: faixa vermelha brilhante no chão, por cima das ruas
+	local pastaRota = UI.novo("Folder", { Name = "RotaGPS" })
+	local filtroChao = RaycastParams.new()
+	filtroChao.FilterType = Enum.RaycastFilterType.Exclude
+	local function alturaChao(x: number, z: number): number
+		filtroChao.FilterDescendantsInstances = { pastaRota, player.Character or pastaRota }
+		local r = workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -120, 0), filtroChao)
+		-- acertou telhado, árvore ou poste (alto demais): usa a altura de rua
+		return if r and r.Position.Y < 3 then r.Position.Y else 1
+	end
+	local function calcularERedesenharRota()
+		pastaRota:ClearAllChildren()
+		local eu = minhaPosicao()
+		if not Mapa.destino or not eu then
+			Mapa.rota = nil
+			Mapa.tamanhoRota = 0
+			pastaRota.Parent = nil
+			return
+		end
+		Mapa.rota = Mapa.calcularRota(eu, Mapa.destino.pos)
+		local total = 0
+		for i = 1, #Mapa.rota - 1 do
+			local a, b = Mapa.rota[i], Mapa.rota[i + 1]
+			local d = b - a
+			total += d.Magnitude
+			if d.Magnitude > 0.5 then
+				local meio = (a + b) / 2
+				local y = alturaChao(meio.X, meio.Y) + 0.12
+				UI.novo("Part", {
+					Name = "Trecho", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+					Material = Enum.Material.Neon, Color = COR.gps, Transparency = 0.35, Size = Vector3.new(1.4, 0.15, d.Magnitude + 1.4),
+					CFrame = CFrame.lookAt(Vector3.new(meio.X, y, meio.Y), Vector3.new(b.X, y, b.Y)), Parent = pastaRota,
+				})
+			end
+		end
+		Mapa.tamanhoRota = total
+		pastaRota.Parent = workspace.CurrentCamera
+	end
+
 	local function atualizarGps()
+		calcularERedesenharRota()
 		if Mapa.destino then
 			ancora.Position = Vector3.new(Mapa.destino.pos.X, 14, Mapa.destino.pos.Y)
 			ancora.Parent = workspace.CurrentCamera
@@ -329,7 +528,9 @@ function Mapa.iniciar(gui: ScreenGui)
 					Mapa.marcar(nil)
 					linhaGps.Text = "✔ Você chegou!"
 				else
-					linhaGps.Text = ("📍 %s %s · %d m"):format(Mapa.destino.emoji, Mapa.destino.nome, m)
+					calcularERedesenharRota() -- o trajeto acompanha você
+					local pelaRua = math.floor(Mapa.tamanhoRota / STUDS_POR_METRO)
+					linhaGps.Text = ("📍 %s %s · %d m"):format(Mapa.destino.emoji, Mapa.destino.nome, pelaRua)
 					textoPlaca.Text = ("%s %d m"):format(Mapa.destino.nome, m)
 				end
 			elseif not Mapa.destino and linhaGps.Text ~= "✔ Você chegou!" then

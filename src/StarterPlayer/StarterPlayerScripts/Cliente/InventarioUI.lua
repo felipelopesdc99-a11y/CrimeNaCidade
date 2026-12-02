@@ -254,7 +254,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			nada()
 		end
 
-		for _, g in { { tipo = "municao", titulo = "🎯 MUNIÇÃO" }, { tipo = "roubado", titulo = "💎 ITENS ROUBADOS" }, { tipo = "consumivel", titulo = "🍱 CONSUMÍVEIS" }, { tipo = "ferramenta", titulo = "🔑 FERRAMENTAS DE ROUBO" } } do
+		for _, g in { { tipo = "municao", titulo = "🎯 MUNIÇÃO" }, { tipo = "roubado", titulo = "💎 ITENS ROUBADOS" }, { tipo = "consumivel", titulo = "🍱 CONSUMÍVEIS" }, { tipo = "peixe", titulo = "🐟 PEIXES (venda na peixaria)" }, { tipo = "ferramenta", titulo = "🔑 FERRAMENTAS DE ROUBO" } } do
 			secao(g.titulo)
 			local ids = {}
 			for id, n in d.itens do
@@ -269,7 +269,10 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				local info, n = Config.Itens[id], d.itens[id]
 				local detalhe, botoes = nil, {}
 				if g.tipo == "roubado" then
-					detalhe = ("Receptador paga %s (sujo)"):format(UI.dinheiro(info.valor * n))
+					local rar = Config.Raridades and Config.Raridades[info.raridade or ""]
+					detalhe = ("%sReceptador paga %s (sujo)"):format(if rar then rar.nome .. " · " else "", UI.dinheiro(info.valor * n))
+				elseif g.tipo == "peixe" then
+					detalhe = ("Peixaria paga ~%s (limpo, no banco)"):format(UI.dinheiro(info.valor * n))
 				elseif g.tipo == "ferramenta" then
 					detalhe = if id == "Chave" then "Abre 1 cofre (boate, restaurante, posto)" else "Corta o cofre do BANCO"
 				elseif g.tipo == "consumivel" then

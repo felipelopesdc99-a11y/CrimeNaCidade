@@ -45,6 +45,8 @@ reservas = [
 ]
 AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio do jogo"
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
+# PESQUEIRO (lago com deck e peixaria): montado por Sistemas/Pesqueiro.lua; o mapa desenha pelo Config.Pesqueiro
+reservas.append((-305, -195, 200, 305))
 for rz in RUAS_H:
     m = meia_faixa(rz, DUPLAS_H)
     reservas.append((-LIM - 20, LIM + 20, rz - m, rz + m))

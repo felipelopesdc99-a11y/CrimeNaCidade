@@ -93,10 +93,9 @@ function HUD.iniciar(gui: ScreenGui)
 	end)
 
 	local function atualizarAtributos()
-		lblBolsa.Text = ("%s  /  %s sujo"):format(
-			UI.dinheiro(player:GetAttribute("Bolsa") or 0),
-			UI.dinheiro(player:GetAttribute("MaxBolsa") or Config.Assalto.maxBolsa)
-		)
+		local limite = player:GetAttribute("MaxBolsa") or Config.Assalto.maxBolsa or 0
+		local sujo = UI.dinheiro(player:GetAttribute("Bolsa") or 0)
+		lblBolsa.Text = if limite > 0 then ("%s  /  %s sujo"):format(sujo, UI.dinheiro(limite)) else ("%s sujo"):format(sujo)
 	end
 	player:GetAttributeChangedSignal("Bolsa"):Connect(atualizarAtributos)
 	player:GetAttributeChangedSignal("MaxBolsa"):Connect(atualizarAtributos)

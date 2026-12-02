@@ -52,8 +52,9 @@ local ACOES = {
 		return if infinito[p] then "Dinheiro infinito LIGADO" else "Dinheiro infinito desligado"
 	end,
 	sujo = function(p)
-		Estado.setBolsa(p, Personagem.maxBolsa(p))
-		return "Bolsa cheia de dinheiro sujo"
+		local limite = Personagem.maxBolsa(p)
+		Estado.setBolsa(p, if limite == math.huge then Estado.getBolsa(p) + 50000 else limite)
+		return if limite == math.huge then "+$50.000 sujos na bolsa" else "Bolsa cheia de dinheiro sujo"
 	end,
 	armas = function(p)
 		for nome in Config.Armas do

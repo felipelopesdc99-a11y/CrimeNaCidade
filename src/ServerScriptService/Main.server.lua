@@ -31,6 +31,10 @@ local NPCs = require(ServerScriptService.Sistemas.NPCs)
 local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
 local Visual = require(ServerScriptService.Sistemas.Visual)
+local Pesqueiro = require(ServerScriptService.Sistemas.Pesqueiro)
+local Pesca = require(ServerScriptService.Sistemas.Pesca)
+local ZonasSeguras = require(ServerScriptService.Sistemas.ZonasSeguras)
+local Portas = require(ServerScriptService.Sistemas.Portas)
 
 Dados.iniciar()
 Estado.iniciar()
@@ -43,6 +47,10 @@ Veiculos.iniciar() -- antes da Loja: monta a concessionária (o balcão precisa 
 Loja.iniciar()
 Itens.iniciar()
 Trabalhos.iniciar()
+Pesqueiro.iniciar() -- monta o lago (antes da Pesca e dos NPCs)
+Pesca.iniciar()
+ZonasSeguras.iniciar() -- loja de armas, delegacia, prisão, concessionária e pesqueiro: sem PvP
+Portas.iniciar() -- portas marcadas com a tag "Porta" abrem e fecham com E
 Roubos.iniciar()
 Saque.iniciar() -- caixas, baús e cofres nos lugares (chave 1%, esmerilhadeira 0,1%)
 Lavagem.iniciar()

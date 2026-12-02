@@ -262,6 +262,72 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Sincronizar com o Studio sem colar código: `python -m http.server 8766 --directory src` e, no `execute_luau` (Edit),
   `HttpService:GetAsync("http://127.0.0.1:8766/<caminho>")` → `.Source` (funciona; conferir o hash depois).
 
+## Armas, mira e tiro (02/12/2026 — sessão "armas"; o Felipe deixou essa área com ela)
+- **Rig novo do Roblox**: o boneco R15 agora usa **AnimationConstraint** no lugar de Motor6D (Avatar Joint Upgrade).
+  Toda pose por código tem de aceitar os dois (`IsA("AnimationConstraint") or IsA("Motor6D")`; C0/C1/Part0/Part1 são
+  só leitura) e escrever `Transform` em **RunService.PreSimulation**. Era por isso que agachar/rolar "não animavam".
+- **Pose de duas mãos** (`ReplicatedStorage/PoseArma.lua`, chamada no fim de `Poses.aplicar`): IK de dois ossos; mão
+  direita no cabo (`mão = cabo * RightGrip.C1 * C0:Inverse()`), esquerda no Attachment **"Apoio"** do Handle; tronco e
+  cabeça inclinam com a mira (atributo `MiraPitch`, remote `Mirar`, 10x/s). `Config.Armas[x].mundo` = cabo em relação ao peito.
+- **Visão em 1ª pessoa** (`Cliente/VistaArma.lua`): cópia dos braços (mais finos, `FINO`) + arma presa à câmera; com ela
+  ativa (`player:GetAttribute("VistaArma")`) a Camera.lua esconde braços, tronco e arma de verdade. Balanço ao girar,
+  bob ao andar, abaixa correndo/recarregando, sobe ao sacar, coice. `vista` = cabo em relação à câmera.
+- **Botão direito = mirar** (`Mirando`, `MiraFov`): arma no meio da tela (Attachment "Mira"), zoom por arma, recuo ×0,65,
+  andar ×0,6 e não corre. Celular: botão 🎯.
+- **Tiro**: espalhamento do quadril (`Config.Mira.bloom`, cruz da mira abre: `Camera.abrirMira`), 1º tiro parado no centro;
+  padrão de recuo fixo (`recuo.padrao`); tremida de câmera (`tremor`); correndo não atira (0,2 s); perna ×0,75.
+  **Registro de acerto**: o cliente manda `{parte, pos}` por bala e o servidor confere (`conferirAlegado` em Armas.lua:
+  ângulo, distância, folga de ping, linha de visão); se falhar usa o próprio raio.
+- **Retorno**: clarão + luz, som por arma (`som/volume/tom/somDuracao`), cápsula, marcador de acerto (amarelo cabeça,
+  vermelho abate) e número de dano (remote `Acerto` com dano e ponto), som de abate, **lista de abates** (remote `Abate`),
+  faísca e marca de bala.
+- Nomes para o jogador: `Config.Armas[x].nome` = Glock / Escopeta 12 / Uzi / AK-47 (a chave "Pistola" etc. NÃO muda:
+  está nos saves). Dano ~25% menor (pedido do Felipe). Recuo da AK/Uzi = o combinado de antes (o Felipe aprovou).
+- Sons do Creator Store conferidos no Play (carregam). Para trocar: `search_asset` tipo Audio e conferir `TimeLength`.
+
+## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
+- Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,
+  Perfume, Celular, Tênis, Notebook, Bolsa de grife, Barra de ouro → receptador), **Chave 1%** e **Esmerilhadeira 0,1%**
+  (tipo "ferramenta", seção nova na Mochila). Somem e voltam em outro canto.
+- Cofres na boate, restaurante e posto: gastam 1 chave, $50–100 mil SUJO direto na bolsa (passa do limite), alarme.
+- Cofre do **banco** (Assalto.lua) agora precisa de esmerilhadeira (gasta), 12 s cortando, paga 2–3× um cofre. A missão
+  "O grande golpe" (tirar $500 do banco) ficou muito difícil por isso — decidir com o Felipe.
+- O chão de verdade é achado por raycast (o prédio novo fica em `<Lugar>.Visual` e pode estar acima do `Piso` invisível).
+- Economia: o Felipe decidiu manter os preços de hoje e só o que é novo fica caro (meta: mansão de $5 milhões no futuro).
+- **Não confundir**: `Config.Saque` é o tempo da mochila caída ao morrer (Itens.lua).
+
+## Prédios de verdade, pesqueiro, zonas seguras, portas e GPS com trajeto (02/12/2026, testado no Play)
+- **Prédios dos lugares** = modelos grátis da Creator Store em `Workspace.<Lugar>.Visual` (LojaDeArmas, Joalheria,
+  Restaurante (Cafe Czech), Banco, Delegacia, Prisao, Posto, Clube (Wave Nightclub), Lavanderia, LavaJato) +
+  `Workspace.ReceptadorGalpao`. A casca antiga (Piso, Teto, Parede*, Fachada) ficou INVISÍVEL e sem colisão, mas
+  continua lá (Saque.lua e NPCs.lua usam Piso/ParedeFundo/Fachada). Placas antigas viraram `PlacaAntiga_*`.
+  As peças do jogo (balcões, vitrines, cofre, fogão, mesas, bombas, carros do posto, spawns) continuam no lugar
+  (algumas invisíveis, com o "E"). Moldes em `ServerStorage.PrediosNovos`.
+  **Todos os scripts, sons e humanoides dos modelos grátis foram APAGADOS** (vários tinham scripts "Runtime /
+  ScreenBuilder" escondidos, padrão de backdoor). Ao inserir modelo novo: sempre limpar antes de usar.
+  A **concessionária** é montada por código (Veiculos.lua): usa `PrediosNovos.Predio_Concessionaria` como casca
+  (`Config.Concessionaria.modeloGiro/modeloTamanho`); a fachada de vidro ficou virada para a rua z = 120.
+  Lava-jato ainda sem modelo bom (os grátis são enormes ou cheios de scripts).
+  Limite de dinheiro sujo: `Config.Assalto.maxBolsa = 10000` (0 = sem limite).
+- **Pesqueiro** (`Sistemas/Pesqueiro.lua` monta; `Config.Pesqueiro`): tanque de água (Terreno) com deck, 8 pontos de
+  pesca, peixaria com o NPC Seu Bené. Área reservada no `gerar_cidade.py` (canto sudoeste). **Pesca**
+  (`Sistemas/Pesca.lua`, `Config.Trabalhos.Pesca`, peixes em `Config.Itens` tipo "peixe"): E no ponto → espera 4–9 s
+  → peixe na mochila; vende na peixaria (dinheiro limpo); habilidade 🎣 Pescador. Testado: pescou tilápia, vendeu $45.
+- **Zonas seguras** (`Sistemas/ZonasSeguras.lua`, `Config.ZonasSeguras`): loja de armas, delegacia, prisão,
+  concessionária e pesqueiro — `Armas.aplicarDano` não dá dano se atacante ou vítima estiver dentro; aviso verde no
+  topo ("ZONA SEGURA"). Atributo do jogador "ZonaSegura".
+- **Portas** (`Sistemas/Portas.lua`, `Config.Portas`): peças/modelos com a tag CollectionService "Porta" abrem e
+  fecham com E (giram na dobradiça para dentro, fecham sozinhas em 25 s). As portas dos prédios novos foram marcadas
+  no Studio (heurística: modelo/peça com "door" no nome, 4–16 de altura).
+- **Botões E/F** (`Cliente/Prompts.lua`): todos os ProximityPrompt viram Style Custom com cartão do tema (tecla,
+  ação, cor pela ação, barra de segurar, toque no celular). Atributo "Cor" no prompt força a cor.
+- **GPS**: o botão GPS do app Mapa não redesenha mais a lista a cada 2 s (o clique se perdia). Trajeto pelas ruas
+  (Dijkstra nos cruzamentos de `MapaCidade`): linha vermelha no minimapa/mapa e faixa neon no chão; distância "pelas ruas".
+- **Raridade na joalheria** (`Config.Joalheria.premios` por raridade + `Config.Raridades`); itens novos no Config.Itens.
+- Sincronizar `src/` → Studio em lote: `python -I -m http.server 8791 --bind 127.0.0.1 --directory src` e, no
+  execute_luau (Edit), `HttpService:GetAsync("http://127.0.0.1:8791/<caminho>")` → `.Source` (normalizar \r\n).
+  (A porta 8766 pode estar ocupada por outro processo.)
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).
@@ -270,11 +336,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 ## Mapa de arquivos
 - `src/ServerScriptService/Main.server.lua` — liga tudo na ordem.
 - `src/ServerScriptService/Servicos/` — Remotes, Dados, Estado, Inventario, Habilidades, Personagem, Missoes, Alertas.
-- `src/ServerScriptService/Sistemas/` — Times, Armas, Assalto (banco + esconderijo + ratos), Roubos (joalheria + receptador),
+- `src/ServerScriptService/Sistemas/` — Times, Armas, Assalto (banco + esconderijo + ratos), Roubos (joalheria + receptador), Saque (caixas/cofres),
   Itens (saque no chão, usar/largar), Loja, Trabalhos, Lavagem, Etiquetas, Prisao (desligado).
 - `src/ServerScriptService/` — MovimentoServidor (agachar/rolar/poses), Placas (texto das placas), Bonecos (bonecos de treino).
 - `src/StarterPlayer/StarterPlayerScripts/Cliente/` — init (liga tudo), UI, HUD, Menu, Camera, Movimento, ArmasCliente, Socos,
   InventarioUI (celular), LojaUI, TrabalhoCliente, AlertasCliente.
-- `src/ReplicatedStorage/` — Config (todos os números), Niveis (contas de nível), Poses.
+- `src/ReplicatedStorage/` — Config (todos os números), Niveis (contas de nível), Poses, PoseArma (duas mãos).
 - `ferramentas/` — scripts Python da cidade (medir modelos, gerar layout, embutir texturas, desenhar mapa).
 - `entregas/` — último .rbxlx (v0.4.5), KitCidade.zip, vista de cima.

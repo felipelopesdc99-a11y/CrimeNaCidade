@@ -38,7 +38,7 @@ Config.CorEtiqueta = {
 Config.Assalto = {
 	estoqueCofre = 3000, -- quanto dinheiro o cofre tem
 	valorPorSegundo = 100, -- quanto entra na bolsa por segundo
-	maxBolsa = 1500, -- limite que um ladrão consegue carregar
+	maxBolsa = 10000, -- limite de dinheiro sujo que dá para carregar (cresce com o nível: "carga"). 0 = sem limite
 	distanciaMax = 14, -- se afastar mais que isso do cofre interrompe o assalto
 	recargaCofre = 1800, -- segundos para o cofre do banco encher de novo (abre com esmerilhadeira: Config.Caixas)
 }
@@ -276,11 +276,22 @@ Config.Itens = {
 	Municao9mm = { nome = "Munição 9mm", emoji = "🔹", tipo = "municao", pacote = 30, preco = 60, ordem = 1 },
 	Cartucho12 = { nome = "Cartucho calibre 12", emoji = "🔸", tipo = "municao", pacote = 12, preco = 80, ordem = 2 },
 	Municao556 = { nome = "Munição 5.56", emoji = "🔺", tipo = "municao", pacote = 30, preco = 120, ordem = 3 },
-	Joia = { nome = "Anel de ouro", emoji = "💍", tipo = "roubado", valor = 220, ordem = 10 },
-	Relogio = { nome = "Relógio de luxo", emoji = "⌚", tipo = "roubado", valor = 350, ordem = 11 },
-	Colar = { nome = "Colar de diamante", emoji = "💎", tipo = "roubado", valor = 600, ordem = 12 },
+	-- itens roubados (joalheria), por raridade: comum < normal < raro < lendário
+	Brinco = { nome = "Brinco de prata", emoji = "✨", tipo = "roubado", raridade = "comum", valor = 50, ordem = 8 },
+	AnelPrata = { nome = "Anel de prata", emoji = "💍", tipo = "roubado", raridade = "comum", valor = 70, ordem = 9 },
+	Joia = { nome = "Anel de ouro", emoji = "💍", tipo = "roubado", raridade = "normal", valor = 220, ordem = 10 },
+	CorrenteOuro = { nome = "Corrente de ouro", emoji = "📿", tipo = "roubado", raridade = "normal", valor = 260, ordem = 11 },
+	Relogio = { nome = "Relógio de luxo", emoji = "⌚", tipo = "roubado", raridade = "raro", valor = 450, ordem = 12 },
+	Colar = { nome = "Colar de diamante", emoji = "💎", tipo = "roubado", raridade = "raro", valor = 600, ordem = 13 },
+	DiamanteRosa = { nome = "Diamante rosa", emoji = "💎", tipo = "roubado", raridade = "lendario", valor = 1200, ordem = 14 },
+	RelogioCravejado = { nome = "Relógio cravejado", emoji = "⌚", tipo = "roubado", raridade = "lendario", valor = 1400, ordem = 15 },
 	Marmita = { nome = "Marmita", emoji = "🍱", tipo = "consumivel", cura = 40, preco = 40, pacote = 1, ordem = 20 },
 	Energetico = { nome = "Energético", emoji = "🥤", tipo = "consumivel", energia = true, preco = 30, pacote = 1, ordem = 21 },
+	-- peixes (pesqueiro): vendidos na peixaria, dinheiro limpo
+	Lambari = { nome = "Lambari", emoji = "🐟", tipo = "peixe", valor = 25, ordem = 30 },
+	Tilapia = { nome = "Tilápia", emoji = "🐟", tipo = "peixe", valor = 45, ordem = 31 },
+	Tucunare = { nome = "Tucunaré", emoji = "🐠", tipo = "peixe", valor = 90, ordem = 32 },
+	Dourado = { nome = "Dourado", emoji = "🐡", tipo = "peixe", valor = 250, ordem = 33 },
 	-- achados em caixas e baús (Config.Caixas): vendidos no receptador
 	Fone = { nome = "Fone de ouvido", emoji = "🎧", tipo = "roubado", raridade = "comum", valor = 90, ordem = 50 },
 	Perfume = { nome = "Perfume importado", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 120, ordem = 51 },
@@ -329,6 +340,7 @@ Config.NPCs = {
 	{ alvo = "Lavagem_LavaJato", nome = "Tonhão", papel = "Lava-jato", pele = Color3.fromRGB(120, 80, 55), camisa = Color3.fromRGB(30, 120, 200), calca = Color3.fromRGB(50, 50, 55) },
 	{ alvo = "Lavagem_Lavanderia", nome = "Dona Rosa", papel = "Lavanderia", pele = Color3.fromRGB(235, 195, 165), camisa = Color3.fromRGB(220, 120, 170), calca = Color3.fromRGB(60, 60, 70) },
 	{ alvo = "Lavagem_Clube", nome = "DJ Kiko", papel = "Clube noturno", pele = Color3.fromRGB(90, 60, 45), camisa = Color3.fromRGB(120, 40, 160), calca = Color3.fromRGB(20, 20, 25) },
+	{ alvo = "BalcaoPeixaria", nome = "Seu Bené", papel = "Peixaria", pele = Color3.fromRGB(170, 115, 80), camisa = Color3.fromRGB(60, 110, 160), calca = Color3.fromRGB(70, 60, 45) },
 }
 
 -- FACÇÕES (criadas pelos jogadores, app 👥 Facção do celular). Valem para todos os servidores.
@@ -468,6 +480,7 @@ Config.Mapa = {
 		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(230, -59) },
 		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-200, 149) },
 		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(60, 169) },
+		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-256, 244) },
 	},
 }
 
@@ -475,6 +488,44 @@ Config.Mapa = {
 Config.Trabalhos = {
 	Posto = { pagamento = 35, tempoAbastecer = 3 },
 	Restaurante = { pagamento = 45, tempoCozinhar = 4, tempoServir = 1 },
+	-- PESCA (no pesqueiro): segure E na ponta do píer para jogar a linha; o peixe morde depois de um tempo.
+	-- Os peixes vão para a mochila e são vendidos na peixaria (dinheiro limpo, direto no banco).
+	Pesca = {
+		jogarLinha = 1, -- segundos segurando E
+		espera = { 4, 9 }, -- o peixe morde entre esses segundos (diminui com o nível de Pescador)
+		distanciaMax = 10, -- se andar para longe do ponto, a linha solta
+		-- chance de cada peixe (somam 1); o valor de venda está em Config.Itens
+		peixes = { { id = "Lambari", chance = 0.45 }, { id = "Tilapia", chance = 0.32 }, { id = "Tucunare", chance = 0.17 }, { id = "Dourado", chance = 0.06 } },
+	},
+}
+
+-- PESQUEIRO: lago com píer, pontos de pesca e peixaria (montado por Sistemas/Pesqueiro.lua no canto sudoeste;
+-- a área fica reservada em ferramentas/gerar_cidade.py). É zona segura (Config.ZonasSeguras).
+Config.Pesqueiro = {
+	centro = Vector3.new(-256, 0, 244), -- centro do tanque (x, z)
+	tanque = Vector2.new(52, 36), -- tamanho da água (x, z), múltiplos de 4 (o terreno da Roblox usa blocos de 4)
+	passarela = 6, -- largura do deck de madeira em volta (é de onde se pesca)
+	pontos = 8, -- quantos pontos de pesca no deck
+}
+
+-- PORTAS (Sistemas/Portas.lua): portas marcadas com a tag "Porta" abrem e fecham com E
+Config.Portas = {
+	angulo = 95, -- graus que a porta gira ao abrir
+	tempo = 0.45, -- segundos abrindo/fechando
+	fechaSozinha = 25, -- segundos aberta até fechar sozinha
+}
+
+-- ZONAS SEGURAS: dentro destes lugares ninguém leva nem causa dano de outro jogador (tiro ou soco).
+-- alvo = nome do prédio no Workspace (a área é a caixa do prédio + margem).
+Config.ZonasSeguras = {
+	margem = 6,
+	lugares = {
+		{ alvo = "LojaDeArmas", nome = "Loja de armas" },
+		{ alvo = "Delegacia", nome = "Delegacia" },
+		{ alvo = "Prisao", nome = "Prisão" },
+		{ alvo = "Concessionaria", nome = "Concessionária" },
+		{ alvo = "Pesqueiro", nome = "Pesqueiro" },
+	},
 }
 
 -- HABILIDADES: cada trabalho tem nível próprio (1 a maxNivel).
@@ -487,7 +538,7 @@ Config.Habilidades = {
 	bonusPagamentoPorNivel = 0.12, -- +12% de pagamento por nível acima do 1
 	reducaoTempoPorNivel = 0.07, -- -7% no tempo de segurar E por nível acima do 1
 	tempoMinimo = 0.4, -- nunca fica mais rápido que 40% do tempo original
-	nomes = { Posto = "⛽ Frentista", Restaurante = "🍳 Cozinheiro" },
+	nomes = { Posto = "⛽ Frentista", Restaurante = "🍳 Cozinheiro", Pesca = "🎣 Pescador" },
 }
 
 -- NÍVEL DO PERSONAGEM: qualquer atividade dá XP. Cada nível melhora um pouco TODOS os atributos
@@ -552,11 +603,22 @@ Config.Lavagem = {
 Config.Joalheria = {
 	tempoQuebrar = 1.5, -- segundos segurando E na vitrine
 	reposicao = 180, -- segundos para a vitrine voltar
-	premios = { -- sorteio por vitrine
-		{ item = "Joia", chance = 0.6, quantidade = 2 },
-		{ item = "Relogio", chance = 0.3, quantidade = 1 },
-		{ item = "Colar", chance = 0.1, quantidade = 1 },
+	-- sorteio por vitrine: primeiro a RARIDADE (chance), depois um item dela. Quanto mais raro, mais vale
+	-- (o valor de cada item está em Config.Itens; o receptador paga esse valor em dinheiro sujo).
+	premios = {
+		{ raridade = "comum", chance = 0.55, itens = { { item = "Brinco", quantidade = 2 }, { item = "AnelPrata", quantidade = 2 } } },
+		{ raridade = "normal", chance = 0.28, itens = { { item = "Joia", quantidade = 1 }, { item = "CorrenteOuro", quantidade = 1 } } },
+		{ raridade = "raro", chance = 0.13, itens = { { item = "Relogio", quantidade = 1 }, { item = "Colar", quantidade = 1 } } },
+		{ raridade = "lendario", chance = 0.04, itens = { { item = "DiamanteRosa", quantidade = 1 }, { item = "RelogioCravejado", quantidade = 1 } } },
 	},
+}
+
+-- RARIDADES dos itens roubados (nome e cor que aparecem no aviso e na mochila)
+Config.Raridades = {
+	comum = { nome = "Comum", cor = Color3.fromRGB(190, 192, 205), ordem = 1 },
+	normal = { nome = "Normal", cor = Color3.fromRGB(90, 205, 115), ordem = 2 },
+	raro = { nome = "Raro", cor = Color3.fromRGB(80, 155, 255), ordem = 3 },
+	lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 180, 40), ordem = 4 },
 }
 
 -- Saque que cai no chão quando alguém morre (ou larga itens)
@@ -597,6 +659,9 @@ Config.Concessionaria = {
 	giro = 90,
 	vitrine = { "Sports", "Moto_jeremy", "Bike_Zsky" }, -- modelos expostos no salão (só enfeite)
 	esperaChamar = 4, -- segundos entre um "Chamar" e outro
+	-- prédio de verdade (ServerStorage > PrediosNovos > Predio_Concessionaria): giro extra e tamanho máximo (largura, fundo)
+	modeloGiro = 180,
+	modeloTamanho = Vector2.new(52, 60),
 }
 
 -- a concessionária vende todos os veículos acima, em ordem
