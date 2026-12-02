@@ -8,6 +8,8 @@
 	  📋 Missões   — missão atual com progresso e a lista de missões
 	  🗺 Guia      — onde fica cada coisa e as teclas
 	  🚗 Garagem   — veículos comprados: Chamar / Guardar
+	  👥 Facção    — criar, convites, membros (líder convida e expulsa), sair
+	  🏆 Ranking   — ranking mundial de jogadores e facções
 	Para adicionar um app novo: crie uma função em APPS e um ícone em ICONES.
 ]]
 local Players = game:GetService("Players")
@@ -333,6 +335,135 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		linha("Chamar de novo troca o veículo", "Só você dirige os seus veículos", nil)
 	end
 
+	-- FACÇÃO -------------------------------------------------------------
+	local desenhar -- (definida mais abaixo; os apps chamam quando chega resposta do servidor)
+	local nomeDigitado = ""
+	local infoFaccao = nil -- { nome, membros = { {id, nome, lider, online} } } (vem do servidor)
+	local buscandoInfo = false
+	local function pedirFaccao(acao: string, arg)
+		task.spawn(function()
+			remotes:WaitForChild("Faccao"):InvokeServer(acao, arg)
+		end)
+	end
+	local function campoTexto(placeholder: string, texto: string, aoMudar)
+		ordem += 1
+		local caixa = UI.novo("TextBox", {
+			Size = UDim2.new(1, -6, 0, 34), BackgroundColor3 = Color3.fromRGB(55, 58, 78), BorderSizePixel = 0,
+			PlaceholderText = placeholder, Text = texto, TextColor3 = Color3.new(1, 1, 1), PlaceholderColor3 = CINZA,
+			Font = Enum.Font.GothamMedium, TextSize = 14, ClearTextOnFocus = false, LayoutOrder = ordem, Parent = lista,
+		})
+		UI.cantos(caixa, 8)
+		caixa:GetPropertyChangedSignal("Text"):Connect(function()
+			aoMudar(caixa.Text)
+		end)
+		return caixa
+	end
+
+	function APPS.Faccao()
+		local id = player:GetAttribute("FaccaoId") or ""
+		local F = Config.Faccoes
+		if id == "" then
+			infoFaccao = nil
+			local convites = player:GetAttribute("ConvitesFaccao") or ""
+			if convites ~= "" then
+				secao("📨 CONVITES")
+				for _, c in string.split(convites, ";") do
+					local cid, cnome = string.match(c, "^([^|]+)|(.+)$")
+					if cid then
+						linha(cnome, "Te convidaram para entrar", {
+							{ rotulo = "Entrar", cor = VERDE, acao = function() pedirFaccao("aceitar", cid) end },
+							{ rotulo = "Não", cor = VERMELHO, acao = function() pedirFaccao("recusar", cid) end },
+						})
+					end
+				end
+			end
+			secao("➕ CRIAR FACÇÃO")
+			linha(("Custa %s do banco"):format(UI.dinheiro(F.preco)), ("Nome de %d a %d letras, sem acento"):format(F.minNome, F.maxNome), nil)
+			campoTexto("Nome da facção", nomeDigitado, function(t)
+				nomeDigitado = t
+			end)
+			linha("Criar facção", "Você vira o líder e convida os outros", {
+				{ rotulo = "Criar", cor = VERDE, acao = function() pedirFaccao("criar", nomeDigitado) end },
+			})
+			secao("ℹ COMO FUNCIONA")
+			linha("Facções valem em todos os servidores", "Abates e dinheiro dos membros contam no 🏆 Ranking", nil)
+			return
+		end
+
+		local lider = player:GetAttribute("FaccaoLider") == true
+		secao(("👥 %s"):format(player:GetAttribute("Faccao") or ""))
+		linha(("%d / %d membros"):format(player:GetAttribute("FaccaoMembros") or 1, F.maxMembros), if lider then "Você é o líder" else "Você é membro", {
+			{ rotulo = "Sair", cor = VERMELHO, acao = function() pedirFaccao("sair") end },
+		})
+		-- lista de membros vem do servidor (pede uma vez ao abrir)
+		if not infoFaccao and not buscandoInfo then
+			buscandoInfo = true
+			task.spawn(function()
+				local ok, info = remotes:WaitForChild("Faccao"):InvokeServer("info")
+				buscandoInfo = false
+				infoFaccao = if ok then info else { nome = "", membros = {} }
+				desenhar()
+			end)
+		end
+		secao("MEMBROS")
+		if infoFaccao then
+			for _, m in infoFaccao.membros do
+				local detalhe = (if m.lider then "👑 líder · " else "") .. (if m.online then "🟢 neste servidor" else "⚪ fora")
+				local botoes = if lider and not m.lider then {
+					{ rotulo = "Expulsar", cor = VERMELHO, acao = function() pedirFaccao("expulsar", m.id); infoFaccao = nil end },
+				} else nil
+				linha(m.nome, detalhe, botoes)
+			end
+		else
+			linha("Carregando...", nil, nil)
+		end
+		if lider then
+			secao("📨 CONVIDAR (neste servidor)")
+			local alguem = false
+			for _, p in game:GetService("Players"):GetPlayers() do
+				if p ~= player and (p:GetAttribute("FaccaoId") or "") == "" then
+					alguem = true
+					linha(p.DisplayName, "Sem facção", {
+						{ rotulo = "Convidar", cor = VERDE, acao = function() pedirFaccao("convidar", p.UserId) end },
+					})
+				end
+			end
+			if not alguem then
+				linha("Ninguém sem facção aqui agora", nil, nil)
+			end
+		end
+	end
+
+	-- RANKING -------------------------------------------------------------
+	local ranking = nil
+	local ultimoRanking = 0
+	function APPS.Ranking()
+		if os.clock() - ultimoRanking > 15 then
+			ultimoRanking = os.clock()
+			task.spawn(function()
+				ranking = remotes:WaitForChild("Ranking"):InvokeServer()
+				desenhar()
+			end)
+		end
+		if not ranking then
+			linha("Carregando...", nil, nil)
+			return
+		end
+		if not ranking.mundial then
+			linha("⚠ Modo de teste", "Sem dados da Roblox (jogo não publicado): mostra só este servidor", nil)
+		end
+		for _, l in ranking.listas do
+			secao(l.titulo)
+			if #l.entradas == 0 then
+				linha("— ninguém ainda —", nil, nil)
+			end
+			for i, e in l.entradas do
+				local medalha = if i == 1 then "🥇" elseif i == 2 then "🥈" elseif i == 3 then "🥉" else (i .. ".")
+				linha(("%s %s"):format(medalha, e.nome), e.texto, nil)
+			end
+		end
+	end
+
 	function APPS.Guia()
 		secao("🗺 ONDE FICA")
 		linha("🏎 Concessionária (perto do spawn)", "Carros, motos e bicicletas. Chame pelo app Garagem", nil)
@@ -354,11 +485,13 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Missoes", emoji = "📋", nome = "Missões", cor = Color3.fromRGB(60, 140, 220) },
 		{ id = "Guia", emoji = "🗺", nome = "Guia", cor = Color3.fromRGB(60, 170, 110) },
 		{ id = "Garagem", emoji = "🚗", nome = "Garagem", cor = Color3.fromRGB(150, 70, 200) },
+		{ id = "Faccao", emoji = "👥", nome = "Facção", cor = Color3.fromRGB(190, 60, 60) },
+		{ id = "Ranking", emoji = "🏆", nome = "Ranking", cor = Color3.fromRGB(230, 160, 30) },
 	}
 
 	local appAtual: string? = nil
 
-	local function desenhar()
+	function desenhar()
 		if not aberto then
 			return
 		end
@@ -466,8 +599,12 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		InventarioUI.dados = dados
 		desenhar()
 	end)
-	local RELEVANTES = { Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true }
+	local RELEVANTES = { Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true,
+		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, ConvitesFaccao = true }
 	player.AttributeChanged:Connect(function(nome)
+		if nome == "FaccaoId" or nome == "FaccaoMembros" or nome == "FaccaoLider" then
+			infoFaccao = nil -- a lista de membros mudou: pede de novo
+		end
 		if RELEVANTES[nome] or nome:sub(1, 3) == "XP_" or nome:sub(1, 6) == "Nivel_" then
 			desenhar()
 		end

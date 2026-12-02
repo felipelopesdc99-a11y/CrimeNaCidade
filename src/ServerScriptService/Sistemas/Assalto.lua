@@ -11,6 +11,7 @@ local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Alertas = require(ServerScriptService.Servicos.Alertas)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
 local Armas = require(ServerScriptService.Sistemas.Armas)
+local Ranking = require(ServerScriptService.Sistemas.Ranking)
 
 local Assalto = {}
 local assaltando = {}
@@ -99,6 +100,7 @@ local function iniciarCofre(cofre: BasePart)
 					break
 				end
 				Estado.setBolsa(player, Estado.getBolsa(player) + valor)
+				Ranking.ganho(player, valor)
 				Estado.marcarProcurado(player)
 				Personagem.ganhar(player, Config.Personagem.xp.bancoPorSegundo)
 				Missoes.registrar(player, "banco", valor)

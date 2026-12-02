@@ -1,6 +1,6 @@
 --[[
-	ETIQUETA ACIMA DA CABEÇA: "05 | Nick"
-	- Nível do personagem com 2 dígitos + nome de exibição.
+	ETIQUETA ACIMA DA CABEÇA: "[Facção] 05 | Nick"
+	- Facção (se tiver) + nível do personagem com 2 dígitos + nome de exibição.
 	- Vermelho = bandido, azul = policial (Config.CorEtiqueta).
 	- Substitui o nome padrão do Roblox e se atualiza ao subir de nível ou trocar de lado.
 ]]
@@ -22,14 +22,19 @@ local function atualizar(player: Player)
 	end
 	local texto = etiqueta:FindFirstChild("Texto") :: TextLabel
 	local nivel = player:GetAttribute("NivelPersonagem") or 1
-	texto.Text = ("%02d | %s"):format(nivel, player.DisplayName)
+	local faccao = player:GetAttribute("Faccao") or ""
+	texto.Text = (if faccao ~= "" then ("[%s] "):format(faccao) else "") .. ("%02d | %s"):format(nivel, player.DisplayName)
 	texto.TextColor3 = Config.CorEtiqueta[Estado.time(player) or "Ladroes"] or Color3.new(1, 1, 1)
 end
 
-local function criar(player: Player, personagem: Model)
+local function criar(player: Player, personagem: Model, cabecaNova: BasePart?)
 	local hum = personagem:WaitForChild("Humanoid") :: Humanoid
-	local cabeca = personagem:WaitForChild("Head") :: BasePart
+	local cabeca = cabecaNova or personagem:WaitForChild("Head") :: BasePart
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- esconde o nome padrão do Roblox
+	if cabeca:FindFirstChild("Etiqueta") then
+		atualizar(player)
+		return
+	end
 
 	local etiqueta = Instance.new("BillboardGui")
 	etiqueta.Name = "Etiqueta"
@@ -52,13 +57,26 @@ local function criar(player: Player, personagem: Model)
 end
 
 local function aoEntrar(player: Player)
-	player.CharacterAdded:Connect(function(personagem)
+	local function preparar(personagem: Model)
+		criar(player, personagem)
+		-- o Roblox troca a cabeça quando termina de carregar o avatar: a etiqueta sumia junto
+		personagem.ChildAdded:Connect(function(filho)
+			if filho.Name == "Head" and filho:IsA("BasePart") and player.Character == personagem then
+				criar(player, personagem, filho)
+			end
+		end)
+	end
+	player.CharacterAdded:Connect(preparar)
+	player.CharacterAppearanceLoaded:Connect(function(personagem)
 		criar(player, personagem)
 	end)
 	if player.Character then
-		task.spawn(criar, player, player.Character)
+		task.spawn(preparar, player.Character)
 	end
 	player:GetAttributeChangedSignal("NivelPersonagem"):Connect(function()
+		atualizar(player)
+	end)
+	player:GetAttributeChangedSignal("Faccao"):Connect(function()
 		atualizar(player)
 	end)
 	player:GetPropertyChangedSignal("Team"):Connect(function()

@@ -18,6 +18,7 @@ local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Alertas = require(ServerScriptService.Servicos.Alertas)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
 local Armas = require(ServerScriptService.Sistemas.Armas)
+local Ranking = require(ServerScriptService.Sistemas.Ranking)
 
 local Roubos = {}
 
@@ -120,6 +121,7 @@ local function iniciarReceptador(van: BasePart)
 			return
 		end
 		Estado.setBolsa(player, Estado.getBolsa(player) + total)
+		Ranking.ganho(player, total)
 		Personagem.ganhar(player, (total // 100) * Config.Personagem.xp.vendaPor100)
 		Missoes.registrar(player, "venda", 1)
 		local aviso = ("💵 +$%d SUJOS na bolsa. Lave no lava-jato, lavanderia ou clube para ir ao banco."):format(total)

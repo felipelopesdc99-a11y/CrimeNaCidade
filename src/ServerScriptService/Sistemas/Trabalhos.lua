@@ -14,6 +14,7 @@ local Dados = require(ServerScriptService.Servicos.Dados)
 local Habilidades = require(ServerScriptService.Servicos.Habilidades)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
+local Ranking = require(ServerScriptService.Sistemas.Ranking)
 local Niveis = require(ReplicatedStorage.Niveis)
 
 local Trabalhos = {}
@@ -59,6 +60,7 @@ local function pagar(player: Player, base: number, trabalho: string)
 	local nivel = Habilidades.nivel(player, trabalho)
 	local valor = math.floor(base * Niveis.bonusPagamento(nivel) + 0.5)
 	Dados.addDinheiro(player, valor)
+	Ranking.ganho(player, valor)
 	local nome = Config.Habilidades.nomes[trabalho]
 	Remotes.notificar(player, ("+$%d no banco · %s nv %d · +%d XP"):format(valor, nome, nivel, Config.Habilidades.xpPorTarefa), Remotes.Cores.Verde)
 

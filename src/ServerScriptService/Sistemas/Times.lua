@@ -15,6 +15,8 @@ local Habilidades = require(ServerScriptService.Servicos.Habilidades)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
 local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
+local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
+local Ranking = require(ServerScriptService.Sistemas.Ranking)
 
 local Times = {}
 Times.objetos = {}
@@ -80,6 +82,7 @@ local function aoPersonagem(player: Player, personagem: Model)
 			if assassino and assassino ~= player then
 				Personagem.ganhar(assassino, Config.Personagem.xp.abate)
 				Missoes.registrar(assassino, "abate", 1)
+				Ranking.abate(assassino)
 				Remotes.notificar(assassino, ("Abateu %s! +%d XP"):format(player.DisplayName, Config.Personagem.xp.abate), Remotes.Cores.Amarelo)
 			end
 		end
@@ -105,6 +108,8 @@ local function aoEntrar(player: Player)
 	Personagem.carregar(player, salvo and salvo.Personagem)
 	Missoes.carregar(player, salvo and salvo.Missoes)
 	Veiculos.carregar(player, salvo and salvo.Veiculos)
+	Ranking.carregar(player, salvo and salvo.Stats)
+	Faccoes.carregar(player, salvo and salvo.Faccao)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
 end

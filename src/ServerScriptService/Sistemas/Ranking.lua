@@ -1,0 +1,234 @@
+--[[
+	RANKING MUNDIAL (todos os servidores) — Config.Ranking.
+	Jogadores: 💰 dinheiro no banco · 💀 abates · ⭐ nível.
+	Facções:   💀 abates dos membros · 💰 dinheiro ganho pelos membros (trabalho, missão, cofre, receptador).
+	- Cada jogador guarda o total de abates e de dinheiro ganho (Dados.registrar "Stats").
+	- As pontuações vão para OrderedDataStores; as listas (top N) são buscadas a cada Config.Ranking.atualizarListas s
+	  e entregues ao celular pelo remote "Ranking".
+	- Sem DataStore (lugar não publicado), o ranking mostra só quem está neste servidor (para testar no Studio).
+]]
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Config)
+local Niveis = require(ReplicatedStorage.Niveis)
+local Remotes = require(ServerScriptService.Servicos.Remotes)
+local Dados = require(ServerScriptService.Servicos.Dados)
+local Personagem = require(ServerScriptService.Servicos.Personagem)
+local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
+
+local R = Config.Ranking
+local Ranking = {}
+
+local LISTAS = {
+	{ id = "dinheiro", titulo = "💰 Mais ricos", tipo = "jogador" },
+	{ id = "abates", titulo = "💀 Mais abates", tipo = "jogador" },
+	{ id = "nivel", titulo = "⭐ Maior nível", tipo = "jogador" },
+	{ id = "facAbates", titulo = "💀 Facções com mais abates", tipo = "faccao" },
+	{ id = "facDinheiro", titulo = "💰 Facções mais ricas", tipo = "faccao" },
+}
+
+local stores = {}
+pcall(function()
+	for _, l in LISTAS do
+		stores[l.id] = DataStoreService:GetOrderedDataStore("Rank_" .. l.id .. "_" .. R.versao)
+	end
+end)
+local temDataStore = stores.dinheiro ~= nil
+
+local stats = {} -- [Player] = { abates, ganho }
+local pendente = {} -- [faccaoId] = { abates, dinheiro } ainda não enviados
+local memoriaFac = {} -- [faccaoId] = { abates, dinheiro } (modo sem DataStore)
+local listas = {} -- resultado mais recente: [id] = { { nome, valor, texto } }
+local nomes = {} -- [userId] = nome
+
+local function nomeDe(userId: number): string
+	if nomes[userId] then
+		return nomes[userId]
+	end
+	local p = Players:GetPlayerByUserId(userId)
+	local ok, n = true, p and p.DisplayName
+	if not n then
+		ok, n = pcall(Players.GetNameFromUserIdAsync, Players, userId)
+	end
+	nomes[userId] = if ok and n then n else ("#" .. userId)
+	return nomes[userId]
+end
+
+local function xpDe(player: Player): number
+	local d = Personagem.exportar(player)
+	return d and d.xp or 0
+end
+
+function Ranking.carregar(player: Player, salvo)
+	stats[player] = {
+		abates = if typeof(salvo) == "table" and typeof(salvo.abates) == "number" then salvo.abates else 0,
+		ganho = if typeof(salvo) == "table" and typeof(salvo.ganho) == "number" then salvo.ganho else 0,
+	}
+	player:SetAttribute("TotalAbates", stats[player].abates)
+end
+
+local function somarFaccao(player: Player, campo: string, valor: number)
+	local id = Faccoes.de(player)
+	if not id then
+		return
+	end
+	pendente[id] = pendente[id] or { abates = 0, dinheiro = 0 }
+	pendente[id][campo] += valor
+	memoriaFac[id] = memoriaFac[id] or { abates = 0, dinheiro = 0 }
+	memoriaFac[id][campo] += valor
+end
+
+-- chamado quando o jogador abate outro
+function Ranking.abate(player: Player)
+	local s = stats[player]
+	if not s then
+		return
+	end
+	s.abates += 1
+	player:SetAttribute("TotalAbates", s.abates)
+	somarFaccao(player, "abates", 1)
+end
+
+-- chamado quando o jogador GANHA dinheiro (trabalho, missão, cofre, receptador)
+function Ranking.ganho(player: Player, valor: number)
+	local s = stats[player]
+	if not s or valor <= 0 then
+		return
+	end
+	s.ganho += math.floor(valor)
+	somarFaccao(player, "dinheiro", math.floor(valor))
+end
+
+-- envia as pontuações de um jogador para o ranking mundial
+local function enviarJogador(player: Player)
+	local s = stats[player]
+	if not temDataStore or not s then
+		return
+	end
+	local chave = tostring(player.UserId)
+	pcall(stores.dinheiro.SetAsync, stores.dinheiro, chave, math.floor(Dados.getDinheiro(player)))
+	pcall(stores.abates.SetAsync, stores.abates, chave, s.abates)
+	pcall(stores.nivel.SetAsync, stores.nivel, chave, xpDe(player))
+end
+
+-- soma nas facções o que ficou pendente
+local function enviarFaccoes()
+	if not temDataStore then
+		table.clear(pendente)
+		return
+	end
+	for id, p in pendente do
+		if p.abates > 0 then
+			pcall(stores.facAbates.IncrementAsync, stores.facAbates, id, p.abates)
+		end
+		if p.dinheiro > 0 then
+			pcall(stores.facDinheiro.IncrementAsync, stores.facDinheiro, id, p.dinheiro)
+		end
+	end
+	table.clear(pendente)
+end
+
+local function texto(lista, valor: number): string
+	if lista.id == "nivel" then
+		return "Nível " .. (Niveis.personagem(valor))
+	elseif lista.id == "abates" or lista.id == "facAbates" then
+		return valor .. " abates"
+	end
+	-- dinheiro: $1.234.567
+	local s = tostring(math.floor(valor)):reverse():gsub("(%d%d%d)", "%1."):reverse()
+	if s:sub(1, 1) == "." then
+		s = s:sub(2)
+	end
+	return "$" .. s
+end
+
+-- busca as listas (top N) — do DataStore, ou só deste servidor se não houver DataStore
+local function atualizarListas()
+	for _, l in LISTAS do
+		local entradas = {}
+		if temDataStore then
+			local ok, pagina = pcall(function()
+				return stores[l.id]:GetSortedAsync(false, R.top):GetCurrentPage()
+			end)
+			if ok then
+				for _, e in pagina do
+					local nome = if l.tipo == "jogador" then nomeDe(tonumber(e.key) or 0) else (Faccoes.nome(e.key) or "(facção apagada)")
+					table.insert(entradas, { nome = nome, valor = e.value })
+				end
+			end
+		else
+			if l.tipo == "jogador" then
+				for _, p in Players:GetPlayers() do
+					local s = stats[p]
+					local v = if l.id == "dinheiro" then Dados.getDinheiro(p) elseif l.id == "abates" then (s and s.abates or 0) else xpDe(p)
+					table.insert(entradas, { nome = p.DisplayName, valor = v })
+				end
+			else
+				for id, m in memoriaFac do
+					local nome = Faccoes.nome(id)
+					if nome then
+						table.insert(entradas, { nome = nome, valor = if l.id == "facAbates" then m.abates else m.dinheiro })
+					end
+				end
+			end
+			table.sort(entradas, function(a, b)
+				return a.valor > b.valor
+			end)
+			while #entradas > R.top do
+				table.remove(entradas)
+			end
+		end
+		for _, e in entradas do
+			e.texto = texto(l, e.valor)
+		end
+		listas[l.id] = entradas
+	end
+end
+
+function Ranking.iniciar()
+	Dados.registrar("Stats", function(player)
+		local s = stats[player]
+		return s and { abates = s.abates, ganho = s.ganho } or nil
+	end)
+
+	Remotes.Ranking.OnServerInvoke = function(_player)
+		local resposta = { mundial = temDataStore, listas = {} }
+		for _, l in LISTAS do
+			table.insert(resposta.listas, { titulo = l.titulo, entradas = listas[l.id] or {} })
+		end
+		return resposta
+	end
+
+	Players.PlayerRemoving:Connect(function(player)
+		enviarJogador(player)
+		task.delay(10, function()
+			stats[player] = nil
+		end)
+	end)
+	game:BindToClose(function()
+		for _, p in Players:GetPlayers() do
+			enviarJogador(p)
+		end
+		enviarFaccoes()
+	end)
+
+	task.spawn(function()
+		local ultimoEnvio = os.clock()
+		while true do
+			atualizarListas()
+			task.wait(if temDataStore then R.atualizarListas else 5)
+			if os.clock() - ultimoEnvio >= R.enviarDados then
+				ultimoEnvio = os.clock()
+				for _, p in Players:GetPlayers() do
+					enviarJogador(p)
+				end
+				enviarFaccoes()
+			end
+		end
+	end)
+end
+
+return Ranking

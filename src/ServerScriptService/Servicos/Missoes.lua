@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
 local Dados = require(ServerScriptService.Servicos.Dados)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
+local Ranking = require(ServerScriptService.Sistemas.Ranking)
 
 local Missoes = {}
 local estado = {}
@@ -41,6 +42,7 @@ function Missoes.registrar(player: Player, tipo: string, quantidade: number)
 	if e.progresso >= missao.meta then
 		if missao.dinheiro > 0 then
 			Dados.addDinheiro(player, missao.dinheiro)
+			Ranking.ganho(player, missao.dinheiro)
 		end
 		Personagem.ganhar(player, missao.xp)
 		local premio = if missao.dinheiro > 0 then ("+$%d no banco e +%d XP"):format(missao.dinheiro, missao.xp) else ("+%d XP"):format(missao.xp)

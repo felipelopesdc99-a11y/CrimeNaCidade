@@ -212,6 +212,24 @@ Config.NPCs = {
 	{ alvo = "Lavagem_Clube", nome = "DJ Kiko", papel = "Clube noturno", pele = Color3.fromRGB(90, 60, 45), camisa = Color3.fromRGB(120, 40, 160), calca = Color3.fromRGB(20, 20, 25) },
 }
 
+-- FACÇÕES (criadas pelos jogadores, app 👥 Facção do celular). Valem para todos os servidores.
+Config.Faccoes = {
+	preco = 5000, -- custo para criar (dinheiro do banco)
+	maxMembros = 20,
+	minNome = 3,
+	maxNome = 20,
+	versao = "v1", -- trocar zera todas as facções (nome dos DataStores)
+}
+
+-- RANKING MUNDIAL (app 🏆 Ranking): vale para todos os servidores (precisa do jogo publicado
+-- e de "Enable Studio Access to API Services" ligado para funcionar no Studio).
+Config.Ranking = {
+	top = 10, -- quantos aparecem em cada lista
+	atualizarListas = 60, -- segundos entre cada busca das listas
+	enviarDados = 120, -- segundos entre cada envio das pontuações dos jogadores
+	versao = "v1", -- trocar zera o ranking
+}
+
 -- Trabalhos honestos: dinheiro vai direto para o banco (seguro)
 Config.Trabalhos = {
 	Posto = { pagamento = 35, tempoAbastecer = 3 },

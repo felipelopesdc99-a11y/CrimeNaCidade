@@ -192,6 +192,24 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - CUIDADO no PowerShell 5.1: `Get-Content`/`Set-Content` sem `-Encoding` estraga acentos (já aconteceu). Edite
   arquivos com a ferramenta de edição ou com Python.
 
+## Facções e Ranking mundial (02/12/2026, testado no Play)
+- `Sistemas/Faccoes.lua` + `Config.Faccoes`: **criadas pelos jogadores** (custa $5.000 do banco, nome 3–20 letras sem
+  acento, passa pelo filtro de texto da Roblox, não repete). Líder convida (só quem está no mesmo servidor), expulsa;
+  sair passa a liderança; último que sai apaga a facção. DataStores `Faccoes_v1` / `FaccoesNomes_v1` (UpdateAsync).
+  RemoteFunction `Faccao` (criar, convidar, aceitar, recusar, sair, expulsar, info). Atributos no jogador:
+  Faccao, FaccaoId, FaccaoLider, FaccaoMembros, ConvitesFaccao. Etiqueta mostra `[Facção] 05 | Nick`.
+- `Sistemas/Ranking.lua` + `Config.Ranking`: OrderedDataStores `Rank_<lista>_v1` — jogadores (dinheiro no banco,
+  abates, nível/XP) e facções (abates e dinheiro GANHO pelos membros: `Ranking.ganho` em Trabalhos, Missoes,
+  cofre do banco, receptador; `Ranking.abate` em Times). Envia a cada 120 s e ao sair; busca o top 10 a cada 60 s.
+  RemoteFunction `Ranking`. Stats salvos em `Dados.registrar("Stats")`.
+- Celular: apps **👥 Facção** e **🏆 Ranking**.
+- **Só vira mundial com o jogo publicado** e, para testar no Studio, "Permitir acesso do Studio aos serviços de API"
+  ligado (Configurações do jogo > Segurança). Sem isso tudo funciona só na memória do servidor ("⚠ Modo de teste").
+- **Bug corrigido** (Etiquetas.lua): o Roblox troca a cabeça do boneco ao carregar o avatar, e a etiqueta sumia
+  junto — nunca aparecia. Agora ela é recriada quando entra uma Head nova.
+- Testar clique pelo MCP: as coordenadas do `user_mouse_input` são as do `AbsolutePosition` da GUI (sem somar o
+  inset de 58 px). Segure LeftAlt (keyDown) antes para soltar o mouse.
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).
