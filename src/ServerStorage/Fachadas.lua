@@ -1,0 +1,207 @@
+--[[
+	FACHADAS — fileiras de lojas COLADAS umas nas outras nas avenidas principais (cara de cidade de verdade).
+	Chamado pelo MontarCidade (as posições vêm do gerador ferramentas/gerar_cidade.py: tabelas LOJAS, CALCADAS, PLACAS_P).
+
+	Cada loja: prédio de tijolo de 2 a 4 andares, térreo com vitrine de vidro (dá para ver prateleiras e a luz
+	acesa lá dentro), letreiro com o nome, toldo, janelas com moldura nos andares de cima (algumas acesas),
+	cornijas entre os andares e platibanda no topo. Na frente, uma calçada larga; na beira, placas azuis "P".
+
+	Coordenadas locais de cada loja: a vitrine fica em z = 0 e o prédio vai para trás (z negativo); x = largura.
+	A frente (+Z local) aponta para a avenida (giro igual ao das casas do gerador).
+]]
+local Fachadas = {}
+
+local PROF = 22 -- profundidade (igual ao LOJA_PROF do gerador)
+local TERREO = 13 -- altura do térreo (loja)
+local ANDAR = 11 -- altura de cada andar de cima
+local FUNDO_LOJA = 7 -- quanto dá para ver para dentro da vitrine
+
+local ESTILOS = {
+	{ parede = Color3.fromRGB(140, 62, 48), detalhe = Color3.fromRGB(205, 198, 185), toldo = Color3.fromRGB(30, 95, 60), material = Enum.Material.Brick },
+	{ parede = Color3.fromRGB(102, 68, 54), detalhe = Color3.fromRGB(196, 186, 165), toldo = Color3.fromRGB(150, 30, 35), material = Enum.Material.Brick },
+	{ parede = Color3.fromRGB(178, 150, 118), detalhe = Color3.fromRGB(238, 232, 220), toldo = Color3.fromRGB(30, 60, 125), material = Enum.Material.Brick },
+	{ parede = Color3.fromRGB(122, 122, 126), detalhe = Color3.fromRGB(222, 222, 222), toldo = Color3.fromRGB(205, 140, 30), material = Enum.Material.Concrete },
+	{ parede = Color3.fromRGB(158, 84, 60), detalhe = Color3.fromRGB(58, 58, 64), toldo = Color3.fromRGB(25, 25, 30), material = Enum.Material.Brick },
+	{ parede = Color3.fromRGB(86, 96, 82), detalhe = Color3.fromRGB(216, 206, 182), toldo = Color3.fromRGB(120, 30, 90), material = Enum.Material.Plaster },
+}
+local CORES_LETREIRO = {
+	{ fundo = Color3.fromRGB(20, 22, 28), texto = Color3.fromRGB(255, 255, 255) },
+	{ fundo = Color3.fromRGB(190, 30, 35), texto = Color3.fromRGB(255, 255, 255) },
+	{ fundo = Color3.fromRGB(250, 205, 40), texto = Color3.fromRGB(25, 25, 25) },
+	{ fundo = Color3.fromRGB(25, 70, 150), texto = Color3.fromRGB(255, 255, 255) },
+	{ fundo = Color3.fromRGB(240, 240, 235), texto = Color3.fromRGB(180, 20, 30) },
+	{ fundo = Color3.fromRGB(20, 110, 70), texto = Color3.fromRGB(255, 240, 200) },
+}
+local CORES_PRODUTO = {
+	Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 130, 220), Color3.fromRGB(250, 200, 50), Color3.fromRGB(80, 180, 90),
+	Color3.fromRGB(240, 240, 240), Color3.fromRGB(230, 120, 40), Color3.fromRGB(150, 80, 180),
+}
+
+local function peca(pai: Instance, base: CFrame, tamanho: Vector3, pos: Vector3, cor: Color3, material: Enum.Material, props: { [string]: any }?): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Size = tamanho
+	p.CFrame = base * CFrame.new(pos)
+	p.Color = cor
+	p.Material = material
+	if props then
+		for k, v in props do
+			(p :: any)[k] = v
+		end
+	end
+	p.Parent = pai
+	return p
+end
+
+local function texto(parte: BasePart, face: Enum.NormalId, txt: string, corTexto: Color3, fonte: Enum.Font?)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 30
+	sg.LightInfluence = 0.3
+	sg.Parent = parte
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromScale(1, 1)
+	t.Font = fonte or Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.TextColor3 = corTexto
+	t.Text = txt
+	t.Parent = sg
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0.14, 0)
+	pad.PaddingBottom = UDim.new(0.14, 0)
+	pad.PaddingLeft = UDim.new(0, 12)
+	pad.PaddingRight = UDim.new(0, 12)
+	pad.Parent = t
+end
+
+-- número "aleatório" fixo a partir da posição (a mesma loja sempre sai igual)
+local function sorte(x: number, z: number, k: number): number
+	local v = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
+	return v - math.floor(v)
+end
+
+local function montarLoja(dados, pasta: Instance)
+	local x, z, giro, w, andares, estilo, nome = dados[1], dados[2], dados[3], dados[4], dados[5], dados[6], dados[7]
+	local E = ESTILOS[estilo] or ESTILOS[1]
+	local L = CORES_LETREIRO[1 + math.floor(sorte(x, z, 1) * #CORES_LETREIRO)]
+	local base = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(giro), 0)
+	local altura = TERREO + (andares - 1) * ANDAR
+
+	local m = Instance.new("Model")
+	m.Name = "Loja_" .. nome
+	local semColisao = { CanCollide = false, CanQuery = false, CanTouch = false }
+
+	-- corpo: andares de cima + o fundo do térreo (atrás da área que aparece pela vitrine)
+	peca(m, base, Vector3.new(w, altura - TERREO, PROF), Vector3.new(0, TERREO + (altura - TERREO) / 2, -PROF / 2), E.parede, E.material)
+	peca(m, base, Vector3.new(w, TERREO, PROF - FUNDO_LOJA), Vector3.new(0, TERREO / 2, -FUNDO_LOJA - (PROF - FUNDO_LOJA) / 2), E.parede, E.material)
+	-- pilares dos lados da vitrine
+	for _, lado in { -1, 1 } do
+		peca(m, base, Vector3.new(1.2, TERREO, FUNDO_LOJA), Vector3.new(lado * (w / 2 - 0.6), TERREO / 2, -FUNDO_LOJA / 2), E.parede, E.material)
+	end
+
+	-- dentro da loja: piso, parede do fundo clara com luz, prateleiras com produtos e balcão
+	local larguraDentro = w - 2.4
+	peca(m, base, Vector3.new(larguraDentro, 0.6, FUNDO_LOJA), Vector3.new(0, 0.3, -FUNDO_LOJA / 2), Color3.fromRGB(205, 200, 190), Enum.Material.Marble)
+	local fundo = peca(m, base, Vector3.new(larguraDentro, TERREO - 0.6, 0.2), Vector3.new(0, 0.6 + (TERREO - 0.6) / 2, -FUNDO_LOJA + 0.1),
+		Color3.fromRGB(236, 232, 222), Enum.Material.SmoothPlastic, semColisao)
+	local luz = Instance.new("PointLight")
+	luz.Color = Color3.fromRGB(255, 230, 190)
+	luz.Brightness = 1.2
+	luz.Range = 12
+	luz.Shadows = false
+	luz.Parent = fundo
+	local nPrat = math.max(1, math.floor(larguraDentro / 7))
+	for i = 1, nPrat do
+		local px = -larguraDentro / 2 + (i - 0.5) * (larguraDentro / nPrat)
+		peca(m, base, Vector3.new(4.6, 0.3, 1.2), Vector3.new(px, 3.2, -FUNDO_LOJA + 0.9), Color3.fromRGB(110, 80, 55), Enum.Material.Wood, semColisao)
+		peca(m, base, Vector3.new(4.6, 0.3, 1.2), Vector3.new(px, 5.6, -FUNDO_LOJA + 0.9), Color3.fromRGB(110, 80, 55), Enum.Material.Wood, semColisao)
+		for j = 1, 3 do
+			local cor = CORES_PRODUTO[1 + math.floor(sorte(x + i, z + j, 2) * #CORES_PRODUTO)]
+			peca(m, base, Vector3.new(1, 1.4, 0.8), Vector3.new(px - 1.5 + (j - 1) * 1.5, 4.05, -FUNDO_LOJA + 0.9), cor, Enum.Material.SmoothPlastic, semColisao)
+		end
+	end
+	peca(m, base, Vector3.new(3, 3.2, 1.4), Vector3.new(larguraDentro / 2 - 2, 2.2, -2.6), Color3.fromRGB(60, 60, 66), Enum.Material.SmoothPlastic, semColisao)
+
+	-- vitrine (vidro) e letreiro logo acima
+	peca(m, base, Vector3.new(larguraDentro, TERREO - 3.2, 0.3), Vector3.new(0, 0.6 + (TERREO - 3.2) / 2, -0.3),
+		Color3.fromRGB(170, 200, 212), Enum.Material.Glass, { Transparency = 0.6, Reflectance = 0.08 })
+	peca(m, base, Vector3.new(larguraDentro, 0.3, 0.5), Vector3.new(0, 0.75, -0.2), E.detalhe, Enum.Material.Metal) -- rodapé da vitrine
+	local letreiro = peca(m, base, Vector3.new(larguraDentro, 2.4, 0.6), Vector3.new(0, TERREO - 1.4, -0.2), L.fundo, Enum.Material.SmoothPlastic)
+	texto(letreiro, Enum.NormalId.Back, nome, L.texto) -- Back = +Z local = para a rua
+
+	-- toldo inclinado (nem toda loja tem)
+	if sorte(x, z, 3) < 0.7 then
+		local toldo = peca(m, base, Vector3.new(larguraDentro + 0.4, 0.25, 3.4), Vector3.new(0, TERREO - 3.5, 1.5), E.toldo, Enum.Material.Fabric)
+		toldo.CFrame = base * CFrame.new(0, TERREO - 3.5, 1.5) * CFrame.Angles(math.rad(20), 0, 0)
+	end
+
+	-- cornija entre o térreo e o 1º andar, e entre os andares
+	for f = 0, andares - 2 do
+		peca(m, base, Vector3.new(w, 0.6, 0.7), Vector3.new(0, TERREO + f * ANDAR, 0.15), E.detalhe, Enum.Material.Concrete)
+	end
+
+	-- janelas dos andares de cima (moldura em cima e peitoril embaixo; algumas com luz acesa)
+	local nJan = math.max(1, math.floor((w - 2) / 5.5))
+	local passo = w / nJan
+	for f = 1, andares - 1 do
+		local y = TERREO + (f - 1) * ANDAR + ANDAR / 2 + 0.3
+		for i = 1, nJan do
+			local jx = -w / 2 + (i - 0.5) * passo
+			local acesa = sorte(x + jx, z + f, 4) < 0.18
+			peca(m, base, Vector3.new(3.2, 6, 0.3), Vector3.new(jx, y, 0.02),
+				if acesa then Color3.fromRGB(236, 206, 150) else Color3.fromRGB(52, 64, 78),
+				if acesa then Enum.Material.SmoothPlastic else Enum.Material.Glass, { Reflectance = if acesa then 0 else 0.2, CanQuery = false })
+			peca(m, base, Vector3.new(3.9, 0.5, 0.6), Vector3.new(jx, y + 3.25, 0.15), E.detalhe, Enum.Material.Concrete, semColisao) -- verga
+			peca(m, base, Vector3.new(3.9, 0.35, 0.8), Vector3.new(jx, y - 3.15, 0.25), E.detalhe, Enum.Material.Concrete, semColisao) -- peitoril
+		end
+	end
+
+	-- topo: cornija larga + platibanda; pilastra na divisa com a vizinha
+	peca(m, base, Vector3.new(w + 0.3, 1, 1.2), Vector3.new(0, altura + 0.3, 0.2), E.detalhe, Enum.Material.Concrete)
+	peca(m, base, Vector3.new(w, 1.4, 0.6), Vector3.new(0, altura + 1.5, -0.3), E.parede, E.material)
+	peca(m, base, Vector3.new(0.6, altura - TERREO, 0.4), Vector3.new(w / 2 - 0.3, TERREO + (altura - TERREO) / 2, 0.1), E.detalhe, Enum.Material.Concrete, semColisao)
+
+	m.Parent = pasta
+end
+
+local function montarPlacaP(dados, pasta: Instance)
+	local base = CFrame.new(dados[1], 0, dados[2]) * CFrame.Angles(0, math.rad(dados[3]), 0)
+	local m = Instance.new("Model")
+	m.Name = "PlacaEstacionamento"
+	local poste = peca(m, base, Vector3.new(7.5, 0.3, 0.3), Vector3.new(0, 4.25, 0), Color3.fromRGB(70, 72, 76), Enum.Material.Metal)
+	poste.Shape = Enum.PartType.Cylinder
+	poste.CFrame = base * CFrame.new(0, 4.25, 0) * CFrame.Angles(0, 0, math.rad(90))
+	-- a placa fica de frente para quem anda pela rua (normal ao longo da rua = eixo X local)
+	peca(m, base, Vector3.new(0.12, 2.3, 2.3), Vector3.new(0, 7.2, 0), Color3.fromRGB(245, 245, 245), Enum.Material.SmoothPlastic)
+	local placa = peca(m, base, Vector3.new(0.2, 2, 2), Vector3.new(0, 7.2, 0), Color3.fromRGB(20, 85, 190), Enum.Material.SmoothPlastic)
+	texto(placa, Enum.NormalId.Left, "P", Color3.new(1, 1, 1))
+	texto(placa, Enum.NormalId.Right, "P", Color3.new(1, 1, 1))
+	m.Parent = pasta
+end
+
+function Fachadas.montar(lojas, calcadas, placas, pastaPai: Instance, verAgora: boolean?)
+	local pasta = Instance.new("Folder")
+	pasta.Name = "Lojas"
+	pasta.Parent = pastaPai
+	-- calçadas largas (concreto) na frente das lojas, com meio-fio do lado da rua
+	for _, c in calcadas do
+		local base = CFrame.new(c[1], 0, c[2]) * CFrame.Angles(0, math.rad(c[3]), 0)
+		peca(pasta, base, Vector3.new(c[4], 0.5, c[5]), Vector3.new(0, 0.25, 0), Color3.fromRGB(178, 176, 170), Enum.Material.Concrete)
+		peca(pasta, base, Vector3.new(c[4], 0.6, 0.5), Vector3.new(0, 0.3, c[5] / 2 - 0.25), Color3.fromRGB(140, 140, 138), Enum.Material.Concrete)
+	end
+	for i, dados in lojas do
+		montarLoja(dados, pasta)
+		if not verAgora and i % 4 == 0 then
+			task.wait()
+		end
+	end
+	for _, dados in placas do
+		montarPlacaP(dados, pasta)
+	end
+end
+
+return Fachadas

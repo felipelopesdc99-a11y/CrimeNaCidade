@@ -48,6 +48,7 @@ AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio d
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 # PESQUEIRO (lago com deck e peixaria): montado por Sistemas/Pesqueiro.lua; o mapa desenha pelo Config.Pesqueiro
 reservas.append((-305, -195, 200, 305))
+N_RESERVAS_PREDIOS = len(reservas)  # daqui para baixo são as ruas
 for rz in RUAS_H:
     m = meia_faixa(rz, DUPLAS_H)
     reservas.append((-LIM - 20, LIM + 20, rz - m, rz + m))
@@ -177,6 +178,103 @@ def tentar(modelo, cx, cz, rot):
         return w, d
     return None
 predios_mapa = []  # (x, z, largura, profundidade, tipo) para o mapa do celular
+
+# --- FILEIRAS DE LOJAS nas avenidas principais (pedido do Felipe, 03/12/2026: "mais cara de cidade") ---
+# Prédios de tijolo de 2 a 4 andares COLADOS uns nos outros, com vitrine, toldo e letreiro, e uma calçada larga
+# na frente (com árvores e placas de estacionamento). Montados por código em ServerStorage/Fachadas.lua.
+LOJA_PROF = 22   # profundidade de cada loja (da vitrine para trás)
+CALCADA = 7      # calçada entre a rua e as vitrines
+NOMES_LOJA = ["FARMÁCIA", "LANCHONETE", "SALÃO DE BELEZA", "PADARIA", "MERCADINHO", "BAR DO ZÉ", "LOTÉRICA",
+              "CASA DE CÂMBIO", "ÓTICA", "BARBEARIA", "AÇOUGUE", "PAPELARIA", "ELETRÔNICOS", "PIZZARIA", "SAPATARIA",
+              "MODA JOVEM", "CELULARES", "PET SHOP", "PENHORES", "SORVETERIA", "HAMBÚRGUER", "PASTELARIA",
+              "MATERIAL DE CONSTRUÇÃO", "TATUAGEM", "LAN HOUSE", "CHAVEIRO", "ACADEMIA", "DROGARIA"]
+lojas = []      # (x, z, giro, largura, andares, estilo, nome) · x, z = meio da vitrine (na linha da fachada)
+calcadas = []   # (x, z, giro, comprimento, largura) · meio da calçada
+placas_p = []   # (x, z, giro) placas azuis de estacionamento
+_nomes = []
+def _proximo_nome():
+    global _nomes
+    if not _nomes:
+        _nomes = NOMES_LOJA[:]
+        random.shuffle(_nomes)
+    return _nomes.pop()
+
+def fileira(vertical, c, lado, ini, fim):
+    """Lojas coladas ao longo da avenida (vertical: x = c; senão z = c), do lado 'lado', de ini até fim."""
+    mf = meia_faixa(c, DUPLAS_V if vertical else DUPLAS_H)
+    frente = c + lado * (mf + CALCADA)
+    fundo = frente + lado * LOJA_PROF
+    rot = (-90 if lado == 1 else 90) if vertical else (180 if lado == 1 else 0)
+    t, corrida = ini, []
+    def fechar():
+        if not corrida:
+            return
+        a, b = corrida[0][0], corrida[-1][1]
+        # a calçada começa 2,2 studs antes (cobre a faixa de grama entre o asfalto e a calçada)
+        larg = CALCADA + 2.2
+        meio_cal = c + lado * (mf - 2.2 + larg / 2)
+        if vertical:
+            calcadas.append((round(meio_cal, 2), round((a + b) / 2, 2), rot, round(b - a, 2), larg))
+        else:
+            calcadas.append((round((a + b) / 2, 2), round(meio_cal, 2), rot, round(b - a, 2), larg))
+        # árvores e placas "P" na beira da calçada, alternadas
+        beira = c + lado * (mf + 1.6)
+        k = a + 8
+        i = 0
+        while k < b - 6:
+            x, z = (beira, k) if vertical else (k, beira)
+            if i % 2 == 0:
+                add("tree-small", x, z, random.choice([0, 90, 180, -90]))
+            else:
+                placas_p.append((round(x, 2), round(z, 2), rot))
+            k += 14
+            i += 1
+        corrida.clear()
+    while t < fim:
+        w = random.choice([14, 16, 18, 20, 22, 24])
+        if t + w > fim:
+            break
+        if vertical:
+            r = (min(frente, fundo), max(frente, fundo), t, t + w)
+        else:
+            r = (t, t + w, min(frente, fundo), max(frente, fundo))
+        # a calçada também precisa estar livre (não pode passar por cima de prédio do jogo)
+        cal = ((min(c + lado * mf, frente), max(c + lado * mf, frente), t, t + w) if vertical
+               else (t, t + w, min(c + lado * mf, frente), max(c + lado * mf, frente)))
+        if livre(r) and livre_sem_ruas(cal):
+            ocupado.append(r)
+            ocupado.append(cal)
+            andares = random.choice([2, 2, 3, 3, 3, 4])
+            nome = _proximo_nome()
+            meio = t + w / 2
+            x, z = (frente, meio) if vertical else (meio, frente)
+            lojas.append((round(x, 2), round(z, 2), rot, w, andares, random.randint(1, 6), nome))
+            cx, cz = (((frente + fundo) / 2, meio) if vertical else (meio, (frente + fundo) / 2))
+            predios_mapa.append((round(cx, 1), round(cz, 1), w if not vertical else LOJA_PROF,
+                                 LOJA_PROF if not vertical else w, 1))
+            corrida.append((t, t + w))
+            t += w
+        else:
+            fechar()
+            t += 4
+    fechar()
+
+def livre_sem_ruas(r):  # como livre(), mas ignora as faixas das ruas (a calçada encosta na rua)
+    a, b, c_, d = r
+    for (e, f, g, h) in reservas[:N_RESERVAS_PREDIOS] + ocupado:
+        if a < f and b > e and c_ < h and d > g:
+            return False
+    return True
+
+for rx in sorted(DUPLAS_V):   # avenida norte-sul (x = 0): fora do centro
+    for lado in (1, -1):
+        fileira(True, rx, lado, -LIM + 4, -132)
+        fileira(True, rx, lado, 132, LIM - 4)
+for rz in sorted(DUPLAS_H):   # avenida leste-oeste (z = 0): fora do centro
+    for lado in (1, -1):
+        fileira(False, rz, lado, -LIM + 4, -172)
+        fileira(False, rz, lado, 212, LIM - 4)
+print('lojas: %d em %d fileiras' % (len(lojas), len(calcadas)))
 
 CHANCE_LOTE_VAZIO = 0.08 if NOVOS else 0.2  # fora do centro, alguns lotes de casa ficam vazios (quintal / árvore)
 CHANCE_PREDIO_CENTRO = 0.45  # no centro (com os modelos novos): parte prédio de loja/apartamento, parte casa
@@ -325,6 +423,22 @@ for u in usados:
         L.append('\t["%s"] = { %s, %s },' % (u, NOVOS[u].get('giro', 0), NOVOS[u].get('escala', 1)))
 L.append('}')
 L.append('')
+L.append('-- lojas coladas nas avenidas (montadas por ServerStorage.Fachadas): { x, z, giro, largura, andares, estilo, nome }')
+L.append('local LOJAS = {')
+for lj in lojas:
+    L.append('\t{ %s, %s, %s, %s, %s, %s, "%s" },' % lj)
+L.append('}')
+L.append('-- calçadas largas na frente das lojas: { x, z, giro, comprimento, largura }')
+L.append('local CALCADAS = {')
+for cc in calcadas:
+    L.append('\t{ %s, %s, %s, %s, %s },' % cc)
+L.append('}')
+L.append('-- placas azuis de estacionamento: { x, z, giro }')
+L.append('local PLACAS_P = {')
+for pp in placas_p:
+    L.append('\t{ %s, %s, %s },' % pp)
+L.append('}')
+L.append('')
 L.append('-- { modelo, x, z, giro em graus }')
 L.append('local PECAS = {')
 for p in pecas:
@@ -450,7 +564,16 @@ function MontarCidade.montar(verAgora: boolean?)
 	for _, m in moldes do
 		m:Destroy()
 	end
-	print(("[Cidade] Cidade montada: %d peças."):format(colocadas))
+	local Fachadas = ServerStorage:FindFirstChild("Fachadas")
+	if Fachadas then
+		local ok, erro = pcall(function()
+			require(Fachadas).montar(LOJAS, CALCADAS, PLACAS_P, pasta, verAgora)
+		end)
+		if not ok then
+			warn("[Cidade] Erro ao montar as lojas: " .. tostring(erro))
+		end
+	end
+	print(("[Cidade] Cidade montada: %d peças, %d lojas."):format(colocadas, #LOJAS))
 	return true
 end
 

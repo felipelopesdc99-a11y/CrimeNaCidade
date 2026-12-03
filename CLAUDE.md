@@ -392,3 +392,20 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - As **reservas** no topo do gerador agora são as medidas REAIS dos prédios do jogo (conferidas no Studio).
   Trocou/aumentou um prédio do jogo: meça e atualize a reserva antes de gerar.
 - `ver_mapa.py` desenha os modelos novos (os retângulos vermelhos de "lugares do jogo" dele ainda são os antigos).
+
+## Cara de cidade: iluminação nublada e fileiras de lojas (03/12/2026, testado no Play)
+- Pedido do Felipe (com prints de um jogo de referência — só a ideia): rua comercial com lojas de tijolo coladas,
+  calçada larga, placas "P", árvores na calçada, céu nublado com neblina.
+- **Iluminação** (`Sistemas/Ambiente.lua` + `Config.Ambiente`, roda primeiro no Main): Atmosphere (neblina), nuvens de
+  verdade (`Terrain.Clouds`), sombras suaves, ColorCorrection um pouco mais fria e Bloom leve. `Lighting.Technology`
+  NÃO pode ser mudado por script nem pelo MCP (falta permissão): se o Felipe quiser sombras melhores, ele troca à mão
+  no Studio (Lighting > Propriedades > Technology = Future).
+- **Lojas** (`ServerStorage/Fachadas.lua`, montado pelo MontarCidade com as tabelas LOJAS/CALCADAS/PLACAS_P que o
+  `gerar_cidade.py` gera): 44 lojas em 8 fileiras nas duas avenidas duplas (x = 0 e z = 0), só FORA do centro. Cada
+  uma: 2–4 andares (térreo 13, andar 11 studs), vitrine com prateleiras e luz dentro, letreiro com nome em português
+  (lista NOMES_LOJA no gerador), toldo (70%), janelas com moldura (18% "acesas"), cornijas, platibanda.
+  Calçada de 9,2 studs na frente (cobre a grama entre o asfalto e a vitrine) com árvores e placas P alternadas.
+  As lojas entram no `MapaCidade` como prédio comercial. Cores/estilos em ESTILOS e CORES_LETREIRO do Fachadas.
+- Os letreiros (SurfaceGui) demoram alguns segundos para aparecer na primeira vez que o jogo abre (é a fonte carregando).
+- Ainda não feito: asfalto mais escuro/gasto (a textura das ruas é a paleta da Kenney; a cor não tinge MeshPart com
+  TextureID), esquinas arredondadas.

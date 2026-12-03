@@ -23,6 +23,14 @@ for m,x,z,r in pecas:
         ax.plot(x,-z,'o',color=c,ms=2)
     else:
         ax.add_patch(Rectangle((x-w/2,-z-d/2),w,d,color=c,ec='k' if m.startswith(('building','casa-','predio-')) else None,lw=0.3))
+# lojas coladas (LOJAS no MontarCidade): x, z = meio da vitrine; o prédio vai 22 studs para trás
+import math
+for x,z,r,w in re.findall(r'\{ (-?[\d.]+), (-?[\d.]+), (-?\d+), (\d+), \d+, \d+, "[^"]+" \}', src):
+    x,z,r,w=float(x),float(z),int(r),float(w)
+    fx,fz=math.sin(math.radians(r)),math.cos(math.radians(r))  # para onde a vitrine olha
+    cx,cz=x-fx*11,z-fz*11
+    lw,ld=(22,w) if r in (90,-90) else (w,22)
+    ax.add_patch(Rectangle((cx-lw/2,-cz-ld/2),lw,ld,color='#b5651d',ec='k',lw=0.3))
 jogo={'Concessionária':(237,160,38,40),'Banco':(-70,-80,70,50),'Armas':(70,-70,40,30),'Delegacia':(-100,70,60,40),'Esconderijo':(250,230,30,26),'Prisão':(-240,-220,70,70),'Posto':(75,80,40,44),'Restaurante':(150,75,40,30),'Joalheria':(-125,-150,40,30),'Receptador':(255,-245,8,16),'Lava-jato':(230,-60,34,24),'Lavanderia':(-200,150,30,24),'Clube':(60,170,44,34)}
 for n,(x,z,w,d) in jogo.items():
     ax.add_patch(Rectangle((x-w/2,-z-d/2),w,d,color='#c0392b',alpha=0.85))

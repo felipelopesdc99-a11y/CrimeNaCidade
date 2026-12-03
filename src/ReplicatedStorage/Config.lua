@@ -516,6 +516,24 @@ Config.Mapa = {
 	},
 }
 
+-- Iluminação da cidade (Sistemas/Ambiente.lua aplica ao ligar o servidor). Pedido do Felipe (03/12/2026):
+-- "mais cara de cidade" — céu nublado, neblina no fundo, cores mais frias, sombras suaves.
+Config.Ambiente = {
+	hora = 14.5, -- ClockTime
+	brilho = 2.2,
+	exposicao = -0.15,
+	ambiente = Color3.fromRGB(70, 74, 84), -- luz em lugares fechados/sombra
+	ambienteFora = Color3.fromRGB(118, 124, 136),
+	difusoAmbiente = 0.55, -- EnvironmentDiffuseScale
+	especularAmbiente = 0.45, -- EnvironmentSpecularScale
+	sombras = true,
+	maciezSombra = 0.45,
+	atmosfera = { densidade = 0.36, offset = 0.22, cor = Color3.fromRGB(196, 200, 208), decaimento = Color3.fromRGB(104, 110, 122), brilho = 0, neblina = 2.2 },
+	nuvens = { cobertura = 0.82, densidade = 0.55, cor = Color3.fromRGB(205, 208, 214) },
+	correcao = { saturacao = -0.12, contraste = 0.08, brilho = 0, tom = Color3.fromRGB(236, 240, 250) },
+	bloom = { intensidade = 0.35, tamanho = 22, limite = 1.4 },
+}
+
 -- ÍCONES FLUTUANTES acima dos lugares (Cliente/Marcadores.lua): meio transparentes, dá para ver de longe.
 -- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
 -- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.
