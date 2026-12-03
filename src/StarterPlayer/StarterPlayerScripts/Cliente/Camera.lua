@@ -291,7 +291,8 @@ function Camera.iniciar(gui: ScreenGui)
 			local vistaArma = player:GetAttribute("VistaArma") == true
 			for _, d in personagem:GetDescendants() do
 				if d:IsA("BasePart") or d:IsA("Decal") then
-					local naCabeca = d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head")
+					-- o tronco de cima também some: no boneco novo o "pescoço" dele aparecia embaixo da tela
+					local naCabeca = d.Name == "Head" or d.Name == "UpperTorso" or (d.Parent ~= nil and d.Parent.Name == "Head")
 					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil
 					local daArma = vistaArma and (BRACOS[d.Name] == true or d:FindFirstAncestorOfClass("Tool") ~= nil)
 					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio or daArma)
