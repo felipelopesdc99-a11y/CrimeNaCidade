@@ -295,6 +295,19 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   no execute_luau (Edit) e `ScriptEditorService:UpdateSourceAsync`. Em arquivo compartilhado (Config/Main/InventarioUI),
   leve só os seus trechos por cima da versão do Studio.
 
+## Acessórios de arma e arma menor na 1ª pessoa (03/12/2026, testado no Play)
+- `Sistemas/Acessorios.lua` + `Config.Acessorios` + itens tipo "acessorio" (loja de armas): Mira holográfica, Luneta 4x
+  (só AK), Silenciador, Pente estendido (+50%), Empunhadura (recuo ×0,75). 1 por encaixe (mira/cano/pente/empunhadura).
+  Instala/tira no app Mochila (embaixo de cada arma) → remote `Acessorio`. Instalados: atributo JSON
+  `AcessoriosInstalados` + `Dados.registrar("Acessorios")` (carregado em Times). Só vale se o item ainda estiver na mochila.
+  Na arma: pasta "Acessorios" com peças soldadas no Handle (a VistaArma copia) e atributos Silenciador, Empunhadura,
+  MiraTipo, ZoomMira, Pente (`Armas.pente(tool)`); trocar acessório = `Armas.recriarArma` (mantém as balas).
+  Luneta: mirando em 1ª pessoa a tela vira a lente (Frame redondo com UIStroke de 3000 px preto) e a arma some.
+  Testado: holo com ponto vermelho no centro ao mirar, luneta, silenciador sem clarão, pente 45 na AK, Mochila.
+- Pedidos do Felipe: arma da 1ª pessoa **menor** (`Config.Mira.escalaVista = 0.7`, só a cópia da visão) e virada
+  para baixo/fora sem mirar (`vistaGiro`) — o centro da tela fica livre (prints das 4 armas conferidos);
+  Glock 0,36 s entre tiros; sons ~30% mais baixos; tronco de cima escondido em 1ª pessoa (aparecia o "pescoço").
+
 ## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
 - Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,
   Perfume, Celular, Tênis, Notebook, Bolsa de grife, Barra de ouro → receptador), **Chave 1%** e **Esmerilhadeira 0,1%**

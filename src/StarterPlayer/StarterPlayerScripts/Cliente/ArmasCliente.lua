@@ -79,7 +79,7 @@ function ArmasCliente.recarregar()
 	if not info or tool:GetAttribute("Recarregando") then
 		return
 	end
-	if (tool:GetAttribute("Municao") or 0) >= info.pente then
+	if (tool:GetAttribute("Municao") or 0) >= (tool:GetAttribute("Pente") or info.pente) then
 		return
 	end
 	remotes.Recarregar:FireServer(tool)
@@ -106,6 +106,10 @@ local function aplicarRecuo(info)
 	local fator = crescimento * (if player:GetAttribute("Agachado") then Config.Movimento.recuoAgachado else 1)
 	if VistaArma.mirando() then
 		fator *= Config.Mira.recuo -- mirando com o botão direito: recuo menor
+	end
+	local tool = ferramentaAtual
+	if tool and tool:GetAttribute("Empunhadura") then
+		fator *= Config.Acessorios.Empunhadura.recuo -- acessório: empunhadura
 	end
 	recuoVertical = math.min(recuoVertical + math.rad(r.vertical * fator), math.rad(r.maximo))
 	-- lado: padrão FIXO da arma (dá para aprender a compensar) + um tiquinho de variação
@@ -139,6 +143,10 @@ function ArmasCliente.espalhamentoAtual(info): number
 		return 0
 	end
 	local s = math.min((info.espalhamentoQuadril or 0) + bloomTiros + movimento, B.maximo)
+	local tool = ferramentaAtual
+	if tool and tool:GetAttribute("Empunhadura") then
+		s *= Config.Acessorios.Empunhadura.espalhamento
+	end
 	if player:GetAttribute("Agachado") == true then
 		s *= B.agachado
 	end

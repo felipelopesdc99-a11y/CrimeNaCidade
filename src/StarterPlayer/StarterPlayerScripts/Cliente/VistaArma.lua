@@ -33,6 +33,8 @@ local info = nil
 local vista: Model? = nil
 local partes = {}
 local armaVista: BasePart? = nil
+local pecasExtras = {} -- acessórios da arma (mira, silenciador...) copiados: { parte, rel }
+local luneta: Frame? = nil
 local relModelo = CFrame.identity
 local canoLocal = Vector3.new(0, 0, -1)
 local miraLocal = Vector3.new(0, 0.4, 0)
@@ -61,6 +63,10 @@ local function limpar()
 		vista:Destroy()
 	end
 	vista, armaVista, geoD, geoE, caboAtual = nil, nil, nil, nil, nil
+	table.clear(pecasExtras)
+	if luneta then
+		luneta.Visible = false
+	end
 	table.clear(partes)
 	PoseArma.ocultarLocal = false
 	player:SetAttribute("VistaArma", false)
@@ -147,18 +153,36 @@ local function montar(): boolean
 	if not (fonte and fonte:IsA("BasePart")) then
 		fonte = handle
 	end
+	-- a arma da visão é uma cópia MENOR (só você vê): ocupa menos a tela, como nos jogos de tiro
+	local k = Config.Mira.escalaVista or 1
+	local function encolher(cf: CFrame): CFrame
+		return CFrame.new(cf.Position * k) * cf.Rotation
+	end
 	local arma = copiar(fonte :: BasePart)
+	arma.Size *= k
 	arma.Name = "Arma"
 	arma.Transparency = if fonte == handle then 0 else (fonte :: BasePart).Transparency
 	arma.Parent = modelo
 	armaVista = arma
-	relModelo = handle.CFrame:ToObjectSpace((fonte :: BasePart).CFrame)
+	relModelo = encolher(handle.CFrame:ToObjectSpace((fonte :: BasePart).CFrame))
+	-- acessórios instalados (mira, luneta, silenciador, pente, empunhadura) também aparecem na visão
+	local pasta = ferramenta:FindFirstChild("Acessorios")
+	if pasta then
+		for _, p in pasta:GetChildren() do
+			if p:IsA("BasePart") then
+				local c = copiar(p)
+				c.Size *= k
+				c.Parent = modelo
+				table.insert(pecasExtras, { c, encolher(handle.CFrame:ToObjectSpace(p.CFrame)) })
+			end
+		end
+	end
 	local cano = handle:FindFirstChild("Cano")
-	canoLocal = if cano and cano:IsA("Attachment") then cano.Position else Vector3.new(0, 0, -(info.comprimento or 2))
+	canoLocal = (if cano and cano:IsA("Attachment") then cano.Position else Vector3.new(0, 0, -(info.comprimento or 2))) * k
 	local mira = handle:FindFirstChild("Mira")
-	miraLocal = if mira and mira:IsA("Attachment") then mira.Position else Vector3.new(0, 0.4, 0)
-	apoioLocal = PoseArma.apoio(ferramenta, info)
-	gripLocal = (ferramenta :: Tool).Grip
+	miraLocal = (if mira and mira:IsA("Attachment") then mira.Position else Vector3.new(0, 0.4, 0)) * k
+	apoioLocal = encolher(PoseArma.apoio(ferramenta, info))
+	gripLocal = encolher((ferramenta :: Tool).Grip)
 
 	modelo.Parent = workspace.CurrentCamera
 	vista = modelo
@@ -189,7 +213,7 @@ local function efeitoParte(): Part
 	return p
 end
 
-local function tocar(id: string?, pai: Instance, volume: number, tom: number, duracao: number?)
+local function tocar(id: string?, pai: Instance, volume: number, tom: number, duracao: number?, alcance: number?)
 	if not id or id == "" then
 		return
 	end
@@ -198,7 +222,7 @@ local function tocar(id: string?, pai: Instance, volume: number, tom: number, du
 	s.Volume = volume
 	s.PlaybackSpeed = tom * (0.94 + math.random() * 0.12)
 	s.RollOffMinDistance = 12
-	s.RollOffMaxDistance = 400
+	s.RollOffMaxDistance = alcance or 400
 	s.Parent = pai
 	s:Play()
 	Debris:AddItem(s, duracao or 3)
@@ -284,14 +308,17 @@ function VistaArma.disparou(tool: Tool, dados)
 		ejetor = handle and (handle :: BasePart).CFrame * CFrame.new(0.12, miraLocal.Y * 0.6, -0.2)
 		paiSom = handle
 	end
-	if cano then
+	local silenciado = tool:GetAttribute("Silenciador") == true
+	if cano and not silenciado then
 		clarao(cano, escala)
 	end
 	if ejetor then
 		capsula(ejetor, dados.capsula or 1, dados.projeteis > 1)
 	end
 	if paiSom then
-		tocar(dados.som, paiSom, dados.volume or 0.6, dados.tom or 1, dados.somDuracao)
+		local S = Config.Acessorios.Silenciador
+		tocar(dados.som, paiSom, (dados.volume or 0.6) * (if silenciado then S.volume else 1), (dados.tom or 1) * (if silenciado then 1.3 else 1),
+			dados.somDuracao, if silenciado then S.alcanceSom else nil)
 	end
 end
 
@@ -302,8 +329,13 @@ function VistaArma.tiroDeOutro(tool: Tool)
 	if not dados or not cano then
 		return
 	end
-	clarao(cano, if dados.projeteis > 1 then 1.4 else 1)
-	tocar(dados.som, tool:FindFirstChild("Handle") or tool, dados.volume or 0.6, dados.tom or 1, dados.somDuracao)
+	local silenciado = tool:GetAttribute("Silenciador") == true
+	if not silenciado then
+		clarao(cano, if dados.projeteis > 1 then 1.4 else 1)
+	end
+	local S = Config.Acessorios.Silenciador
+	tocar(dados.som, tool:FindFirstChild("Handle") or tool, (dados.volume or 0.6) * (if silenciado then S.volume else 1),
+		(dados.tom or 1) * (if silenciado then 1.3 else 1), dados.somDuracao, if silenciado then S.alcanceSom else nil)
 	local camera = workspace.CurrentCamera
 	if (camera.CFrame.Position - cano.Position).Magnitude < 60 then
 		capsula(cano * CFrame.new(0.1, 0.1, (dados.comprimento or 2) * 0.6), dados.capsula or 1, dados.projeteis > 1)
@@ -425,6 +457,33 @@ function VistaArma.abate(matador: string, vitima: string, arma: string)
 	end
 end
 
+-- tela da luneta: círculo transparente com borda preta enorme (UIStroke) + cruz fina
+local function criarLuneta(pai: Instance)
+	local tela = Instance.new("ScreenGui")
+	tela.Name = "Luneta"
+	tela.IgnoreGuiInset = true
+	tela.ResetOnSpawn = false
+	tela.DisplayOrder = 4
+	tela.Parent = pai
+	local lente = UI.novo("Frame", {
+		Size = UDim2.fromScale(0.82, 0.82), SizeConstraint = Enum.SizeConstraint.RelativeYY, Position = UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Visible = false, Parent = tela,
+	})
+	UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = lente })
+	UI.novo("UIStroke", { Thickness = 3000, Color = Color3.new(0, 0, 0), Parent = lente })
+	for _, t in { { UDim2.new(1, 0, 0, 2), UDim2.fromScale(0.5, 0.5) }, { UDim2.new(0, 2, 1, 0), UDim2.fromScale(0.5, 0.5) } } do
+		UI.novo("Frame", {
+			Size = t[1], Position = t[2], AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.15, BorderSizePixel = 0, Parent = lente,
+		})
+	end
+	UI.novo("Frame", {
+		Size = UDim2.fromOffset(5, 5), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(255, 40, 40), BorderSizePixel = 0, Parent = lente,
+	})
+	luneta = lente
+end
+
 local function criarMarcador(pai: Instance)
 	local tela = Instance.new("ScreenGui")
 	tela.Name = "MarcadorAcerto"
@@ -485,7 +544,7 @@ local function atualizar(dt: number)
 		player:SetAttribute("Mirando", mirando)
 	end
 	if info then
-		player:SetAttribute("MiraFov", info.zoom or 60)
+		player:SetAttribute("MiraFov", (ferramenta and ferramenta:GetAttribute("ZoomMira")) or info.zoom or 60)
 	end
 	tMira = suave(tMira, if mirando then 1 else 0, 1 / (Config.Mira.tempo * 0.35), dt)
 
@@ -541,9 +600,25 @@ local function atualizar(dt: number)
 		+ Vector3.new(0, -0.8, 0.2) * (1 - sacar)
 		+ Vector3.new(0, 0, chuteZ)
 	local rot = CFrame.Angles(balancoX + chuteRot - 0.45 * tCorrida - 0.3 * tRecarga - 0.8 * (1 - sacar), balancoY + 0.55 * tCorrida, math.sin(passo) * 0.02 * amp + 0.3 * tCorrida + 0.55 * tRecarga)
-	local cabo = cam * CFrame.new(pos) * rot
+	-- sem mirar, a arma fica um pouco virada para baixo e para fora: a ponta não tampa o centro da tela
+	local g = info.vistaGiro or { 0, 0 }
+	local giroQuadril = CFrame.Angles(math.rad(g[1]) * (1 - m), math.rad(g[2]) * (1 - m), 0)
+	local cabo = cam * CFrame.new(pos) * giroQuadril * rot
 	caboAtual = cabo
 	;(armaVista :: BasePart).CFrame = cabo * relModelo
+	for _, e in pecasExtras do
+		e[1].CFrame = cabo * e[2]
+	end
+	-- LUNETA: mirando, a tela vira a lente (preto em volta) e a arma some
+	local olhandoLuneta = ferramenta:GetAttribute("MiraTipo") == "luneta" and tMira > 0.85
+	if luneta then
+		luneta.Visible = olhandoLuneta
+	end
+	for _, d in (vista :: Model):GetChildren() do
+		if d:IsA("BasePart") then
+			d.LocalTransparencyModifier = if olhandoLuneta then 1 else 0
+		end
+	end
 
 	-- mão direita no cabo (mão * pega = cabo * Grip), mão esquerda no Apoio
 	local pega = cabo * gripLocal
@@ -555,6 +630,7 @@ end
 function VistaArma.iniciar(gui: ScreenGui)
 	remotes = ReplicatedStorage:WaitForChild("Remotes")
 	criarMarcador(gui.Parent)
+	criarLuneta(gui.Parent)
 
 	UserInputService.InputBegan:Connect(function(input, processado)
 		if input.UserInputType == Enum.UserInputType.MouseButton2 and not processado then

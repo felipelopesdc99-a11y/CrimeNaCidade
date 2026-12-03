@@ -29,6 +29,9 @@ local function criarPontos(handle: BasePart, nome: string, altura: number, compr
 	if not info then
 		return
 	end
+	-- medidas da arma (os acessórios usam para se encaixar)
+	handle:SetAttribute("Altura", altura)
+	handle:SetAttribute("Comprimento", comprimento)
 	if not handle:FindFirstChild("Apoio") then
 		local apoio = Instance.new("Attachment")
 		apoio.Name = "Apoio"
@@ -132,16 +135,52 @@ local function obterModelo(nome: string): Tool?
 	return montarDoModelo3D(nome)
 end
 
-function Armas.criarArma(nome: string): Tool
+-- Acessorios.lua coloca aqui a função que monta mira/silenciador/pente/empunhadura na arma do jogador
+Armas.enfeitar = nil :: ((Player, string, Tool) -> ())?
+
+function Armas.criarArma(nome: string, player: Player?): Tool
 	local info = Config.Armas[nome]
 	local tool = obterModelo(nome) or criarPlaceholder(nome, info.cor)
 	tool.Name = nome
 	tool.CanBeDropped = false
 	tool.ToolTip = info.nome or nome
 	tool:SetAttribute("Arma", nome)
-	tool:SetAttribute("Municao", info.pente)
 	tool:SetAttribute("Recarregando", false)
+	if player and Armas.enfeitar then
+		Armas.enfeitar(player, nome, tool)
+	end
+	tool:SetAttribute("Municao", Armas.pente(tool))
 	return tool
+end
+
+-- balas que cabem no pente desta arma (pente estendido muda)
+function Armas.pente(tool: Tool): number
+	local info = Config.Armas[tool:GetAttribute("Arma") or ""]
+	return tool:GetAttribute("Pente") or (info and info.pente) or 0
+end
+
+-- monta a arma de novo (trocou acessório), mantendo as balas e se estava na mão
+function Armas.recriarArma(player: Player, nome: string)
+	local personagem = player.Character
+	local backpack = player:FindFirstChild("Backpack")
+	local antiga = (personagem and personagem:FindFirstChild(nome)) or (backpack and backpack:FindFirstChild(nome))
+	if not antiga or not antiga:IsA("Tool") or not backpack then
+		return
+	end
+	local naMao = antiga.Parent == personagem
+	local balas = antiga:GetAttribute("Municao") or 0
+	antiga:Destroy()
+	local nova = Armas.criarArma(nome, player)
+	local sobra = balas - Armas.pente(nova)
+	if sobra > 0 then
+		Inventario.adicionar(player, Config.Armas[nome].municao, sobra) -- pente menor: devolve o que não coube
+	end
+	nova:SetAttribute("Municao", math.min(balas, Armas.pente(nova)))
+	nova.Parent = backpack
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	if naMao and hum then
+		hum:EquipTool(nova)
+	end
 end
 
 function Armas.criarAlgemas(): Tool
@@ -171,7 +210,7 @@ function Armas.darFerramentas(player: Player)
 		return a.ordem < b.ordem
 	end)
 	for _, item in lista do
-		Armas.criarArma(item.nome).Parent = backpack
+		Armas.criarArma(item.nome, player).Parent = backpack
 	end
 
 	if time == "Policia" then
@@ -193,7 +232,7 @@ function Armas.darArma(player: Player, nome: string)
 	if backpack:FindFirstChild(nome) or (personagem and personagem:FindFirstChild(nome)) then
 		return
 	end
-	Armas.criarArma(nome).Parent = backpack
+	Armas.criarArma(nome, player).Parent = backpack
 end
 
 -- Regras de quem pode ferir quem
@@ -495,11 +534,12 @@ function Armas.iniciar()
 			return
 		end
 		local atual = tool:GetAttribute("Municao") or 0
-		if atual >= info.pente then
+		local pente = Armas.pente(tool)
+		if atual >= pente then
 			return
 		end
 		-- pega as balas da munição do inventário
-		local pegou = Inventario.tirar(player, info.municao, info.pente - atual)
+		local pegou = Inventario.tirar(player, info.municao, pente - atual)
 		if pegou <= 0 then
 			local nomeMunicao = Config.Itens[info.municao].nome
 			Remotes.notificar(player, ("Sem %s! Compre na loja de armas."):format(nomeMunicao), Remotes.Cores.Vermelho)

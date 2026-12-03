@@ -18,6 +18,7 @@ local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
 local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
 local Visual = require(ServerScriptService.Sistemas.Visual)
+local Acessorios = require(ServerScriptService.Sistemas.Acessorios)
 
 local Times = {}
 Times.objetos = {}
@@ -112,6 +113,7 @@ local function aoEntrar(player: Player)
 	Ranking.carregar(player, salvo and salvo.Stats)
 	Faccoes.carregar(player, salvo and salvo.Faccao)
 	Visual.carregar(player, salvo and salvo.Visual)
+	Acessorios.carregar(player, salvo and salvo.Acessorios)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
 end

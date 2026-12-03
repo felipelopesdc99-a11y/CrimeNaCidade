@@ -17,6 +17,7 @@
 	Para adicionar um app novo: crie uma função em APPS e um ícone em ICONES.
 ]]
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -244,17 +245,42 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		table.sort(armas, function(a, b)
 			return Config.Armas[a].ordem < Config.Armas[b].ordem
 		end)
+		-- acessórios instalados (o servidor manda em JSON no atributo AcessoriosInstalados)
+		local okJson, instalados = pcall(function()
+			return HttpService:JSONDecode(player:GetAttribute("AcessoriosInstalados") or "{}")
+		end)
+		instalados = if okJson and typeof(instalados) == "table" then instalados else {}
 		for _, nome in armas do
 			local info = Config.Armas[nome]
 			linha(info.nome or nome, ("Pente %d · %s"):format(info.pente, Config.Itens[info.municao].nome), {
 				{ rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "arma", nome) end },
 			})
+			-- embaixo de cada arma: os acessórios que encaixam nela e que você tem (ou já estão instalados)
+			local ids = {}
+			for id, a in Config.Acessorios do
+				local noEncaixe = instalados[nome] and instalados[nome][a.encaixe] == id
+				if a.armas[nome] and ((d.itens[id] or 0) > 0 or noEncaixe) then
+					table.insert(ids, id)
+				end
+			end
+			table.sort(ids, function(a, b)
+				return Config.Itens[a].ordem < Config.Itens[b].ordem
+			end)
+			for _, id in ids do
+				local a, item = Config.Acessorios[id], Config.Itens[id]
+				local noEncaixe = instalados[nome] and instalados[nome][a.encaixe] == id
+				linha(("   - %s %s"):format(item.emoji, item.nome), if noEncaixe then "Instalado" else item.descricao, {
+					if noEncaixe
+						then { rotulo = "Tirar", cor = VERMELHO, acao = function() remotes.Acessorio:FireServer("remover", nome, a.encaixe) end }
+						else { rotulo = "Instalar", cor = VERDE, acao = function() remotes.Acessorio:FireServer("instalar", nome, id) end },
+				})
+			end
 		end
 		if #armas == 0 then
 			nada()
 		end
 
-		for _, g in { { tipo = "municao", titulo = "🎯 MUNIÇÃO" }, { tipo = "roubado", titulo = "💎 ITENS ROUBADOS" }, { tipo = "consumivel", titulo = "🍱 CONSUMÍVEIS" }, { tipo = "peixe", titulo = "🐟 PEIXES (venda na peixaria)" }, { tipo = "ferramenta", titulo = "🔑 FERRAMENTAS DE ROUBO" } } do
+		for _, g in { { tipo = "municao", titulo = "🎯 MUNIÇÃO" }, { tipo = "roubado", titulo = "💎 ITENS ROUBADOS" }, { tipo = "consumivel", titulo = "🍱 CONSUMÍVEIS" }, { tipo = "peixe", titulo = "🐟 PEIXES (venda na peixaria)" }, { tipo = "ferramenta", titulo = "🔑 FERRAMENTAS DE ROUBO" }, { tipo = "acessorio", titulo = "🔧 ACESSÓRIOS DE ARMA (instale embaixo da arma)" } } do
 			secao(g.titulo)
 			local ids = {}
 			for id, n in d.itens do
@@ -273,6 +299,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 					detalhe = ("%sReceptador paga %s (sujo)"):format(if rar then rar.nome .. " · " else "", UI.dinheiro(info.valor * n))
 				elseif g.tipo == "peixe" then
 					detalhe = ("Peixaria paga ~%s (limpo, no banco)"):format(UI.dinheiro(info.valor * n))
+				elseif g.tipo == "acessorio" then
+					detalhe = info.descricao
 				elseif g.tipo == "ferramenta" then
 					detalhe = if id == "Chave" then "Abre 1 cofre (boate, restaurante, posto)" else "Corta o cofre do BANCO"
 				elseif g.tipo == "consumivel" then
@@ -763,7 +791,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		InventarioUI.dados = dados
 		desenhar()
 	end)
-	local RELEVANTES = { Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true,
+	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true,
 		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, ConvitesFaccao = true }
 	player.AttributeChanged:Connect(function(nome)
 		if nome == "FaccaoId" or nome == "FaccaoMembros" or nome == "FaccaoLider" then

@@ -121,14 +121,14 @@ Config.Colete = {
 Config.Armas = {
 	Pistola = {
 		nome = "Glock",
-		dano = 18, cadencia = 0.42, automatica = false, pente = 12, recarga = 1.4,
+		dano = 18, cadencia = 0.36, automatica = false, pente = 12, recarga = 1.4,
 		alcance = 300, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 300, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
 		modelo = "Pistol_1", comprimento = 1.2, giroModelo = 180,
 		-- como segura (ver "COMO A ARMA É SEGURADA" abaixo)
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.45, -0.6, -1.9 }, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.6 }, vistaGiro = { -1, -4 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, chute = 0.7, capsula = 0.6, espalhamentoQuadril = 0.6, tremor = 0.5,
-		som = "rbxassetid://77245791056472", volume = 0.8, tom = 1, somDuracao = 1.2,
+		som = "rbxassetid://77245791056472", volume = 0.55, tom = 1, somDuracao = 1.2,
 	},
 	Escopeta = {
 		nome = "Escopeta 12",
@@ -136,9 +136,9 @@ Config.Armas = {
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
 		preco = 1500, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
 		modelo = "Shotgun_1", comprimento = 3.3, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.75, -1.7 }, miraDist = 0.8, zoom = 60,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.62, -0.74, -1.5 }, vistaGiro = { -2, -6 }, miraDist = 0.8, zoom = 60,
 		apoio = 0.36, chute = 1.6, capsula = 1.4, espalhamentoQuadril = 0, tremor = 1.6,
-		som = "rbxassetid://82651111765871", volume = 0.9, tom = 1, somDuracao = 1.5,
+		som = "rbxassetid://82651111765871", volume = 0.6, tom = 1, somDuracao = 1.5,
 	},
 	Submetralhadora = {
 		nome = "Uzi",
@@ -146,9 +146,9 @@ Config.Armas = {
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 2500, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
 		modelo = "SubmachineGun_1", comprimento = 2.1, giroModelo = 180,
-		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.55, -0.7, -1.7 }, miraDist = 0.9, zoom = 55,
+		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.58, -0.7, -1.5 }, vistaGiro = { -2, -6 }, miraDist = 0.9, zoom = 55,
 		apoio = 0.3, chute = 0.45, capsula = 0.6, espalhamentoQuadril = 1.4, tremor = 0.35,
-		som = "rbxassetid://136659495852659", volume = 0.6, tom = 1, somDuracao = 0.4,
+		som = "rbxassetid://136659495852659", volume = 0.42, tom = 1, somDuracao = 0.4,
 		recuo = { vertical = 0.35, horizontal = 0.4, crescimento = 0.10, crescimentoMax = 3.0, maximo = 14, recuperacao = 16,
 			padrao = { 0.3, -0.4, 0.5, -0.5, 0.6, -0.6, 0.4, -0.3 } }, -- zigue-zague
 	},
@@ -158,9 +158,9 @@ Config.Armas = {
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
 		modelo = "AssaultRifle_1", comprimento = 3.0, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.75, -1.7 }, miraDist = 0.75, zoom = 45,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.62, -0.74, -1.5 }, vistaGiro = { -2, -6 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
-		som = "rbxassetid://2404810760", volume = 0.6, tom = 1, somDuracao = 0.7,
+		som = "rbxassetid://2404810760", volume = 0.42, tom = 1, somDuracao = 0.7,
 		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12,
 			padrao = { 0, 0.4, 0.8, 1, 0.6, -0.3, -0.8, -1, -0.7, -0.2, 0.4, 0.8 } }, -- sobe, puxa p/ direita e depois p/ esquerda
 	},
@@ -169,6 +169,7 @@ Config.Armas = {
 	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
 	mundo     = posição do cabo em relação ao peito (direita, cima, frente negativa) - o que os OUTROS veem e a 3ª pessoa
 	vista     = posição do cabo em relação à câmera na 1ª pessoa (direita, baixo, frente negativa)
+	vistaGiro = graus {para baixo, para fora} da arma na 1ª pessoa sem mirar (a ponta fica longe do centro da tela)
 	miraDist  = distância da massa de mira até o olho quando mira com o botão direito
 	zoom      = campo de visão (FOV) mirando: menor = mais zoom
 	apoio     = onde a mão esquerda segura, em fração do comprimento à frente do cabo (apoioLado = para o lado)
@@ -180,8 +181,23 @@ Config.Armas = {
 	somDuracao = corta o eco do som depois de X segundos (nas automáticas evita embolar muitos sons)
 	nome      = nome que aparece para o jogador (a chave, ex. "Pistola", continua igual por causa do salvamento)
 ]]
+--[[
+	ACESSÓRIOS DE ARMA (Sistemas/Acessorios.lua): 1 por encaixe (mira, cano, pente, empunhadura).
+	Cada acessório é um item da mochila: comprado na loja de armas, instalado/tirado pelo app Mochila.
+	Cai no chão junto com tudo quando o jogador morre (o que está instalado também).
+	armas = em quais armas encaixa (chave de Config.Armas).
+]]
+Config.Acessorios = {
+	MiraHolo = { encaixe = "mira", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true }, zoomExtra = 8 },
+	Luneta = { encaixe = "mira", armas = { Fuzil = true }, zoom = 22 }, -- campo de visão mirando (menor = mais zoom)
+	Silenciador = { encaixe = "cano", armas = { Pistola = true, Submetralhadora = true, Fuzil = true }, volume = 0.3, alcanceSom = 70 },
+	PenteEstendido = { encaixe = "pente", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true }, pente = 1.5 },
+	Empunhadura = { encaixe = "empunhadura", armas = { Escopeta = true, Submetralhadora = true, Fuzil = true }, recuo = 0.75, espalhamento = 0.8 },
+}
+
 Config.Mira = {
 	tempo = 0.16, -- segundos para levantar a arma até o olho (botão direito)
+	escalaVista = 0.7, -- tamanho da arma na 1ª pessoa (1 = tamanho real; menor = ocupa menos a tela)
 	velocidade = 0.6, -- andar mirando: 60% da velocidade (e não corre)
 	recuo = 0.65, -- mirando, o recuo é 65% do normal
 	espalhamento = 0.6, -- escopeta mirando espalha 60%
@@ -303,6 +319,17 @@ Config.Itens = {
 	-- ferramentas de roubo (raras): abrem os cofres
 	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", ordem = 60 },
 	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", ordem = 61 },
+	-- acessórios de arma (Config.Acessorios): compra na loja de armas, instala pelo app Mochila
+	MiraHolo = { nome = "Mira holográfica", emoji = "🔴", tipo = "acessorio", preco = 800, pacote = 1, ordem = 70,
+		descricao = "Ponto vermelho: mira mais limpa e um pouco mais de zoom" },
+	Luneta = { nome = "Luneta 4x", emoji = "🔭", tipo = "acessorio", preco = 2500, pacote = 1, ordem = 71,
+		descricao = "Zoom forte para longe (só AK-47)" },
+	Silenciador = { nome = "Silenciador", emoji = "🔇", tipo = "acessorio", preco = 1200, pacote = 1, ordem = 72,
+		descricao = "Tiro baixinho e sem clarão no cano" },
+	PenteEstendido = { nome = "Pente estendido", emoji = "📦", tipo = "acessorio", preco = 900, pacote = 1, ordem = 73,
+		descricao = "+50% de balas no pente" },
+	Empunhadura = { nome = "Empunhadura", emoji = "✊", tipo = "acessorio", preco = 1000, pacote = 1, ordem = 74,
+		descricao = "-25% de recuo e espalha menos" },
 }
 
 -- O que cada balcão vende. tipo: "arma", "item" ou "colete"
@@ -314,6 +341,8 @@ Config.Lojas = {
 			{ tipo = "arma", id = "Submetralhadora" }, { tipo = "arma", id = "Fuzil" },
 			{ tipo = "item", id = "Municao9mm" }, { tipo = "item", id = "Cartucho12" },
 			{ tipo = "item", id = "Municao556" }, { tipo = "colete" },
+			{ tipo = "item", id = "MiraHolo" }, { tipo = "item", id = "Luneta" }, { tipo = "item", id = "Silenciador" },
+			{ tipo = "item", id = "PenteEstendido" }, { tipo = "item", id = "Empunhadura" },
 		},
 	},
 	BalcaoConveniencia = {

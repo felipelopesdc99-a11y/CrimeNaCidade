@@ -23,7 +23,7 @@ local function descreverProduto(p)
 		local desc = if i.tipo == "municao" then ("Pacote com %d balas"):format(qtd)
 			elseif i.cura then ("+%d de vida (use pelo inventário)"):format(i.cura)
 			elseif i.energia then "Enche a energia (use pelo inventário)"
-			else ""
+			else i.descricao or ""
 		return i.emoji, i.nome, desc, i.preco, if i.tipo == "municao" then Color3.fromRGB(150, 120, 50) else Color3.fromRGB(50, 130, 90)
 	elseif p.tipo == "veiculo" then
 		local v = Config.Veiculos[p.id]
