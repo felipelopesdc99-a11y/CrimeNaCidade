@@ -533,6 +533,8 @@ Config.Marcadores = {
 	},
 	acima = 24, -- studs acima do telhado
 	tamanho = 46, -- pixels na tela (todos do mesmo tamanho, a qualquer distância)
+	tamanhoNome = 15, -- pixels do nome escrito ao lado do ícone
+	larguraNome = 130, -- espaço reservado para o nome (pixels)
 	transparencia = 0.35, -- 0 = sólido, 1 = invisível
 	pertoSome = 30, -- studs: perto do lugar o ícone some (não atrapalha a visão)
 	longeMax = 260, -- studs: só aparecem os lugares perto de você (antes era a cidade toda e poluía a tela)

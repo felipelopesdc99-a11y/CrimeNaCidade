@@ -353,7 +353,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `entregas/IconesLugares.png` (game-icons.net, CC BY — crédito em CREDITOS.md) = rbxassetid://87434318113794;
   círculo na cor do lugar, meio transparente, balança devagar, some a 30 studs. Pedido do Felipe (03/12): mais alto
   (24 studs acima do telhado), todos do MESMO tamanho (46 px fixos) e só os lugares a até 260 studs aparecem (a cidade
-  toda poluía a tela); o lugar marcado no GPS aparece sempre. Delegacia e Prisão entraram em `Config.Mapa.lugares`.
+  toda poluía a tela); o lugar marcado no GPS aparece sempre. O **nome do lugar** fica escrito ao lado direito
+  do ícone (pílula escura, `tamanhoNome`/`larguraNome` no Config). Delegacia e Prisão entraram em `Config.Mapa.lugares`.
 - Sincronizar `src/` → Studio em lote: `python -I -m http.server 8791 --bind 127.0.0.1 --directory src` e, no
   execute_luau (Edit), `HttpService:GetAsync("http://127.0.0.1:8791/<caminho>")` → `.Source` (normalizar \r\n).
   (A porta 8766 pode estar ocupada por outro processo.)

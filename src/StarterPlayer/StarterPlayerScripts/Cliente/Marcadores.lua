@@ -3,6 +3,7 @@
 	anel na joalheria, bomba no posto... Meio transparentes, com um círculo na cor do lugar, acima do telhado.
 	Todos do mesmo tamanho na tela. Só aparecem os lugares a até Config.Marcadores.longeMax studs (a cidade toda
 	ao mesmo tempo poluía a tela); o lugar marcado no GPS aparece de qualquer distância. Somem quando você chega perto.
+	O nome do lugar fica escrito do lado direito do ícone (pedido do Felipe).
 	Só no cliente (cada jogador desenha os seus).
 ]]
 local Players = game:GetService("Players")
@@ -45,9 +46,10 @@ local function criar(lugar, nomeIcone: string)
 	ancora.Position = Vector3.new(pos.X, topo(lugar) + K.acima, pos.Y)
 	ancora.Parent = workspace.CurrentCamera
 
+	-- o BillboardGui é simétrico (espaço do nome dos dois lados) para o ícone continuar no meio, em cima do lugar
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "Marcador_" .. lugar.id
-	bb.Size = UDim2.fromOffset(K.tamanho, K.tamanho)
+	bb.Size = UDim2.fromOffset(K.tamanho + 2 * (K.larguraNome + 6), K.tamanho)
 	bb.LightInfluence = 0
 	bb.MaxDistance = K.longeMax
 	bb.Adornee = ancora
@@ -55,7 +57,9 @@ local function criar(lugar, nomeIcone: string)
 	bb.Parent = player:WaitForChild("PlayerGui")
 
 	local circulo = Instance.new("Frame")
-	circulo.Size = UDim2.fromScale(1, 1)
+	circulo.AnchorPoint = Vector2.new(0.5, 0)
+	circulo.Position = UDim2.fromScale(0.5, 0)
+	circulo.Size = UDim2.fromOffset(K.tamanho, K.tamanho)
 	circulo.BackgroundColor3 = lugar.cor
 	circulo.BackgroundTransparency = 0.45 + K.transparencia * 0.4
 	circulo.Parent = bb
@@ -90,6 +94,41 @@ local function criar(lugar, nomeIcone: string)
 		cifrao.TextTransparency = K.transparencia
 		cifrao.Parent = circulo
 	end
+
+	-- nome do lugar ao lado do ícone, numa "pílula" escura meio transparente
+	local pilula = Instance.new("Frame")
+	pilula.AnchorPoint = Vector2.new(0, 0.5)
+	pilula.Position = UDim2.new(0.5, K.tamanho / 2 + 4, 0.5, 0)
+	pilula.AutomaticSize = Enum.AutomaticSize.X
+	pilula.Size = UDim2.fromOffset(0, K.tamanhoNome + 8)
+	pilula.BackgroundColor3 = Color3.fromRGB(15, 18, 28)
+	pilula.BackgroundTransparency = 0.55 + K.transparencia * 0.3
+	pilula.Parent = bb
+	local cantoP = Instance.new("UICorner")
+	cantoP.CornerRadius = UDim.new(1, 0)
+	cantoP.Parent = pilula
+	local espaco = Instance.new("UIPadding")
+	espaco.PaddingLeft = UDim.new(0, 8)
+	espaco.PaddingRight = UDim.new(0, 8)
+	espaco.Parent = pilula
+	local nome = Instance.new("TextLabel")
+	nome.BackgroundTransparency = 1
+	nome.AutomaticSize = Enum.AutomaticSize.X
+	nome.Size = UDim2.fromScale(0, 1)
+	nome.Font = Enum.Font.GothamBold
+	nome.TextSize = K.tamanhoNome
+	nome.TextColor3 = Color3.new(1, 1, 1)
+	nome.TextTransparency = K.transparencia * 0.6
+	nome.TextStrokeTransparency = 0.6
+	nome.Text = lugar.nome
+	nome.Parent = pilula
+	local barra = Instance.new("Frame") -- risquinho na cor do lugar
+	barra.Size = UDim2.new(0, 3, 0.6, 0)
+	barra.AnchorPoint = Vector2.new(0, 0.5)
+	barra.Position = UDim2.new(0, -5, 0.5, 0)
+	barra.BackgroundColor3 = lugar.cor
+	barra.BorderSizePixel = 0
+	barra.Parent = pilula
 	return { bb = bb, ancora = ancora, lugar = lugar, base = img }
 end
 
