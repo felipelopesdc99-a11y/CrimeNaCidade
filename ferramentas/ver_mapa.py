@@ -25,7 +25,7 @@ for m,x,z,r in pecas:
         ax.add_patch(Rectangle((x-w/2,-z-d/2),w,d,color=c,ec='k' if m.startswith(('building','casa-','predio-')) else None,lw=0.3))
 # lojas coladas (LOJAS no MontarCidade): x, z = meio da vitrine; o prédio vai 22 studs para trás
 import math
-for x,z,r,w in re.findall(r'\{ (-?[\d.]+), (-?[\d.]+), (-?\d+), (\d+), \d+, \d+, "[^"]+" \}', src):
+for x,z,r,w in re.findall(r'\{ (-?[\d.]+), (-?[\d.]+), (-?\d+), (\d+), \d+, \d+, "[^"]*" \}', src):
     x,z,r,w=float(x),float(z),int(r),float(w)
     fx,fz=math.sin(math.radians(r)),math.cos(math.radians(r))  # para onde a vitrine olha
     cx,cz=x-fx*11,z-fz*11

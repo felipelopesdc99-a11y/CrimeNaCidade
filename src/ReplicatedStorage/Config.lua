@@ -528,7 +528,7 @@ Config.Ambiente = {
 	especularAmbiente = 0.45, -- EnvironmentSpecularScale
 	sombras = true,
 	maciezSombra = 0.45,
-	atmosfera = { densidade = 0.36, offset = 0.22, cor = Color3.fromRGB(196, 200, 208), decaimento = Color3.fromRGB(104, 110, 122), brilho = 0, neblina = 2.2 },
+	atmosfera = { densidade = 0.42, offset = 0.2, cor = Color3.fromRGB(196, 200, 208), decaimento = Color3.fromRGB(104, 110, 122), brilho = 0, neblina = 2.6 },
 	nuvens = { cobertura = 0.82, densidade = 0.55, cor = Color3.fromRGB(205, 208, 214) },
 	correcao = { saturacao = -0.12, contraste = 0.08, brilho = 0, tom = Color3.fromRGB(236, 240, 250) },
 	bloom = { intensidade = 0.35, tamanho = 22, limite = 1.4 },

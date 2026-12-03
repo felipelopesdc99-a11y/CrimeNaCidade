@@ -84,19 +84,21 @@ local function sorte(x: number, z: number, k: number): number
 	return v - math.floor(v)
 end
 
-local function montarLoja(dados, pasta: Instance)
-	local x, z, giro, w, andares, estilo, nome = dados[1], dados[2], dados[3], dados[4], dados[5], dados[6], dados[7]
-	local E = ESTILOS[estilo] or ESTILOS[1]
-	local L = CORES_LETREIRO[1 + math.floor(sorte(x, z, 1) * #CORES_LETREIRO)]
-	local base = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(giro), 0)
-	local altura = TERREO + (andares - 1) * ANDAR
+local SEM_COLISAO = { CanCollide = false, CanQuery = false, CanTouch = false }
 
-	local m = Instance.new("Model")
-	m.Name = "Loja_" .. nome
-	local semColisao = { CanCollide = false, CanQuery = false, CanTouch = false }
+-- janela com verga em cima e peitoril embaixo (acesa = luz amarelada de dentro)
+local function janela(m: Instance, base: CFrame, jx: number, y: number, E, acesa: boolean)
+	peca(m, base, Vector3.new(3.2, 6, 0.3), Vector3.new(jx, y, 0.02),
+		if acesa then Color3.fromRGB(236, 206, 150) else Color3.fromRGB(52, 64, 78),
+		if acesa then Enum.Material.SmoothPlastic else Enum.Material.Glass, { Reflectance = if acesa then 0 else 0.2, CanQuery = false })
+	peca(m, base, Vector3.new(3.9, 0.5, 0.6), Vector3.new(jx, y + 3.25, 0.15), E.detalhe, Enum.Material.Concrete, SEM_COLISAO) -- verga
+	peca(m, base, Vector3.new(3.9, 0.35, 0.8), Vector3.new(jx, y - 3.15, 0.25), E.detalhe, Enum.Material.Concrete, SEM_COLISAO) -- peitoril
+end
 
-	-- corpo: andares de cima + o fundo do térreo (atrás da área que aparece pela vitrine)
-	peca(m, base, Vector3.new(w, altura - TERREO, PROF), Vector3.new(0, TERREO + (altura - TERREO) / 2, -PROF / 2), E.parede, E.material)
+-- térreo de LOJA: vitrine de vidro com prateleiras e luz dentro, letreiro e toldo
+local function terreoLoja(m: Instance, base: CFrame, w: number, E, L, x: number, z: number, nome: string)
+	local semColisao = SEM_COLISAO
+	-- fundo do térreo (atrás da área que aparece pela vitrine)
 	peca(m, base, Vector3.new(w, TERREO, PROF - FUNDO_LOJA), Vector3.new(0, TERREO / 2, -FUNDO_LOJA - (PROF - FUNDO_LOJA) / 2), E.parede, E.material)
 	-- pilares dos lados da vitrine
 	for _, lado in { -1, 1 } do
@@ -138,6 +140,50 @@ local function montarLoja(dados, pasta: Instance)
 		local toldo = peca(m, base, Vector3.new(larguraDentro + 0.4, 0.25, 3.4), Vector3.new(0, TERREO - 3.5, 1.5), E.toldo, Enum.Material.Fabric)
 		toldo.CFrame = base * CFrame.new(0, TERREO - 3.5, 1.5) * CFrame.Angles(math.rad(20), 0, 0)
 	end
+end
+
+-- térreo de PRÉDIO RESIDENCIAL: parede cheia, porta de entrada no meio com marquise e luminária, janelas dos lados
+local function terreoResidencial(m: Instance, base: CFrame, w: number, E, x: number, z: number)
+	peca(m, base, Vector3.new(w, TERREO, PROF), Vector3.new(0, TERREO / 2, -PROF / 2), E.parede, E.material)
+	peca(m, base, Vector3.new(5.2, 9.6, 0.5), Vector3.new(0, 0.5 + 4.8, 0.1), E.detalhe, Enum.Material.Concrete) -- batente
+	peca(m, base, Vector3.new(4, 8.6, 0.3), Vector3.new(0, 0.5 + 4.3, 0.3), Color3.fromRGB(70, 45, 30), Enum.Material.Wood) -- porta
+	peca(m, base, Vector3.new(1.4, 1.2, 0.2), Vector3.new(0, 7.6, 0.5), Color3.fromRGB(150, 190, 210), Enum.Material.Glass, SEM_COLISAO) -- vidrinho da porta
+	peca(m, base, Vector3.new(6.4, 0.4, 2.4), Vector3.new(0, 10.3, 1.1), E.detalhe, Enum.Material.Concrete) -- marquise
+	local lamp = peca(m, base, Vector3.new(0.6, 0.9, 0.4), Vector3.new(3.4, 8.4, 0.35), Color3.fromRGB(255, 220, 160), Enum.Material.Neon, SEM_COLISAO)
+	local luz = Instance.new("PointLight")
+	luz.Color = Color3.fromRGB(255, 210, 150)
+	luz.Brightness = 0.8
+	luz.Range = 9
+	luz.Parent = lamp
+	local nJan = math.max(1, math.floor((w - 2) / 5.5))
+	local passo = w / nJan
+	for i = 1, nJan do
+		local jx = -w / 2 + (i - 0.5) * passo
+		if math.abs(jx) > 4.6 then
+			janela(m, base, jx, TERREO / 2 + 0.6, E, sorte(x + jx, z, 5) < 0.12)
+		end
+	end
+end
+
+local function montarLoja(dados, pasta: Instance)
+	local x, z, giro, w, andares, estilo, nome = dados[1], dados[2], dados[3], dados[4], dados[5], dados[6], dados[7]
+	local E = ESTILOS[estilo] or ESTILOS[1]
+	local L = CORES_LETREIRO[1 + math.floor(sorte(x, z, 1) * #CORES_LETREIRO)]
+	local base = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(giro), 0)
+	local altura = TERREO + (andares - 1) * ANDAR
+
+	local m = Instance.new("Model")
+	m.Name = if nome == "" then "PredioResidencial" else "Loja_" .. nome
+	local semColisao = SEM_COLISAO
+
+	-- corpo dos andares de cima (igual para loja e prédio residencial)
+	peca(m, base, Vector3.new(w, altura - TERREO, PROF), Vector3.new(0, TERREO + (altura - TERREO) / 2, -PROF / 2), E.parede, E.material)
+
+	if nome == "" then
+		terreoResidencial(m, base, w, E, x, z)
+	else
+		terreoLoja(m, base, w, E, L, x, z, nome)
+	end
 
 	-- cornija entre o térreo e o 1º andar, e entre os andares
 	for f = 0, andares - 2 do
@@ -151,12 +197,7 @@ local function montarLoja(dados, pasta: Instance)
 		local y = TERREO + (f - 1) * ANDAR + ANDAR / 2 + 0.3
 		for i = 1, nJan do
 			local jx = -w / 2 + (i - 0.5) * passo
-			local acesa = sorte(x + jx, z + f, 4) < 0.18
-			peca(m, base, Vector3.new(3.2, 6, 0.3), Vector3.new(jx, y, 0.02),
-				if acesa then Color3.fromRGB(236, 206, 150) else Color3.fromRGB(52, 64, 78),
-				if acesa then Enum.Material.SmoothPlastic else Enum.Material.Glass, { Reflectance = if acesa then 0 else 0.2, CanQuery = false })
-			peca(m, base, Vector3.new(3.9, 0.5, 0.6), Vector3.new(jx, y + 3.25, 0.15), E.detalhe, Enum.Material.Concrete, semColisao) -- verga
-			peca(m, base, Vector3.new(3.9, 0.35, 0.8), Vector3.new(jx, y - 3.15, 0.25), E.detalhe, Enum.Material.Concrete, semColisao) -- peitoril
+			janela(m, base, jx, y, E, sorte(x + jx, z + f, 4) < 0.18)
 		end
 	end
 

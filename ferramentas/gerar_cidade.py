@@ -199,7 +199,7 @@ def _proximo_nome():
         random.shuffle(_nomes)
     return _nomes.pop()
 
-def fileira(vertical, c, lado, ini, fim):
+def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15):
     """Lojas coladas ao longo da avenida (vertical: x = c; senão z = c), do lado 'lado', de ini até fim."""
     mf = meia_faixa(c, DUPLAS_V if vertical else DUPLAS_H)
     frente = c + lado * (mf + CALCADA)
@@ -244,8 +244,9 @@ def fileira(vertical, c, lado, ini, fim):
         if livre(r) and livre_sem_ruas(cal):
             ocupado.append(r)
             ocupado.append(cal)
-            andares = random.choice([2, 2, 3, 3, 3, 4])
-            nome = _proximo_nome()
+            andares = random.choice([2, 3, 3, 3, 4, 4])
+            # prédio só residencial (porta de entrada em vez de vitrine): nome vazio
+            nome = "" if random.random() < chance_residencial else _proximo_nome()
             meio = t + w / 2
             x, z = (frente, meio) if vertical else (meio, frente)
             lojas.append((round(x, 2), round(z, 2), rot, w, andares, random.randint(1, 6), nome))
@@ -266,14 +267,22 @@ def livre_sem_ruas(r):  # como livre(), mas ignora as faixas das ruas (a calçad
             return False
     return True
 
-for rx in sorted(DUPLAS_V):   # avenida norte-sul (x = 0): fora do centro
+# Felipe (03/12/2026) escolheu "cidade toda urbana": prédios colados em TODAS as ruas (onde couber); as casas
+# só entram no que sobrar. Nas avenidas quase tudo é loja; nas ruas, parte é prédio só de apartamentos.
+for rx in sorted(DUPLAS_V):   # avenidas primeiro (ficam com as melhores fachadas)
     for lado in (1, -1):
-        fileira(True, rx, lado, -LIM + 4, -132)
-        fileira(True, rx, lado, 132, LIM - 4)
-for rz in sorted(DUPLAS_H):   # avenida leste-oeste (z = 0): fora do centro
+        fileira(True, rx, lado, -LIM + 4, LIM - 4)
+for rz in sorted(DUPLAS_H):
     for lado in (1, -1):
-        fileira(False, rz, lado, -LIM + 4, -172)
-        fileira(False, rz, lado, 212, LIM - 4)
+        fileira(False, rz, lado, -LIM + 4, LIM - 4)
+for rx in RUAS_V:
+    if rx not in DUPLAS_V:
+        for lado in (1, -1):
+            fileira(True, rx, lado, -LIM + 4, LIM - 4, 0.4)
+for rz in RUAS_H:
+    if rz not in DUPLAS_H:
+        for lado in (1, -1):
+            fileira(False, rz, lado, -LIM + 4, LIM - 4, 0.4)
 print('lojas: %d em %d fileiras' % (len(lojas), len(calcadas)))
 
 CHANCE_LOTE_VAZIO = 0.08 if NOVOS else 0.2  # fora do centro, alguns lotes de casa ficam vazios (quintal / árvore)
@@ -408,6 +417,7 @@ local MontarCidade = {}
 
 local ESCALA = %d
 local FRENTE = 0 -- graus extras de giro só para prédios e casas
+local TEXTURA_RUA = "rbxassetid://119707905118280" -- ruas com asfalto escuro
 
 -- largura original de cada modelo (eixo X, em blocos Kenney) para acertar o tamanho
 local LARGURA = {''' % S)
@@ -517,6 +527,17 @@ function MontarCidade.montar(verAgora: boolean?)
 			local tamanho = m:GetExtentsSize()
 			if tamanho.X > 0 then
 				m:ScaleTo(m:GetScale() * (larguraBlocos * ESCALA) / tamanho.X)
+			end
+			if nome:sub(1, 5) == "road-" then
+				-- asfalto escuro/neutro, calçada cor de concreto (paleta da Kenney recolorida: entregas/PaletaRuaEscura.png)
+				for _, d in m:GetDescendants() do
+					if d:IsA("MeshPart") then
+						d.TextureID = TEXTURA_RUA
+					end
+				end
+				if m:IsA("MeshPart") then
+					m.TextureID = TEXTURA_RUA
+				end
 			end
 			moldes[nome] = m
 		else

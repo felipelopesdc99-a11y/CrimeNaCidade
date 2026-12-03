@@ -407,5 +407,14 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Calçada de 9,2 studs na frente (cobre a grama entre o asfalto e a vitrine) com árvores e placas P alternadas.
   As lojas entram no `MapaCidade` como prédio comercial. Cores/estilos em ESTILOS e CORES_LETREIRO do Fachadas.
 - Os letreiros (SurfaceGui) demoram alguns segundos para aparecer na primeira vez que o jogo abre (é a fonte carregando).
-- Ainda não feito: asfalto mais escuro/gasto (a textura das ruas é a paleta da Kenney; a cor não tinge MeshPart com
-  TextureID), esquinas arredondadas.
+- Ainda não feito: manchas no asfalto, esquinas arredondadas.
+- **Cidade toda urbana** (escolha do Felipe, 03/12/2026, depois de mandar o link do jogo de referência): as fileiras
+  de prédios colados agora vão em TODAS as ruas (avenidas primeiro, depois as ruas simples), só param nos lugares
+  do jogo e nos cruzamentos: 151 prédios em 40 fileiras. Nas avenidas 15% são só residenciais, nas ruas 40%
+  (nome vazio "" na tabela LOJAS → `terreoResidencial`: parede cheia, porta de madeira com marquise, luminária e
+  janelas no térreo). As casas da Creator Store (CasasCidade) praticamente não entram mais (não sobra frente de rua);
+  os moldes continuam em ServerStorage caso o Felipe queira um bairro de casas depois.
+- **Asfalto escuro**: a paleta da Kenney das ruas foi recolorida (asfalto cinza-escuro neutro, calçada cor de concreto,
+  faixas off-white) = `entregas/PaletaRuaEscura.png` → rbxassetid://119707905118280; o MontarCidade troca o TextureID
+  dos moldes `road-*` (TEXTURA_RUA). Neblina um pouco mais densa (Config.Ambiente.atmosfera).
+- Não abri o jogo de referência para olhar (exigiria controlar o app do Roblox com a conta do Felipe); usei os prints.
