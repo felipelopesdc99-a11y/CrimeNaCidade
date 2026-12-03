@@ -8,6 +8,8 @@ numa conversa longa no app do Claude (claude.ai), de onde o projeto veio.
 - O **Roblox Studio dele está em português**: diga os caminhos de menu em pt-BR (ex.: "Assistente",
   "Gerenciar Servidores MCP", "Ativar Studio como servidor MCP", "Exibir > Saída").
 - Windows. Testa no Studio (botão Jogar/Play).
+- **Pode parar o Play do Studio sempre, sem pedir** (autorização do Felipe, 03/12/2026). O que foi feito só no
+  Play some ao parar: leve tudo para o modo Edição.
 - Ele pede mudanças em mensagens curtas, às vezes várias seguidas. Aplique todas, entregue e explique em
   poucas linhas o que mudou e como testar.
 - Não cite o jogo de referência pelo nome em nada do projeto (ele pediu para tirar todas as menções).
