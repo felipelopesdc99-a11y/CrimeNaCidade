@@ -198,6 +198,7 @@ Config.Acessorios = {
 Config.Mira = {
 	tempo = 0.16, -- segundos para levantar a arma até o olho (botão direito)
 	escalaVista = 0.7, -- tamanho da arma na 1ª pessoa (1 = tamanho real; menor = ocupa menos a tela)
+	distanciaSemOtica = 1.4, -- mirando SEM mira holográfica/luneta: distância da coronha até o olho (maior = arma menor)
 	velocidade = 0.6, -- andar mirando: 60% da velocidade (e não corre)
 	recuo = 0.65, -- mirando, o recuo é 65% do normal
 	espalhamento = 0.6, -- escopeta mirando espalha 60%

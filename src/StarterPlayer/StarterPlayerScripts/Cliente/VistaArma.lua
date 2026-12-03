@@ -38,6 +38,7 @@ local luneta: Frame? = nil
 local relModelo = CFrame.identity
 local canoLocal = Vector3.new(0, 0, -1)
 local miraLocal = Vector3.new(0, 0.4, 0)
+local traseiraArma, topoArma = 0.5, 0.4 -- até onde a arma vai para trás e para cima do cabo (para mirar sem tapar)
 local apoioLocal = CFrame.identity
 local gripLocal = CFrame.identity
 local geoD, geoE = nil, nil
@@ -165,6 +166,16 @@ local function montar(): boolean
 	arma.Parent = modelo
 	armaVista = arma
 	relModelo = encolher(handle.CFrame:ToObjectSpace((fonte :: BasePart).CFrame))
+	traseiraArma, topoArma = -math.huge, -math.huge
+	for _, sx in { -1, 1 } do
+		for _, sy in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				local canto = relModelo * (arma.Size * Vector3.new(sx, sy, sz) / 2)
+				traseiraArma = math.max(traseiraArma, canto.Z)
+				topoArma = math.max(topoArma, canto.Y)
+			end
+		end
+	end
 	-- acessórios instalados (mira, luneta, silenciador, pente, empunhadura) também aparecem na visão
 	local pasta = ferramenta:FindFirstChild("Acessorios")
 	if pasta then
@@ -591,7 +602,15 @@ local function atualizar(dt: number)
 	local sacar = 1 - (1 - tSacar) ^ 3
 	local v = info.vista or { 0.5, -0.6, -1.1 }
 	local quadril = Vector3.new(v[1], v[2], v[3])
-	local olho = Vector3.new(-miraLocal.X, -miraLocal.Y, -(info.miraDist or 1) - miraLocal.Z)
+	-- MIRANDO: com mira holográfica/luneta, o olho fica atrás dela; sem acessório de mira, a arma vai para o meio
+	-- mas fica LONGE e um pouco abaixo da cruz (a cruz continua aparecendo), para não tapar a tela
+	local olho
+	if ferramenta:GetAttribute("MiraTipo") then
+		local dist = math.max(info.miraDist or 1, traseiraArma + 0.5)
+		olho = Vector3.new(-miraLocal.X, -miraLocal.Y, -dist - miraLocal.Z)
+	else
+		olho = Vector3.new(-miraLocal.X, -topoArma - 0.1, -(traseiraArma + Config.Mira.distanciaSemOtica))
+	end
 	local m = tMira * tMira * (3 - 2 * tMira)
 	local pos = quadril:Lerp(olho, m)
 		+ balancoAndar

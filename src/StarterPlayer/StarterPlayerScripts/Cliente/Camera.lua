@@ -303,7 +303,10 @@ function Camera.iniciar(gui: ScreenGui)
 
 		local travado = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
 		-- mirando em 1ª pessoa a massa de mira da arma faz o papel da cruz
-		local mirandoArma = primeiraPessoa and player:GetAttribute("Mirando") == true
+		-- (sem acessório de mira a cruz continua: a arma fica um pouco abaixo dela)
+		local toolNaMao = personagem and personagem:FindFirstChildOfClass("Tool")
+		local temOtica = toolNaMao ~= nil and toolNaMao:GetAttribute("MiraTipo") ~= nil
+		local mirandoArma = primeiraPessoa and player:GetAttribute("Mirando") == true and temOtica
 		mira.Visible = jogando and travado and not dirigindo and not mirandoArma
 		UserInputService.MouseIconEnabled = not (jogando and travado)
 	end)
