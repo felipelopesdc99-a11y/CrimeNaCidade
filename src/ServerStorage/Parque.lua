@@ -132,11 +132,20 @@ local function chafariz(pai: Instance, centro: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "Chafariz"
 	m.Parent = pai
-	cilindro(m, 20, 2.2, centro + Vector3.new(0, 1.1, 0), COR_PEDRA, Enum.Material.Slate)
-	cilindro(m, 18, 0.4, centro + Vector3.new(0, 2.0, 0), COR_AGUA, Enum.Material.Glass, { Transparency = 0.25, CanCollide = false, Reflectance = 0.15 })
+	-- bacia OCA (borda de pedra em gomos + fundo) com água do Terreno dentro: tem onda e reflexo de verdade
+	local R = 10
+	local gomos = 20
+	for k = 0, gomos - 1 do
+		local a = (k + 0.5) * 2 * math.pi / gomos
+		local comp = 2 * math.pi * R / gomos + 0.4
+		peca(m, Vector3.new(comp, 2.6, 1.2), CFrame.new(centro + Vector3.new(math.cos(a) * (R - 0.6), 1.3, math.sin(a) * (R - 0.6))) * CFrame.Angles(0, -a + math.pi / 2, 0),
+			COR_PEDRA, Enum.Material.Slate)
+	end
+	cilindro(m, 2 * R, 0.4, centro + Vector3.new(0, 0.2, 0), Color3.fromRGB(70, 90, 96), Enum.Material.Slate)
+	workspace.Terrain:FillCylinder(CFrame.new(centro + Vector3.new(0, 1.3, 0)), 1.8, R - 1.4, Enum.Material.Water)
 	cilindro(m, 2.2, 6, centro + Vector3.new(0, 5, 0), COR_PEDRA, Enum.Material.Slate)
 	cilindro(m, 7, 0.8, centro + Vector3.new(0, 7.6, 0), COR_PEDRA, Enum.Material.Slate)
-	cilindro(m, 6, 0.3, centro + Vector3.new(0, 8.05, 0), COR_AGUA, Enum.Material.Glass, { Transparency = 0.25, CanCollide = false })
+	cilindro(m, 6, 0.3, centro + Vector3.new(0, 8.05, 0), COR_AGUA, Enum.Material.Glass, { Transparency = 0.4, CanCollide = false, Reflectance = 0.3 })
 	local bico = cilindro(m, 0.8, 1.6, centro + Vector3.new(0, 8.8, 0), COR_PEDRA, Enum.Material.Slate)
 	-- água saindo do bico e caindo na bacia
 	local saida = Instance.new("Attachment")

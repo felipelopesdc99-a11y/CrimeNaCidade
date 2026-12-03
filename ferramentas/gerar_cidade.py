@@ -48,7 +48,7 @@ reservas = [
 AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio do jogo"
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 # PESQUEIRO (lago com deck e peixaria): montado por Sistemas/Pesqueiro.lua; o mapa desenha pelo Config.Pesqueiro
-reservas.append((-305, -195, 206, 305))
+reservas.append((-400, -172, 212, 400))  # pesqueiro/lago (Config.Pesqueiro.area, até a beira do chão)
 # PARQUE (montado por ServerStorage/Parque.lua): um quarteirão inteiro com gramado, caminhos, fonte, bancos,
 # quadra e árvores. Pedido do Felipe (03/12/2026): "cada espaço meio diferente" (casas, árvores, um parque).
 PARQUE = (36, 186, -296, -134)
@@ -599,9 +599,13 @@ function MontarCidade.montar(verAgora: boolean?)
 	end
 
 	local colocadas = 0
+	-- árvores realistas (ServerStorage > ArvoresReais) no lugar das da Kenney, se existirem
+	local Arvores = if ServerStorage:FindFirstChild("Arvores") then require(ServerStorage.Arvores :: ModuleScript) :: any else nil
 	for i, p in PECAS do
 		local molde = moldes[p[1]]
-		if molde then
+		if Arvores and string.sub(p[1], 1, 5) == "tree-" and Arvores.colocar(p[1], p[2], p[3], pasta) then
+			colocadas += 1
+		elseif molde then
 			local m = molde:Clone()
 			-- encosta a base no chão (y = 0) e gira em volta do centro
 			local cf, tamanho = m:GetBoundingBox()

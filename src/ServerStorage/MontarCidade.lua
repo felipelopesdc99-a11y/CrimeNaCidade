@@ -726,7 +726,6 @@ local PECAS = {
 	{ "tree-large", -73.82, -270.4, 0 },
 	{ "tree-small", 147.79, 284.31, 180 },
 	{ "tree-large", 246.02, -39.18, 0 },
-	{ "tree-large", -184.89, 277.33, 90 },
 	{ "tree-small", -279.67, 183.99, 0 },
 	{ "tree-large", -67.11, 280.15, 0 },
 	{ "tree-small", -37.4, 166.44, 0 },
@@ -748,11 +747,9 @@ local PECAS = {
 	{ "tree-small", -41.97, 177.61, 0 },
 	{ "tree-large", 280.51, -71.88, 0 },
 	{ "tree-large", 277.78, 189.01, 90 },
-	{ "tree-large", -185.52, 221.91, 90 },
 	{ "tree-small", 257.9, 280.46, 0 },
 	{ "tree-small", -103.53, -190.77, -90 },
 	{ "tree-small", -262.12, 188.84, 0 },
-	{ "tree-small", -189.05, 250.25, -90 },
 	{ "tree-small", 290.68, 177.22, 0 },
 	{ "tree-large", -243.15, -276.6, 0 },
 	{ "tree-large", -211.15, -171.84, 180 },
@@ -782,7 +779,6 @@ local PECAS = {
 	{ "tree-small", 277.55, 204.93, 0 },
 	{ "tree-large", 253.01, -168.31, -90 },
 	{ "tree-small", -96.23, 221.0, 90 },
-	{ "tree-small", -177.95, 287.91, -90 },
 	{ "tree-small", -42.65, 152.88, 0 },
 	{ "tree-large", -95.52, 263.19, 0 },
 	{ "tree-large", 258.32, 204.86, 90 },
@@ -790,6 +786,7 @@ local PECAS = {
 	{ "tree-large", -177.09, -76.6, -90 },
 	{ "tree-large", -90.15, -225.22, 180 },
 	{ "tree-small", -113.71, -225.42, -90 },
+	{ "tree-large", -242.82, 206.56, -90 },
 	{ "tree-large", -229.33, -171.47, 0 },
 	{ "tree-small", 250.42, 66.86, 90 },
 	{ "tree-small", -136.8, 208.06, 0 },
@@ -815,8 +812,6 @@ local PECAS = {
 	{ "tree-large", 142.95, 259.65, -90 },
 	{ "tree-large", -127.39, 285.95, 0 },
 	{ "tree-small", -255.53, -169.82, 180 },
-	{ "tree-small", -248.81, 199.88, 180 },
-	{ "tree-large", -188.88, 262.18, -90 },
 	{ "tree-small", -291.85, -235.02, -90 },
 	{ "tree-large", 289.82, 72.99, 0 },
 	{ "tree-small", -177.86, -56.87, 90 },
@@ -824,9 +819,14 @@ local PECAS = {
 	{ "tree-small", -111.88, 218.76, 90 },
 	{ "tree-small", -287.15, -224.54, 180 },
 	{ "tree-small", -182.81, -93.6, 180 },
-	{ "dumpster", 232, 214, 90 },
+	{ "tree-large", -190.36, -73.34, 180 },
+	{ "tree-small", 67.11, 267.58, 180 },
+	{ "tree-large", 153.68, 155.17, 90 },
+	{ "tree-small", 98.29, 255.82, 180 },
+	{ "tree-small", -179.87, -38.57, 90 },
+	{ "dumpster", 232, 214, 0 },
 	{ "dumpster", 268, 246, 0 },
-	{ "dumpster", -150, -170, 90 },
+	{ "dumpster", -150, -170, 0 },
 	{ "dumpster", 40, 92, 0 },
 	{ "construction-cone", 212, -40, 0 },
 	{ "construction-cone", 216, -40, 0 },
@@ -942,9 +942,13 @@ function MontarCidade.montar(verAgora: boolean?)
 	end
 
 	local colocadas = 0
+	-- árvores realistas (ServerStorage > ArvoresReais) no lugar das da Kenney, se existirem
+	local Arvores = if ServerStorage:FindFirstChild("Arvores") then require(ServerStorage.Arvores :: ModuleScript) :: any else nil
 	for i, p in PECAS do
 		local molde = moldes[p[1]]
-		if molde then
+		if Arvores and string.sub(p[1], 1, 5) == "tree-" and Arvores.colocar(p[1], p[2], p[3], pasta) then
+			colocadas += 1
+		elseif molde then
 			local m = molde:Clone()
 			-- encosta a base no chão (y = 0) e gira em volta do centro
 			local cf, tamanho = m:GetBoundingBox()

@@ -259,12 +259,16 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	for _, a in Dados.areasJogo do
 		retangulo(a[1], a[2], a[3], a[4], COR.areaJogo, 4, 2)
 	end
-	-- pesqueiro: deck de madeira e a água
+	-- lago do pesqueiro: areia em volta e a água (círculos somados, como o Pesqueiro.lua monta)
 	local PQ = Config.Pesqueiro
-	if PQ then
-		local cx, cz, hx, hz, d = PQ.centro.X, PQ.centro.Z, PQ.tanque.X / 2, PQ.tanque.Y / 2, PQ.passarela
-		retangulo(cx - hx - d, cx + hx + d, cz - hz - d, cz + hz + d, Color3.fromRGB(124, 88, 56), 4, 3)
-		retangulo(cx - hx, cx + hx, cz - hz, cz + hz, Color3.fromRGB(50, 130, 200), 5, 3)
+	if PQ and PQ.circulos then
+		for camada = 1, 2 do
+			for _, c in PQ.circulos do
+				local x, z = PQ.lago.X + c[1], PQ.lago.Z + c[2]
+				local r = if camada == 1 then c[3] + PQ.praia else c[3]
+				retangulo(x - r, x + r, z - r, z + r, if camada == 1 then Color3.fromRGB(214, 196, 150) else Color3.fromRGB(50, 130, 200), 3 + camada, 9999)
+			end
+		end
 	end
 
 	-- lugares (ícone redondo colorido)

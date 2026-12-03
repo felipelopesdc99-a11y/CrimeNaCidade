@@ -334,16 +334,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   (`Config.Concessionaria.modeloGiro/modeloTamanho`); a fachada de vidro ficou virada para a rua z = 120.
   Lava-jato ainda sem modelo bom (os grátis são enormes ou cheios de scripts).
   Limite de dinheiro sujo: `Config.Assalto.maxBolsa = 10000` (0 = sem limite).
-- **Pesqueiro** (`Sistemas/Pesqueiro.lua` monta; `Config.Pesqueiro`): tanque de água (Terreno) com deck, 8 pontos de
-  pesca, peixaria com o NPC Seu Bené. Área reservada no `gerar_cidade.py` (canto sudoeste). **Pesca**
-  (`Sistemas/Pesca.lua`, `Config.Trabalhos.Pesca`, peixes em `Config.Itens` tipo "peixe"): E no ponto → espera 4–9 s
-  → peixe na mochila; vende na peixaria (dinheiro limpo); habilidade 🎣 Pescador. Testado: pescou tilápia, vendeu $45.
+- **Pesqueiro** = LAGO desde 03/12/2026 (ver "Lago, vara de pescar, portas de empurrar" abaixo).
 - **Zonas seguras** (`Sistemas/ZonasSeguras.lua`, `Config.ZonasSeguras`): loja de armas, delegacia, prisão,
   concessionária e pesqueiro — `Armas.aplicarDano` não dá dano se atacante ou vítima estiver dentro; aviso verde no
   topo ("ZONA SEGURA"). Atributo do jogador "ZonaSegura".
-- **Portas** (`Sistemas/Portas.lua`, `Config.Portas`): peças/modelos com a tag CollectionService "Porta" abrem e
-  fecham com E (giram na dobradiça para dentro, fecham sozinhas em 25 s). As portas dos prédios novos foram marcadas
-  no Studio (heurística: modelo/peça com "door" no nome, 4–16 de altura).
+- **Portas** = de empurrar desde 03/12/2026 (ver "Lago, vara de pescar, portas de empurrar" abaixo).
 - **Botões E/F** (`Cliente/Prompts.lua`): todos os ProximityPrompt viram Style Custom com cartão do tema (tecla,
   ação, cor pela ação, barra de segurar, toque no celular). Atributo "Cor" no prompt força a cor.
 - **GPS**: o botão GPS do app Mapa não redesenha mais a lista a cada 2 s (o clique se perdia). Trajeto pelas ruas
@@ -358,6 +353,46 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Sincronizar `src/` → Studio em lote: `python -I -m http.server 8791 --bind 127.0.0.1 --directory src` e, no
   execute_luau (Edit), `HttpService:GetAsync("http://127.0.0.1:8791/<caminho>")` → `.Source` (normalizar \r\n).
   (A porta 8766 pode estar ocupada por outro processo.)
+
+## Lugares maiores, parque, bairros de casas (03/12/2026, testado no Play)
+- Pedido do Felipe: lugares onde mal passava 1 pessoa na porta. Os 10 prédios do jogo foram ESCALADOS no Studio
+  (Visual com ScaleTo; casca invisível e peças do jogo reposicionadas): Posto ×1,5, LavaJato ×1,5, Lavanderia ×1,45,
+  Receptador ×1,4, Restaurante ×1,35, Banco ×1,3, Clube/Joalheria ×1,25, Loja de armas/Delegacia ×1,2. As reservas no
+  topo do `gerar_cidade.py` e `Config.Mapa.lugares` têm as caixas novas. Bonecos de treino em x 115–135, z −70.
+- Interiores (03/12): Lavanderia só com as máquinas das paredes (12 de 24) e 2 bancos; Restaurante com 7 das 13 mesas;
+  loja do posto sem as caixas de papelão do corredor (apagados no Studio, dentro de `<Lugar>.Visual`).
+- **Parque da cidade** (`ServerStorage/Parque.lua`, tabela PARQUE gerada): quarteirão x 36..186, z −296..−134 com
+  gramado, cerca viva com 4 entradas, caminhos em cruz, praça com chafariz (água do TERRENO numa bacia oca, com
+  ParticleEmitter), bancos (Seat), postes, canteiros de flores, lixeiras, quadra de basquete e portais "PARQUE DA CIDADE".
+  Aparece verde no mapa do celular (`MapaCidade.parques`).
+- **Bairros de casas**: `BAIRROS` no gerador = quarteirões sem prédio colado; as casas da CasasCidade ficam de frente
+  para as ruas em volta.
+- **Árvores realistas** (`ServerStorage/Arvores.lua` + moldes em `ServerStorage > ArvoresReais`): 11 modelos grátis da
+  Creator Store (PBR Tree Pack 123392790826318: bétulas, pinheiros, palmeiras; Realistic Oak Tree 128707014921507;
+  Foliage Pack 7990107300: salgueiro e arbusto), limpos, pivô na base, folhas sem colisão e um "Tronco" invisível com
+  colisão. Atributo "Uso": rua / parque / praia / arbusto. O MontarCidade troca toda árvore da Kenney ("tree-small" →
+  rua, "tree-large" → parque). CUIDADO: os moldes já estão escalados; para variar use `ScaleTo(GetScale() * x)`.
+
+## Lago, vara de pescar, portas de empurrar (03/12/2026, testado no Play)
+- **Lago** (`Sistemas/Pesqueiro.lua`, `Config.Pesqueiro`): canto sudoeste, passa da última rua até a beira do chão
+  (área −380..−176 × 212..396, reservada no gerador). Abre um BURACO no `workspace.Chao` (troca a peça por 4 pedaços;
+  o maior continua "Chao") e faz o lago com o Terreno: grama, areia na beira, lama no fundo, água em degraus de 4 até
+  y = 0. ATENÇÃO Terreno: tudo em múltiplos de 4; **água não substitui terra** — cave com Air antes de pôr Water.
+  Forma = soma de círculos (`Config.Pesqueiro.circulos`). Cor/onda da água em `Config.Pesqueiro.agua`.
+  3 píeres, 16 cadeiras de praia (Seat) com guarda-sol, palmeiras, postes, peixaria maior (Seu Bené) com o
+  **ExpositorVaras**. A peça invisível "Area" cobre tudo: a área inteira é ZONA SEGURA.
+- **Vara de pescar** (`Sistemas/Pesca.lua`): item `VaraDePesca` (tipo ferramenta, $250 = `Config.Pesqueiro.precoVara`,
+  comprada no expositor). Quem tem o item ganha a Tool "Vara de pescar" (um laço de 3 s sincroniza item ↔ Tool).
+  Clique olhando para a água (raio de cima acha Terreno Water entre `alcance` 6–16 studs) → boia + linha (Beam) →
+  espera 4–9 s → a boia afunda e o jogador tem `mordida` = 1,6 s para clicar de novo; senão o peixe escapa.
+  Os PontoPesca/E antigos saíram. Grip da vara = Angles(−40°) (conferido: sobe ~38°). Testado: pescou um dourado.
+- **Portas de empurrar** (`Sistemas/Portas.lua`, `Config.Portas`): sem E. Tag "Porta" → porta de vai e vem, sólida e
+  ancorada; a cada Heartbeat, para cada boneco perto, calcula o menor giro que tira a folha de um círculo de
+  `raio` = 2,3 em volta dele; volta a fechar a 70°/s. Porta dupla (2 folhas marcadas no mesmo modelo) põe a dobradiça
+  na ponta de fora. Marcadas: lavanderia (2), posto (2), loja de armas, joalheria (a folha era sem colisão = fantasma).
+  Testado: andando para dentro da joalheria a porta abriu até ~76° e fechou sozinha.
+- `require` no execute_luau gera cópia dos módulos: para mexer no estado do jogo rodando (dar item etc.) use um
+  `Script` temporário em ServerScriptService.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,

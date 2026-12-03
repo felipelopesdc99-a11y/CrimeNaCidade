@@ -320,6 +320,7 @@ Config.Itens = {
 	-- ferramentas de roubo (raras): abrem os cofres
 	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", ordem = 60 },
 	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", ordem = 61 },
+	VaraDePesca = { nome = "Vara de pescar", emoji = "🎣", tipo = "ferramenta", ordem = 62 },
 	-- acessórios de arma (Config.Acessorios): compra na loja de armas, instala pelo app Mochila
 	MiraHolo = { nome = "Mira holográfica", emoji = "🔴", tipo = "acessorio", preco = 800, pacote = 1, ordem = 70,
 		descricao = "Ponto vermelho: mira mais limpa e um pouco mais de zoom" },
@@ -510,7 +511,7 @@ Config.Mapa = {
 		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(236, -70) },
 		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-199, 168) },
 		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(88, 190) },
-		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-256, 244) },
+		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-280, 304) },
 		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-255, 62) },
 		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-240, -220) },
 	},
@@ -563,31 +564,44 @@ Config.Marcadores = {
 Config.Trabalhos = {
 	Posto = { pagamento = 35, tempoAbastecer = 3 },
 	Restaurante = { pagamento = 45, tempoCozinhar = 4, tempoServir = 1 },
-	-- PESCA (no pesqueiro): segure E na ponta do píer para jogar a linha; o peixe morde depois de um tempo.
-	-- Os peixes vão para a mochila e são vendidos na peixaria (dinheiro limpo, direto no banco).
+	-- PESCA (no lago do pesqueiro): com a vara de pescar na mão, clique perto da água para jogar a linha; quando a
+	-- boia afundar, clique de novo para puxar. Os peixes vão para a mochila e são vendidos na peixaria (dinheiro
+	-- limpo, direto no banco).
 	Pesca = {
-		jogarLinha = 1, -- segundos segurando E
 		espera = { 4, 9 }, -- o peixe morde entre esses segundos (diminui com o nível de Pescador)
 		distanciaMax = 10, -- se andar para longe do ponto, a linha solta
 		-- chance de cada peixe (somam 1); o valor de venda está em Config.Itens
+		mordida = 1.6, -- segundos para clicar de novo quando a boia afunda (senão o peixe escapa)
+		alcance = { 6, 16 }, -- a boia cai na água entre essas distâncias na frente do jogador
 		peixes = { { id = "Lambari", chance = 0.45 }, { id = "Tilapia", chance = 0.32 }, { id = "Tucunare", chance = 0.17 }, { id = "Dourado", chance = 0.06 } },
 	},
 }
 
--- PESQUEIRO: lago com píer, pontos de pesca e peixaria (montado por Sistemas/Pesqueiro.lua no canto sudoeste;
--- a área fica reservada em ferramentas/gerar_cidade.py). É zona segura (Config.ZonasSeguras).
+-- PESQUEIRO / LAGO (Sistemas/Pesqueiro.lua monta; a área fica reservada em ferramentas/gerar_cidade.py).
+-- Canto sudoeste, passando da última rua até a beira do chão. A área inteira é zona segura (Config.ZonasSeguras).
+-- Pesca com a VARA DE PESCAR (item VaraDePesca, comprada no expositor da peixaria): clique perto da água.
 Config.Pesqueiro = {
-	centro = Vector3.new(-256, 0, 244), -- centro do tanque (x, z)
-	tanque = Vector2.new(52, 36), -- tamanho da água (x, z), múltiplos de 4 (o terreno da Roblox usa blocos de 4)
-	passarela = 6, -- largura do deck de madeira em volta (é de onde se pesca)
-	pontos = 8, -- quantos pontos de pesca no deck
+	area = { -380, -176, 212, 396 }, -- xmin, xmax, zmin, zmax de tudo (zona segura)
+	buraco = { -376, -216, 232, 384 }, -- buraco no chão onde fica o lago (múltiplos de 4: blocos do terreno)
+	lago = Vector3.new(-296, 0, 306), -- centro do lago
+	circulos = { -- forma do lago: círculos { x, z, raio } relativos ao centro (somados)
+		{ 0, 0, 44 }, { 30, -12, 32 }, { -32, 12, 34 }, { 8, 30, 30 }, { -10, -30, 28 }, { -40, -18, 22 }, { 26, 24, 24 },
+	},
+	-- a água vai até y = 0 (rente à grama) e tem 12 de fundo no meio; o terreno usa blocos de 4 studs
+	praia = 9, -- faixa de areia em volta da água
+	agua = { cor = Color3.fromRGB(38, 96, 104), transparencia = 0.55, reflexo = 0.55, onda = 0.12, velocidade = 6 },
+	entrada = Vector3.new(-176, 0, 300), -- onde o caminho encontra a calçada da rua x = -160
+	piers = { { 0, 40 }, { 95, 34 }, { 250, 36 } }, -- { ângulo a partir do centro (0 = leste, 90 = sul), comprimento }
+	cadeiras = { -40, -25, 25, 40, 55, 120, 135, 150 }, -- ângulos das duplas de cadeiras de praia com guarda-sol
+	precoVara = 250,
 }
 
--- PORTAS (Sistemas/Portas.lua): portas marcadas com a tag "Porta" abrem e fecham com E
+-- PORTAS (Sistemas/Portas.lua): portas marcadas com a tag "Porta" são de vai e vem: abrem quando o boneco empurra
 Config.Portas = {
-	angulo = 95, -- graus que a porta gira ao abrir
-	tempo = 0.45, -- segundos abrindo/fechando
-	fechaSozinha = 25, -- segundos aberta até fechar sozinha
+	angulo = 95, -- graus máximos que a porta gira (para cada lado)
+	raio = 2.3, -- "tamanho" do boneco para empurrar (um pouco maior que o corpo: a porta abre antes de travar)
+	velocidadeMax = 400, -- graus por segundo no máximo ao empurrar
+	volta = 70, -- graus por segundo voltando a fechar sozinha
 }
 
 -- ZONAS SEGURAS: dentro destes lugares ninguém leva nem causa dano de outro jogador (tiro ou soco).

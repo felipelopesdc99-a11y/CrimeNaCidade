@@ -1,10 +1,14 @@
 --[[
-	PESQUEIRO (Config.Pesqueiro) — montado por código quando o servidor liga, no canto sudoeste da cidade
-	(a área fica livre em ferramentas/gerar_cidade.py).
-	- Tanque de água (Terreno da Roblox) com deck de madeira em volta: é dele que se pesca.
-	- Pontos de pesca (PontoPesca1..N) na beira do deck: o Sistemas/Pesca.lua põe o "E" neles.
-	- Peixaria com balcão (BalcaoPeixaria) e NPC (Config.NPCs) para vender os peixes.
-	- Bancos, postes e placa "PESQUEIRO". É zona segura (Config.ZonasSeguras).
+	PESQUEIRO / LAGO (Config.Pesqueiro) — montado por código quando o servidor liga, no canto sudoeste da cidade
+	(a área fica livre em ferramentas/gerar_cidade.py; vai além da última rua, até a beira do chão).
+	Pedido do Felipe (03/12/2026): lago grande com cadeiras de praia, todo seguro (sem PvP), para relaxar e
+	ganhar um dinheiro pescando.
+	- O chão do mapa (workspace.Chao, uma peça só) ganha um BURACO e o lago é feito com o Terreno da Roblox:
+	  água de verdade (com onda e reflexo), fundo de lama, areia em volta e grama até a borda do buraco.
+	- Píeres de madeira entrando na água (é deles que se pesca melhor), cadeiras de praia com guarda-sol,
+	  palmeiras (ServerStorage > ArvoresReais, uso "praia"), postes e placa.
+	- Peixaria (BalcaoPeixaria, NPC Seu Bené) vende os peixes; o ExpositorVaras vende a vara de pescar.
+	- Peça invisível "Area" cobre tudo: a zona segura (Config.ZonasSeguras) usa a caixa do modelo.
 	Chame antes de Pesca.iniciar() e de NPCs.iniciar().
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,7 +20,7 @@ local Pesqueiro = {}
 
 local MADEIRA = Color3.fromRGB(124, 88, 56)
 local MADEIRA_ESCURA = Color3.fromRGB(86, 60, 40)
-local ALTURA_DECK = 3.4 -- topo do deck (a água fica um pouco abaixo)
+local ALTURA_PIER = 1.4 -- topo da madeira do píer (a água vai até y = 0)
 
 local function bloco(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, cor: Color3, material: Enum.Material?, props)
 	local p = Instance.new("Part")
@@ -35,10 +39,15 @@ local function bloco(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, 
 	return p
 end
 
--- texto nas duas faces largas da placa (o Placas.server.lua só olha o mapa quando o jogo liga,
--- antes do pesqueiro existir; então a placa daqui escreve sozinha)
-local function escrever(placa: BasePart, texto: string)
-	for _, face in { Enum.NormalId.Left, Enum.NormalId.Right } do
+local function cilindro(pai: Instance, nome: string, diametro: number, altura: number, pos: Vector3, cor: Color3, material: Enum.Material?, props)
+	local p = bloco(pai, nome, Vector3.new(altura, diametro, diametro), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), cor, material, props)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+-- texto nas faces da placa
+local function escrever(placa: BasePart, texto: string, faces)
+	for _, face in faces or { Enum.NormalId.Left, Enum.NormalId.Right } do
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -56,6 +65,238 @@ local function escrever(placa: BasePart, texto: string)
 	end
 end
 
+-- o lago é a união de vários círculos (Config.Pesqueiro.circulos: x, z relativos ao centro, raio)
+local function circulos(): { { number } }
+	local P = Config.Pesqueiro
+	local t = {}
+	for _, c in P.circulos do
+		table.insert(t, { P.lago.X + c[1], P.lago.Z + c[2], c[3] })
+	end
+	return t
+end
+
+local function naAgua(x: number, z: number, folga: number): boolean
+	for _, c in circulos() do
+		if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 <= (c[3] + folga) ^ 2 then
+			return true
+		end
+	end
+	return false
+end
+
+-- ponto na beira do lago, na direção "angulo" (graus, 0 = +X) a partir do centro, "folga" studs para fora da água
+local function beira(angulo: number, folga: number): Vector3
+	local P = Config.Pesqueiro
+	local d = Vector3.new(math.cos(math.rad(angulo)), 0, math.sin(math.rad(angulo)))
+	local r = 0
+	while r < 200 and naAgua(P.lago.X + d.X * r, P.lago.Z + d.Z * r, folga) do
+		r += 1
+	end
+	return Vector3.new(P.lago.X, 0, P.lago.Z) + d * r
+end
+
+-- abre um buraco retangular no chão (workspace.Chao) trocando a peça por 4 pedaços em volta
+local function abrirBuraco(x0: number, x1: number, z0: number, z1: number)
+	local chao = workspace:FindFirstChild("Chao")
+	if not chao or not chao:IsA("BasePart") or chao:GetAttribute("Furado") then
+		return
+	end
+	local c, s = chao.Position, chao.Size
+	local cx0, cx1, cz0, cz1 = c.X - s.X / 2, c.X + s.X / 2, c.Z - s.Z / 2, c.Z + s.Z / 2
+	local y = c.Y
+	local function pedaco(nome: string, a: number, b: number, d: number, e: number)
+		if b - a < 0.5 or e - d < 0.5 then
+			return
+		end
+		local p = chao:Clone()
+		p:ClearAllChildren()
+		p.Name = nome
+		p.Size = Vector3.new(b - a, s.Y, e - d)
+		p.Position = Vector3.new((a + b) / 2, y, (d + e) / 2)
+		p:SetAttribute("Furado", true)
+		p.Parent = chao.Parent
+	end
+	pedaco("ChaoOeste", cx0, x0, cz0, cz1)
+	pedaco("ChaoLeste", x1, cx1, cz0, cz1)
+	pedaco("ChaoNorte", x0, x1, cz0, z0)
+	pedaco("ChaoSul", x0, x1, z1, cz1)
+	-- o maior pedaço continua se chamando "Chao" (se algum script procurar por ele)
+	local leste = chao.Parent:FindFirstChild("ChaoLeste")
+	chao:Destroy()
+	if leste then
+		leste.Name = "Chao"
+	end
+end
+
+local function lago(modelo: Model)
+	local P = Config.Pesqueiro
+	local T = workspace.Terrain
+	local B = P.buraco
+	abrirBuraco(B[1], B[2], B[3], B[4])
+	local chao = workspace:FindFirstChild("Chao")
+	if chao and chao:IsA("BasePart") then
+		T:SetMaterialColor(Enum.Material.Grass, chao.Color) -- a grama do terreno com a mesma cor do chão
+	end
+	-- água bonita: um pouco transparente (vê o fundo perto da beira), ondas pequenas, reflexo do céu
+	T.WaterColor = P.agua.cor
+	T.WaterTransparency = P.agua.transparencia
+	T.WaterReflectance = P.agua.reflexo
+	T.WaterWaveSize = P.agua.onda
+	T.WaterWaveSpeed = P.agua.velocidade
+
+	local largB, profB = B[2] - B[1], B[4] - B[3]
+	local centroB = Vector3.new((B[1] + B[2]) / 2, 0, (B[3] + B[4]) / 2)
+	-- O terreno trabalha em blocos de 4 studs: tudo aqui fica em múltiplos de 4 (a água vai até y = 0,
+	-- rente à grama; o píer fica acima). Limpa o ar em cima (o tanque antigo ficava aqui).
+	T:FillBlock(CFrame.new(centroB + Vector3.new(0, 12, 0)), Vector3.new(largB + 40, 24, profB + 40), Enum.Material.Air)
+	-- um pouco de terreno por baixo do chão em volta do buraco (sem isso aparece uma fresta na borda)
+	T:FillBlock(CFrame.new(centroB + Vector3.new(0, -8.25, 0)), Vector3.new(largB + 16, 15.5, profB + 16), Enum.Material.Grass)
+	T:FillBlock(CFrame.new(centroB + Vector3.new(0, -8, 0)), Vector3.new(largB, 16, profB), Enum.Material.Grass)
+	local circ = circulos()
+	for _, c in circ do
+		T:FillCylinder(CFrame.new(c[1], -4, c[2]), 8, c[3] + P.praia, Enum.Material.Sand) -- areia na beira (y -8 a 0)
+	end
+	for _, c in circ do
+		T:FillCylinder(CFrame.new(c[1], -10, c[2]), 12, c[3] * 0.85, Enum.Material.Mud) -- fundo de lama (y -16 a -4)
+	end
+	-- água em degraus de 4: rasa na beira, funda no meio. Primeiro cava (Air), porque água não substitui
+	-- terra no terreno da Roblox (ela só ocupa o espaço vazio).
+	for _, material in { Enum.Material.Air, Enum.Material.Water } do
+		for _, c in circ do
+			T:FillCylinder(CFrame.new(c[1], -2, c[2]), 4, c[3], material)
+			T:FillCylinder(CFrame.new(c[1], -6, c[2]), 4, c[3] * 0.8, material)
+			T:FillCylinder(CFrame.new(c[1], -10, c[2]), 4, c[3] * 0.6, material)
+		end
+	end
+	-- caixa invisível da área toda (a zona segura usa a caixa do modelo)
+	local A = P.area
+	bloco(modelo, "Area", Vector3.new(A[2] - A[1], 1, A[4] - A[3]), CFrame.new((A[1] + A[2]) / 2, 0.5, (A[3] + A[4]) / 2), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic,
+		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
+end
+
+-- píer de madeira saindo de "inicio" (na terra) até "fim" (na água)
+local function pier(modelo: Model, nome: string, inicio: Vector3, fim: Vector3, largura: number)
+	local m = Instance.new("Model")
+	m.Name = nome
+	m.Parent = modelo
+	local meio = (inicio + fim) / 2
+	local comp = (fim - inicio).Magnitude
+	local cf = CFrame.lookAt(Vector3.new(meio.X, ALTURA_PIER - 0.3, meio.Z), Vector3.new(fim.X, ALTURA_PIER - 0.3, fim.Z))
+	bloco(m, "Deck", Vector3.new(largura, 0.6, comp), cf, MADEIRA)
+	-- vigas embaixo e estacas até o fundo
+	for _, s in { -1, 1 } do
+		bloco(m, "Viga", Vector3.new(0.5, 0.8, comp), cf * CFrame.new(s * (largura / 2 - 0.4), -0.7, 0), MADEIRA_ESCURA)
+	end
+	local n = math.floor(comp / 7)
+	for i = 0, n do
+		local z = -comp / 2 + i * comp / math.max(n, 1)
+		for _, s in { -1, 1 } do
+			local pos = (cf * CFrame.new(s * (largura / 2 - 0.4), 0, z)).Position
+			cilindro(m, "Estaca", 0.8, 12, Vector3.new(pos.X, ALTURA_PIER - 6.4, pos.Z), MADEIRA_ESCURA, Enum.Material.Wood)
+			if i == n then
+				cilindro(m, "Poste", 0.7, 2.4, Vector3.new(pos.X, ALTURA_PIER + 1.2, pos.Z), MADEIRA_ESCURA, Enum.Material.Wood)
+			end
+		end
+	end
+	-- degrau na terra (o píer fica um pouco acima do chão)
+	local degrau = CFrame.lookAt(Vector3.new(inicio.X, 0.5, inicio.Z), Vector3.new(fim.X, 0.5, fim.Z)) * CFrame.new(0, 0, 1.5)
+	local rampa = Instance.new("WedgePart")
+	rampa.Name = "Rampa"
+	rampa.Anchored = true
+	rampa.Size = Vector3.new(largura, ALTURA_PIER, 3)
+	rampa.CFrame = degrau * CFrame.new(0, ALTURA_PIER / 2 - 0.5, -3) * CFrame.Angles(0, math.rad(180), 0)
+	rampa.Color = MADEIRA
+	rampa.Material = Enum.Material.WoodPlanks
+	rampa.Parent = m
+	-- lampião na ponta
+	local ponta = (cf * CFrame.new(largura / 2 - 0.4, 0, -comp / 2 + 0.4)).Position
+	cilindro(m, "PosteLuz", 0.4, 7, Vector3.new(ponta.X, ALTURA_PIER + 3.5, ponta.Z), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
+	local lampada = bloco(m, "Lampada", Vector3.new(1, 1.2, 1), CFrame.new(ponta.X, ALTURA_PIER + 7.4, ponta.Z), Color3.fromRGB(255, 226, 170), Enum.Material.Neon)
+	local luz = Instance.new("PointLight")
+	luz.Range = 20
+	luz.Brightness = 1
+	luz.Color = Color3.fromRGB(255, 225, 170)
+	luz.Parent = lampada
+end
+
+local CORES_TECIDO = {
+	Color3.fromRGB(230, 80, 70), Color3.fromRGB(60, 150, 220), Color3.fromRGB(250, 200, 60),
+	Color3.fromRGB(70, 180, 120), Color3.fromRGB(240, 130, 190), Color3.fromRGB(250, 250, 245),
+}
+
+-- cadeira de praia (espreguiçadeira) de sentar; "cf" no chão, olhando para o -Z (para o lago)
+local function cadeira(pai: Instance, cf: CFrame, cor: Color3)
+	local m = Instance.new("Model")
+	m.Name = "CadeiraDePraia"
+	m.Parent = pai
+	local branco = Color3.fromRGB(235, 235, 230)
+	for _, s in { -1, 1 } do
+		bloco(m, "Perna", Vector3.new(0.25, 1.2, 0.25), cf * CFrame.new(s * 1.1, 0.6, -1.6), branco, Enum.Material.Metal)
+		bloco(m, "Perna", Vector3.new(0.25, 1.2, 0.25), cf * CFrame.new(s * 1.1, 0.6, 1.2), branco, Enum.Material.Metal)
+	end
+	local assento = Instance.new("Seat")
+	assento.Name = "Assento"
+	assento.Anchored = true
+	assento.Size = Vector3.new(2.4, 0.3, 3.4)
+	assento.CFrame = cf * CFrame.new(0, 1.3, -0.4)
+	assento.Color = cor
+	assento.Material = Enum.Material.Fabric
+	assento.TopSurface = Enum.SurfaceType.Smooth
+	assento.Parent = m
+	-- encosto reclinado
+	bloco(m, "Encosto", Vector3.new(2.4, 3.0, 0.3), cf * CFrame.new(0, 2.4, 1.6) * CFrame.Angles(math.rad(-35), 0, 0), cor, Enum.Material.Fabric)
+	bloco(m, "Moldura", Vector3.new(2.6, 0.2, 3.6), cf * CFrame.new(0, 1.12, -0.4), branco, Enum.Material.Metal)
+end
+
+local function guardaSol(pai: Instance, pos: Vector3, cor: Color3)
+	local m = Instance.new("Model")
+	m.Name = "GuardaSol"
+	m.Parent = pai
+	cilindro(m, "Haste", 0.3, 8.5, pos + Vector3.new(0, 4.25, 0), Color3.fromRGB(240, 240, 235), Enum.Material.Metal)
+	-- lona em gomos: 8 cunhas inclinadas formando um "chapéu"
+	for k = 0, 7 do
+		local a = math.rad(k * 45)
+		local cor2 = if k % 2 == 0 then cor else Color3.fromRGB(250, 250, 245)
+		local w = Instance.new("WedgePart")
+		w.Name = "Lona"
+		w.Anchored = true
+		w.Size = Vector3.new(3.4, 0.9, 4.2)
+		w.CFrame = CFrame.new(pos + Vector3.new(0, 8.4, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -2.1) * CFrame.Angles(math.rad(-6), 0, 0)
+		w.Color = cor2
+		w.Material = Enum.Material.Fabric
+		w.CanCollide = false
+		w.Parent = m
+	end
+end
+
+local function peixaria(modelo: Model, base: CFrame)
+	-- casinha de madeira; a frente (aberta) fica para o -Z do "base"
+	local casa = Instance.new("Model")
+	casa.Name = "Peixaria"
+	casa.Parent = modelo
+	local L, P, A = 22, 16, 11
+	local function b(nome, tam, off, cor, mat, props)
+		return bloco(casa, nome, tam, base * CFrame.new(off), cor, mat, props)
+	end
+	b("Piso", Vector3.new(L, 0.4, P), Vector3.new(0, 0.2, 0), Color3.fromRGB(160, 160, 155), Enum.Material.Concrete)
+	b("ParedeFundo", Vector3.new(L, A, 1), Vector3.new(0, A / 2, P / 2), MADEIRA)
+	b("ParedeEsq", Vector3.new(1, A, P), Vector3.new(-L / 2, A / 2, 0), MADEIRA)
+	b("ParedeDir", Vector3.new(1, A, P), Vector3.new(L / 2, A / 2, 0), MADEIRA)
+	b("Teto", Vector3.new(L + 3, 1, P + 3), Vector3.new(0, A + 0.5, 0), Color3.fromRGB(150, 50, 40), Enum.Material.Slate)
+	b("Fachada", Vector3.new(L, 2, 0.4), Vector3.new(0, A - 1, -P / 2), MADEIRA_ESCURA)
+	b("BalcaoPeixaria", Vector3.new(12, 3.6, 3), Vector3.new(0, 1.8, P / 2 - 5), Color3.fromRGB(210, 210, 215), Enum.Material.Marble)
+	local placa = b("PlacaPeixaria", Vector3.new(14, 2.6, 0.2), Vector3.new(0, A - 1, -P / 2 - 0.35), Color3.fromRGB(30, 60, 110), Enum.Material.SmoothPlastic)
+	escrever(placa, "🐟 PEIXARIA DO SEU BENÉ", { Enum.NormalId.Front })
+	-- isopores com gelo e o expositor das varas (onde se compra a vara)
+	for _, s in { -1, 1 } do
+		b("Isopor", Vector3.new(3, 1.8, 2.4), Vector3.new(s * 8, 0.9, P / 2 - 2), Color3.fromRGB(240, 240, 240), Enum.Material.SmoothPlastic)
+	end
+	local expo = b("ExpositorVaras", Vector3.new(4, 7, 1), Vector3.new(-L / 2 + 3, 3.5, -1), MADEIRA_ESCURA)
+	for i = -1, 1 do
+		bloco(casa, "VaraExposta", Vector3.new(0.18, 6.4, 0.18), expo.CFrame * CFrame.new(i * 1.2, 0.2, -0.6) * CFrame.Angles(0, 0, math.rad(8)), Color3.fromRGB(40, 40, 45), Enum.Material.Metal, { CanCollide = false })
+	end
+end
+
 function Pesqueiro.iniciar()
 	local P = Config.Pesqueiro
 	local antigo = workspace:FindFirstChild("Pesqueiro")
@@ -64,131 +305,76 @@ function Pesqueiro.iniciar()
 	end
 	local modelo = Instance.new("Model")
 	modelo.Name = "Pesqueiro"
-	local c = Vector3.new(P.centro.X, 0, P.centro.Z)
-	local tx, tz = P.tanque.X, P.tanque.Y
-	local larg = P.passarela
 
-	-- ÁGUA: o chão do mapa é uma peça, então o tanque fica acima dele, cercado pelo deck
-	local terreno = workspace.Terrain
-	terreno:FillBlock(CFrame.new(c + Vector3.new(0, 4, 0)), Vector3.new(tx + 2 * larg + 8, 8, tz + 2 * larg + 8), Enum.Material.Air)
-	terreno:FillBlock(CFrame.new(c + Vector3.new(0, 1.2, 0)), Vector3.new(tx, 2.8, tz), Enum.Material.Water)
-	-- fundo escuro (dá cor de água funda)
-	bloco(modelo, "Fundo", Vector3.new(tx, 0.2, tz), CFrame.new(c + Vector3.new(0, 0.1, 0)), Color3.fromRGB(40, 70, 60), Enum.Material.Mud)
+	lago(modelo)
 
-	-- DECK em volta (4 lados), da altura do chão até ALTURA_DECK
-	local h = ALTURA_DECK
-	local function deck(nome, tamanho: Vector2, centro: Vector3)
-		bloco(modelo, nome, Vector3.new(tamanho.X, h, tamanho.Y), CFrame.new(centro + Vector3.new(0, h / 2, 0)), MADEIRA)
-	end
-	deck("DeckNorte", Vector2.new(tx + 2 * larg, larg), c + Vector3.new(0, 0, -(tz / 2 + larg / 2)))
-	deck("DeckSul", Vector2.new(tx + 2 * larg, larg), c + Vector3.new(0, 0, tz / 2 + larg / 2))
-	deck("DeckOeste", Vector2.new(larg, tz), c + Vector3.new(-(tx / 2 + larg / 2), 0, 0))
-	deck("DeckLeste", Vector2.new(larg, tz), c + Vector3.new(tx / 2 + larg / 2, 0, 0))
-	-- rampa para subir no deck (lado leste, virado para a rua x = -160)
-	local rampa = Instance.new("WedgePart")
-	rampa.Name = "Rampa"
-	rampa.Anchored = true
-	rampa.Size = Vector3.new(8, h, 10)
-	rampa.CFrame = CFrame.new(c + Vector3.new(tx / 2 + larg + 5, h / 2, 0)) * CFrame.Angles(0, math.rad(90), 0)
-	rampa.Color = MADEIRA
-	rampa.Material = Enum.Material.WoodPlanks
-	rampa.Parent = modelo
-	-- guarda-corpo baixo na borda de fora
-	local function grade(nome, tamanho: Vector3, centro: Vector3)
-		bloco(modelo, nome, tamanho, CFrame.new(centro + Vector3.new(0, h + tamanho.Y / 2, 0)), MADEIRA_ESCURA)
-	end
-	local fx, fz = tx / 2 + larg - 0.3, tz / 2 + larg - 0.3
-	grade("GradeNorte", Vector3.new(tx + 2 * larg, 2.2, 0.4), c + Vector3.new(0, 0, -fz))
-	grade("GradeSul", Vector3.new(tx + 2 * larg, 2.2, 0.4), c + Vector3.new(0, 0, fz))
-	grade("GradeOeste", Vector3.new(0.4, 2.2, tz + 2 * larg), c + Vector3.new(-fx, 0, 0))
-	grade("GradeLesteA", Vector3.new(0.4, 2.2, tz / 2 - 3), c + Vector3.new(fx, 0, -(tz / 4 + 1.5)))
-	grade("GradeLesteB", Vector3.new(0.4, 2.2, tz / 2 - 3), c + Vector3.new(fx, 0, tz / 4 + 1.5))
-
-	-- PONTOS DE PESCA na beira de dentro do deck (com um banquinho e um balde)
-	local pontos = {}
-	local metade = P.pontos // 2
-	for i = 1, P.pontos do
-		local norte = i <= metade
-		local t = ((if norte then i else i - metade) - 0.5) / metade -- 0..1 ao longo do lado
-		local x = c.X - tx / 2 + 4 + t * (tx - 8)
-		local z = if norte then c.Z - tz / 2 - 1.2 else c.Z + tz / 2 + 1.2
-		local ponto = bloco(modelo, "PontoPesca" .. i, Vector3.new(2, 0.4, 2), CFrame.new(x, h + 0.2, z), Color3.fromRGB(200, 170, 90), Enum.Material.Wood)
-		table.insert(pontos, ponto)
-		local dentro = if norte then 1 else -1
-		bloco(modelo, "Banquinho", Vector3.new(1.6, 1.2, 1.6), CFrame.new(x + 2.2, h + 0.6, z - dentro * 1.5), MADEIRA_ESCURA)
-		bloco(modelo, "Balde", Vector3.new(1, 1, 1), CFrame.new(x - 2, h + 0.5, z - dentro * 1.5), Color3.fromRGB(60, 120, 200), Enum.Material.Plastic)
+	-- PÍERES (Config.Pesqueiro.piers: ângulo a partir do centro, comprimento para dentro da água)
+	for i, p in P.piers do
+		local terra = beira(p[1], 4)
+		local dentro = (Vector3.new(P.lago.X, 0, P.lago.Z) - terra).Unit
+		pier(modelo, "Pier" .. i, terra, terra + dentro * p[2], 5)
 	end
 
-	-- PEIXARIA (casinha de madeira do lado da rampa)
-	local px = c.X + tx / 2 + larg + 16
-	local pz = c.Z + tz / 2 - 4
-	local casa = Instance.new("Model")
-	casa.Name = "Peixaria"
-	casa.Parent = modelo
-	local base = Vector3.new(px, 0, pz)
-	bloco(casa, "Piso", Vector3.new(14, 0.4, 12), CFrame.new(base + Vector3.new(0, 0.2, 0)), Color3.fromRGB(150, 150, 150), Enum.Material.Concrete)
-	bloco(casa, "ParedeFundo", Vector3.new(1, 10, 12), CFrame.new(base + Vector3.new(-7, 5, 0)), MADEIRA)
-	bloco(casa, "ParedeEsq", Vector3.new(14, 10, 1), CFrame.new(base + Vector3.new(0, 5, -6)), MADEIRA)
-	bloco(casa, "ParedeDir", Vector3.new(14, 10, 1), CFrame.new(base + Vector3.new(0, 5, 6)), MADEIRA)
-	bloco(casa, "Teto", Vector3.new(16, 1, 14), CFrame.new(base + Vector3.new(0, 10.5, 0)), Color3.fromRGB(150, 50, 40), Enum.Material.Slate)
-	-- a frente é aberta (virada para +X): "Fachada" marca a frente para o NPC olhar para fora
-	bloco(casa, "Fachada", Vector3.new(0.4, 2, 12), CFrame.new(base + Vector3.new(7, 9, 0)), MADEIRA_ESCURA)
-	local balcao = bloco(casa, "BalcaoPeixaria", Vector3.new(3, 3.6, 9), CFrame.new(base + Vector3.new(3.5, 1.8, 0)), Color3.fromRGB(210, 210, 215), Enum.Material.Marble)
-	escrever(bloco(casa, "PlacaPeixaria", Vector3.new(0.2, 2.4, 10), CFrame.new(base + Vector3.new(7.3, 8.6, 0)), Color3.fromRGB(30, 60, 110), Enum.Material.SmoothPlastic), "🐟 PEIXARIA")
-	-- caixas de isopor com gelo
-	for i = -1, 1, 2 do
-		bloco(casa, "Isopor", Vector3.new(2.4, 1.6, 3), CFrame.new(base + Vector3.new(-4, 1.2, i * 3)), Color3.fromRGB(240, 240, 240), Enum.Material.SmoothPlastic)
+	-- caminho de madeira da calçada até o primeiro píer + peixaria e placa na entrada
+	local entrada = P.entrada
+	local p1 = beira(P.piers[1][1], 4)
+	local inicioCaminho = Vector3.new(entrada.X, 0, entrada.Z)
+	local comp = (p1 - inicioCaminho).Magnitude
+	bloco(modelo, "Caminho", Vector3.new(6, 0.5, comp), CFrame.lookAt((inicioCaminho + p1) / 2 + Vector3.new(0, 0.25, 0), p1 + Vector3.new(0, 0.25, 0)), MADEIRA)
+	-- a frente da peixaria (-Z do base) aponta para a rua (+X)
+	peixaria(modelo, CFrame.lookAt(Vector3.new(entrada.X - 20, 0, entrada.Z - 28), Vector3.new(entrada.X + 10, 0, entrada.Z - 28)))
+	local placa = bloco(modelo, "PlacaPesqueiro", Vector3.new(0.3, 3.2, 16), CFrame.new(entrada.X - 2, 8, entrada.Z + 12), Color3.fromRGB(30, 90, 60), Enum.Material.SmoothPlastic)
+	escrever(placa, "🎣 PESQUEIRO · LAGO")
+	for _, dz in { 4.5, 19.5 } do
+		bloco(modelo, "PostePlaca", Vector3.new(0.6, 9.6, 0.6), CFrame.new(entrada.X - 2, 4.8, entrada.Z + dz), MADEIRA_ESCURA)
 	end
 
-	-- PLACA na entrada
-	escrever(bloco(modelo, "PlacaPesqueiro", Vector3.new(0.3, 3, 14), CFrame.new(c + Vector3.new(tx / 2 + larg + 11, 7, -12)), Color3.fromRGB(30, 90, 60), Enum.Material.SmoothPlastic), "🎣 PESQUEIRO")
-	bloco(modelo, "PostePlaca", Vector3.new(0.6, 8.5, 0.6), CFrame.new(c + Vector3.new(tx / 2 + larg + 11, 4.25, -6)), MADEIRA_ESCURA)
-	bloco(modelo, "PostePlaca", Vector3.new(0.6, 8.5, 0.6), CFrame.new(c + Vector3.new(tx / 2 + larg + 11, 4.25, -18)), MADEIRA_ESCURA)
+	-- CADEIRAS DE PRAIA com guarda-sol, na areia, olhando para a água (de 2 em 2)
+	local rng = Random.new(7)
+	for _, ang in P.cadeiras do
+		local pos = beira(ang, 5)
+		local centro = Vector3.new(P.lago.X, 0, P.lago.Z)
+		local paraFora = (pos - centro).Unit
+		local lado = Vector3.new(-paraFora.Z, 0, paraFora.X)
+		local cor = CORES_TECIDO[rng:NextInteger(1, #CORES_TECIDO)]
+		for _, s in { -1.6, 1.6 } do
+			local p = pos + lado * s
+			cadeira(modelo, CFrame.lookAt(p, p - paraFora), cor)
+		end
+		guardaSol(modelo, pos + paraFora * 2.6, cor)
+	end
 
-	-- postes de luz nos cantos do deck
-	for _, sx in { -1, 1 } do
-		for _, sz in { -1, 1 } do
-			local pos = c + Vector3.new(sx * (tx / 2 + larg - 1.2), h, sz * (tz / 2 + larg - 1.2))
-			bloco(modelo, "Poste", Vector3.new(0.6, 9, 0.6), CFrame.new(pos + Vector3.new(0, 4.5, 0)), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
-			local lampada = bloco(modelo, "Lampada", Vector3.new(1.4, 1, 1.4), CFrame.new(pos + Vector3.new(0, 9.4, 0)), Color3.fromRGB(255, 230, 170), Enum.Material.Neon)
+	-- PALMEIRAS e árvores em volta (moldes realistas, se existirem) e postes na beira
+	local Arvores = ServerStorage:FindFirstChild("Arvores") and require(ServerStorage.Arvores)
+	for k = 0, 359, 24 do
+		local pos = beira(k + 7, 12 + (k % 3) * 3)
+		local A = P.area
+		if pos.X > A[1] + 4 and pos.X < A[2] - 4 and pos.Z > A[3] + 4 and pos.Z < A[4] - 4 and Arvores then
+			Arvores.colocarUso({ "praia" }, pos.X, pos.Z, modelo)
+		end
+	end
+	for k = 0, 359, 40 do
+		local pos = beira(k + 20, 9)
+		local A = P.area
+		if pos.X > A[1] + 2 and pos.X < A[2] - 2 and pos.Z > A[3] + 2 and pos.Z < A[4] - 2 then
+			cilindro(modelo, "Poste", 0.5, 10, pos + Vector3.new(0, 5, 0), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
+			local lampada = bloco(modelo, "Lampada", Vector3.new(1.3, 1.3, 1.3), CFrame.new(pos + Vector3.new(0, 10.5, 0)), Color3.fromRGB(255, 230, 170), Enum.Material.Neon)
 			local luz = Instance.new("PointLight")
 			luz.Range = 22
-			luz.Brightness = 1.2
+			luz.Brightness = 1
 			luz.Color = Color3.fromRGB(255, 225, 170)
 			luz.Parent = lampada
 		end
 	end
 
-	-- árvores em volta (as do KitCidade, se existirem)
-	local kit = ServerStorage:FindFirstChild("KitCidade")
-	local arvore = kit and (kit:FindFirstChild("tree-large") or kit:FindFirstChild("tree-small"))
-	if arvore then
-		local lugares = {
-			Vector3.new(-(tx / 2 + larg + 8), 0, -16), Vector3.new(-(tx / 2 + larg + 8), 0, 14),
-			Vector3.new(-14, 0, -(tz / 2 + larg + 8)), Vector3.new(16, 0, -(tz / 2 + larg + 8)),
-			Vector3.new(-18, 0, tz / 2 + larg + 8), Vector3.new(12, 0, tz / 2 + larg + 8),
-		}
-		for _, off in lugares do
-			local a = arvore:Clone()
-			if a:IsA("Model") then
-				local _, tam = a:GetBoundingBox()
-				if tam.Y < 6 then
-					a:ScaleTo(a:GetScale() * 14 / math.max(tam.Y, 0.1)) -- o kit vem em escala de bloco
-				end
-				local cf, t2 = a:GetBoundingBox()
-				a:PivotTo(a:GetPivot() + (c + off + Vector3.new(0, t2.Y / 2, 0) - cf.Position))
-				for _, d in a:GetDescendants() do
-					if d:IsA("BasePart") then
-						d.Anchored = true
-					end
-				end
-				a.Parent = modelo
-			end
-		end
-	end
-
 	modelo.Parent = workspace
-	print(("[Pesqueiro] Montado em (%d, %d) com %d pontos de pesca."):format(c.X, c.Z, #pontos))
+	print(("[Pesqueiro] Lago montado em (%d, %d) com %d píeres e %d cadeiras de praia."):format(P.lago.X, P.lago.Z, #P.piers, #P.cadeiras * 2))
+end
+
+-- usado pela Pesca: a posição está dentro da área do pesqueiro?
+function Pesqueiro.dentro(pos: Vector3): boolean
+	local A = Config.Pesqueiro.area
+	return pos.X >= A[1] and pos.X <= A[2] and pos.Z >= A[3] and pos.Z <= A[4]
 end
 
 return Pesqueiro
