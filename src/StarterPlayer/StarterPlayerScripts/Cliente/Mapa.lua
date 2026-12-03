@@ -244,6 +244,13 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	for _, x in Dados.pistasV do
 		retangulo(x - meia + 1, x + meia - 1, -L, L, COR.pista, 3)
 	end
+	-- parque (gramado com os caminhos em cruz)
+	for _, pq in (Dados :: any).parques or {} do
+		retangulo(pq[1], pq[2], pq[3], pq[4], Color3.fromRGB(84, 132, 70), 3, 3)
+		local mx, mz = (pq[1] + pq[2]) / 2, (pq[3] + pq[4]) / 2
+		retangulo(mx - 4, mx + 4, pq[3], pq[4], Color3.fromRGB(176, 166, 146), 4)
+		retangulo(pq[1], pq[2], mz - 4, mz + 4, Color3.fromRGB(176, 166, 146), 4)
+	end
 	-- prédios e casas da cidade, e os prédios do jogo
 	for _, p in Dados.predios do
 		local x, z, w, d = p[1], p[2], p[3], p[4]

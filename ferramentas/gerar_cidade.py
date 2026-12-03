@@ -28,26 +28,31 @@ VX = sorted(x for rx in RUAS_V for x in pistas(rx, DUPLAS_V))   # x de cada pist
 # áreas reservadas (prédios do jogo, spawns, etc.) xmin,xmax,zmin,zmax
 M_ = 5
 reservas = [
-    # medidas dos prédios de verdade (modelos da Creator Store em Workspace.<Lugar>.Visual), conferidas no Studio em 03/12/2026
-    (-105, -35, -107, -55),  # banco
-    (44, 96, -104, -40),     # loja de armas
-    (-131, -69, 50, 90),     # delegacia
+    # medidas dos prédios de verdade (modelos da Creator Store em Workspace.<Lugar>.Visual), conferidas no Studio.
+    # 03/12/2026: lugares AUMENTADOS (portas apertadas); Restaurante e Delegacia mudaram de quarteirão.
+    (-112, -47, -106, -38),  # banco
+    (38, 99, -107, -33),     # loja de armas
+    (-292, -218, 40, 85),    # delegacia
     (235, 265, 217, 243), (212, 228, 222, 238),  # esconderijo + spawn
     (-277, -203, -255, -185),  # prisão
-    (35, 115, 47, 102),      # posto + conveniência
-    (121, 179, 60, 108),     # restaurante
-    (-145, -105, -166, -134),  # joalheria
-    (251, 299, -298, -237),  # receptador (galpão; canto nordeste, longe do esconderijo)
-    (213, 251, -72, -48),    # lava-jato
-    (-216, -184, 138, 186),  # lavanderia
-    (35, 121, 153, 239),     # clube (Wave Nightclub)
-    (34, 66, 34, 46),        # bonecos de treino
+    (35, 155, 38, 102),      # posto + conveniência
+    (-144, -65, 38, 102),    # restaurante
+    (-147, -98, -173, -133),  # joalheria
+    (249, 299, -298, -223),  # receptador (galpão; canto nordeste, longe do esconderijo)
+    (214, 259, -78, -61),    # lava-jato
+    (-222, -176, 134, 203),  # lavanderia
+    (35, 141, 136, 244),     # clube (Wave Nightclub)
+    (108, 142, -78, -62),    # bonecos de treino (Bonecos.server.lua)
     (210, 264, 130, 190),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
 AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio do jogo"
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 # PESQUEIRO (lago com deck e peixaria): montado por Sistemas/Pesqueiro.lua; o mapa desenha pelo Config.Pesqueiro
-reservas.append((-305, -195, 200, 305))
+reservas.append((-305, -195, 206, 305))
+# PARQUE (montado por ServerStorage/Parque.lua): um quarteirão inteiro com gramado, caminhos, fonte, bancos,
+# quadra e árvores. Pedido do Felipe (03/12/2026): "cada espaço meio diferente" (casas, árvores, um parque).
+PARQUE = (36, 186, -296, -134)
+reservas.append(PARQUE)
 N_RESERVAS_PREDIOS = len(reservas)  # daqui para baixo são as ruas
 for rz in RUAS_H:
     m = meia_faixa(rz, DUPLAS_H)
@@ -241,7 +246,7 @@ def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15):
         # a calçada também precisa estar livre (não pode passar por cima de prédio do jogo)
         cal = ((min(c + lado * mf, frente), max(c + lado * mf, frente), t, t + w) if vertical
                else (t, t + w, min(c + lado * mf, frente), max(c + lado * mf, frente)))
-        if livre(r) and livre_sem_ruas(cal):
+        if livre(r) and livre_sem_ruas(cal) and not no_bairro(r) and not no_bairro(cal):
             ocupado.append(r)
             ocupado.append(cal)
             andares = random.choice([2, 3, 3, 3, 4, 4])
@@ -259,6 +264,13 @@ def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15):
             fechar()
             t += 4
     fechar()
+
+# BAIRROS DE CASAS (pedido do Felipe, 03/12/2026: "pode ter casas"): quarteirões inteiros sem prédio colado;
+# as casas da Creator Store (ServerStorage > CasasCidade) ficam de frente para as ruas em volta, com quintal atrás.
+BAIRROS = [(-148, -32, 132, 300),    # sudeste do centro-oeste (entre a rua x = -160 e a avenida x = 0, abaixo de z = 120)
+           (-300, -172, -108, -32)]  # oeste, entre a rua z = -120 e a avenida z = 0
+def no_bairro(r):
+    return any(r[0] < f and r[1] > e and r[2] < h and r[3] > g_ for (e, f, g_, h) in BAIRROS)
 
 def livre_sem_ruas(r):  # como livre(), mas ignora as faixas das ruas (a calçada encosta na rua)
     a, b, c_, d = r
@@ -302,10 +314,10 @@ def escolher(x, z):
         return random.choice(ARRANHA) if random.random() < 0.25 else random.choice(COMERCIAL)
     if random.random() < CHANCE_LOTE_VAZIO:
         return None
-    if NOVOS and random.random() < 0.25:  # o centro é quase todo dos lugares do jogo: prédio de loja/apto também fora dele
+    if NOVOS and random.random() < 0.1:  # de vez em quando um prédio de loja/apto no meio das casas
         return sortear(COMERCIAL)
     return sortear(CASAS)
-TENTATIVAS = 6  # se o modelo sorteado não cabe no lote, tenta outros antes de andar
+TENTATIVAS = 10  # se o modelo sorteado não cabe no lote, tenta outros antes de andar
 
 for rz in RUAS_H:
     mf = meia_faixa(rz, DUPLAS_H)
@@ -327,7 +339,7 @@ for rz in RUAS_H:
             if m is None and not res:
                 x += 30
                 continue
-            x += (res[0] if res else 4) + 6
+            x += res[0] + 6 if res else 4
 for rx in RUAS_V:
     mf = meia_faixa(rx, DUPLAS_V)
     for lado in (1, -1):
@@ -348,10 +360,31 @@ for rx in RUAS_V:
             if m is None and not res:
                 z += 30
                 continue
-            z += (res[1] if res else 4) + 6
+            z += res[1] + 6 if res else 4
+
+# --- ÁRVORES DO PARQUE (longe dos caminhos, da praça da fonte e da quadra) ---
+P_CX, P_CZ = (PARQUE[0] + PARQUE[1]) / 2, (PARQUE[2] + PARQUE[3]) / 2
+QUADRA = (P_CX + 40, P_CZ - 44)  # centro da quadra de basquete (34 x 20)
+_arv_parque = []
+for _ in range(3000):
+    x = random.uniform(PARQUE[0] + 7, PARQUE[1] - 7)
+    z = random.uniform(PARQUE[2] + 7, PARQUE[3] - 7)
+    if abs(x - P_CX) < 11 or abs(z - P_CZ) < 11:  # caminhos em cruz (e os bancos e postes da beira)
+        continue
+    if math.hypot(x - P_CX, z - P_CZ) < 28:  # praça da fonte
+        continue
+    if abs(x - QUADRA[0]) < 23 and abs(z - QUADRA[1]) < 16:  # quadra
+        continue
+    if any(math.hypot(x - a, z - b) < 10 for a, b in _arv_parque):
+        continue
+    _arv_parque.append((x, z))
+    add(random.choice(["tree-large", "tree-large", "tree-small"]), x, z, random.choice([0, 90, 180, -90]))
+    if len(_arv_parque) >= 55:
+        break
+print('parque: %d árvores' % len(_arv_parque))
 
 # --- ÁRVORES nos espaços que sobraram (fora do centro) ---
-for _ in range(900):
+for _ in range(4000):
     x, z = random.uniform(-LIM + 8, LIM - 8), random.uniform(-LIM + 8, LIM - 8)
     if zona_centro(x, z): continue
     m = random.choice(["tree-large", "tree-small"])
@@ -359,7 +392,7 @@ for _ in range(900):
     if livre(r):
         ocupado.append(r)
         add(m, x, z, random.choice([0, 90, 180, -90]))
-    if sum(1 for p in pecas if p[0].startswith("tree")) >= 90: break
+    if sum(1 for p in pecas if p[0].startswith("tree")) >= 260: break
 
 # --- HORIZONTE: prédios simples em volta do mapa, de frente para o centro ---
 # (com os modelos novos o Felipe pediu sem prédios grandes: o horizonte sai)
@@ -443,6 +476,8 @@ L.append('local CALCADAS = {')
 for cc in calcadas:
     L.append('\t{ %s, %s, %s, %s, %s },' % cc)
 L.append('}')
+L.append('-- parque: { xmin, xmax, zmin, zmax, quadraX, quadraZ } (montado por ServerStorage.Parque)')
+L.append('local PARQUE = { %s, %s, %s, %s, %s, %s }' % (PARQUE + (round(QUADRA[0], 1), round(QUADRA[1], 1))))
 L.append('-- placas azuis de estacionamento: { x, z, giro }')
 L.append('local PLACAS_P = {')
 for pp in placas_p:
@@ -594,6 +629,15 @@ function MontarCidade.montar(verAgora: boolean?)
 			warn("[Cidade] Erro ao montar as lojas: " .. tostring(erro))
 		end
 	end
+	local Parque = ServerStorage:FindFirstChild("Parque")
+	if Parque then
+		local ok, erro = pcall(function()
+			require(Parque).montar(PARQUE, pasta)
+		end)
+		if not ok then
+			warn("[Cidade] Erro ao montar o parque: " .. tostring(erro))
+		end
+	end
 	print(("[Cidade] Cidade montada: %d peças, %d lojas."):format(colocadas, #LOJAS))
 	return true
 end
@@ -630,6 +674,7 @@ ML.append('\tpredios = {')
 for p in predios_mapa:
     ML.append('\t\t{ %s, %s, %s, %s, %d },' % p)
 ML.append('\t},')
+ML.append('\tparques = { { %s, %s, %s, %s } }, -- { xmin, xmax, zmin, zmax } (gramado no mapa do celular)' % PARQUE)
 ML.append('\t-- prédios do jogo { xmin, xmax, zmin, zmax }')
 ML.append('\tareasJogo = {')
 for a in AREAS_JOGO:
