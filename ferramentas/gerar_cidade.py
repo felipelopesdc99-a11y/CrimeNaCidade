@@ -28,20 +28,21 @@ VX = sorted(x for rx in RUAS_V for x in pistas(rx, DUPLAS_V))   # x de cada pist
 # áreas reservadas (prédios do jogo, spawns, etc.) xmin,xmax,zmin,zmax
 M_ = 5
 reservas = [
-    (-105, -35, -105, -55),  # banco (mudou 10 para oeste por causa da avenida dupla x = 0)
-    (50, 90, -85, -55),      # loja de armas
-    (-130, -70, 50, 90),     # delegacia
+    # medidas dos prédios de verdade (modelos da Creator Store em Workspace.<Lugar>.Visual), conferidas no Studio em 03/12/2026
+    (-105, -35, -107, -55),  # banco
+    (44, 96, -104, -40),     # loja de armas
+    (-131, -69, 50, 90),     # delegacia
     (235, 265, 217, 243), (212, 228, 222, 238),  # esconderijo + spawn
-    (-275, -205, -255, -185),  # prisão
-    (55, 95, 58, 102),       # posto + conveniência
-    (130, 170, 60, 90),      # restaurante
-    (-145, -105, -165, -135),  # joalheria
-    (251, 259, -253, -237),  # receptador (canto nordeste, longe do esconderijo)
-    (213, 247, -72, -48),    # lava-jato
-    (-215, -185, 138, 162),  # lavanderia
-    (38, 82, 153, 187),      # clube
+    (-277, -203, -255, -185),  # prisão
+    (35, 115, 47, 102),      # posto + conveniência
+    (121, 179, 60, 108),     # restaurante
+    (-145, -105, -166, -134),  # joalheria
+    (251, 299, -298, -237),  # receptador (galpão; canto nordeste, longe do esconderijo)
+    (213, 251, -72, -48),    # lava-jato
+    (-216, -184, 138, 186),  # lavanderia
+    (35, 121, 153, 239),     # clube (Wave Nightclub)
     (34, 66, 34, 46),        # bonecos de treino
-    (216, 258, 138, 182),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
+    (210, 264, 130, 190),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
 AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio do jogo"
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
@@ -142,59 +143,105 @@ def so_kit(lista):
 COMERCIAL = so_kit(["building-" + c for c in "abcdefghijklmn"])
 ARRANHA = so_kit(["building-skyscraper-" + c for c in "abcde"])
 CASAS = so_kit(["building-type-" + c for c in "abcdefghijklmnopqrstu"])
+
+# CASAS E PRÉDIOS NOVOS (modelos grátis da Creator Store em ServerStorage > CasasCidade). Se o arquivo de
+# medidas existir, eles SUBSTITUEM as casas e prédios da Kenney (pedido do Felipe, 02/12/2026: sem prédios grandes,
+# só casas + "loja com apartamento", "esquina NYC" e "moderna suburbio"). Medidas em studs, já com a frente em +Z.
+_medidas = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'medidas_casas.json')
+NOVOS = json.load(open(_medidas, encoding='utf-8')) if os.path.exists(_medidas) else {}
+if NOVOS:
+    CASAS = sorted(n for n, v in NOVOS.items() if v['tipo'] == 'casa')
+    COMERCIAL = sorted(n for n, v in NOVOS.items() if v['tipo'] == 'predio')
+    ARRANHA = []
+def dim_w(m):  # largura (X) em studs com a frente em +Z
+    return NOVOS[m]['w'] if m in NOVOS else largura(m) * S
+def dim_d(m):  # profundidade (Z) em studs
+    return NOVOS[m]['d'] if m in NOVOS else prof(m) * S
+
 def zona_centro(x, z):
     return -160 < x < 200 and -120 < z < 120
 
 def tentar(modelo, cx, cz, rot):
-    w, d = largura(modelo) * S, prof(modelo) * S
+    w, d = dim_w(modelo), dim_d(modelo)
     if rot in (90, -90):
         w, d = d, w
     r = (cx - w / 2 - 3, cx + w / 2 + 3, cz - d / 2 - 3, cz + d / 2 + 3)
     if livre(r):
         ocupado.append(r)
         add(modelo, cx, cz, rot)
-        tipo = 2 if "skyscraper" in modelo else (3 if "type" in modelo else 1)  # 1 comercial · 2 arranha-céu · 3 casa
+        if modelo in NOVOS:
+            tipo = 3 if NOVOS[modelo]['tipo'] == 'casa' else 1
+        else:
+            tipo = 2 if "skyscraper" in modelo else (3 if "type" in modelo else 1)  # 1 comercial · 2 arranha-céu · 3 casa
         predios_mapa.append((round(cx, 1), round(cz, 1), round(w, 1), round(d, 1), tipo))
         return w, d
     return None
 predios_mapa = []  # (x, z, largura, profundidade, tipo) para o mapa do celular
 
-CHANCE_LOTE_VAZIO = 0.2  # fora do centro, 1 em cada 5 lotes de casa fica vazio (quintal / árvore)
+CHANCE_LOTE_VAZIO = 0.08 if NOVOS else 0.2  # fora do centro, alguns lotes de casa ficam vazios (quintal / árvore)
+CHANCE_PREDIO_CENTRO = 0.45  # no centro (com os modelos novos): parte prédio de loja/apartamento, parte casa
+usos = {}  # quantas vezes cada modelo novo já foi colocado (para respeitar o "max")
+def sortear(lista):
+    if not NOVOS:
+        return random.choice(lista)
+    ok = [n for n in lista if usos.get(n, 0) < NOVOS[n].get('max', 999)]
+    if not ok:
+        return None
+    return random.choices(ok, weights=[NOVOS[n].get('peso', 1) for n in ok])[0]
 def escolher(x, z):
     if zona_centro(x, z):
+        if NOVOS:
+            return sortear(COMERCIAL) if random.random() < CHANCE_PREDIO_CENTRO else sortear(CASAS)
         return random.choice(ARRANHA) if random.random() < 0.25 else random.choice(COMERCIAL)
     if random.random() < CHANCE_LOTE_VAZIO:
         return None
-    return random.choice(CASAS)
+    if NOVOS and random.random() < 0.25:  # o centro é quase todo dos lugares do jogo: prédio de loja/apto também fora dele
+        return sortear(COMERCIAL)
+    return sortear(CASAS)
+TENTATIVAS = 6  # se o modelo sorteado não cabe no lote, tenta outros antes de andar
 
 for rz in RUAS_H:
     mf = meia_faixa(rz, DUPLAS_H)
     for lado in (1, -1):
         x = -LIM + 10
         while x < LIM:
-            m = escolher(x, rz + lado * (mf + 18))
-            if m is None:
+            res = None
+            for _t in range(TENTATIVAS):
+                m = escolher(x, rz + lado * (mf + 18))
+                if m is None:
+                    break
+                d = dim_d(m)
+                cz = rz + lado * (mf + 4 + d / 2)
+                rot = 180 if lado == 1 else 0
+                res = tentar(m, x + dim_w(m) / 2, cz, rot)
+                if res:
+                    usos[m] = usos.get(m, 0) + 1
+                    break
+            if m is None and not res:
                 x += 30
                 continue
-            d = prof(m) * S
-            cz = rz + lado * (mf + 4 + d / 2)
-            rot = 180 if lado == 1 else 0
-            res = tentar(m, x + largura(m) * S / 2, cz, rot)
-            x += (res[0] if res else 10) + 6
+            x += (res[0] if res else 4) + 6
 for rx in RUAS_V:
     mf = meia_faixa(rx, DUPLAS_V)
     for lado in (1, -1):
         z = -LIM + 10
         while z < LIM:
-            m = escolher(rx + lado * (mf + 18), z)
-            if m is None:
+            res = None
+            for _t in range(TENTATIVAS):
+                m = escolher(rx + lado * (mf + 18), z)
+                if m is None:
+                    break
+                w = dim_d(m)  # a profundidade fica em X quando gira 90
+                cx = rx + lado * (mf + 4 + w / 2)
+                rot = -90 if lado == 1 else 90
+                res = tentar(m, cx, z + dim_w(m) / 2, rot)
+                if res:
+                    usos[m] = usos.get(m, 0) + 1
+                    break
+            if m is None and not res:
                 z += 30
                 continue
-            w = largura(m) * S  # vira profundidade quando gira 90
-            cx = rx + lado * (mf + 4 + w / 2)
-            rot = -90 if lado == 1 else 90
-            res = tentar(m, cx, z + prof(m) * S / 2, rot)
-            z += (res[1] if res else 10) + 6
+            z += (res[1] if res else 4) + 6
 
 # --- ÁRVORES nos espaços que sobraram (fora do centro) ---
 for _ in range(900):
@@ -208,8 +255,9 @@ for _ in range(900):
     if sum(1 for p in pecas if p[0].startswith("tree")) >= 90: break
 
 # --- HORIZONTE: prédios simples em volta do mapa, de frente para o centro ---
+# (com os modelos novos o Felipe pediu sem prédios grandes: o horizonte sai)
 BAIXO = so_kit(["low-detail-building-" + c for c in "abcdefghijklmn"] + ["low-detail-building-wide-a", "low-detail-building-wide-b"])
-for lado, (fixo, eixo, rot) in enumerate([(345, "z", 180), (-345, "z", 0), (345, "x", -90), (-345, "x", 90)]):
+for lado, (fixo, eixo, rot) in enumerate([] if NOVOS else [(345, "z", 180), (-345, "z", 0), (345, "x", -90), (-345, "x", 90)]):
     t = -360
     while t < 360:
         m = random.choice(BAIXO)
@@ -227,6 +275,13 @@ for (x, z) in [(212, -40), (216, -40), (220, -40)]:
     add("construction-cone", x, z, 0)
 
 usados = sorted(set(p[0] for p in pecas))
+if NOVOS:
+    _tot = 0
+    for n in sorted(NOVOS):
+        q = sum(1 for p in pecas if p[0] == n)
+        _tot += q * NOVOS[n].get('partes', 0)
+        print('  %-16s x%-3d (%d partes cada)' % (n, q, NOVOS[n].get('partes', 0)))
+    print('  total de partes das casas novas: %d' % _tot)
 contagem = {}
 for p in pecas:
     contagem[p[0]] = contagem.get(p[0], 0) + 1
@@ -259,7 +314,15 @@ local FRENTE = 0 -- graus extras de giro só para prédios e casas
 -- largura original de cada modelo (eixo X, em blocos Kenney) para acertar o tamanho
 local LARGURA = {''' % S)
 for u in usados:
-    L.append('\t["%s"] = %s,' % (u, largura(u)))
+    if u not in NOVOS:
+        L.append('\t["%s"] = %s,' % (u, largura(u)))
+L.append('}')
+L.append('')
+L.append('-- casas e prédios novos (ServerStorage > CasasCidade, { giro extra para a frente ficar em +Z, escala }')
+L.append('local REAIS = {')
+for u in usados:
+    if u in NOVOS:
+        L.append('\t["%s"] = { %s, %s },' % (u, NOVOS[u].get('giro', 0), NOVOS[u].get('escala', 1)))
 L.append('}')
 L.append('')
 L.append('-- { modelo, x, z, giro em graus }')
@@ -346,8 +409,23 @@ function MontarCidade.montar(verAgora: boolean?)
 			table.insert(faltando, nome)
 		end
 	end
+	-- casas/prédios novos: tamanho real (sem escala), da pasta ServerStorage > CasasCidade
+	local casas = ServerStorage:FindFirstChild("CasasCidade")
+	for nome in REAIS do
+		local original = casas and casas:FindFirstChild(nome)
+		if original then
+			local m = prepararModelo(original)
+			local escala = REAIS[nome][2]
+			if escala ~= 1 then
+				m:ScaleTo(m:GetScale() * escala)
+			end
+			moldes[nome] = m
+		else
+			table.insert(faltando, nome)
+		end
+	end
 	if #faltando > 0 then
-		warn("[Cidade] Modelos que faltam no KitCidade (essas peças ficam de fora): " .. table.concat(faltando, ", "))
+		warn("[Cidade] Modelos que faltam no KitCidade/CasasCidade (essas peças ficam de fora): " .. table.concat(faltando, ", "))
 	end
 
 	local colocadas = 0
@@ -360,7 +438,7 @@ function MontarCidade.montar(verAgora: boolean?)
 			local pivo = m:GetPivot()
 			local base = cf.Position - Vector3.new(0, tamanho.Y / 2, 0)
 			local deslocamento = pivo.Position - base
-			local giro = p[4] + (if ehPredio(p[1]) then FRENTE else 0)
+			local giro = p[4] + (if REAIS[p[1]] then REAIS[p[1]][1] elseif ehPredio(p[1]) then FRENTE else 0)
 			m:PivotTo(CFrame.new(p[2], 0, p[3]) * CFrame.Angles(0, math.rad(giro), 0) * CFrame.new(deslocamento) * pivo.Rotation)
 			m.Parent = pasta
 			colocadas += 1

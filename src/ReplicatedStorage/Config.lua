@@ -520,7 +520,7 @@ Config.Mapa = {
 -- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
 -- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.
 Config.Marcadores = {
-	folha = "rbxassetid://95828500818076",
+	folha = "rbxassetid://87434318113794",
 	celula = 128,
 	colunas = 4,
 	icones = { banco = 0, armas = 1, joalheria = 2, posto = 3, restaurante = 4, concessionaria = 5, clube = 6, lavajato = 7,
@@ -531,11 +531,12 @@ Config.Marcadores = {
 		Concessionaria = "concessionaria", Clube = "clube", LavaJato = "lavajato", Lavanderia = "lavanderia",
 		Receptador = "receptador", Esconderijo = "esconderijo", Pesqueiro = "pesqueiro", Delegacia = "delegacia", Prisao = "prisao",
 	},
-	acima = 10, -- studs acima do telhado
-	tamanho = 64, -- pixels na tela
-	transparencia = 0.3, -- 0 = sólido, 1 = invisível
-	pertoSome = 28, -- studs: perto do lugar o ícone some (não atrapalha a visão)
-	longeMax = 1200, -- studs: mais longe que isso não aparece
+	acima = 24, -- studs acima do telhado
+	tamanho = 46, -- pixels na tela (todos do mesmo tamanho, a qualquer distância)
+	transparencia = 0.35, -- 0 = sólido, 1 = invisível
+	pertoSome = 30, -- studs: perto do lugar o ícone some (não atrapalha a visão)
+	longeMax = 260, -- studs: só aparecem os lugares perto de você (antes era a cidade toda e poluía a tela)
+	-- o lugar marcado no GPS aparece sempre, de qualquer distância
 }
 
 -- Trabalhos honestos: dinheiro vai direto para o banco (seguro)

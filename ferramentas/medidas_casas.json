@@ -1,0 +1,9 @@
+{
+  "casa-canada-1":  {"tipo": "casa", "w": 38, "d": 37, "giro": -90, "escala": 0.75, "peso": 1, "partes": 246},
+  "casa-canada-2":  {"tipo": "casa", "w": 59, "d": 49, "giro": -90, "escala": 0.75, "peso": 1, "partes": 218},
+  "casa-palm":      {"tipo": "casa", "w": 79, "d": 61, "giro": 0, "escala": 0.65, "peso": 1.2, "max": 5, "partes": 510},
+  "casa-moderna":   {"tipo": "casa", "w": 81, "d": 87, "giro": 180, "escala": 0.6, "peso": 0.8, "max": 2, "partes": 1013},
+  "predio-moderno": {"tipo": "predio", "w": 143, "d": 34, "giro": -90, "escala": 0.7, "peso": 0.8, "max": 3, "partes": 592},
+  "predio-loja":    {"tipo": "predio", "w": 62, "d": 66, "giro": -90, "escala": 0.8, "peso": 1, "partes": 453},
+  "predio-esquina": {"tipo": "predio", "w": 42, "d": 42, "giro": -90, "escala": 0.8, "peso": 0.6, "max": 4, "partes": 2568}
+}

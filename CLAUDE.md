@@ -350,9 +350,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   (Dijkstra nos cruzamentos de `MapaCidade`): linha vermelha no minimapa/mapa e faixa neon no chão; distância "pelas ruas".
 - **Raridade na joalheria** (`Config.Joalheria.premios` por raridade + `Config.Raridades`); itens novos no Config.Itens.
 - **Ícones flutuantes acima dos lugares** (`Cliente/Marcadores.lua`, `Config.Marcadores`): folha
-  `entregas/IconesLugares.png` (game-icons.net, CC BY — crédito em CREDITOS.md) = rbxassetid://95828500818076;
-  círculo na cor do lugar, meio transparente, balança devagar, some a 28 studs. Delegacia e Prisão entraram em
-  `Config.Mapa.lugares` (aparecem no GPS também).
+  `entregas/IconesLugares.png` (game-icons.net, CC BY — crédito em CREDITOS.md) = rbxassetid://87434318113794;
+  círculo na cor do lugar, meio transparente, balança devagar, some a 30 studs. Pedido do Felipe (03/12): mais alto
+  (24 studs acima do telhado), todos do MESMO tamanho (46 px fixos) e só os lugares a até 260 studs aparecem (a cidade
+  toda poluía a tela); o lugar marcado no GPS aparece sempre. Delegacia e Prisão entraram em `Config.Mapa.lugares`.
 - Sincronizar `src/` → Studio em lote: `python -I -m http.server 8791 --bind 127.0.0.1 --directory src` e, no
   execute_luau (Edit), `HttpService:GetAsync("http://127.0.0.1:8791/<caminho>")` → `.Source` (normalizar \r\n).
   (A porta 8766 pode estar ocupada por outro processo.)
@@ -373,3 +374,20 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - `src/ReplicatedStorage/` — Config (todos os números), Niveis (contas de nível), Poses, PoseArma (duas mãos).
 - `ferramentas/` — scripts Python da cidade (medir modelos, gerar layout, embutir texturas, desenhar mapa).
 - `entregas/` — último .rbxlx (v0.4.5), KitCidade.zip, vista de cima.
+
+## Casas novas da cidade (03/12/2026, testado no Play)
+- O Felipe não gostou das casas da Kenney: a cidade agora usa 7 modelos grátis da Creator Store em
+  **ServerStorage > CasasCidade** (limpos: sem scripts, sons, humanoides): `casa-canada-1` (127340966876926),
+  `casa-canada-2` (125443645311849), `casa-palm` (14685436459), `casa-moderna` (18902234051), `predio-moderno`
+  ("Modern Suburban Residential Building", 93118425784624), `predio-loja` (Shop Apartment, 16438425152),
+  `predio-esquina` (NYC Corner Apartment, 14243660153). Sem arranha-céus e sem horizonte (pedido dele).
+- `ferramentas/medidas_casas.json`: por modelo `tipo` (casa/predio), `w`/`d` (studs JÁ com a escala e a frente em +Z),
+  `giro` (graus para a frente ir para +Z), `escala`, `peso` (chance relativa), `max` (limite na cidade), `partes`.
+  Se o arquivo existir, o `gerar_cidade.py` troca as casas Kenney por esses modelos; o MontarCidade aplica giro e
+  `ScaleTo(escala)` no molde. Escalas 0,6–0,8 porque os modelos vêm em tamanho Roblox e os quarteirões são pequenos.
+  Frentes conferidas por foto: canadás/loja/esquina/moderno = +X (giro −90), palm = +Z (0), moderna = −Z (180).
+- O gerador tenta 6 modelos por lote antes de andar 4 studs; fora do centro 25% vira prédio de loja/apto; lotes vazios 8%.
+  Resultado: 25 casas/prédios, ~14.600 partes (o `predio-esquina` sozinho tem 2.568; por isso `max`).
+- As **reservas** no topo do gerador agora são as medidas REAIS dos prédios do jogo (conferidas no Studio).
+  Trocou/aumentou um prédio do jogo: meça e atualize a reserva antes de gerar.
+- `ver_mapa.py` desenha os modelos novos (os retângulos vermelhos de "lugares do jogo" dele ainda são os antigos).

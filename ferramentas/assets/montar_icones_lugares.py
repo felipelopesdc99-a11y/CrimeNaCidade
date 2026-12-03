@@ -16,9 +16,14 @@ CEL, COLS = 128, 4
 pasta = sys.argv[1]
 linhas = (len(ORDEM) + COLS - 1) // COLS
 folha = Image.new("RGBA", (CEL * COLS, CEL * linhas), (0, 0, 0, 0))
+LADO = 108  # todos os desenhos ocupam o mesmo espaço (cortados no contorno e centralizados)
 for i, nome in enumerate(ORDEM):
-    img = Image.open(os.path.join(pasta, nome + ".png")).convert("RGBA").resize((112, 112), Image.LANCZOS)
-    x, y = (i % COLS) * CEL + 8, (i // COLS) * CEL + 8
+    img = Image.open(os.path.join(pasta, nome + ".png")).convert("RGBA")
+    img = img.crop(img.getchannel("A").getbbox())  # tira a margem vazia de cada desenho
+    escala = LADO / max(img.size)
+    img = img.resize((max(1, round(img.width * escala)), max(1, round(img.height * escala))), Image.LANCZOS)
+    x = (i % COLS) * CEL + (CEL - img.width) // 2
+    y = (i // COLS) * CEL + (CEL - img.height) // 2
     folha.alpha_composite(img, (x, y))
 saida = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "entregas", "IconesLugares.png")
 folha.save(saida)

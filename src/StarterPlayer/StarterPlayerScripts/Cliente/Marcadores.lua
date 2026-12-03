@@ -1,7 +1,8 @@
 --[[
 	ÍCONES FLUTUANTES acima dos lugares (Config.Marcadores): bolsa de dinheiro no banco, pistola na loja de armas,
-	anel na joalheria, bomba no posto... Meio transparentes, com um círculo na cor do lugar, um pouco acima do
-	telhado, para achar os lugares de longe. Somem quando você chega perto (não atrapalham a visão).
+	anel na joalheria, bomba no posto... Meio transparentes, com um círculo na cor do lugar, acima do telhado.
+	Todos do mesmo tamanho na tela. Só aparecem os lugares a até Config.Marcadores.longeMax studs (a cidade toda
+	ao mesmo tempo poluía a tela); o lugar marcado no GPS aparece de qualquer distância. Somem quando você chega perto.
 	Só no cliente (cada jogador desenha os seus).
 ]]
 local Players = game:GetService("Players")
@@ -111,6 +112,9 @@ function Marcadores.iniciar()
 		for _, m in lista do
 			local perto = raiz ~= nil and (Vector2.new(raiz.Position.X, raiz.Position.Z) - Vector2.new(m.ancora.Position.X, m.ancora.Position.Z)).Magnitude < K.pertoSome
 			m.bb.Enabled = raiz ~= nil and not perto
+			-- só os lugares perto aparecem; o marcado no GPS aparece de qualquer distância
+			local noGps = Mapa.destino ~= nil and Mapa.destino.id == m.lugar.id
+			m.bb.MaxDistance = if noGps then math.huge else K.longeMax
 			m.bb.StudsOffsetWorldSpace = Vector3.new(0, math.sin(t * 1.5 + m.ancora.Position.X) * 0.8, 0)
 		end
 	end)
