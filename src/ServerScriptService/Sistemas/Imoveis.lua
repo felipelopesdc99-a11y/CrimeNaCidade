@@ -864,6 +864,29 @@ local function vencer(player: Player)
 	if lote then
 		desocupar(lote)
 	end
+	-- aluguel de imóvel EXCLUSIVO (loja de Robux) acabou: volta para a casa que tinha antes, se tinha
+	local antes = d.antes
+	d.antes = nil
+	if antes and I.tipos[antes.tipo] and (antes.comprado or (antes.vence or 0) > os.time()) then
+		local nomeVip = I.tipos[d.tipo].nome
+		local limite = I.tipos[antes.tipo].cofre or 0
+		if (d.cofre or 0) > limite then
+			player:SetAttribute("SujoGuardado", (player:GetAttribute("SujoGuardado") or 0) + (d.cofre - limite))
+			d.cofre = limite
+		end
+		if (I.tipos[antes.tipo].lote or antes.tipo) ~= (I.tipos[d.tipo].lote or d.tipo) then
+			d.moveis = {}
+		end
+		d.tipo, d.comprado, d.vence, d.lote = antes.tipo, antes.comprado, antes.vence, nil
+		local novo = loteLivre(d.tipo, nil)
+		if novo then
+			ocupar(player, novo)
+		end
+		publicar(player)
+		task.spawn(Dados.salvar, player)
+		Remotes.notificar(player, ("🏠 O aluguel da %s acabou. Você voltou para a sua %s."):format(nomeVip, string.lower(I.tipos[d.tipo].nome)), Remotes.Cores.Amarelo)
+		return
+	end
 	if (d.cofre or 0) > 0 then
 		player:SetAttribute("SujoGuardado", (player:GetAttribute("SujoGuardado") or 0) + d.cofre)
 	end
@@ -926,6 +949,9 @@ function ACOES.renovar(player)
 		return false, "Você não tem casa alugada."
 	end
 	local tipo = I.tipos[d.tipo]
+	if tipo.soRobux then
+		return false, "Esse imóvel só renova na loja 💎 (Robux)."
+	end
 	local agora = os.time()
 	if (d.vence or agora) - agora > (I.maxDiasAluguel - 1) * I.diaAluguel then
 		return false, ("Dá para adiantar no máximo %d dias."):format(I.maxDiasAluguel)
@@ -1070,13 +1096,30 @@ function Imoveis.podeRobux(player: Player, tipo: string): (boolean, string?)
 	return true, nil
 end
 
--- dá o imóvel comprado com Robux: troca o que tinha (o cofre vai junto; móveis de outro tamanho de casa voltam em $)
-function Imoveis.darPorRobux(player: Player, tipo: string): (boolean, string)
+-- dá o imóvel comprado com Robux: troca o que tinha (o cofre vai junto; móveis de outro tamanho de casa voltam em $).
+-- `ate` (os.time) = ALUGADO pela loja de Robux até essa hora; quando vence, volta para a casa de antes (d.antes).
+function Imoveis.darPorRobux(player: Player, tipo: string, ate: number?): (boolean, string)
 	local pode, motivo = Imoveis.podeRobux(player, tipo)
 	if not pode then
 		return false, motivo or "Não deu."
 	end
 	local d = dados[player]
+	if d.tipo == tipo then
+		-- já mora nela: só estende o aluguel ou vira dona para sempre
+		if ate then
+			d.vence = math.max(d.vence or 0, ate)
+		else
+			d.comprado, d.vence, d.antes = true, nil, nil
+		end
+		publicar(player)
+		task.spawn(Dados.salvar, player)
+		return true, if ate then ("🏠 %s: aluguel estendido."):format(I.tipos[tipo].nome) else ("🏠 %s agora é sua para sempre!"):format(I.tipos[tipo].nome)
+	end
+	if ate then
+		d.antes = if d.tipo and not I.tipos[d.tipo].soRobux then { tipo = d.tipo, comprado = d.comprado, vence = d.vence } else nil
+	else
+		d.antes = nil
+	end
 	local loteAntes = d.tipo and (I.tipos[d.tipo].lote or d.tipo)
 	local loteNovo = I.tipos[tipo].lote or tipo
 	local atual = loteDe(player)
@@ -1092,7 +1135,7 @@ function Imoveis.darPorRobux(player: Player, tipo: string): (boolean, string)
 		d.moveis = {}
 		Dados.addDinheiro(player, volta)
 	end
-	d.tipo, d.comprado, d.vence = tipo, true, nil
+	d.tipo, d.comprado, d.vence = tipo, ate == nil, ate
 	d.cofre = d.cofre or 0
 	local novo = loteLivre(tipo, if loteAntes == loteNovo then d.lote else nil)
 	if novo then
@@ -1106,6 +1149,20 @@ function Imoveis.darPorRobux(player: Player, tipo: string): (boolean, string)
 		else ("🏠 %s é sua! Todas estão ocupadas neste servidor: ela aparece no próximo."):format(I.tipos[tipo].nome)
 end
 
+-- SUPORTE/TESTES (LojaRobux.definirAluguel): muda o fim do aluguel do imóvel exclusivo; se já passou, vence agora
+function Imoveis.encerrarAluguelRobux(player: Player, ate: number)
+	local d = dados[player]
+	if not d or not d.tipo or d.comprado or not I.tipos[d.tipo].soRobux then
+		return
+	end
+	d.vence = ate
+	if ate <= os.time() then
+		vencer(player)
+	else
+		publicar(player)
+	end
+end
+
 ------------------------------------------------------------------------ jogador
 function Imoveis.carregar(player: Player, salvo)
 	local d = { tipo = nil, comprado = false, vence = nil, cofre = 0, moveis = {}, lote = nil }
@@ -1116,6 +1173,7 @@ function Imoveis.carregar(player: Player, salvo)
 		d.cofre = if typeof(salvo.cofre) == "number" then math.max(0, math.floor(salvo.cofre)) else 0
 		d.moveis = if typeof(salvo.moveis) == "table" then salvo.moveis else {}
 		d.lote = if typeof(salvo.lote) == "string" then salvo.lote else nil
+		d.antes = if typeof(salvo.antes) == "table" and typeof(salvo.antes.tipo) == "string" then salvo.antes else nil
 	end
 	dados[player] = d
 	if d.tipo and not d.comprado and (not d.vence or d.vence <= os.time()) then
@@ -1199,7 +1257,7 @@ function Imoveis.iniciar()
 		if not d then
 			return nil
 		end
-		return { tipo = d.tipo, comprado = d.comprado, vence = d.vence, cofre = d.cofre, moveis = d.moveis, lote = d.lote }
+		return { tipo = d.tipo, comprado = d.comprado, vence = d.vence, cofre = d.cofre, moveis = d.moveis, lote = d.lote, antes = d.antes }
 	end)
 	Remotes.Imovel.OnServerInvoke = function(player, acao, arg)
 		local f = typeof(acao) == "string" and ACOES[acao]

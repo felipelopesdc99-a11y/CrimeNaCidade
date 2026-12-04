@@ -773,6 +773,10 @@ Config.Ranking = {
 	atualizarListas = 60, -- segundos entre cada busca das listas
 	enviarDados = 120, -- segundos entre cada envio das pontuações dos jogadores
 	versao = "v1", -- trocar zera o ranking
+	-- 👑 REIS DA CIDADE (Felipe: "um dos objetivos do jogo é dominância de bairros pelas gangues"): a cada minuto, cada
+	-- facção dona de um bairro (com membro online) ganha renda do bairro ÷ reiDivisor pontos no ranking mundial
+	-- (Centro 12, Beira-Lago 3). A facção em 1º leva a 👑 na etiqueta de todos os membros.
+	reiDivisor = 50,
 }
 
 -- CELULAR: folha de ícones (entregas/IconesCelular.png, montada por ferramentas/assets/montar_icones.py
@@ -1293,24 +1297,35 @@ end
 	aparece "Em breve" no jogo de verdade; NO STUDIO ele é "comprado" na hora de graça (para testar).
 	`robux` é só o preço mostrado na tela: o preço de verdade é o que for posto no Creator Hub (deixe igual).
 	aba: exclusivos / dinheiro / boosts / pacotes
+	Felipe (04/12/2026): itens PERMANENTES (passes, casas, vaga) são os mais caros e exclusivos — Mansão VIP 2.499, carro 1.249,
+	AK Dourada 999, VIP 499 (ele pediu metade do 1º aumento "para ter interesse de compra"). Aluguel mínimo 7 dias.
+	ALUGUEL dos exclusivos (Felipe: "comprar por 1 mês por um valor menor... 7 dias mínimo"): `aluguel` = opções de
+	7 e 30 dias; cada uma é um DEVELOPER PRODUCT próprio (id próprio no Creator Hub). O tempo soma se alugar de novo,
+	conta mesmo offline e, quando acaba, o item sai (a Mansão VIP devolve a casa que a pessoa tinha antes).
 ]]
 Config.LojaRobux = {
 	testeNoStudio = true,
 	vip = { salario = 15000, intervalo = 1200 }, -- VIP ganha $15.000 no banco a cada 20 min online
 	passes = {
-		{ chave = "MansaoVIP", nome = "Mansão VIP", robux = 1499, id = 0, aba = "exclusivos", emoji = "🏰", efeito = "imovel", imovel = "mansaoVip",
+		{ chave = "MansaoVIP", nome = "Mansão VIP", robux = 2499, id = 0, aba = "exclusivos", emoji = "🏰", efeito = "imovel", imovel = "mansaoVip",
+			aluguel = { { dias = 7, robux = 399, id = 0 }, { dias = 30, robux = 749, id = 0 } },
 			desc = "Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela." },
-		{ chave = "CarroOuro", nome = "Hipercarro Dourado", robux = 799, id = 0, aba = "exclusivos", emoji = "🏎", efeito = "veiculo", veiculo = "HipercarroOuro",
+		{ chave = "CarroOuro", nome = "Hipercarro Dourado", robux = 1249, id = 0, aba = "exclusivos", emoji = "🏎", efeito = "veiculo", veiculo = "HipercarroOuro",
+			aluguel = { { dias = 7, robux = 199, id = 0 }, { dias = 30, robux = 399, id = 0 } },
 			desc = "O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux." },
-		{ chave = "AKDourada", nome = "AK-47 Dourada", robux = 699, id = 0, aba = "exclusivos", emoji = "🔫", efeito = "arma", arma = "AKDourada", raridade = "lendario",
-			desc = "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre: é sua para sempre." },
-		{ chave = "VIP", nome = "VIP", robux = 399, id = 0, aba = "exclusivos", emoji = "💎", efeito = "vip",
+		{ chave = "AKDourada", nome = "AK-47 Dourada", robux = 999, id = 0, aba = "exclusivos", emoji = "🔫", efeito = "arma", arma = "AKDourada", raridade = "lendario",
+			aluguel = { { dias = 7, robux = 149, id = 0 }, { dias = 30, robux = 299, id = 0 } },
+			desc = "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre." },
+		{ chave = "VIP", nome = "VIP", robux = 499, id = 0, aba = "exclusivos", emoji = "💎", efeito = "vip",
+			aluguel = { { dias = 7, robux = 79, id = 0 }, { dias = 30, robux = 149, id = 0 } },
 			desc = "💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando." },
-		{ chave = "XP2", nome = "XP em dobro", robux = 299, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
-			desc = "Todo XP ganho vale o dobro, para sempre. Soma com o bônus de 1 hora (4×)." },
-		{ chave = "Bolsa", nome = "Bolsa grande", robux = 199, id = 0, aba = "exclusivos", emoji = "👜", efeito = "bolsa",
+		{ chave = "XP2", nome = "XP em dobro", robux = 399, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
+			aluguel = { { dias = 7, robux = 79, id = 0 }, { dias = 30, robux = 129, id = 0 } },
+			desc = "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×)." },
+		{ chave = "Bolsa", nome = "Bolsa grande", robux = 249, id = 0, aba = "exclusivos", emoji = "👜", efeito = "bolsa",
+			aluguel = { { dias = 7, robux = 49, id = 0 }, { dias = 30, robux = 79, id = 0 } },
 			desc = "Carrega o DOBRO de dinheiro sujo nos assaltos." },
-		{ chave = "SemRatos", nome = "Esconderijo blindado", robux = 149, id = 0, aba = "exclusivos", emoji = "🐀", efeito = "ratos",
+		{ chave = "SemRatos", nome = "Esconderijo blindado", robux = 199, id = 0, aba = "exclusivos", emoji = "🐀", efeito = "ratos",
 			desc = "Os ratos nunca mais comem o dinheiro guardado no esconderijo." },
 	},
 	produtos = {
@@ -1325,7 +1340,7 @@ Config.LojaRobux = {
 			desc = "Dobra todo XP por 6 horas jogando ou não." },
 		{ chave = "Protecao1h", nome = "Inventário protegido 1 hora", robux = 79, id = 0, aba = "boosts", emoji = "🛡", efeito = "protecaoTempo", segundos = 3600,
 			desc = "Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo)." },
-		{ chave = "Vaga", nome = "+1 vaga na facção", robux = 99, id = 0, aba = "boosts", emoji = "👥", efeito = "vaga",
+		{ chave = "Vaga", nome = "+1 vaga na facção", robux = 129, id = 0, aba = "boosts", emoji = "👥", efeito = "vaga",
 			desc = "Mais um membro na sua facção (só o líder). Passa do limite de 10: até 15." },
 		{ chave = "PacoteIniciante", nome = "Pacote Iniciante", robux = 149, id = 0, aba = "pacotes", emoji = "🔫", efeito = "pacote", raridade = "raro",
 			armas = { "Pistola", "Submetralhadora" }, itens = { Municao9mm = 4 }, desc = "Glock e Uzi RARAS + 4 pacotes de 9mm." },
@@ -1334,7 +1349,7 @@ Config.LojaRobux = {
 			desc = "AK-47, Escopeta 12 e Desert Eagle ÉPICAS + munição." },
 		{ chave = "PacoteSniper", nome = "Pacote Sniper", robux = 699, id = 0, aba = "pacotes", emoji = "🎯", efeito = "pacote", raridade = "lendario",
 			armas = { "AWP" }, itens = { Municao338 = 4 }, desc = "AWP LENDÁRIA + 4 pacotes de .338." },
-		{ chave = "Casa", nome = "Casa no Bairro Nobre", robux = 299, id = 0, aba = "pacotes", emoji = "🏡", efeito = "imovel", imovel = "casa",
+		{ chave = "Casa", nome = "Casa no Bairro Nobre", robux = 399, id = 0, aba = "pacotes", emoji = "🏡", efeito = "imovel", imovel = "casa",
 			desc = "Uma casa comprada (não alugada) para nascer, guardar dinheiro e decorar." },
 		{ chave = "Mansao", nome = "Mansão no Bairro Nobre", robux = 999, id = 0, aba = "pacotes", emoji = "🏛", efeito = "imovel", imovel = "mansao",
 			desc = "Mansão comprada com piscina, garagem para 2 e cofre de $1 milhão." },

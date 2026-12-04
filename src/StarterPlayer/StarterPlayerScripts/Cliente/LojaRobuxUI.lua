@@ -1,6 +1,7 @@
 --[[
 	LOJA DE ROBUX — tela (servidor: Sistemas/LojaRobux.lua, lista em Config.LojaRobux).
 	Botão dourado "💎 LOJA" na esquerda da tela. Abas: Exclusivos (passes), Dinheiro, Boosts, Pacotes.
+	Exclusivos com `aluguel` mostram também os botões de 7 e 30 dias (e quanto falta, se já está alugado).
 	Cada cartão mostra o preço em Robux; clicar pede ao servidor, que abre a janela de compra da Roblox
 	(ou, no Studio com id 0, entrega na hora para testar).
 ]]
@@ -76,7 +77,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 		Size = UDim2.new(1, 0, 1, -44), Position = UDim2.fromOffset(0, 44), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = conteudo,
 	})
-	UI.novo("UIGridLayout", {
+	local grade = UI.novo("UIGridLayout", {
 		CellSize = UDim2.new(0.5, -6, 0, 132), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = lista,
 	})
 
@@ -143,7 +144,12 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 			TextColor3 = if item.aba == "exclusivos" then OURO else C.texto, Parent = f,
 		})
 		local desc = item.desc or ""
-		if item.efeito == "xpTempo" and minutos(info and info.xpAte) > 0 then
+		local alugadoAte = info and info.alugados and info.alugados[item.chave]
+		local temAluguel = EH_PASSE[item.chave] and item.aluguel ~= nil and #item.aluguel > 0 and not tem
+		if alugadoAte and not tem then
+			local resta = math.max(0, alugadoAte - info.agora)
+			desc = ("ALUGADO: faltam %d d %d h. "):format(resta // 86400, (resta % 86400) // 3600) .. desc
+		elseif item.efeito == "xpTempo" and minutos(info and info.xpAte) > 0 then
 			desc = ("Ativo: %d min restantes. "):format(minutos(info.xpAte)) .. desc
 		elseif item.efeito == "protecaoTempo" and minutos(info and info.protecaoAte) > 0 then
 			desc = ("Ativo: %d min restantes. "):format(minutos(info.protecaoAte)) .. desc
@@ -162,28 +168,43 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 			UI.cantos(s, 6)
 			UI.texto({ Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = item.selo, Parent = s })
 		end
-		local emBreve = (not item.id or item.id <= 0) and not (info and info.teste)
-		local texto, cor = (ROBUX .. " " .. tostring(item.robux)), C.verde
-		if tem then
-			texto, cor = "✔ VOCÊ TEM", C.borda
-		elseif emBreve then
-			texto, cor = "EM BREVE", C.borda
-		end
-		local b = UI.botao({
-			Size = UDim2.new(1, -20, 0, 32), Position = UDim2.new(0, 10, 1, -40), BackgroundColor3 = cor, Text = texto,
-			AutoButtonColor = not tem and not emBreve, Parent = f,
-		})
-		if not tem and not emBreve then
-			b.MouseButton1Click:Connect(function()
-				b.Text = "..."
-				comprar(item)
-				task.delay(1.5, function()
-					if b.Parent then
-						b.Text = texto
-					end
+		-- um botão de compra (item = o que o servidor recebe: só a chave importa)
+		local function botaoCompra(compra, rotulo: string?, robux: number, id: number?, tamanho: UDim2, posicao: UDim2, corBase: Color3)
+			local emBreve = (not id or id <= 0) and not (info and info.teste)
+			local texto, cor = (if rotulo then rotulo .. " · " else "") .. ROBUX .. " " .. tostring(robux), corBase
+			if tem then
+				texto, cor = "✔ VOCÊ TEM", C.borda
+			elseif emBreve then
+				texto, cor = (if rotulo then rotulo .. " · " else "") .. "EM BREVE", C.borda
+			end
+			local b = UI.botao({
+				Size = tamanho, Position = posicao, BackgroundColor3 = cor, Text = texto,
+				AutoButtonColor = not tem and not emBreve, Parent = f,
+			})
+			if not tem and not emBreve then
+				b.MouseButton1Click:Connect(function()
+					b.Text = "..."
+					comprar(compra)
+					task.delay(1.5, function()
+						if b.Parent then
+							b.Text = texto
+						end
+					end)
 				end)
-			end)
+			end
 		end
+		if temAluguel then
+			local n = #item.aluguel
+			for i, op in item.aluguel do
+				botaoCompra(
+					{ chave = ("%s_%dd"):format(item.chave, op.dias) }, ("%d DIAS"):format(op.dias), op.robux, op.id,
+					UDim2.new(1 / n, -10 - 10 / n, 0, 30), UDim2.new((i - 1) / n, 10 - (i - 1) * 10 / n, 1, -78),
+					Color3.fromRGB(60, 130, 200)
+				)
+			end
+		end
+		botaoCompra(item, if temAluguel then "PARA SEMPRE" else nil, item.robux, item.id,
+			UDim2.new(1, -20, 0, 32), UDim2.new(0, 10, 1, -40), C.verde)
 	end
 
 	function desenhar()
@@ -196,6 +217,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 			b.BackgroundColor3 = if id == abaAtual then OURO else C.linha
 			b.TextColor3 = if id == abaAtual then Color3.fromRGB(50, 30, 0) else C.texto
 		end
+		grade.CellSize = UDim2.new(0.5, -6, 0, if abaAtual == "exclusivos" then 172 else 132)
 		for i, item in itensDaAba(abaAtual) do
 			cartao(item, i)
 		end

@@ -1,7 +1,9 @@
 --[[
 	RANKING MUNDIAL (todos os servidores) — Config.Ranking.
 	Jogadores: 💰 dinheiro no banco · 💀 abates · ⭐ nível.
-	Facções:   💀 abates dos membros · 💰 dinheiro ganho pelos membros (trabalho, missão, cofre, receptador).
+	Facções:   👑 REIS DA CIDADE (pontos de domínio de bairros, Territorios → Ranking.dominio) · 💀 abates dos membros ·
+	           💰 dinheiro ganho pelos membros (trabalho, missão, cofre, receptador).
+	A facção em 1º no 👑 ganha o atributo "ReiDaCidade" em todos os membros online (Etiquetas mostra a coroa).
 	- Cada jogador guarda o total de abates e de dinheiro ganho (Dados.registrar "Stats").
 	- As pontuações vão para OrderedDataStores; as listas (top N) são buscadas a cada Config.Ranking.atualizarListas s
 	  e entregues ao celular pelo remote "Ranking".
@@ -23,6 +25,7 @@ local R = Config.Ranking
 local Ranking = {}
 
 local LISTAS = {
+	{ id = "facBairros", titulo = "👑 Reis da Cidade (domínio de bairros)", tipo = "faccao" },
 	{ id = "dinheiro", titulo = "💰 Mais ricos", tipo = "jogador" },
 	{ id = "abates", titulo = "💀 Mais abates", tipo = "jogador" },
 	{ id = "nivel", titulo = "⭐ Maior nível", tipo = "jogador" },
@@ -39,8 +42,9 @@ end)
 local temDataStore = stores.dinheiro ~= nil
 
 local stats = {} -- [Player] = { abates, ganho }
-local pendente = {} -- [faccaoId] = { abates, dinheiro } ainda não enviados
-local memoriaFac = {} -- [faccaoId] = { abates, dinheiro } (modo sem DataStore)
+local pendente = {} -- [faccaoId] = { abates, dinheiro, bairros } ainda não enviados
+local memoriaFac = {} -- [faccaoId] = { abates, dinheiro, bairros } (modo sem DataStore)
+local CAMPO_FAC = { facAbates = "abates", facDinheiro = "dinheiro", facBairros = "bairros" }
 local listas = {} -- resultado mais recente: [id] = { { nome, valor, texto } }
 local nomes = {} -- [userId] = nome
 
@@ -70,15 +74,25 @@ function Ranking.carregar(player: Player, salvo)
 	player:SetAttribute("TotalAbates", stats[player].abates)
 end
 
+local function somarId(id: string, campo: string, valor: number)
+	pendente[id] = pendente[id] or { abates = 0, dinheiro = 0, bairros = 0 }
+	pendente[id][campo] += valor
+	memoriaFac[id] = memoriaFac[id] or { abates = 0, dinheiro = 0, bairros = 0 }
+	memoriaFac[id][campo] += valor
+end
+
 local function somarFaccao(player: Player, campo: string, valor: number)
 	local id = Faccoes.de(player)
-	if not id then
-		return
+	if id then
+		somarId(id, campo, valor)
 	end
-	pendente[id] = pendente[id] or { abates = 0, dinheiro = 0 }
-	pendente[id][campo] += valor
-	memoriaFac[id] = memoriaFac[id] or { abates = 0, dinheiro = 0 }
-	memoriaFac[id][campo] += valor
+end
+
+-- 👑 pontos de domínio de bairro (Territorios, a cada minuto, para a facção dona)
+function Ranking.dominio(faccaoId: string, pontos: number)
+	if typeof(faccaoId) == "string" and pontos > 0 then
+		somarId(faccaoId, "bairros", math.floor(pontos))
+	end
 end
 
 -- ganchos ligados por outros sistemas (Territorios): aoAbate(assassino, vitima), aoGanhar(player, valor)
@@ -147,6 +161,9 @@ local function enviarFaccoes()
 		if p.dinheiro > 0 then
 			pcall(stores.facDinheiro.IncrementAsync, stores.facDinheiro, id, p.dinheiro)
 		end
+		if p.bairros > 0 then
+			pcall(stores.facBairros.IncrementAsync, stores.facBairros, id, p.bairros)
+		end
 	end
 	table.clear(pendente)
 end
@@ -156,6 +173,8 @@ local function texto(lista, valor: number): string
 		return "Nível " .. (Niveis.personagem(valor))
 	elseif lista.id == "abates" or lista.id == "facAbates" then
 		return valor .. " abates"
+	elseif lista.id == "facBairros" then
+		return "👑 " .. valor .. " pts"
 	end
 	-- dinheiro: $1.234.567
 	local s = tostring(math.floor(valor)):reverse():gsub("(%d%d%d)", "%1."):reverse()
@@ -176,7 +195,7 @@ local function atualizarListas()
 			if ok then
 				for _, e in pagina do
 					local nome = if l.tipo == "jogador" then nomeDe(tonumber(e.key) or 0) else (Faccoes.nome(e.key) or "(facção apagada)")
-					table.insert(entradas, { nome = nome, valor = e.value })
+					table.insert(entradas, { nome = nome, valor = e.value, id = e.key })
 				end
 			end
 		else
@@ -189,8 +208,9 @@ local function atualizarListas()
 			else
 				for id, m in memoriaFac do
 					local nome = Faccoes.nome(id)
-					if nome then
-						table.insert(entradas, { nome = nome, valor = if l.id == "facAbates" then m.abates else m.dinheiro })
+					local v = m[CAMPO_FAC[l.id]] or 0
+					if nome and v > 0 then
+						table.insert(entradas, { nome = nome, valor = v, id = id })
 					end
 				end
 			end
@@ -205,6 +225,13 @@ local function atualizarListas()
 			e.texto = texto(l, e.valor)
 		end
 		listas[l.id] = entradas
+	end
+	-- 👑 coroa para os membros da facção em 1º no Reis da Cidade
+	local rei = listas.facBairros and listas.facBairros[1]
+	local reiId = rei and rei.id
+	for _, p in Players:GetPlayers() do
+		local fid = p:GetAttribute("FaccaoId")
+		p:SetAttribute("ReiDaCidade", if reiId and fid == reiId then true else nil)
 	end
 end
 

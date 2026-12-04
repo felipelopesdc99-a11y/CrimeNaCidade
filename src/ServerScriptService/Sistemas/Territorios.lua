@@ -175,6 +175,8 @@ local function fecharMinuto()
 		local melhor = donos[b.id]
 		if melhor and (not T.rendaSoComMembro or temMembroOnline(melhor)) then
 			pagar[melhor] = (pagar[melhor] or 0) + b.renda
+			-- 👑 ranking mundial Reis da Cidade: pontos de domínio (soma de todos os servidores)
+			Ranking.dominio(melhor, math.max(1, math.floor(b.renda / (Config.Ranking.reiDivisor or 50))))
 		end
 	end
 	for fid, total in pagar do

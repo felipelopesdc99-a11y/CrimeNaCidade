@@ -79,6 +79,20 @@ function Veiculos.adicionar(player: Player, id: string)
 	publicarLista(player)
 end
 
+-- tira um veículo da garagem do jogador (aluguel da loja de Robux que acabou); guarda se estiver na rua
+function Veiculos.remover(player: Player, id: string)
+	local lista = donos[player]
+	local i = lista and table.find(lista, id)
+	if not i then
+		return
+	end
+	if player:GetAttribute("VeiculoAtivo") == id then
+		Veiculos.guardar(player)
+	end
+	table.remove(lista, i)
+	publicarLista(player)
+end
+
 ---------------------------------------------------------------------------
 -- MODELO 3D: clona, deixa o comprimento no eixo Z (frente para -Z), escala e
 -- encosta a base no chão (y = 0), centralizado em x/z = 0

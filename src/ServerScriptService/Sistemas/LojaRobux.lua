@@ -9,6 +9,11 @@
 	  (Imoveis.darPorRobux) e arma exclusiva (devolvida a cada vez que nasce, se perdeu).
 	- DEVELOPER PRODUCTS (Config.LojaRobux.produtos): ProcessReceipt. Cada recibo é guardado (DataStore
 	  "LojaRobux_v1") para nunca entregar duas vezes. Dinheiro vai para o BANCO.
+	- ALUGUEL dos exclusivos (Felipe: "comprar por 1 mês por um valor menor... 7 dias mínimo"): cada passe pode ter
+	  `aluguel = { {dias, robux, id}, ... }`; cada opção é um developer product com chave "<passe>_<dias>d".
+	  d.alugados[chavePasse] = os.time() de quando acaba (soma se alugar de novo, conta offline). Ativo = passe OU
+	  aluguel no prazo. Quando acaba (laço a cada 30 s e ao entrar), o efeito sai: atributo, carro (Veiculos.remover),
+	  arma (Inventario.removerArma + Armas.tirarFerramenta); a Mansão VIP alugada vence pelo próprio Imoveis (vence = fim).
 	- Item com id = 0 (ainda não criado no Creator Hub): no Studio é "comprado" de graça na hora (teste);
 	  no jogo publicado aparece "Em breve".
 ]]
@@ -27,12 +32,14 @@ local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
 local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
+local Armas = require(ServerScriptService.Sistemas.Armas)
 
 local L = Config.LojaRobux
 local LojaRobux = {}
 
 local TESTE = RunService:IsStudio() and L.testeNoStudio == true
 local MAX_RECIBOS = 60
+local DIA = 86400
 
 local store = nil
 pcall(function()
@@ -58,6 +65,19 @@ for _, p in L.produtos do
 		produtoPorId[p.id] = p
 	end
 end
+-- opções de aluguel dos passes = produtos "<passe>_<dias>d"
+for _, p in L.passes do
+	for _, op in p.aluguel or {} do
+		local prod = {
+			chave = ("%s_%dd"):format(p.chave, op.dias), nome = ("%s (%d dias)"):format(p.nome, op.dias),
+			robux = op.robux, id = op.id, efeito = "aluguel", de = p, dias = op.dias,
+		}
+		porChave[prod.chave] = prod
+		if prod.id and prod.id > 0 then
+			produtoPorId[prod.id] = prod
+		end
+	end
+end
 
 ------------------------------------------------------------------------ salvar / carregar
 local function chave(player: Player): string
@@ -77,6 +97,7 @@ local function salvar(player: Player)
 				xpAte = d.xpAte,
 				protecaoAte = d.protecaoAte,
 				vagasPendentes = d.vagasPendentes,
+				alugados = d.alugados,
 			}
 		end)
 	end)
@@ -99,6 +120,7 @@ local function carregar(player: Player)
 		xpAte = tonumber(salvo.xpAte) or 0,
 		protecaoAte = tonumber(salvo.protecaoAte) or 0,
 		vagasPendentes = tonumber(salvo.vagasPendentes) or 0,
+		alugados = if typeof(salvo.alugados) == "table" then salvo.alugados else {},
 		possui = {},
 		vipUltimo = os.clock(),
 	}
@@ -123,6 +145,17 @@ local function possui(player: Player, item): boolean
 		end
 	end
 	return false
+end
+
+-- tem o passe OU um aluguel dele ainda no prazo
+local function alugadoAte(player: Player, item): number
+	local d = dados[player]
+	local ate = d and tonumber(d.alugados[item.chave]) or 0
+	return if ate > os.time() then ate else 0
+end
+
+local function ativo(player: Player, item): boolean
+	return alugadoAte(player, item) > 0 or possui(player, item)
 end
 
 local ATRIBUTO = { vip = "PassVIP", xp2 = "PassXP2", bolsa = "PassBolsa", ratos = "PassSemRatos" }
@@ -155,7 +188,11 @@ local function aplicarPasse(player: Player, item, avisar: boolean?)
 		end
 	elseif efeito == "imovel" then
 		if esperarCarregar(player) and player:GetAttribute("ImovelTipo") ~= item.imovel then
-			local ok, msg = Imoveis.darPorRobux(player, item.imovel)
+			local ate = if possui(player, item) then nil else alugadoAte(player, item)
+			if ate == 0 then
+				return
+			end
+			local ok, msg = Imoveis.darPorRobux(player, item.imovel, ate)
 			if ok and avisar then
 				Remotes.notificar(player, msg, Remotes.Cores.Verde)
 			end
@@ -172,8 +209,46 @@ end
 
 local function conferirPasses(player: Player)
 	for _, item in L.passes do
-		if possui(player, item) then
+		if ativo(player, item) then
 			task.spawn(aplicarPasse, player, item, false)
+		end
+	end
+end
+
+-- aluguel acabou (e não tem o passe): tira o efeito
+local function tirarPasse(player: Player, item)
+	local efeito = item.efeito
+	if ATRIBUTO[efeito] then
+		player:SetAttribute(ATRIBUTO[efeito], nil)
+		if efeito == "bolsa" then
+			Personagem.atualizar(player)
+		end
+	elseif efeito == "veiculo" then
+		Veiculos.remover(player, item.veiculo)
+		task.spawn(Dados.salvar, player)
+	elseif efeito == "arma" then
+		Armas.tirarFerramenta(player, item.arma)
+		Inventario.removerArma(player, item.arma)
+		Inventario.enviar(player)
+		task.spawn(Dados.salvar, player)
+	end
+	-- imóvel: o Imoveis vence sozinho (vence = fim do aluguel) e devolve a casa de antes
+	Remotes.notificar(player, ("⏰ O aluguel de %s acabou. Renove na loja 💎."):format(item.nome), Remotes.Cores.Amarelo)
+end
+
+local function conferirAlugueis(player: Player)
+	local d = dados[player]
+	if not d then
+		return
+	end
+	local agora = os.time()
+	for chaveP, ate in d.alugados do
+		local item = porChave[chaveP]
+		if not item or (tonumber(ate) or 0) <= agora then
+			d.alugados[chaveP] = nil
+			if item and not possui(player, item) then
+				tirarPasse(player, item)
+			end
 		end
 	end
 end
@@ -238,6 +313,20 @@ local function aplicarProduto(player: Player, item): string
 		Inventario.enviar(player)
 		task.spawn(Dados.salvar, player)
 		return ("🔫 %s entregue na sua mochila!"):format(item.nome)
+	elseif efeito == "aluguel" then
+		local passe = item.de
+		local ate = math.max(tonumber(d.alugados[passe.chave]) or 0, os.time()) + item.dias * DIA
+		if passe.efeito == "imovel" then
+			local ok, msg = Imoveis.darPorRobux(player, passe.imovel, ate)
+			if not ok then
+				error("imóvel: " .. tostring(msg)) -- não entrega: a Roblox tenta de novo depois
+			end
+		end
+		d.alugados[passe.chave] = ate
+		if passe.efeito ~= "imovel" then
+			task.spawn(aplicarPasse, player, passe, false)
+		end
+		return ("💎 Aluguel de %s ativo! Faltam %d dias."):format(passe.nome, math.ceil((ate - os.time()) / DIA))
 	elseif efeito == "imovel" then
 		local ok, msg = Imoveis.darPorRobux(player, item.imovel)
 		if ok then
@@ -312,6 +401,21 @@ local function podeComprar(player: Player, item): (boolean, string?)
 	if item.efeito == "vaga" then
 		return Faccoes.podeVagaRobux(player)
 	end
+	if item.efeito == "aluguel" then
+		if possui(player, item.de) then
+			return false, "Você já tem " .. item.de.nome .. " para sempre."
+		end
+		local d = dados[player]
+		if (tonumber(d.alugados[item.de.chave]) or 0) - os.time() > 60 * DIA then
+			return false, "Dá para alugar no máximo uns 90 dias adiantados."
+		end
+		if item.de.efeito == "imovel" then
+			return Imoveis.podeRobux(player, item.de.imovel)
+		end
+		if item.de.efeito == "arma" and not (item.de.arma and Config.Armas[item.de.arma]) then
+			return false, "Em breve."
+		end
+	end
 	if item.efeito == "arma" and not (item.arma and Config.Armas[item.arma]) then
 		return false, "Em breve."
 	end
@@ -326,11 +430,13 @@ function ACOES.info(player: Player)
 		return false, "Carregando..."
 	end
 	tentarVagasPendentes(player)
-	local tem = {}
+	local tem, alugados = {}, {}
 	for _, item in L.passes do
 		tem[item.chave] = possui(player, item)
+		local ate = alugadoAte(player, item)
+		alugados[item.chave] = if ate > 0 then ate else nil
 	end
-	return true, { possui = tem, xpAte = d.xpAte, protecaoAte = d.protecaoAte, agora = os.time(), teste = TESTE }
+	return true, { possui = tem, alugados = alugados, xpAte = d.xpAte, protecaoAte = d.protecaoAte, agora = os.time(), teste = TESTE }
 end
 
 function ACOES.comprar(player: Player, chaveItem)
@@ -355,7 +461,10 @@ function ACOES.comprar(player: Player, chaveItem)
 			salvar(player)
 			return true, "(teste no Studio) " .. item.nome .. " liberado."
 		end
-		local msg = aplicarProduto(player, item)
+		local okP, msg = pcall(aplicarProduto, player, item)
+		if not okP then
+			return false, tostring(msg)
+		end
 		salvar(player)
 		Remotes.notificar(player, msg, Remotes.Cores.Verde)
 		return true, "(teste no Studio) " .. msg
@@ -368,15 +477,32 @@ function ACOES.comprar(player: Player, chaveItem)
 	return true, nil
 end
 
+-- SUPORTE/TESTES: muda o fim do aluguel de um passe (os.time; 0 = acabar agora) e já confere.
+-- Ex.: num Script temporário, require(Sistemas.LojaRobux).definirAluguel(player, "CarroOuro", 0)
+function LojaRobux.definirAluguel(player: Player, chavePasse: string, ate: number)
+	local d = dados[player]
+	if not d or not porChave[chavePasse] then
+		return false
+	end
+	d.alugados[chavePasse] = ate
+	if porChave[chavePasse].efeito == "imovel" then
+		Imoveis.encerrarAluguelRobux(player, ate)
+	end
+	conferirAlugueis(player)
+	salvar(player)
+	return true
+end
+
 ------------------------------------------------------------------------ início
 local function aoEntrar(player: Player)
 	carregar(player)
 	publicarTempos(player)
+	conferirAlugueis(player)
 	conferirPasses(player)
 	player.CharacterAdded:Connect(function()
 		task.wait(1)
 		for _, item in L.passes do
-			if item.efeito == "arma" and possui(player, item) then
+			if item.efeito == "arma" and ativo(player, item) then
 				aplicarPasse(player, item, false)
 			end
 		end
@@ -427,7 +553,21 @@ function LojaRobux.iniciar()
 		dados[p] = nil
 	end)
 	task.spawn(salarioVip)
-	print(("[LojaRobux] %d passes e %d produtos%s."):format(#L.passes, #L.produtos, if TESTE then " (teste no Studio: id 0 = grátis)" else ""))
+	task.spawn(function()
+		while true do
+			task.wait(30)
+			for _, p in Players:GetPlayers() do
+				conferirAlugueis(p)
+			end
+		end
+	end)
+	local nAlugueis = 0
+	for _, item in porChave do
+		if item.efeito == "aluguel" then
+			nAlugueis += 1
+		end
+	end
+	print(("[LojaRobux] %d passes, %d produtos e %d opções de aluguel%s."):format(#L.passes, #L.produtos, nAlugueis, if TESTE then " (teste no Studio: id 0 = grátis)" else ""))
 end
 
 return LojaRobux

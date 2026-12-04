@@ -25,7 +25,8 @@ local function atualizar(player: Player)
 	local nivel = player:GetAttribute("NivelPersonagem") or 1
 	local faccao = player:GetAttribute("Faccao") or ""
 	local vip = player:GetAttribute("PassVIP") == true -- passe VIP da loja de Robux (LojaRobux.lua)
-	texto.Text = (if vip then "💎 " else "") .. (if faccao ~= "" then ("[%s] "):format(faccao) else "") .. ("%02d | %s"):format(nivel, player.DisplayName)
+	local rei = player:GetAttribute("ReiDaCidade") == true -- facção em 1º no ranking 👑 Reis da Cidade (Ranking.lua)
+	texto.Text = (if rei then "👑 " else "") .. (if vip then "💎 " else "") .. (if faccao ~= "" then ("[%s] "):format(faccao) else "") .. ("%02d | %s"):format(nivel, player.DisplayName)
 	texto.TextColor3 = if vip then Color3.fromRGB(255, 210, 70) else (Config.CorEtiqueta[Estado.time(player) or "Ladroes"] or Color3.new(1, 1, 1))
 	local procurado = etiqueta:FindFirstChild("Procurado") :: TextLabel?
 	local estrelas = player:GetAttribute("Estrelas") or 0
@@ -104,6 +105,9 @@ local function aoEntrar(player: Player)
 		atualizar(player)
 	end)
 	player:GetAttributeChangedSignal("Estrelas"):Connect(function()
+		atualizar(player)
+	end)
+	player:GetAttributeChangedSignal("ReiDaCidade"):Connect(function()
 		atualizar(player)
 	end)
 	player:GetAttributeChangedSignal("PassVIP"):Connect(function()

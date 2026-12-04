@@ -897,3 +897,27 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   passam) em volta do chão da cidade (±452) e do Bairro Nobre (`BairroNobre.area`). **Rede de segurança**: guarda o último
   chão firme de cada jogador; abaixo de y = −40 ele (e o carro, se dirigindo) volta para lá. Testado: parou em x = −451 e
   voltou depois de cair. Varredura de 39.545 raios (grade de 5 studs, cidade + Bairro Nobre): nenhum buraco no chão.
+
+## Aluguel dos exclusivos e ranking 👑 Reis da Cidade (04/12/2026, testado no Play)
+- Pedidos do Felipe (passados pela sessão de armas): "precisa aumentar o preço em ROBUX, esses itens permanentes devem
+  ser caros e exclusivos" e depois a METADE desse aumento "para ter interesse de compra". Hoje: Mansão VIP 2499, carro
+  1249, AK 999, VIP 499, XP 399, Bolsa 249, ratos 199, vaga 129, Casa 399, Mansão 999. E "o que pode é comprar por 1 dia,
+  1 mês por um valor menor... 7 dias mínimo".
+- **Aluguel**: cada passe exclusivo pode ter `aluguel = { {dias = 7, robux, id}, {dias = 30, robux, id} }` em
+  `Config.LojaRobux.passes` (7/30 dias: Mansão VIP 399/749, Hipercarro 199/399, AK Dourada 149/299, VIP 79/149,
+  XP 79/129, Bolsa 49/79). Cada opção é um DEVELOPER PRODUCT próprio, chave `<passe>_<dias>d` (criar no Creator Hub e pôr o `id`).
+  `LojaRobux.lua`: `d.alugados[passe] = os.time()` do fim (salvo no DataStore `LojaRobux_v1`, soma se alugar de novo,
+  conta offline, no máximo ~90 dias adiantados). Ativo = passe OU aluguel no prazo. Ao acabar (laço de 30 s e ao entrar)
+  o efeito sai: atributo, carro (`Veiculos.remover`, guarda se estiver na rua), AK (`Armas.tirarFerramenta` +
+  `Inventario.removerArma`). **Mansão VIP alugada**: `Imoveis.darPorRobux(player, tipo, ate)` guarda a casa de antes em
+  `d.antes` (salvo em Dados "Imovel") e põe `vence = ate`; quando vence, o `vencer` devolve a casa de antes (cofre acima
+  do limite dela vai para o esconderijo; móveis de outro tamanho de casa se perdem). Imóvel `soRobux` não renova com $.
+  Suporte/testes: `LojaRobux.definirAluguel(player, passe, ate)` (0 = acaba agora), por um Script temporário.
+- Tela: cartões dos exclusivos com 3 botões (7 DIAS · 30 DIAS · PARA SEMPRE) e "ALUGADO: faltam X d Y h".
+- Testado: Casa comprada → Mansão VIP 7 dias → aluguéis zerados = voltou para a casa comprada, VIP/Bolsa/carro/AK sumiram.
+- **👑 Reis da Cidade** (Felipe: "um dos objetivos do jogo é dominância de bairros pelas gangues... rankings de
+  gangues, dinheiro, mortes (baseado em todos os servidores)"): lista nova `facBairros` em 1º no app 🏆 Ranking
+  (OrderedDataStore `Rank_facBairros_v1`). A cada minuto (`Territorios.fecharMinuto`) cada facção dona de bairro com
+  membro online ganha `renda ÷ Config.Ranking.reiDivisor` (50) pontos via `Ranking.dominio` (Centro 12, Beira-Lago 3).
+  A facção em 1º ganha o atributo `ReiDaCidade` nos membros e a etiqueta mostra "👑". Testado no modo sem DataStore
+  (só a memória do servidor): dominou o Centro → "OsReis 👑 12 pts" e a coroa na etiqueta.
