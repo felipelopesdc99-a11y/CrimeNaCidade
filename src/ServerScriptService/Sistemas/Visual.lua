@@ -197,9 +197,18 @@ local function aplicar(player: Player, e)
 	-- já está jogando: troca o visual na hora
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if hum and hum.Health > 0 then
+		-- arma na mão: guarda antes e pega de volta depois. Trocar de corpo troca a MÃO do boneco e a solda que
+		-- prende a arma se perde: a arma caía no chão e sumia (achado na sessão de armas, 04/12/2026)
+		local naMao = player.Character:FindFirstChildOfClass("Tool")
+		if naMao then
+			hum:UnequipTools()
+		end
 		pcall(function()
 			hum:ApplyDescription(Visual.descricao(player, e))
 		end)
+		if naMao and naMao.Parent == player:FindFirstChildOfClass("Backpack") and hum.Health > 0 then
+			hum:EquipTool(naMao)
+		end
 	end
 	task.spawn(Dados.salvar, player)
 end
