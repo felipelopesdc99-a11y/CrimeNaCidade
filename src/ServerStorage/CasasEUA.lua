@@ -36,7 +36,7 @@ local ESTILOS: { Estilo } = {
 local BRANCO = Color3.fromRGB(242, 242, 238)
 local VIDRO = Color3.fromRGB(58, 78, 98)
 local CONCRETO = Color3.fromRGB(186, 184, 178)
-local ASFALTO = Color3.fromRGB(44, 44, 47) -- um pouco mais escuro que a cor da textura: as Parts aparecem mais claras
+local ASFALTO = Color3.fromRGB(84, 84, 86) -- igual ao Config.Ruas.corAsfalto (material Asphalt, como as ruas grandes)
 
 local function peca(pai: Instance, tamanho: Vector3, cf: CFrame, cor: Color3, material: Enum.Material?, classe: string?): BasePart
 	local p = Instance.new((classe or "Part") :: any) :: BasePart
@@ -99,7 +99,7 @@ end
 local function casa(pai: Instance, d: { number })
 	local x, z, giro, W, D, andares, estilo, gar = d[1], d[2], d[3], d[4], d[5], d[6], d[7], d[8]
 	local e = ESTILOS[estilo] or ESTILOS[1]
-	local matParede = if e.tijolo then Enum.Material.Brick else Enum.Material.SmoothPlastic
+	local matParede = if e.tijolo then Enum.Material.Brick else Enum.Material.WoodPlanks -- "siding" de madeira
 	local m = Instance.new("Model")
 	m.Name = "CasaEUA"
 	local base = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(giro), 0)
@@ -187,21 +187,10 @@ local function extra(pai: Instance, d: { number })
 		peca(pai, Vector3.new(sx, 0.32, sz), CFrame.new(x, 0.16, z), Color3.fromRGB(168, 166, 160), Enum.Material.Concrete)
 	elseif tipo == 3 then -- caminho até a porta
 		peca(pai, Vector3.new(sx, 0.3, sz), CFrame.new(x, 0.15, z), Color3.fromRGB(204, 198, 188), Enum.Material.Concrete)
-	elseif tipo == 5 then -- asfalto da rua de bairro, com faixa amarela tracejada no meio
-		peca(pai, Vector3.new(sx, 0.4, sz), CFrame.new(x, 0.2, z), ASFALTO)
-		local comprido = math.max(sx, sz)
-		-- (sem tracejado nos 18 studs das pontas: lá a rua encontra outra)
-		local n = math.floor((comprido - 36) / 10) + 1
-		for i = 0, n - 1 do
-			local d = -comprido / 2 + 18 + i * 10 + 2.5
-			local cf = if sx >= sz then CFrame.new(x + d, 0.42, z) else CFrame.new(x, 0.42, z + d)
-			local faixa = peca(pai, if sx >= sz then Vector3.new(5, 0.05, 0.4) else Vector3.new(0.4, 0.05, 5), cf,
-				Color3.fromRGB(240, 186, 60))
-			faixa.CanCollide = false
-			faixa.CanQuery = false
-		end
+	elseif tipo == 5 then -- asfalto da rua de bairro (sem faixa pintada, como as ruas grandes desde 03/12/2026)
+		peca(pai, Vector3.new(sx, 0.4, sz), CFrame.new(x, 0.2, z), ASFALTO, Enum.Material.Asphalt)
 	elseif tipo == 6 then -- remendo de asfalto onde a ruazinha encosta na rua grande (cobre a guia)
-		local p = peca(pai, Vector3.new(sx, 0.1, sz), CFrame.new(x, 0.4, z), ASFALTO)
+		local p = peca(pai, Vector3.new(sx, 0.1, sz), CFrame.new(x, 0.4, z), ASFALTO, Enum.Material.Asphalt)
 		p.CanCollide = false
 		p.CanQuery = false
 	elseif tipo == 4 then -- caixa de correio (a tampa olha para a rua)

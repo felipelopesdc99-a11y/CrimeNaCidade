@@ -543,6 +543,30 @@ Config.Ambiente = {
 	bloom = { intensidade = 0.35, tamanho = 22, limite = 1.4 },
 }
 
+-- RUAS COM CARA DE CIDADE (ServerStorage/RuasReais.lua, roda depois do MontarCidade): asfalto e calçada com
+-- material de verdade no lugar das peças da Kenney, remendos, bueiros, faixas de pedestre gastas, sem faixa
+-- pintada no meio; postes de madeira com fios e postes de luz curvos. Pedido do Felipe (03/12/2026).
+Config.Ruas = {
+	corAsfalto = Color3.fromRGB(84, 84, 86),
+	corCalcada = Color3.fromRGB(168, 166, 160),
+	corGrama = Color3.fromRGB(80, 118, 62), -- canteiro do meio das avenidas
+	larguraCalcada = 4, -- da beira do asfalto até o fim da rua (MapaCidade.meiaRua)
+	altCalcada = 0.2, -- quanto a calçada fica acima do asfalto (guia)
+	remendosPor1000 = 1.6, -- remendos de asfalto a cada 1000 studs² de rua
+	bueiroCada = 110, -- studs entre bueiros
+	faixaPedestre = true,
+	-- postes de madeira (um lado de cada rua) com 3 fios em cima e 1 cabo mais baixo
+	distPostes = 48,
+	altPoste = 28,
+	flechaFio = 2.6, -- quanto o fio "embarriga" no meio
+	transformadorCada = 3, -- 1 a cada N postes tem transformador
+	-- postes de luz curvos (trocam os "light-square" da Kenney)
+	altLuz = 21,
+	corLuz = Color3.fromRGB(255, 186, 110), -- amarelo de sódio
+	luzLigaAntes = 6.5, -- liga se ClockTime < isso
+	luzLigaDepois = 17.6, -- ou > isso
+}
+
 -- ÍCONES FLUTUANTES acima dos lugares (Cliente/Marcadores.lua): meio transparentes, dá para ver de longe.
 -- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
 -- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.

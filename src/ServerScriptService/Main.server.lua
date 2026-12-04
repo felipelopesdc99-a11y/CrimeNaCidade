@@ -8,6 +8,13 @@ Players.CharacterAutoLoads = false
 -- Monta a cidade com os modelos da Kenney (ServerStorage > KitCidade), se estiverem lá
 task.spawn(function()
 	require(game:GetService("ServerStorage").MontarCidade).montar()
+	-- asfalto/calçada de verdade, postes de madeira com fios e postes de luz curvos (Config.Ruas)
+	local ok, erro = pcall(function()
+		require(game:GetService("ServerStorage").RuasReais).montar()
+	end)
+	if not ok then
+		warn("[Ruas] erro: " .. tostring(erro))
+	end
 end)
 
 local Dados = require(ServerScriptService.Servicos.Dados)

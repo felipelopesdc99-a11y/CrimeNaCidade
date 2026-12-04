@@ -471,7 +471,31 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   6. Luz: nublado, cores dessaturadas, **névoa forte** (perto nítido, ~100–150 studs some), **ciclo dia/noite** rápido com
      entardecer laranja e luz de poste amarela (sódio).
   7. HUD mostra o **endereço da rua** onde você está (ex.: "7916 S Maryland Ave").
-- Feito: névoa mais fechada e esverdeada (`Config.Ambiente.atmosfera`). O resto é proposta, esperando o Felipe escolher.
+- Feito: névoa (ver abaixo) e "Texturas e postes" (escolha do Felipe, ver abaixo). O resto é proposta.
+
+## Névoa clássica, ruas de verdade e postes (03/12/2026, testado no Play)
+- **Névoa**: a Atmosphere (mesmo densidade 0,95) não deixava a névoa visível ("Aqui não vi nada de névoa"). Agora é a
+  névoa clássica do Lighting: `Config.Ambiente.nevoa = { inicio = 30, fim = 420, cor }`. O Roblox IGNORA Fog* quando
+  existe uma Atmosphere no Lighting: Ambiente.lua apaga as Atmosphere. Apagar `nevoa` do Config volta à Atmosphere.
+  Menos densa = `fim` maior.
+- **`ServerStorage/RuasReais.lua`** (chamado no Main logo depois do MontarCidade, dentro de pcall; números em
+  `Config.Ruas`). Lê as ruas do `MapaCidade` (ruasH/ruasV, meiaRua, canteiros, ruasBairro, fimRuas) e:
+  - põe asfalto (material Asphalt) de `c − asf` a `c + asf` (asf = meiaRua − 4) e calçada de concreto com guia de
+    asf até meiaRua (0,2 acima do asfalto). Rua H inteira; rua V só entre as H (não sobrepõe). Canteiro de grama nas
+    avenidas duplas, parando antes da faixa de pedestre. Onde uma ruazinha de bairro encosta, a calçada abre e vira asfalto;
+  - **APAGA as 360 peças `road-*` da Kenney** e a pasta `MeioDasRuas` (sem faixa pintada no meio, como na referência);
+  - remendos de asfalto, bueiros (DiamondPlate) e faixas de pedestre gastas logo depois de cada cruzamento;
+  - troca os 159 `light-square`/`light-square-double` por **postes curvos** (pescoço de cobra) com SpotLight amarela
+    de sódio que só liga de noite (`luzLigaAntes/luzLigaDepois`, segue o `ClockTime`); os que caíam na boca de uma
+    ruazinha somem;
+  - **postes de madeira** (68) num lado de cada rua (sul nas H, oeste nas V), a cada `distPostes`, com cruzeta,
+    isoladores, transformador (1 a cada 3) e **fios = Beam** entre postes vizinhos (Attachment com eixo X para baixo,
+    CurveSize0 = +flecha, CurveSize1 = −flecha). Desviam (GetPartBoundsInBox) de árvore, placa, poste e prédio.
+- CasasEUA: parede de "siding" agora WoodPlanks (as de tijolo continuam Brick); ruazinhas de bairro com material
+  Asphalt e sem tracejado amarelo.
+- O mapa/GPS não mudou (continuam usando o MapaCidade). Mexeu no layout das ruas no gerador? O RuasReais acompanha sozinho.
+- Ainda não feito da lista da referência: lixeiras/grades/mato/lixo, prédios de tijolo colados, becos com garagens,
+  ciclo dia/noite (as luzes já estão prontas para ele), endereço da rua no HUD.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
