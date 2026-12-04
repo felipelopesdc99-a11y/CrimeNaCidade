@@ -190,9 +190,10 @@ local function extra(pai: Instance, d: { number })
 	elseif tipo == 5 then -- asfalto da rua de bairro, com faixa amarela tracejada no meio
 		peca(pai, Vector3.new(sx, 0.4, sz), CFrame.new(x, 0.2, z), ASFALTO)
 		local comprido = math.max(sx, sz)
-		local n = math.floor((comprido - 6) / 10)
+		-- (sem tracejado nos 18 studs das pontas: lá a rua encontra outra)
+		local n = math.floor((comprido - 36) / 10) + 1
 		for i = 0, n - 1 do
-			local d = -comprido / 2 + 5 + i * 10 + 2.5
+			local d = -comprido / 2 + 18 + i * 10 + 2.5
 			local cf = if sx >= sz then CFrame.new(x + d, 0.42, z) else CFrame.new(x, 0.42, z + d)
 			local faixa = peca(pai, if sx >= sz then Vector3.new(5, 0.05, 0.4) else Vector3.new(0.4, 0.05, 5), cf,
 				Color3.fromRGB(240, 186, 60))

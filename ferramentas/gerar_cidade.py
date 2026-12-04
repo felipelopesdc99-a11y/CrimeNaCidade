@@ -81,15 +81,19 @@ reservas.append(PARQUE)
 N_RESERVAS_PREDIOS = len(reservas)  # daqui para baixo são as ruas
 for rz in RUAS_H:
     m = meia_faixa(rz, DUPLAS_H)
-    reservas.append((-LIM - 20, LIM + 20, rz - m, rz + m))
+    reservas.append((-LIM - 10, LIM + 10, rz - m, rz + m))
 for rx in RUAS_V:
     m = meia_faixa(rx, DUPLAS_V)
-    reservas.append((rx - m, rx + m, -LIM - 20, LIM + 20))
+    reservas.append((rx - m, rx + m, -LIM - 10, LIM + 10))
 
 ocupado = []
+# ANEL DE BAIRRO (pedido do Felipe, 03/12/2026: "mais casas"): ruazinha em volta da cidade, colada nas pontas das
+# ruas grandes (que agora terminam retas, sem road-end), com casas dos dois lados até quase a beira do chão (±400).
+ANEL = 338          # centro das ruas do anel (asfalto de ±330 a ±346)
+LIM_LOTE = 398      # até onde podem ir os lotes (o chão vai até ±400)
 def livre(r):
     a, b, c, d = r
-    if a < -LIM or b > LIM or c < -LIM or d > LIM:
+    if a < -LIM_LOTE or b > LIM_LOTE or c < -LIM_LOTE or d > LIM_LOTE:
         return False
     for (e, f, g, h) in reservas + ocupado:
         if a < f and b > e and c < h and d > g:
@@ -106,10 +110,8 @@ for z in HZ:
     for x in range(-LIM, LIM + 1, 20):
         if x in VX:
             add("road-crossroad", x, z, 0)
-        elif x == -LIM:
-            add("road-end", x, z, 0)
-        elif x == LIM:
-            add("road-end", x, z, 180)
+        elif x in (-LIM, LIM) and not ANEL:
+            add("road-end", x, z, 0 if x < 0 else 180)
         elif (x - 20) in VX or (x + 20) in VX:
             add("road-crossing", x, z, 0)
         else:
@@ -118,10 +120,8 @@ for x in VX:
     for z in range(-LIM, LIM + 1, 20):
         if z in HZ:
             continue  # cruzamento já colocado
-        if z == -LIM:
-            add("road-end", x, z, -90)
-        elif z == LIM:
-            add("road-end", x, z, 90)
+        if z in (-LIM, LIM) and not ANEL:
+            add("road-end", x, z, -90 if z < 0 else 90)
         elif (z - 20) in HZ or (z + 20) in HZ:
             add("road-crossing", x, z, 90)
         else:
@@ -327,21 +327,34 @@ extras_bairro = [] # (tipo, x, z, giro, sx, sz) · 1 calçada, 2 entrada de carr
 # quintal vazio, ligando uma rua à outra. Montadas em Parts pelo CasasEUA (tipo 5 asfalto, 6 remendo na junção).
 # { vertical, centro, de, até } (de/até = beiras das ruas que ela liga)
 MEIA_BAIRRO = 8
+# { vertical, centro, de, até, anel } · as do anel não levam remendo (as ruas grandes terminam retas nelas)
+A0, A1 = ANEL - MEIA_BAIRRO, ANEL + MEIA_BAIRRO   # 330 .. 346
 RUAS_BAIRRO = [
-    (False, -236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V)),  # norte, entre x = -170 e a avenida
-    (False, 236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V)),   # sul, idem
+    (False, -236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V), False),  # norte, entre x = -170 e a avenida
+    (False, 236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V), False),   # sul, idem
+    (False, -ANEL, -A1, A1, True),   # anel norte
+    (True, ANEL, -A1, A1, True),     # anel leste
+    (False, ANEL, -192, A1, True),   # anel sul (para no lago)
+    (True, -ANEL, -A1, 228, True),   # anel oeste (para no lago)
 ]
 ruas_bairro_mapa = []
-for (vert, c, a, b) in RUAS_BAIRRO:
+for (vert, c, a, b, anel) in RUAS_BAIRRO:
     asf = (c - MEIA_BAIRRO, c + MEIA_BAIRRO, a, b) if vert else (a, b, c - MEIA_BAIRRO, c + MEIA_BAIRRO)
-    assert livre((asf[0] - 4, asf[1] + 4, asf[2] + 1, asf[3] - 1)) if vert else livre((asf[0] + 1, asf[1] - 1, asf[2] - 4, asf[3] + 4)), ('rua de bairro em cima de algo', asf)
+    folga = 0 if anel else 4
+    # (os cantos do anel se cruzam: confere sem o que o próprio anel já reservou)
+    so_outros = [o for o in ocupado if o not in [rb for rb in ruas_bairro_mapa]]
+    ocupado_bkp = ocupado[:]
+    ocupado[:] = so_outros
+    ok_ = livre((asf[0] - folga, asf[1] + folga, asf[2] + 1, asf[3] - 1)) if vert else livre((asf[0] + 1, asf[1] - 1, asf[2] - folga, asf[3] + folga))
+    ocupado[:] = ocupado_bkp
+    assert ok_, ('rua de bairro em cima de algo', asf)
     ocupado.append(asf)
     ruas_bairro_mapa.append(asf)
     x, z = ((c, (a + b) / 2) if vert else ((a + b) / 2, c))
     sx, sz = ((MEIA_BAIRRO * 2, b - a) if vert else (b - a, MEIA_BAIRRO * 2))
     extras_bairro.append((5, round(x, 2), round(z, 2), 0, round(sx, 2), round(sz, 2)))
     # remendo de asfalto por cima da guia das ruas grandes onde a ruazinha encosta (sem a guia atravessada)
-    for ponta, sentido in ((a, -1), (b, 1)):
+    for ponta, sentido in ([] if anel else ((a, -1), (b, 1))):
         px_, pz_ = ((c, ponta + sentido * 2.5) if vert else (ponta + sentido * 2.5, c))
         extras_bairro.append((6, round(px_, 2), round(pz_, 2), 0, (MEIA_BAIRRO * 2 if vert else 5), (5 if vert else MEIA_BAIRRO * 2)))
 
@@ -458,9 +471,20 @@ for rz in RUAS_H:
 for rx in RUAS_V:
     for lado in (1, -1):
         bairro(True, rx, lado)
-for (vert, c, a, b) in RUAS_BAIRRO:
+for (vert, c, a, b, anel) in RUAS_BAIRRO:
     for lado in (1, -1):
         bairro(vert, c, lado, a + 1, b - 1, MEIA_BAIRRO)
+    # postes no anel e nas ruazinhas, alternando os lados (braço para a rua)
+    t, i = a + 24, 0
+    while t < b - 10:
+        lado = 1 if i % 2 == 0 else -1
+        s_ = MEIA_BAIRRO + 1.3
+        if vert:
+            add("light-square", round(c + lado * s_, 2), round(t, 2), 90 if lado == 1 else -90)
+        else:
+            add("light-square", round(t, 2), round(c + lado * s_, 2), 0 if lado == 1 else 180)
+        t += 48
+        i += 1
 print('casas: %d americanas + %d grandes, %d peças de calçada/entrada/caixa' % (
     len(casas_eua), sum(usos.values()), len(extras_bairro)))
 
@@ -594,7 +618,7 @@ def trechos_livres(cortes, ini, fim):
     if a < fim:
         out.append((a, fim))
     return [(p, q) for p, q in out if q - p > 4]
-ini_l, fim_l = -LIM + 10, LIM - 10
+ini_l, fim_l = (-LIM - 10, LIM + 10) if ANEL else (-LIM + 10, LIM - 10)
 for rz in sorted(LARGAS & set(RUAS_H)):
     meio.append((0, rz, fim_l - ini_l, LARG_MEIO, 0))
     cortes = [(x - 30, x + 30) for x in VX]
@@ -839,7 +863,8 @@ ML = ['''--[[
 	Coordenadas em studs (x, z). Norte do mapa = -Z.
 ]]
 return {''']
-ML.append('\tlimite = %d, -- a cidade vai de -limite a +limite' % (LIM + 10))
+ML.append('\tlimite = %d, -- o mapa mostra de -limite a +limite (o chão inteiro)' % 400)
+ML.append('\tfimRuas = %d, -- as ruas grandes vão de -fimRuas a +fimRuas' % (LIM + 10))
 ML.append('\tlarguraPista = %d, -- cada pista tem esta largura' % S)
 ML.append('\truasH = %s, -- centro das ruas leste-oeste (z)' % lista_lua(RUAS_H))
 ML.append('\truasV = %s, -- centro das ruas norte-sul (x)' % lista_lua(RUAS_V))

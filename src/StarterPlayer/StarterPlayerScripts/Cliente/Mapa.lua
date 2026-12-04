@@ -18,7 +18,8 @@ local UI = require(script.Parent.UI)
 
 local player = Players.LocalPlayer
 local M = Config.Mapa
-local L = Dados.limite
+local L = Dados.limite -- o mapa mostra de -L a +L
+local R = (Dados :: any).fimRuas or L -- as ruas grandes vão de -R a +R (o anel de bairro fica em ruasBairro)
 local STUDS_POR_METRO = 3.57
 
 local Mapa = {}
@@ -86,7 +87,7 @@ end
 -- ROTA PELAS RUAS: cada pista é uma linha reta (horizontal em z fixo, vertical em x fixo); os cruzamentos
 -- ligam as pistas. Você e o destino são "puxados" para a pista mais perto e o caminho mais curto
 -- (Dijkstra) sai daí. Mapa.rota = { Vector2 } da sua posição até o destino.
-local ALCANCE = L - Dados.larguraPista / 2 -- até onde a pista vai
+local ALCANCE = R - Dados.larguraPista / 2 -- até onde a pista vai
 Mapa.rota = nil
 Mapa.tamanhoRota = 0
 
@@ -226,23 +227,23 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	-- calçadas (largura total de cada rua), canteiros e pistas
 	for _, rz in Dados.ruasH do
 		local m = Dados.meiaRua[rz]
-		retangulo(-L, L, rz - m, rz + m, COR.calcada, 1)
+		retangulo(-R, R, rz - m, rz + m, COR.calcada, 1)
 	end
 	for _, rx in Dados.ruasV do
 		local m = Dados.meiaRua[rx]
-		retangulo(rx - m, rx + m, -L, L, COR.calcada, 1)
+		retangulo(rx - m, rx + m, -R, R, COR.calcada, 1)
 	end
 	for _, c in Dados.canteirosH do
-		retangulo(-L, L, c - meia, c + meia, COR.canteiro, 2)
+		retangulo(-R, R, c - meia, c + meia, COR.canteiro, 2)
 	end
 	for _, c in Dados.canteirosV do
-		retangulo(c - meia, c + meia, -L, L, COR.canteiro, 2)
+		retangulo(c - meia, c + meia, -R, R, COR.canteiro, 2)
 	end
 	for _, z in Dados.pistasH do
-		retangulo(-L, L, z - meia + 1, z + meia - 1, COR.pista, 3)
+		retangulo(-R, R, z - meia + 1, z + meia - 1, COR.pista, 3)
 	end
 	for _, x in Dados.pistasV do
-		retangulo(x - meia + 1, x + meia - 1, -L, L, COR.pista, 3)
+		retangulo(x - meia + 1, x + meia - 1, -R, R, COR.pista, 3)
 	end
 	-- ruazinhas de bairro (só asfalto; o GPS não passa por elas)
 	for _, r in (Dados :: any).ruasBairro or {} do

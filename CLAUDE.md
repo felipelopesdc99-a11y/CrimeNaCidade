@@ -404,8 +404,13 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - **Ruas de bairro** (`RUAS_BAIRRO`, 16 de asfalto, faixa amarela tracejada): z = −236 e z = 236, de x = −148 a −32,
   cortando os quarteirões grandes. São Parts (tipo 5) com remendo de asfalto por cima da guia na junção (tipo 6).
   Reservadas ANTES das fileiras de lojas. Aparecem no mapa do celular (`MapaCidade.ruasBairro`); o GPS não usa.
-- Resultado: 29 casas americanas. Ainda sobra gramado nos fundos dos quarteirões e fora das pontas das ruas (±320
-  até a beira do chão em ±400) — dá para mais ruazinhas se o Felipe quiser mais casas.
+- **Anel de bairro** (pedido "mais casas", 03/12/2026): ruazinha em volta da cidade com centro em ±338 (`ANEL`,
+  asfalto de ±330 a ±346) nos 4 lados; o sul e o oeste param no lago. As ruas grandes agora terminam RETAS em ±330
+  (sem `road-end`) e encostam no anel; as reservas das ruas vão só até ±330. Lotes podem ir até ±398 (`LIM_LOTE`):
+  casas dos dois lados do anel, com os fundos na beira do chão. Postes `light-square` a cada 48 studs nas ruazinhas.
+  Resultado: **102 casas** (781 peças da Kenney, 16 lojas).
+- Mapa do celular: `MapaCidade.limite = 400` (mostra o chão inteiro) e `fimRuas = 330` (até onde vão as ruas grandes
+  e o GPS); `Mapa.lua` desenha as ruas grandes até `R = fimRuas` e o anel/ruazinhas por `ruasBairro`.
 
 ## Lago, vara de pescar, portas de empurrar (03/12/2026, testado no Play)
 - **Lago** (`Sistemas/Pesqueiro.lua`, `Config.Pesqueiro`): canto sudoeste, passa da última rua até a beira do chão
