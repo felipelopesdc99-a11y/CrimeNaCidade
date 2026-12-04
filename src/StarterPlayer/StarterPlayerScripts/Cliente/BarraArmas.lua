@@ -22,6 +22,15 @@ local TECLAS = {
 	[Enum.KeyCode.Seven] = 7, [Enum.KeyCode.Eight] = 8, [Enum.KeyCode.Nine] = 9,
 }
 local AMARELO = Color3.fromRGB(255, 205, 70)
+-- string.upper não mexe em letra acentuada ("Revólver" virava "REVóLVER")
+local ACENTOS = { ["á"] = "Á", ["à"] = "À", ["â"] = "Â", ["ã"] = "Ã", ["é"] = "É", ["ê"] = "Ê", ["í"] = "Í", ["ó"] = "Ó", ["ô"] = "Ô", ["õ"] = "Õ", ["ú"] = "Ú", ["ç"] = "Ç" }
+local function maiusculas(s: string): string
+	s = string.upper(s)
+	for de, para in ACENTOS do
+		s = string.gsub(s, de, para)
+	end
+	return s
+end
 
 -- ferramentas do jogador (mochila + a que está na mão), em ordem
 local function ferramentas(): { Tool }
@@ -38,6 +47,7 @@ local function ferramentas(): { Tool }
 	end
 	juntar(player:FindFirstChild("Backpack"))
 	juntar(player.Character)
+	local naMao = player.Character and player.Character:FindFirstChildOfClass("Tool")
 	table.sort(lista, function(a, b)
 		local ia = Config.Armas[a:GetAttribute("Arma") or ""]
 		local ib = Config.Armas[b:GetAttribute("Arma") or ""]
@@ -48,6 +58,15 @@ local function ferramentas(): { Tool }
 		end
 		return a.Name < b.Name
 	end)
+	-- no máximo 9 espaços (teclas 1 a 9). Quem tem mais armas pega as outras pelo app Mochila;
+	-- a arma que está na mão sempre aparece (no último espaço, se for uma das de fora)
+	if #lista > 9 then
+		local visiveis = table.move(lista, 1, 9, 1, {})
+		if naMao and not table.find(visiveis, naMao) then
+			visiveis[9] = naMao
+		end
+		return visiveis
+	end
 	return lista
 end
 
@@ -84,6 +103,9 @@ function BarraArmas.iniciar(gui: ScreenGui)
 		local info = Config.Armas[tool:GetAttribute("Arma") or ""]
 		if not info then
 			return nil
+		end
+		if info.tipo == "branca" then
+			return "corpo a corpo"
 		end
 		local reserva = (InventarioUI.dados.itens or {})[info.municao] or 0
 		return ("%d | %d"):format(tool:GetAttribute("Municao") or 0, reserva)
@@ -124,7 +146,7 @@ function BarraArmas.iniciar(gui: ScreenGui)
 				TextColor3 = if naMao then Color3.fromRGB(50, 36, 0) else UI.CORES.cinza, Parent = numero,
 			})
 			UI.texto({
-				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = string.upper((Config.Armas[tool:GetAttribute("Arma") or ""] or {}).nome or tool.Name), TextScaled = false,
+				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = maiusculas((Config.Armas[tool:GetAttribute("Arma") or ""] or {}).nome or tool.Name), TextScaled = false,
 				TextSize = 12, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 				TextColor3 = if naMao then AMARELO else UI.CORES.texto, Parent = slot,
 			})

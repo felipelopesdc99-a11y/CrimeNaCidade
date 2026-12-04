@@ -310,6 +310,24 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   para baixo/fora sem mirar (`vistaGiro`) — o centro da tela fica livre (prints das 4 armas conferidos);
   Glock 0,36 s entre tiros; sons ~30% mais baixos; tronco de cima escondido em 1ª pessoa (aparecia o "pescoço").
 
+## 32 armas: brancas, estilingue, sniper (03/12/2026, testado no Play)
+- Pedido do Felipe: "umas 30 armas". `Config.Armas` tem **11 de fogo** (Glock, Beretta, Revólver .38, Desert Eagle,
+  Escopeta 12, Cano Serrado, Uzi, MP5, AK-47, Sniper .308, Estilingue) e **21 brancas** (`tipo = "branca"`: facas,
+  kunai, cano, martelo, chave de roda, pá, pé de cabra, cassetete, machadinhas, taco com pregos, machete, lança, maça,
+  machado de bombeiro, marreta, martelo de guerra, machado grande, katana). Todas na loja de armas.
+  Munições novas: `Municao45` (revólver/deagle), `Municao762` (sniper), `Pedras` (estilingue).
+- Modelos: fogo em ServerStorage > Armas (9 Quaternius; Deagle = Pistol_1 maior, Sniper = AssaultRifle2_1),
+  brancas em ServerStorage > ArmasBrancas (montadas com o lado comprido para CIMA da mão, cabo a 18% da ponta;
+  `inverter = true` vira 180° se alguma ficar de cabeça para baixo). Estilingue montado por código (`montarEstilingue`).
+- **Arma branca**: atributo `Branca` na Tool; clique (segurar repete) → `Socos.golpear(info)` (energia, tempo) →
+  remote `Socar`; o servidor (`socar` em Armas.lua) usa dano/alcance/cadência da arma, manda `Acerto` e entra na lista
+  de abates. Sem cópia na câmera (VistaArma ignora): aparece o braço de verdade segurando.
+- **Sniper**: `acessoriosFixos = { mira = "Luneta" }` + `zoomLuneta = 12` (Acessorios.enfeitar junta os fixos).
+- **Barra de armas**: no máximo 9 espaços (teclas 1–9); a arma da mão sempre aparece (no 9º se for de fora).
+  As outras se pegam no app Mochila (botão **Pegar**). Nomes em maiúsculas com acento (`maiusculas` em BarraArmas/HUD).
+- Testado: as 32 aparecem; Katana tirou 38 do boneco, Desert Eagle 42; sniper com luneta zoom 12; machado com a lâmina
+  para cima; nenhum erro na Saída. Não testado: cada arma branca uma a uma (orientação), Cano Serrado e MP5 atirando.
+
 ## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
 - Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,
   Perfume, Celular, Tênis, Notebook, Bolsa de grife, Barra de ouro → receptador), **Chave 1%** e **Esmerilhadeira 0,1%**

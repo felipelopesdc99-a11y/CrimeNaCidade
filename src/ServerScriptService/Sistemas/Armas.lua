@@ -70,7 +70,7 @@ end
 -- e a malha soldada nele, virada com o cano para a frente (-Z) e o "Cano" (Attachment) na ponta.
 local function montarDoModelo3D(nome: string): Tool?
 	local info = Config.Armas[nome]
-	local pasta = ServerStorage:FindFirstChild("Armas")
+	local pasta = ServerStorage:FindFirstChild(if info and info.tipo == "branca" then "ArmasBrancas" else "Armas")
 	local fonte = info and info.modelo and pasta and pasta:FindFirstChild(info.modelo)
 	if not fonte then
 		return nil
@@ -103,6 +103,23 @@ local function montarDoModelo3D(nome: string): Tool?
 	local s = m.Size
 	m.Size = s * ((info.comprimento or 2) / math.max(s.X, s.Y, s.Z))
 	s = m.Size
+	if info.tipo == "branca" then
+		-- ARMA BRANCA: o lado comprido fica para CIMA da mão (+Y), com o cabo na mão (18% da ponta de baixo)
+		local L = math.max(s.X, s.Y, s.Z)
+		local giro = if s.Y >= s.X and s.Y >= s.Z then CFrame.identity
+			elseif s.X >= s.Z then CFrame.Angles(0, 0, math.rad(90))
+			else CFrame.Angles(math.rad(-90), 0, 0)
+		if info.inverter then
+			giro = CFrame.Angles(math.rad(180), 0, 0) * giro
+		end
+		m.CFrame = handle.CFrame * CFrame.new(0, L * 0.32, 0) * giro
+		m.Parent = tool
+		local soldaB = Instance.new("WeldConstraint")
+		soldaB.Part0 = handle
+		soldaB.Part1 = m
+		soldaB.Parent = m
+		return tool
+	end
 	-- leva o lado comprido do modelo para a frente da mão (-Z); giroModelo = 180 se o cano ficar para trás
 	local comprimento = math.max(s.X, s.Z)
 	local altura = s.Y
@@ -123,6 +140,61 @@ local function montarDoModelo3D(nome: string): Tool?
 	return tool
 end
 
+-- ESTILINGUE montado por código: cabo + forquilha + elástico (a forquilha aponta para cima)
+local function montarEstilingue(nome: string): Tool
+	local tool = Instance.new("Tool")
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.3, 0.3, 0.3)
+	handle.Transparency = 1
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+	local madeira = Color3.fromRGB(120, 78, 42)
+	local function peca(nomePeca: string, tam: Vector3, rel: CFrame, cor: Color3, pai: Instance): Part
+		local p = Instance.new("Part")
+		p.Name = nomePeca
+		p.Size = tam
+		p.Color = cor
+		p.Material = Enum.Material.Wood
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Massless = true
+		p.CFrame = handle.CFrame * rel
+		local solda = Instance.new("WeldConstraint")
+		solda.Part0 = handle
+		solda.Part1 = p
+		solda.Parent = p
+		p.Parent = pai
+		return p
+	end
+	peca("Modelo", Vector3.new(0.16, 0.55, 0.16), CFrame.new(0, 0.05, 0), madeira, tool)
+	local extras = Instance.new("Folder")
+	extras.Name = "Acessorios" -- a visão em 1ª pessoa copia as peças desta pasta
+	extras.Parent = tool
+	for _, lado in { -1, 1 } do
+		peca("Forquilha", Vector3.new(0.12, 0.42, 0.12), CFrame.new(lado * 0.13, 0.47, 0) * CFrame.Angles(0, 0, math.rad(-lado * 22)), madeira, extras)
+		local elastico = peca("Elastico", Vector3.new(0.04, 0.04, 0.34), CFrame.new(lado * 0.13, 0.66, 0.14) * CFrame.Angles(0, math.rad(lado * 22), 0),
+			Color3.fromRGB(150, 30, 30), extras)
+		elastico.Material = Enum.Material.SmoothPlastic
+	end
+	local bolsa = peca("Bolsa", Vector3.new(0.16, 0.1, 0.08), CFrame.new(0, 0.66, 0.3), Color3.fromRGB(70, 45, 30), extras)
+	bolsa.Material = Enum.Material.Fabric
+	local function ponto(n: string, pos: Vector3)
+		local a = Instance.new("Attachment")
+		a.Name = n
+		a.Position = pos
+		a.Parent = handle
+	end
+	ponto("Cano", Vector3.new(0, 0.66, -0.05))
+	ponto("Mira", Vector3.new(0, 0.7, 0.2))
+	ponto("Apoio", Vector3.new(-0.12, -0.05, 0.05))
+	handle:SetAttribute("Altura", 0.9)
+	handle:SetAttribute("Comprimento", 0.6)
+	return tool
+end
+
 local function obterModelo(nome: string): Tool?
 	-- 1) Tool pronta feita à mão em ServerStorage > Modelos > Armas (tem prioridade)
 	local pasta = ServerStorage:FindFirstChild("Modelos")
@@ -131,7 +203,12 @@ local function obterModelo(nome: string): Tool?
 	if modelo and modelo:IsA("Tool") then
 		return modelo:Clone()
 	end
-	-- 2) modelo 3D importado (ServerStorage > Armas), indicado em Config.Armas[nome].modelo
+	-- 2) montado por código (estilingue)
+	local info = Config.Armas[nome]
+	if info and info.construir == "estilingue" then
+		return montarEstilingue(nome)
+	end
+	-- 3) modelo 3D importado (ServerStorage > Armas ou ArmasBrancas), indicado em Config.Armas[nome].modelo
 	return montarDoModelo3D(nome)
 end
 
@@ -145,9 +222,13 @@ function Armas.criarArma(nome: string, player: Player?): Tool
 	tool.CanBeDropped = false
 	tool.ToolTip = info.nome or nome
 	tool:SetAttribute("Arma", nome)
+	if info.tipo == "branca" then
+		tool:SetAttribute("Branca", true) -- golpe com clique (sem munição)
+		return tool
+	end
 	tool:SetAttribute("Recarregando", false)
-	if player and Armas.enfeitar then
-		Armas.enfeitar(player, nome, tool)
+	if Armas.enfeitar then
+		Armas.enfeitar(player, nome, tool) -- acessórios instalados + os que já vêm na arma (luneta do sniper)
 	end
 	tool:SetAttribute("Municao", Armas.pente(tool))
 	return tool
@@ -374,34 +455,45 @@ local function socar(player: Player)
 	if not raiz or not hum or hum.Health <= 0 or Estado.time(player) ~= "Ladroes" then
 		return
 	end
-	if personagem:FindFirstChildOfClass("Tool") then
-		return -- com arma na mão não soca
+	-- arma branca na mão: o golpe usa o dano/alcance/tempo dela; arma de fogo na mão: não soca
+	local tool = personagem:FindFirstChildOfClass("Tool")
+	local branca = tool and tool:GetAttribute("Branca") and Config.Armas[tool:GetAttribute("Arma") or ""]
+	if tool and not branca then
+		return
 	end
+	local dano = if branca then branca.dano else Config.Soco.dano
+	local alcance = if branca then branca.alcance else Config.Soco.alcance
+	local intervalo = if branca then branca.cadencia else Config.Soco.intervalo
 	local agora = os.clock()
-	if ultimoSoco[player] and agora - ultimoSoco[player] < Config.Soco.intervalo * 0.8 then
+	if ultimoSoco[player] and agora - ultimoSoco[player] < intervalo * 0.8 then
 		return
 	end
 	ultimoSoco[player] = agora
 
-	-- animação para todo mundo ver (alterna as mãos)
-	local mao = if personagem:GetAttribute("SocoMao") == "Direita" then "Esquerda" else "Direita"
+	-- animação para todo mundo ver (alterna as mãos; com arma branca é sempre a direita)
+	local mao = if branca then "Direita" elseif personagem:GetAttribute("SocoMao") == "Direita" then "Esquerda" else "Direita"
 	personagem:SetAttribute("SocoMao", mao)
 	personagem:SetAttribute("SocoEm", workspace:GetServerTimeNow())
 
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { personagem }
-	local area = raiz.CFrame * CFrame.new(0, 0.5, -Config.Soco.alcance / 2 - 0.5)
-	local partes = workspace:GetPartBoundsInBox(area, Vector3.new(4, 5, Config.Soco.alcance), params)
+	local area = raiz.CFrame * CFrame.new(0, 0.5, -alcance / 2 - 0.5)
+	local partes = workspace:GetPartBoundsInBox(area, Vector3.new(4, 5, alcance), params)
 	local atingidos = {}
+	local acertou, matou, total, ponto = false, false, 0, nil
 	for _, p in partes do
 		local modelo = p:FindFirstAncestorOfClass("Model")
 		local alvo = modelo and modelo:FindFirstChildOfClass("Humanoid")
 		if alvo and not atingidos[alvo] and alvo.Health > 0 then
 			atingidos[alvo] = true
 			local antes = alvo.Health
-			aplicarDano(player, alvo, Config.Soco.dano)
+			aplicarDano(player, alvo, dano, if branca then branca.nome else nil)
 			if alvo.Health < antes then
+				acertou = true
+				matou = matou or alvo.Health <= 0
+				total += antes - alvo.Health
+				ponto = p.Position
 				Estado.encerrarProtecao(player)
 				local raizAlvo = modelo:FindFirstChild("HumanoidRootPart")
 				if raizAlvo and not raizAlvo.Anchored then
@@ -409,6 +501,9 @@ local function socar(player: Player)
 				end
 			end
 		end
+	end
+	if acertou then
+		Remotes.Acerto:FireClient(player, false, matou, math.round(total), ponto) -- marcador e número de dano
 	end
 end
 

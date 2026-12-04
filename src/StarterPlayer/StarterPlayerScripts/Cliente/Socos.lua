@@ -41,6 +41,23 @@ function Socos.socar()
 	ReplicatedStorage.Remotes.Socar:FireServer()
 end
 
+-- GOLPE com arma branca na mão (chamado pelo ArmasCliente): mesmo esquema do soco, com o tempo da arma
+local ultimoGolpe = 0
+function Socos.golpear(info)
+	local personagem = player.Character
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	if not info or not hum or hum.Health <= 0 or player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") then
+		return
+	end
+	if os.clock() - ultimoGolpe < info.cadencia or not Movimento.gastar(info.energia or 4) then
+		return
+	end
+	ultimoGolpe = os.clock()
+	personagem:SetAttribute("SocoMao", "Direita")
+	personagem:SetAttribute("SocoEm", workspace:GetServerTimeNow())
+	ReplicatedStorage.Remotes.Socar:FireServer()
+end
+
 function Socos.iniciar(gui: ScreenGui)
 	ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Socar")
 

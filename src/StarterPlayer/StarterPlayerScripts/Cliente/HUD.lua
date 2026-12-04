@@ -19,6 +19,16 @@ local InventarioUI = require(script.Parent.InventarioUI)
 
 local player = Players.LocalPlayer
 local HUD = {}
+-- string.upper não mexe em letra acentuada ("Revólver" virava "REVóLVER")
+local ACENTOS = { ["á"] = "Á", ["à"] = "À", ["â"] = "Â", ["ã"] = "Ã", ["é"] = "É", ["ê"] = "Ê", ["í"] = "Í", ["ó"] = "Ó", ["ô"] = "Ô", ["õ"] = "Õ", ["ú"] = "Ú", ["ç"] = "Ç" }
+local function maiusculas(s: string): string
+	s = string.upper(s)
+	for de, para in ACENTOS do
+		s = string.gsub(s, de, para)
+	end
+	return s
+end
+
 local C = UI.CORES
 
 local ESQ = Enum.TextXAlignment.Left
@@ -232,9 +242,9 @@ function HUD.iniciar(gui: ScreenGui)
 
 		local tool = personagem and personagem:FindFirstChildOfClass("Tool")
 		local nome = tool and tool:GetAttribute("Arma")
-		if nome and Config.Armas[nome] then
+		if nome and Config.Armas[nome] and Config.Armas[nome].tipo ~= "branca" then
 			painelMunicao.Visible = true
-			lblArma.Text = string.upper(Config.Armas[nome].nome or nome)
+			lblArma.Text = maiusculas(Config.Armas[nome].nome or nome)
 			if tool:GetAttribute("Recarregando") then
 				lblMunicao.Text = "RECARREGANDO..."
 				lblMunicao.TextColor3 = C.amarelo

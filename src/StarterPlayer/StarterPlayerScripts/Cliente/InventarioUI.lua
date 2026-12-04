@@ -252,7 +252,17 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		instalados = if okJson and typeof(instalados) == "table" then instalados else {}
 		for _, nome in armas do
 			local info = Config.Armas[nome]
-			linha(info.nome or nome, ("Pente %d · %s"):format(info.pente, Config.Itens[info.municao].nome), {
+			local detalheArma = if info.tipo == "branca" then ("Arma branca · dano %d"):format(info.dano)
+				else ("Pente %d · %s"):format(info.pente, Config.Itens[info.municao].nome)
+			linha(info.nome or nome, detalheArma, {
+				{ rotulo = "Pegar", cor = VERDE, acao = function()
+					-- põe a arma na mão (útil com mais de 9 armas: a barra só mostra 9)
+					local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+					local t = player.Backpack:FindFirstChild(nome)
+					if hum and t then
+						hum:EquipTool(t)
+					end
+				end },
 				{ rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "arma", nome) end },
 			})
 			-- embaixo de cada arma: os acessórios que encaixam nela e que você tem (ou já estão instalados)

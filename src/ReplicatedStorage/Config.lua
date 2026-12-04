@@ -166,6 +166,104 @@ Config.Armas = {
 		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12,
 			padrao = { 0, 0.4, 0.8, 1, 0.6, -0.3, -0.8, -1, -0.7, -0.2, 0.4, 0.8 } }, -- sobe, puxa p/ direita e depois p/ esquerda
 	},
+	-- ===== ARMAS DE FOGO NOVAS (03/12/2026) =====
+	Beretta = {
+		nome = "Beretta 9mm",
+		dano = 16, cadencia = 0.3, automatica = false, pente = 15, recarga = 1.4,
+		alcance = 280, espalhamento = 0, projeteis = 1, multCabeca = 2,
+		preco = 600, cor = "Dark stone grey", ordem = 5, municao = "Municao9mm",
+		modelo = "Pistol_2", comprimento = 1.2, giroModelo = 180,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 0.6, espalhamentoQuadril = 0.7, tremor = 0.4,
+		som = "rbxassetid://73444384934536", volume = 0.42, tom = 1.12, somDuracao = 1.1,
+	},
+	Revolver = {
+		nome = "Revólver .38",
+		dano = 34, cadencia = 0.6, automatica = false, pente = 6, recarga = 2.2,
+		alcance = 320, espalhamento = 0, projeteis = 1, multCabeca = 2,
+		preco = 1200, cor = "Dark stone grey", ordem = 6, municao = "Municao45",
+		modelo = "Revolver_1", comprimento = 1.35, giroModelo = 180,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.2, espalhamentoQuadril = 0.9, tremor = 0.9,
+		som = "rbxassetid://3102797479", volume = 0.42, tom = 1.1, somDuracao = 1.4,
+	},
+	DesertEagle = {
+		nome = "Desert Eagle",
+		dano = 42, cadencia = 0.55, automatica = false, pente = 7, recarga = 2.0,
+		alcance = 340, espalhamento = 0, projeteis = 1, multCabeca = 2,
+		preco = 3500, cor = "Medium stone grey", ordem = 7, municao = "Municao45",
+		modelo = "Pistol_1", comprimento = 1.6, giroModelo = 180,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.6, espalhamentoQuadril = 1.2, tremor = 1.2,
+		som = "rbxassetid://3102797479", volume = 0.5, tom = 0.95, somDuracao = 1.6,
+	},
+	CanoSerrado = {
+		nome = "Cano Serrado",
+		dano = 9, cadencia = 0.45, automatica = false, pente = 2, recarga = 2.0,
+		alcance = 70, espalhamento = 9, projeteis = 8, multCabeca = 1.5,
+		preco = 1200, cor = "Reddish brown", ordem = 8, municao = "Cartucho12",
+		modelo = "Shotgun_SawedOff", comprimento = 2.2, giroModelo = 180,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		apoio = 0.3, capsula = 1, chute = 1.8, espalhamentoQuadril = 0, tremor = 1.8,
+		som = "rbxassetid://82651111765871", volume = 0.6, tom = 0.92, somDuracao = 1.5,
+	},
+	MP5 = {
+		nome = "MP5",
+		dano = 11, cadencia = 0.08, automatica = true, pente = 30, recarga = 2.0,
+		alcance = 230, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
+		preco = 3500, cor = "Dark grey", ordem = 9, municao = "Municao9mm",
+		modelo = "SubmachineGun_2", comprimento = 2.6, giroModelo = 180,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		apoio = 0.3, capsula = 1, chute = 0.4, espalhamentoQuadril = 1.2, tremor = 0.3,
+		som = "rbxassetid://136659495852659", volume = 0.42, tom = 0.9, somDuracao = 0.4,
+		recuo = { vertical = 0.3, horizontal = 0.3, crescimento = 0.08, crescimentoMax = 2.5, maximo = 12, recuperacao = 16,
+			padrao = { 0.2, -0.3, 0.4, -0.4, 0.5, -0.5, 0.3, -0.2 } },
+	},
+	Sniper = {
+		nome = "Sniper .308",
+		dano = 75, cadencia = 1.5, automatica = false, pente = 5, recarga = 3.0,
+		alcance = 1000, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
+		preco = 12000, cor = "Black", ordem = 10, municao = "Municao762",
+		modelo = "AssaultRifle2_1", comprimento = 3.8, giroModelo = 180,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		apoio = 0.3, capsula = 1, chute = 2, espalhamentoQuadril = 7, tremor = 2,
+		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 12, -- já vem com luneta (zoom bem forte)
+		som = "rbxassetid://844448660", volume = 0.6, tom = 0.8, somDuracao = 1.6,
+	},
+	Estilingue = {
+		nome = "Estilingue",
+		dano = 12, cadencia = 0.9, automatica = false, pente = 1, recarga = 0.6,
+		alcance = 120, espalhamento = 0, projeteis = 1, multCabeca = 1.5,
+		preco = 50, cor = "Brown", ordem = 11, municao = "Pedras",
+		construir = "estilingue", comprimento = 1.0, -- montado por código (forquilha + elástico)
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 0.3, espalhamentoQuadril = 2.5, tremor = 0.2, semClarao = true, semCapsula = true,
+		som = "rbxasset://sounds/swordslash.wav", volume = 0.35, tom = 1.6, somDuracao = 0.5,
+	},
+
+	-- ===== ARMAS BRANCAS (golpe com clique; modelos em ServerStorage > ArmasBrancas) =====
+	-- dano por golpe, cadencia = segundos entre golpes, alcance = studs à frente, comprimento = tamanho na mão
+	FacaCozinha = { tipo = "branca", nome = "Faca de cozinha", modelo = "KitchenKnife", dano = 15, cadencia = 0.45, alcance = 5, preco = 80, comprimento = 1.0, ordem = 20 },
+	Adaga = { tipo = "branca", nome = "Adaga", modelo = "Dagger", dano = 18, cadencia = 0.45, alcance = 5, preco = 200, comprimento = 1.0, ordem = 21 },
+	Kunai = { tipo = "branca", nome = "Kunai", modelo = "Kunai", dano = 18, cadencia = 0.42, alcance = 5, preco = 250, comprimento = 0.9, ordem = 22 },
+	FacaCombate = { tipo = "branca", nome = "Faca de combate", modelo = "Combat_Knife", dano = 22, cadencia = 0.5, alcance = 5.5, preco = 450, comprimento = 1.1, ordem = 23 },
+	CanoEnferrujado = { tipo = "branca", nome = "Cano enferrujado", modelo = "RustyPipe", dano = 18, cadencia = 0.65, alcance = 6, preco = 60, comprimento = 2.2, ordem = 24 },
+	Martelo = { tipo = "branca", nome = "Martelo", modelo = "Hammer", dano = 20, cadencia = 0.7, alcance = 5.5, preco = 120, comprimento = 1.3, ordem = 25 },
+	ChaveDeRoda = { tipo = "branca", nome = "Chave de roda", modelo = "TireIron", dano = 20, cadencia = 0.65, alcance = 6, preco = 150, comprimento = 1.8, ordem = 26 },
+	Pa = { tipo = "branca", nome = "Pá", modelo = "Spade", dano = 22, cadencia = 0.85, alcance = 6.5, preco = 100, comprimento = 2.6, ordem = 27 },
+	PeDeCabra = { tipo = "branca", nome = "Pé de cabra", modelo = "Crowbar", dano = 24, cadencia = 0.75, alcance = 6, preco = 250, comprimento = 2.2, ordem = 28 },
+	Cassetete = { tipo = "branca", nome = "Cassetete", modelo = "PoliceBaton", dano = 22, cadencia = 0.6, alcance = 6, preco = 350, comprimento = 2.0, ordem = 29 },
+	Machadinha = { tipo = "branca", nome = "Machadinha", modelo = "Tomahawk", dano = 27, cadencia = 0.7, alcance = 6, preco = 600, comprimento = 1.6, ordem = 30 },
+	MachadinhaTatica = { tipo = "branca", nome = "Machadinha tática", modelo = "Tomahawk_Modern", dano = 30, cadencia = 0.65, alcance = 6, preco = 900, comprimento = 1.6, ordem = 31 },
+	TacoPregos = { tipo = "branca", nome = "Taco com pregos", modelo = "NailBat", dano = 32, cadencia = 0.85, alcance = 6.5, preco = 700, comprimento = 2.8, ordem = 32 },
+	Machete = { tipo = "branca", nome = "Machete", modelo = "Machete", dano = 30, cadencia = 0.65, alcance = 6.5, preco = 1000, comprimento = 2.2, ordem = 33 },
+	Lanca = { tipo = "branca", nome = "Lança", modelo = "Spear", dano = 30, cadencia = 0.9, alcance = 8.5, preco = 1200, comprimento = 4.0, ordem = 34 },
+	Maca = { tipo = "branca", nome = "Maça", modelo = "MedievalMace", dano = 36, cadencia = 1.0, alcance = 6.5, preco = 1500, comprimento = 2.4, ordem = 35 },
+	MachadoBombeiro = { tipo = "branca", nome = "Machado de bombeiro", modelo = "FireAxe", dano = 40, cadencia = 1.0, alcance = 6.5, preco = 1400, comprimento = 2.8, ordem = 36 },
+	Marreta = { tipo = "branca", nome = "Marreta", modelo = "SledgeHammer", dano = 45, cadencia = 1.25, alcance = 6.5, preco = 1600, comprimento = 3.0, ordem = 37 },
+	MarteloGuerra = { tipo = "branca", nome = "Martelo de guerra", modelo = "MedievalWarhammer", dano = 42, cadencia = 1.1, alcance = 6.5, preco = 2000, comprimento = 2.8, ordem = 38 },
+	MachadoGrande = { tipo = "branca", nome = "Machado grande", modelo = "TwoHandedAxe", dano = 50, cadencia = 1.35, alcance = 7, preco = 2500, comprimento = 3.4, ordem = 39 },
+	Katana = { tipo = "branca", nome = "Katana", modelo = "Katana", dano = 38, cadencia = 0.6, alcance = 7, preco = 5000, comprimento = 3.4, ordem = 40 },
 }
 --[[
 	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
@@ -191,11 +289,11 @@ Config.Armas = {
 	armas = em quais armas encaixa (chave de Config.Armas).
 ]]
 Config.Acessorios = {
-	MiraHolo = { encaixe = "mira", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true }, zoomExtra = 8 },
+	MiraHolo = { encaixe = "mira", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true, Beretta = true, Revolver = true, DesertEagle = true, CanoSerrado = true, MP5 = true }, zoomExtra = 8 },
 	Luneta = { encaixe = "mira", armas = { Fuzil = true }, zoom = 22 }, -- campo de visão mirando (menor = mais zoom)
-	Silenciador = { encaixe = "cano", armas = { Pistola = true, Submetralhadora = true, Fuzil = true }, volume = 0.3, alcanceSom = 70 },
-	PenteEstendido = { encaixe = "pente", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true }, pente = 1.5 },
-	Empunhadura = { encaixe = "empunhadura", armas = { Escopeta = true, Submetralhadora = true, Fuzil = true }, recuo = 0.75, espalhamento = 0.8 },
+	Silenciador = { encaixe = "cano", armas = { Pistola = true, Submetralhadora = true, Fuzil = true, Beretta = true, DesertEagle = true, MP5 = true, Sniper = true }, volume = 0.3, alcanceSom = 70 },
+	PenteEstendido = { encaixe = "pente", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true, Beretta = true, DesertEagle = true, MP5 = true, Sniper = true }, pente = 1.5 },
+	Empunhadura = { encaixe = "empunhadura", armas = { Escopeta = true, Submetralhadora = true, Fuzil = true, MP5 = true, Sniper = true }, recuo = 0.75, espalhamento = 0.8 },
 }
 
 Config.Mira = {
@@ -296,6 +394,9 @@ Config.Itens = {
 	Municao9mm = { nome = "Munição 9mm", emoji = "🔹", tipo = "municao", pacote = 30, preco = 60, ordem = 1 },
 	Cartucho12 = { nome = "Cartucho calibre 12", emoji = "🔸", tipo = "municao", pacote = 12, preco = 80, ordem = 2 },
 	Municao556 = { nome = "Munição 5.56", emoji = "🔺", tipo = "municao", pacote = 30, preco = 120, ordem = 3 },
+	Municao45 = { nome = "Munição .45/.38", emoji = "🔶", tipo = "municao", pacote = 14, preco = 120, ordem = 4 },
+	Municao762 = { nome = "Munição 7.62 (sniper)", emoji = "🔻", tipo = "municao", pacote = 10, preco = 400, ordem = 5 },
+	Pedras = { nome = "Pedras (estilingue)", emoji = "🪨", tipo = "municao", pacote = 20, preco = 10, ordem = 6 },
 	-- itens roubados (joalheria), por raridade: comum < normal < raro < lendário
 	Brinco = { nome = "Brinco de prata", emoji = "✨", tipo = "roubado", raridade = "comum", valor = 50, ordem = 8 },
 	AnelPrata = { nome = "Anel de prata", emoji = "💍", tipo = "roubado", raridade = "comum", valor = 70, ordem = 9 },
@@ -346,6 +447,8 @@ Config.Lojas = {
 			{ tipo = "arma", id = "Submetralhadora" }, { tipo = "arma", id = "Fuzil" },
 			{ tipo = "item", id = "Municao9mm" }, { tipo = "item", id = "Cartucho12" },
 			{ tipo = "item", id = "Municao556" }, { tipo = "colete" },
+			{ tipo = "item", id = "Municao45" }, { tipo = "item", id = "Municao762" }, { tipo = "item", id = "Pedras" },
+			{ tipo = "arma", id = "Beretta" }, { tipo = "arma", id = "Revolver" }, { tipo = "arma", id = "DesertEagle" }, { tipo = "arma", id = "CanoSerrado" }, { tipo = "arma", id = "MP5" }, { tipo = "arma", id = "Sniper" }, { tipo = "arma", id = "Estilingue" }, { tipo = "arma", id = "FacaCozinha" }, { tipo = "arma", id = "Adaga" }, { tipo = "arma", id = "Kunai" }, { tipo = "arma", id = "FacaCombate" }, { tipo = "arma", id = "CanoEnferrujado" }, { tipo = "arma", id = "Martelo" }, { tipo = "arma", id = "ChaveDeRoda" }, { tipo = "arma", id = "Pa" }, { tipo = "arma", id = "PeDeCabra" }, { tipo = "arma", id = "Cassetete" }, { tipo = "arma", id = "Machadinha" }, { tipo = "arma", id = "MachadinhaTatica" }, { tipo = "arma", id = "TacoPregos" }, { tipo = "arma", id = "Machete" }, { tipo = "arma", id = "Lanca" }, { tipo = "arma", id = "Maca" }, { tipo = "arma", id = "MachadoBombeiro" }, { tipo = "arma", id = "Marreta" }, { tipo = "arma", id = "MarteloGuerra" }, { tipo = "arma", id = "MachadoGrande" }, { tipo = "arma", id = "Katana" },
 			{ tipo = "item", id = "MiraHolo" }, { tipo = "item", id = "Luneta" }, { tipo = "item", id = "Silenciador" },
 			{ tipo = "item", id = "PenteEstendido" }, { tipo = "item", id = "Empunhadura" },
 		},

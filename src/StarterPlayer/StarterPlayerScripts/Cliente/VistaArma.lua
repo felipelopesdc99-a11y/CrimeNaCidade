@@ -534,6 +534,9 @@ local function atualizar(dt: number)
 	-- arma na mão?
 	local tool = personagem and personagem:FindFirstChildOfClass("Tool")
 	local dados = tool and Config.Armas[tool:GetAttribute("Arma") or ""]
+	if dados and dados.tipo == "branca" then
+		dados = nil -- arma branca: sem cópia na câmera (aparece o braço de verdade segurando)
+	end
 	local armaNaMao = if dados then tool else nil
 	if armaNaMao ~= ferramenta then
 		ferramenta = armaNaMao

@@ -163,7 +163,7 @@ local function montar(nome: string, tool: Tool, lista)
 			end
 			mira.Position = Vector3.new(base.X, y, base.Z)
 			tool:SetAttribute("MiraTipo", "luneta")
-			tool:SetAttribute("ZoomMira", Config.Acessorios.Luneta.zoom)
+			tool:SetAttribute("ZoomMira", info.zoomLuneta or Config.Acessorios.Luneta.zoom)
 		end
 	end
 
@@ -184,8 +184,12 @@ local function montar(nome: string, tool: Tool, lista)
 	end
 end
 
-local function enfeitar(player: Player, nome: string, tool: Tool)
-	local lista = validos(player, nome)
+local function enfeitar(player: Player?, nome: string, tool: Tool)
+	local lista = if player then validos(player, nome) else {}
+	-- acessórios que já vêm na arma (ex.: a luneta do sniper) não precisam do item na mochila
+	for encaixe, id in Config.Armas[nome].acessoriosFixos or {} do
+		lista[encaixe] = id
+	end
 	if next(lista) then
 		montar(nome, tool, lista)
 	end

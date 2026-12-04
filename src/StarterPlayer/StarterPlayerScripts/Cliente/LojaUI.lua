@@ -13,6 +13,9 @@ local LojaUI = {}
 local function descreverProduto(p)
 	if p.tipo == "arma" then
 		local a = Config.Armas[p.id]
+		if a.tipo == "branca" then
+			return "🔪", a.nome or p.id, ("Arma branca · dano %d · golpe a cada %.2fs"):format(a.dano, a.cadencia), a.preco, Color3.fromRGB(110, 80, 60)
+		end
 		local extra = if a.projeteis > 1 then (" ×%d"):format(a.projeteis) else ""
 		return "🔫", a.nome or p.id, ("Dano %d%s · pente %d · %s%s"):format(
 			a.dano, extra, a.pente, Config.Itens[a.municao].nome, if a.automatica then " · automática" else ""

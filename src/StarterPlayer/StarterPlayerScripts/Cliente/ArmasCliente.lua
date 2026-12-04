@@ -14,6 +14,7 @@ local Debris = game:GetService("Debris")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
 local VistaArma = require(script.Parent.VistaArma)
+local Socos = require(script.Parent.Socos)
 
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
@@ -274,7 +275,23 @@ local function preparar(tool: Instance)
 	end
 	preparadas[tool] = true
 
-	if tool:GetAttribute("Arma") then
+	if tool:GetAttribute("Branca") then
+		-- ARMA BRANCA: clique = golpe (o servidor confere alcance e dano); segurando, golpeia de novo no tempo dela
+		local segurando = false
+		tool.Activated:Connect(function()
+			segurando = true
+			while segurando and tool.Parent == player.Character do
+				Socos.golpear(Config.Armas[tool:GetAttribute("Arma")])
+				task.wait(0.05)
+			end
+		end)
+		tool.Deactivated:Connect(function()
+			segurando = false
+		end)
+		tool.Unequipped:Connect(function()
+			segurando = false
+		end)
+	elseif tool:GetAttribute("Arma") then
 		tool.Equipped:Connect(function()
 			ferramentaAtual = tool
 		end)
