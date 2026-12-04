@@ -158,11 +158,11 @@ Config.Armas = {
 		dano = 14, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
-		modelo = "AssaultRifle_1", comprimento = 3.0, giroModelo = 180,
+		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
-		-- som: tiro de fuzil forte com eco. Outras opções: 76727380063178, 6975483207
-		som = "rbxassetid://844448660", volume = 0.5, tom = 1, somDuracao = 1,
+		-- som: tiro de AK de verdade. Outras opções: 76727380063178, 113450029049580, 844448660 (o anterior)
+		som = "rbxassetid://134752009268778", volume = 0.5, tom = 1, somDuracao = 0.9,
 		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12,
 			padrao = { 0, 0.4, 0.8, 1, 0.6, -0.3, -0.8, -1, -0.7, -0.2, 0.4, 0.8 } }, -- sobe, puxa p/ direita e depois p/ esquerda
 	},
@@ -922,5 +922,20 @@ do
 	end)
 	Config.Lojas.BalcaoConcessionaria = { titulo = "🏎 CONCESSIONÁRIA", produtos = produtos }
 end
+
+-- MÚSICA DA TELA INICIAL (toca só na tela de entrada, para ao clicar JOGAR)
+-- Batidas de rap grátis da loja da Roblox (DistrokidOfficial). Para trocar: ponha outro id de "alternativas".
+Config.MusicaMenu = {
+	id = 74707859574076, -- "Base de Rap Agresivo (EL Gangster)", 3 min 15 s, só batida
+	volume = 0.45,
+	entrada = 2, -- segundos para o som subir
+	saida = 1.5, -- segundos para sumir depois do JOGAR
+	alternativas = {
+		104710949810835, -- Street Kings Rap Beat (1 min 39 s)
+		107558212312864, -- LOS GANGSTER, beat de freestyle (3 min 19 s)
+		128563409090413, -- Rap / Trap Beat (2 min 9 s)
+		92774322259700, -- Rap hip-hop type beat Gomood (2 min 1 s)
+	},
+}
 
 return Config

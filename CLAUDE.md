@@ -252,6 +252,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
     no Workspace em (0, 3000, 0) e só depois é ancorada e movida. Conferido: 46 combinações cabelo × corpo, nascer com o
     visual e trocar no meio do jogo.
   - App **👕 Estilo** no celular (ícone com `acao`) abre a mesma tela com SALVAR/Cancelar (`Menu.personalizar()`).
+- **Música da tela inicial** (03/12/2026, pedido "música meio de gangster quando abre o jogo"): `Config.MusicaMenu`
+  (id, volume, entrada/saída em s, `alternativas`). `Menu.lua` cria um Sound "MusicaMenu" no SoundService (só no
+  cliente, em loop, sobe o volume em 2 s) quando a tela abre no modo "entrar" e some em 1,5 s ao JOGAR. Abrir o
+  👕 Estilo no meio do jogo não toca. Batidas de rap grátis (DistrokidOfficial), todas conferidas carregando no Studio.
 - **Tema** (`UI.lua`): `UI.CORES`, `UI.painel` (vidro com borda), `UI.brilho`, `UI.borda`, `UI.selo(icone, cor, tam)`,
   `UI.janela({titulo, subtitulo, icone, cor, tamanho})` = janela com cabeçalho colorido e X (usada na Loja e no Dev).
   Folha de ícones nova com 32 ícones: `rbxassetid://93338824675209` (índices novos em `Config.Celular.icones`;

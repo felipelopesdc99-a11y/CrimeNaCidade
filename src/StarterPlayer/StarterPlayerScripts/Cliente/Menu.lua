@@ -10,6 +10,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -365,13 +367,48 @@ function Menu.iniciar(gui: ScreenGui)
 
 	-- ABRIR / FECHAR ---------------------------------------------------------
 	local camera = workspace.CurrentCamera
+
+	-- música da tela de entrada (Config.MusicaMenu): só no modo "entrar"
+	local M = Config.MusicaMenu
+	local musica: Sound? = nil
+	local function tocarMusica()
+		if not M or musica then
+			return
+		end
+		local som = Instance.new("Sound")
+		som.Name = "MusicaMenu"
+		som.SoundId = "rbxassetid://" .. tostring(M.id)
+		som.Looped = true
+		som.Volume = 0
+		som.Parent = SoundService
+		som:Play()
+		TweenService:Create(som, TweenInfo.new(M.entrada or 2), { Volume = M.volume or 0.45 }):Play()
+		musica = som
+	end
+	local function pararMusica()
+		local som = musica
+		if not som then
+			return
+		end
+		musica = nil
+		local t = TweenService:Create(som, TweenInfo.new(M.saida or 1.5), { Volume = 0 })
+		t.Completed:Connect(function()
+			som:Destroy()
+		end)
+		t:Play()
+	end
+
 	local function fecharTela()
+		pararMusica()
 		fundo.Visible = false
 		desfoque.Enabled = false
 		UI.janelaAberta("Menu", false)
 	end
 	function abrirTela(novoModo: string)
 		modo = novoModo
+		if modo == "entrar" then
+			tocarMusica()
+		end
 		fundo.Visible = true
 		desfoque.Enabled = true
 		UI.janelaAberta("Menu", true)
