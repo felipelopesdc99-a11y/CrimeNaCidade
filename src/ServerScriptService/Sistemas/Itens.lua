@@ -273,22 +273,9 @@ local function pegarTudo(player: Player, mochila: Model)
 	depoisDePegar(mochila, cont)
 end
 
--- o que tem na mochila, para a janela do cliente (cada linha = 1 botão)
+-- o que tem na mochila, para a janela do cliente (Cliente/SaqueChaoUI monta a grade com GradeItens)
 local function listar(cont)
-	local lista = {}
-	if cont.sujo > 0 then
-		table.insert(lista, { tipo = "sujo", id = "sujo", nome = "Dinheiro sujo", qtd = cont.sujo })
-	end
-	local rars = cont.raridades or {}
-	for _, nome in cont.armas do
-		local info = Config.Armas[nome]
-		table.insert(lista, { tipo = "arma", id = nome, nome = info and info.nome or nome, raridade = rars[nome] or "comum" })
-	end
-	for id, n in cont.itens do
-		local info = Config.Itens[id]
-		table.insert(lista, { tipo = "item", id = id, nome = info.nome, emoji = info.emoji, qtd = n, raridade = rars[id] or info.raridade })
-	end
-	return lista
+	return { sujo = cont.sujo, itens = table.clone(cont.itens), armas = table.clone(cont.armas), raridades = table.clone(cont.raridades or {}) }
 end
 
 function Itens.criarSaque(posicao: Vector3, c)
@@ -429,11 +416,11 @@ function Itens.iniciar()
 		if acao == "tudo" then
 			pegarTudo(player, mochila)
 			cont = conteudos[mochila]
-			return true, if cont then listar(cont) else {}
+			return true, if cont then listar(cont) else nil
 		elseif acao == "pegar" then
 			local pegou
 			if tipo == "sujo" then
-				pegou = pegarSujo(player, cont)
+				pegou = pegarSujo(player, cont, tonumber(id)) -- id = valor da pilha tocada (sem número = o máximo)
 				if not pegou then
 					return false, "Sua bolsa de dinheiro sujo está cheia."
 				end
@@ -450,7 +437,7 @@ function Itens.iniciar()
 			end
 			depoisDePegar(mochila, cont)
 			cont = conteudos[mochila]
-			return true, if cont then listar(cont) else {}
+			return true, if cont then listar(cont) else nil
 		end
 		return true, listar(cont)
 	end

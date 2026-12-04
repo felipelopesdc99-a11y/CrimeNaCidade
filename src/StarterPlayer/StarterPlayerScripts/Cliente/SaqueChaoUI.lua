@@ -1,7 +1,8 @@
 --[[
 	JANELA DA MOCHILA NO CHÃO (Felipe, 04/12/2026: "clicar uma vez E e poder abrir a mochila e pegar só o que
 	quiser clicando, ou segurando E pega tudo").
-	- TOQUE no E (soltar antes de a barra encher) abre esta janela com o que tem dentro; cada linha tem PEGAR.
+	- TOQUE no E (soltar antes de a barra encher) abre esta janela: a mesma GRADE de quadradinhos da mochila do
+	  celular (Cliente/GradeItens); clicar num quadrado pega aquilo (pilha de sujo = só aquela pilha).
 	- SEGURAR o E até o fim pega tudo (Itens.lua, prompt.Triggered), como antes.
 	- Servidor: RemoteFunction "SaqueChao" ("ver" | "pegar", tipo, id | "tudo") em Sistemas/Itens.lua; ele confere
 	  distância, bolsa cheia e arma repetida e devolve a lista nova. A janela fecha sozinha se a mochila sumir
@@ -14,6 +15,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
+local GradeItens = require(script.Parent.GradeItens)
 
 local player = Players.LocalPlayer
 local C = UI.CORES
@@ -23,10 +25,12 @@ local SaqueChaoUI = {}
 local remote: RemoteFunction
 local janela, conteudo, fecharBotao, tituloTexto, subtituloTexto
 local lista: ScrollingFrame
+local nomeTexto: TextLabel
 local tudoBotao: TextButton
 local mochilaAberta: Model? = nil
 local ocupado = false
-local SUBTITULO = "Clique no que quer pegar · segure E para pegar tudo"
+local SUBTITULO = "Clique para pegar · segure E = pegar tudo"
+local DICA = "Passe o mouse num quadrado para ver o que é"
 
 local function mochilaDoPrompt(prompt: ProximityPrompt): Model?
 	if prompt.Name ~= "Pegar" then
@@ -68,60 +72,73 @@ local function pedir(acao: string, tipo: string?, id: string?)
 		aviso(tostring(resposta), C.vermelho)
 		return
 	end
-	if typeof(resposta) ~= "table" or #resposta == 0 then
+	if typeof(resposta) ~= "table" then
 		fechar() -- esvaziou (a mochila some)
 		return
 	end
 	desenhar(resposta)
 end
 
-local function linha(entrada, ordem: number)
-	local r = entrada.raridade and Config.Raridades[entrada.raridade]
-	local cor = if r then r.cor else C.texto
-	local f = UI.novo("Frame", {
-		Size = UDim2.new(1, -8, 0, 52), BackgroundColor3 = C.linha, BorderSizePixel = 0, LayoutOrder = ordem, Parent = lista,
-	})
-	UI.cantos(f, 10)
-	UI.borda(f, cor, 0.55)
-	-- faixinha na cor da raridade
-	local faixa = UI.novo("Frame", { Size = UDim2.new(0, 5, 1, -12), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = cor, BorderSizePixel = 0, Parent = f })
-	UI.cantos(faixa, 3)
-	local emoji = if entrada.tipo == "sujo" then "💵" elseif entrada.tipo == "arma" then "🔫" else (entrada.emoji or "📦")
-	UI.texto({ Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(18, 9), Text = emoji, Parent = f })
-	local nome = entrada.nome
-	if r and entrada.tipo ~= "sujo" then
-		nome ..= "  ·  " .. r.nome
+local function textoSlot(slot): string
+	local r = slot.raridade and Config.Raridades[slot.raridade]
+	local t = slot.nome
+	if slot.tipo == "sujo" then
+		t ..= " · " .. UI.dinheiro(slot.valor)
+	elseif slot.qtd and slot.qtd > 1 then
+		t ..= (" x%d"):format(slot.qtd)
 	end
-	UI.texto({
-		Size = UDim2.new(1, -170, 0, 20), Position = UDim2.fromOffset(60, 7), Text = nome, TextScaled = false, TextSize = 16,
-		TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = cor, Parent = f,
-	})
-	local detalhe = if entrada.tipo == "sujo" then UI.dinheiro(entrada.qtd)
-		elseif entrada.tipo == "arma" then "Arma"
-		else ("x%d"):format(entrada.qtd or 1)
-	UI.texto({
-		Size = UDim2.new(1, -170, 0, 16), Position = UDim2.fromOffset(60, 28), Text = detalhe, TextScaled = false, TextSize = 13,
-		Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.cinza, Parent = f,
-	})
-	local b = UI.botao({
-		Size = UDim2.fromOffset(92, 36), Position = UDim2.new(1, -100, 0.5, -18), Text = "PEGAR", BackgroundColor3 = C.verde,
-		TextScaled = false, TextSize = 15, Parent = f,
-	})
-	b.Activated:Connect(function()
-		pedir("pegar", entrada.tipo, entrada.id)
-	end)
+	if r and slot.tipo ~= "sujo" then
+		t ..= " · " .. r.nome
+	end
+	return t
 end
 
-function desenhar(entradas)
+-- conteudo = { sujo, itens, armas, raridades } (o mesmo formato do inventário)
+function desenhar(conteudo)
 	for _, filho in lista:GetChildren() do
-		if filho:IsA("Frame") then
+		if filho:IsA("GuiObject") then
 			filho:Destroy()
 		end
 	end
-	for i, e in entradas do
-		linha(e, i)
+	local slots = GradeItens.slotsDoInventario(conteudo, conteudo.sujo)
+	local porChave = {}
+	for _, s in slots do
+		porChave[s.chave] = s
 	end
-	tituloTexto.Text = ("MOCHILA NO CHÃO · %d"):format(#entradas)
+	local grade = GradeItens.criar(lista, slots, {
+		colunas = 6, minimo = 12,
+		aoTocar = function(slot)
+			if slot.tipo == "sujo" then
+				pedir("pegar", "sujo", tostring(slot.valor))
+			else
+				pedir("pegar", slot.tipo, slot.id)
+			end
+		end,
+	})
+	for _, q in grade:GetChildren() do
+		local s = porChave[q.Name]
+		if s and q:IsA("GuiButton") then
+			-- arma no chão não é do jogador (sem foto 3D): o nome vai escrito no quadrado
+			if s.tipo == "arma" then
+				UI.texto({
+					Size = UDim2.new(1, -4, 0, 13), Position = UDim2.fromOffset(2, 2), Text = s.nome, TextScaled = false,
+					TextSize = 10, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.3, ZIndex = 3,
+					TextColor3 = GradeItens.corRaridade(s.raridade) or C.texto, Parent = q,
+				})
+			end
+			q.MouseEnter:Connect(function()
+				nomeTexto.Text = textoSlot(s)
+				nomeTexto.TextColor3 = (s.tipo ~= "sujo" and GradeItens.corRaridade(s.raridade)) or C.texto
+			end)
+			q.MouseLeave:Connect(function()
+				nomeTexto.Text = DICA
+				nomeTexto.TextColor3 = C.cinza
+			end)
+		end
+	end
+	nomeTexto.Text = DICA
+	nomeTexto.TextColor3 = C.cinza
+	tituloTexto.Text = ("MOCHILA NO CHÃO · %d"):format(#slots)
 end
 
 local function abrir(mochila: Model)
@@ -143,13 +160,18 @@ function SaqueChaoUI.iniciar(gui: ScreenGui)
 	remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SaqueChao")
 	janela, conteudo, fecharBotao, tituloTexto, subtituloTexto = UI.janela({
 		nome = "SaqueChao", titulo = "MOCHILA NO CHÃO", subtitulo = SUBTITULO, icone = "mochila",
-		cor = Color3.fromRGB(150, 95, 45), tamanho = Vector2.new(440, 470), Parent = gui, ZIndex = 20,
+		cor = Color3.fromRGB(150, 95, 45), tamanho = Vector2.new(440, 400), Parent = gui, ZIndex = 20,
 	})
 	lista = UI.novo("ScrollingFrame", {
-		Size = UDim2.new(1, 0, 1, -58), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5,
+		Size = UDim2.new(1, 0, 1, -88), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = conteudo,
 	})
-	UI.novo("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = lista })
+	UI.novo("UIPadding", { PaddingTop = UDim.new(0, 4), Parent = lista })
+	-- nome do quadrado embaixo do mouse
+	nomeTexto = UI.texto({
+		Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -80), Text = DICA, TextScaled = false, TextSize = 15,
+		TextColor3 = C.cinza, Parent = conteudo,
+	})
 	tudoBotao = UI.botao({
 		Size = UDim2.new(1, 0, 0, 46), Position = UDim2.new(0, 0, 1, -48), Text = "🎒  PEGAR TUDO", BackgroundColor3 = C.laranja,
 		Font = Enum.Font.GothamBlack, TextScaled = false, TextSize = 18, Parent = conteudo,

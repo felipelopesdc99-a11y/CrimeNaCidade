@@ -118,7 +118,10 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   outra mochila ENTRA nela (arma repetida fica com a raridade melhor) e o tempo de sumir volta a contar.
   **Toque no E abre / segurar pega tudo** (Felipe, 04/12/2026): `Cliente/SaqueChaoUI.lua` detecta o toque
   (ProximityPromptService HoldBegan → HoldEnded antes do HoldDuration, sem Triggered) e abre a janela (UI.janela) com
-  uma linha por coisa (sujo, armas com raridade, itens) e botão PEGAR + PEGAR TUDO; RemoteFunction `SaqueChao`
+  a MESMA GRADE de quadradinhos da Mochila do celular (`Cliente/GradeItens`, sessão do celular): clicar num quadrado
+  pega aquilo (sujo em pilhas de `Config.Mochila.pilhaSujo`, cada pilha só o valor dela), passar o mouse mostra nome e
+  raridade embaixo, arma tem o nome escrito na cor da raridade, botão PEGAR TUDO; o servidor devolve o conteúdo no
+  formato do inventário ({sujo, itens, armas, raridades}); RemoteFunction `SaqueChao`
   ("ver" | "pegar", tipo, id | "tudo") em Itens.lua, com as mesmas regras do pegar tudo (bolsa cheia, arma repetida)
   e `Config.Saque.distanciaMexer`. `InventarioAcao("largar", "sujo", valor)` larga só esse valor (pilhas do celular).
 - **Sensibilidade mirando** (Camera.lua, a cada quadro): `UserInputService.MouseDeltaSensitivity` = tan(FOV/2) ÷
