@@ -19,6 +19,7 @@ local Estado = require(ServerScriptService.Servicos.Estado)
 local ZonasSeguras = require(ServerScriptService.Sistemas.ZonasSeguras)
 
 local Armas = {}
+local montarVariasPecas -- definida mais abaixo
 local conferirAlegado -- definida mais abaixo
 local ultimoTiro = setmetatable({}, { __mode = "k" })
 
@@ -68,12 +69,92 @@ end
 
 -- Monta a Tool a partir do modelo 3D (ServerStorage > Armas > info.modelo): um Handle invisível na mão
 -- e a malha soldada nele, virada com o cano para a frente (-Z) e o "Cano" (Attachment) na ponta.
+-- Arma de VÁRIAS peças (modelo detalhado da Creator Store): a maior peça vira "Modelo" e as outras vão para a
+-- pasta "PecasModelo" (a visão em 1ª pessoa copia as duas). Mesmo encaixe da arma de uma peça só.
+function montarVariasPecas(nome: string, fonte: Model): Tool
+	local info = Config.Armas[nome]
+	local tool = Instance.new("Tool")
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.3, 0.3, 0.3)
+	handle.Transparency = 1
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+
+	local m = fonte:Clone()
+	for _, d in m:GetDescendants() do
+		if d:IsA("LuaSourceContainer") or d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Camera") or d:IsA("Sound") then
+			d:Destroy()
+		end
+	end
+	local _, s0 = m:GetBoundingBox()
+	m:ScaleTo(m:GetScale() * ((info.comprimento or 2) / math.max(s0.X, s0.Y, s0.Z)))
+	local caixa, s = m:GetBoundingBox()
+	local comprimento = math.max(s.X, s.Z)
+	local altura = s.Y
+	local giro = (if s.X >= s.Z then 90 else 0) + (info.giroModelo or 0)
+	local alvo = handle.CFrame * CFrame.new(0, altura * 0.15, -comprimento * 0.22) * CFrame.Angles(0, math.rad(giro), 0)
+	m:PivotTo(alvo * caixa:ToObjectSpace(m:GetPivot()))
+
+	local maior: BasePart? = nil
+	local partes = {}
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(partes, d)
+			if not maior or d.Size.Magnitude > maior.Size.Magnitude then
+				maior = d
+			end
+		end
+	end
+	local pasta = Instance.new("Folder")
+	pasta.Name = "PecasModelo"
+	pasta.Parent = tool
+	for _, p in partes do
+		p.Anchored = false
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Massless = true
+		local solda = Instance.new("WeldConstraint")
+		solda.Part0 = handle
+		solda.Part1 = p
+		solda.Parent = p
+		if p == maior then
+			p.Name = "Modelo"
+			p.Parent = tool
+		else
+			p.Parent = pasta
+		end
+	end
+	m:Destroy()
+
+	local cano = Instance.new("Attachment")
+	cano.Name = "Cano"
+	cano.Position = Vector3.new(0, altura * 0.3, -comprimento * 0.22 - comprimento / 2)
+	cano.Parent = handle
+	criarPontos(handle, nome, altura, comprimento)
+	return tool
+end
+
 local function montarDoModelo3D(nome: string): Tool?
 	local info = Config.Armas[nome]
 	local pasta = ServerStorage:FindFirstChild(if info and info.tipo == "branca" then "ArmasBrancas" else "Armas")
 	local fonte = info and info.modelo and pasta and pasta:FindFirstChild(info.modelo)
 	if not fonte then
 		return nil
+	end
+	-- modelo de VÁRIAS peças (ex.: AK47_Real): monta à parte
+	if fonte:IsA("Model") and info.tipo ~= "branca" then
+		local n = 0
+		for _, d in fonte:GetDescendants() do
+			if d:IsA("BasePart") then
+				n += 1
+			end
+		end
+		if n > 1 then
+			return montarVariasPecas(nome, fonte)
+		end
 	end
 	local malha = if fonte:IsA("BasePart") then fonte else fonte:FindFirstChildWhichIsA("BasePart", true)
 	if not malha then

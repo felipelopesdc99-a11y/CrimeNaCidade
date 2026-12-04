@@ -177,8 +177,7 @@ local function montar(): boolean
 		end
 	end
 	-- acessórios instalados (mira, luneta, silenciador, pente, empunhadura) também aparecem na visão
-	local pasta = ferramenta:FindFirstChild("Acessorios")
-	if pasta then
+	for _, pasta in { ferramenta:FindFirstChild("Acessorios"), ferramenta:FindFirstChild("PecasModelo") } do
 		for _, p in pasta:GetChildren() do
 			if p:IsA("BasePart") then
 				local c = copiar(p)
