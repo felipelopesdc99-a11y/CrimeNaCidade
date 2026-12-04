@@ -1,6 +1,7 @@
 --[[
 	LOJA DE ROBUX — tela (servidor: Sistemas/LojaRobux.lua, lista em Config.LojaRobux).
-	Botão dourado "💎 LOJA" na esquerda da tela. Abas: Exclusivos (passes), Dinheiro, Boosts, Pacotes.
+	Botão dourado "💎 LOJA" no canto superior esquerdo, na barra do Roblox, ao lado do botão do chat
+	(pedido do Felipe, 04/12/2026; a posição segue GuiService.TopbarInset, o espaço livre da barra). Abas: Exclusivos (passes), Dinheiro, Boosts, Pacotes.
 	Exclusivos com `aluguel` mostram também os botões de 7 e 30 dias (e quanto falta, se já está alugado).
 	Cada cartão mostra o preço em Robux; clicar pede ao servidor, que abre a janela de compra da Roblox
 	(ou, no Studio com id 0, entrega na hora para testar).
@@ -8,6 +9,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 
 local UI = require(script.Parent.UI)
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -41,12 +43,27 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 	local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("LojaRobux") :: RemoteFunction
 	local C = UI.CORES
 
-	-- botão na tela
+	-- botão na barra de cima do Roblox (ao lado do chat): tela própria que ignora o espaço da barra
+	local topo = Instance.new("ScreenGui")
+	topo.Name = "LojaRobuxTopo"
+	topo.ResetOnSpawn = false
+	topo.IgnoreGuiInset = true
+	topo.DisplayOrder = 5
+	topo.Parent = player:WaitForChild("PlayerGui")
+	local ALTURA_BOTAO = 40
 	local botao = UI.novo("TextButton", {
-		Name = "BotaoLojaRobux", Size = UDim2.fromOffset(118, 38), Position = UDim2.new(0, 12, 0, 292),
-		BackgroundColor3 = OURO, Text = "", AutoButtonColor = true, Parent = gui,
+		Name = "BotaoLojaRobux", Size = UDim2.fromOffset(112, ALTURA_BOTAO), AnchorPoint = Vector2.new(0, 0.5),
+		BackgroundColor3 = OURO, Text = "", AutoButtonColor = true, Parent = topo,
 	})
-	UI.cantos(botao, 10)
+	UI.cantos(botao, ALTURA_BOTAO // 2)
+	local function posicionarBotao()
+		local barra = GuiService.TopbarInset -- espaço livre da barra (à direita do menu e do chat)
+		local x = if barra.Width > 0 then barra.Min.X + 4 else 112
+		local meio = if barra.Height > 0 then barra.Min.Y + barra.Height / 2 else 30
+		botao.Position = UDim2.fromOffset(x, meio)
+	end
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(posicionarBotao)
+	posicionarBotao()
 	UI.borda(botao, Color3.fromRGB(255, 240, 180), 0.1, 2)
 	local brilho = UI.novo("UIGradient", {
 		Color = ColorSequence.new({

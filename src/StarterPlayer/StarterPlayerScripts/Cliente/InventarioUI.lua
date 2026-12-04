@@ -1,6 +1,7 @@
 --[[
-	CELULAR — sempre na lateral direita da tela, centralizado, com uma ponta aparecendo.
-	Abrir: I ou M, ou clique na ponta (segure ALT para soltar o mouse). No celular/tablet: toque.
+	CELULAR — fechado, só um ÍCONE de celular no meio da lateral direita (pedido do Felipe, 04/12/2026: a
+	"ponta" do aparelho aparecendo na borda ficava ruim). Aberto, o aparelho entra deslizando da direita.
+	Abrir: I ou M, ou clique no ícone (segure ALT para soltar o mouse). No celular/tablet: toque.
 	Aberto, a câmera continua girando com o mouse; para clicar nos apps, segure ALT.
 	Tela inicial com aplicativos:
 	  🎒 Mochila   — dinheiro, armas, munição, itens roubados, consumíveis (Usar / Largar)
@@ -42,7 +43,7 @@ local CINZA = Color3.fromRGB(165, 165, 180)
 local FUNDO_LINHA = Color3.fromRGB(40, 42, 56)
 
 local LARGURA, ALTURA = 300, 580
-local PONTA = 44 -- quanto do celular fechado aparece na borda da tela
+local ICONE = 62 -- tamanho do ícone que abre o celular (meio da lateral direita)
 local TweenService = game:GetService("TweenService")
 
 function InventarioUI.iniciar(gui: ScreenGui)
@@ -62,13 +63,13 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		local altura = workspace.CurrentCamera.ViewportSize.Y
 		escala.Scale = math.clamp((altura - 60) / ALTURA, 0.55, 1)
 	end
-	-- aberto: inteiro na tela · fechado: só a ponta esquerda aparece na borda direita
+	-- aberto: inteiro na tela · fechado: escondido inteiro para fora da borda direita (só o ícone fica)
 	local aberto = false
 	local function posicao(estaAberto: boolean): UDim2
 		if estaAberto then
 			return UDim2.new(1, -16, 0.5, 0)
 		end
-		return UDim2.new(1, LARGURA * escala.Scale - PONTA, 0.5, 0)
+		return UDim2.new(1, LARGURA * escala.Scale + 40, 0.5, 0)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 		ajustarEscala()
@@ -942,25 +943,69 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		abrirApp(nil)
 	end)
 
-	-- a "ponta" do celular fechado: clicar nela abre
+	-- ÍCONE DO CELULAR (meio da lateral direita): clicar abre o celular
 	local aba = UI.novo("TextButton", {
-		Name = "PontaCelular", Size = UDim2.new(0, PONTA + 6, 1, 0), BackgroundTransparency = 1, Text = "", ZIndex = 20, Parent = corpo,
+		Name = "IconeCelular", Size = UDim2.fromOffset(ICONE, ICONE), Position = UDim2.new(1, -12, 0.5, 0),
+		AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = Color3.fromRGB(16, 16, 24), BackgroundTransparency = 0.15,
+		Text = "", AutoButtonColor = true, Visible = false, ZIndex = 20, Parent = gui,
 	})
+	UI.cantos(aba, 18)
+	local contornoIcone = UI.novo("UIStroke", { Color = Color3.fromRGB(150, 110, 230), Thickness = 2, Transparency = 0.2, Parent = aba })
+	-- desenho do aparelho: corpo preto, tela roxa e os quadradinhos dos apps
+	local mini = UI.novo("Frame", {
+		Size = UDim2.fromOffset(26, 42), Position = UDim2.new(0.5, 0, 0.5, -3), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(8, 8, 10), BorderSizePixel = 0, ZIndex = 21, Parent = aba,
+	})
+	UI.cantos(mini, 6)
+	UI.novo("UIStroke", { Color = Color3.fromRGB(190, 190, 205), Thickness = 1.5, Parent = mini })
+	local miniTela = UI.novo("Frame", {
+		Size = UDim2.new(1, -6, 1, -8), Position = UDim2.fromOffset(3, 4), BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0, ZIndex = 22, Parent = mini,
+	})
+	UI.cantos(miniTela, 3)
+	UI.novo("UIGradient", {
+		Color = ColorSequence.new(Color3.fromRGB(120, 80, 200), Color3.fromRGB(30, 30, 62)), Rotation = 90, Parent = miniTela,
+	})
+	local CORES_APPS = { Color3.fromRGB(255, 205, 70), Color3.fromRGB(80, 200, 120), Color3.fromRGB(90, 160, 255),
+		Color3.fromRGB(240, 90, 90), Color3.fromRGB(255, 140, 60), Color3.fromRGB(200, 120, 255) }
+	for i, cor in CORES_APPS do
+		local col, lin = (i - 1) % 2, math.floor((i - 1) / 2)
+		local q = UI.novo("Frame", {
+			Size = UDim2.fromOffset(6, 6), Position = UDim2.fromOffset(3 + col * 8, 4 + lin * 9), BackgroundColor3 = cor,
+			BorderSizePixel = 0, ZIndex = 23, Parent = miniTela,
+		})
+		UI.cantos(q, 2)
+	end
+	-- tecla embaixo (ou "toque" no celular/tablet)
+	local soToque = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	UI.texto({
-		Size = UDim2.fromOffset(PONTA, 40), Position = UDim2.new(0, 2, 0.5, -46), Text = "◀", TextColor3 = AMARELO, ZIndex = 21, Parent = aba,
+		Size = UDim2.new(1, 0, 0, 12), Position = UDim2.new(0, 0, 1, -13), TextScaled = false, TextSize = 10,
+		Text = if soToque then "toque" else "I", Font = Enum.Font.GothamBlack, TextColor3 = AMARELO, ZIndex = 21, Parent = aba,
 	})
-	UI.texto({
-		Size = UDim2.fromOffset(PONTA - 4, 60), Position = UDim2.new(0, 4, 0.5, 0), TextScaled = false, TextSize = 11, TextWrapped = true,
-		Text = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then "toque" else "ALT + clique, I ou M",
-		Font = Enum.Font.GothamMedium, TextColor3 = CINZA, ZIndex = 21, Parent = aba,
+	-- bolinha vermelha quando há convite de facção
+	local avisoIcone = UI.novo("Frame", {
+		Size = UDim2.fromOffset(14, 14), Position = UDim2.new(1, -4, 0, 4), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(235, 50, 50), BorderSizePixel = 0, Visible = false, ZIndex = 24, Parent = aba,
 	})
+	UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = avisoIcone })
+	local function verAviso()
+		avisoIcone.Visible = (player:GetAttribute("ConvitesFaccao") or "") ~= ""
+	end
+	player:GetAttributeChangedSignal("ConvitesFaccao"):Connect(verAviso)
+	verAviso()
+	aba.MouseEnter:Connect(function()
+		contornoIcone.Color = AMARELO
+	end)
+	aba.MouseLeave:Connect(function()
+		contornoIcone.Color = Color3.fromRGB(150, 110, 230)
+	end)
 
 	function fecharCelular()
 		abrir(false)
 	end
 	function abrir(valor: boolean)
 		aberto = valor
-		aba.Visible = not valor
+		aba.Visible = not valor and player.Character ~= nil
 		player:SetAttribute("CelularAberto", valor)
 		TweenService:Create(corpo, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = posicao(valor) }):Play()
 		if valor then
@@ -971,10 +1016,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		abrir(true)
 	end)
 
-	-- o celular aparece (fechado, só a ponta) quando o jogador entra no jogo
+	-- o ícone do celular aparece quando o jogador entra no jogo (a tela inicial fica limpa)
 	player.CharacterAdded:Connect(function()
 		corpo.Visible = true
+		aba.Visible = not aberto
 	end)
+	if player.Character then
+		corpo.Visible = true
+		aba.Visible = true
+	end
 
 	-- ALT segurado: solta o mouse para clicar no celular (ou em qualquer coisa da tela)
 	local soltaMouse = UI.novo("TextButton", {
@@ -1044,7 +1094,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		return Enum.ContextActionResult.Sink
 	end, false, 100000, Enum.KeyCode.I, Enum.KeyCode.M)
 
-	-- (no celular/tablet basta tocar na ponta do aparelho)
+	-- (no celular/tablet basta tocar no ícone)
 end
 
 return InventarioUI

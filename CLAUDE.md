@@ -96,8 +96,10 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   Escopeta espalha chumbos. Munição por tipo (9mm, calibre 12, 5.56) vem do inventário ao recarregar (R).
   Ninguém começa armado (pistola custa $300).
 - **Soco** (Socos.lua + Armas.lua): clique sem arma na mão; 9 de dano, alcance 5,5, 0,55 s, 5 de energia, empurrão.
-- **Inventário/Celular** (InventarioUI.lua): celular na lateral direita, centralizado, com a ponta aparecendo; abre com
-  **I ou M** (lido por UserInputService e ContextActionService prioridade 100000, com trava de 0,25 s) ou clicando na ponta.
+- **Inventário/Celular** (InventarioUI.lua): fechado, é só um **ícone de celular no meio da lateral direita**
+  (`IconeCelular`, desenhado com Frames, bolinha vermelha com convite de facção; desde 04/12/2026 — a "ponta" do aparelho
+  aparecendo na borda foi tirada, pedido do Felipe). Aberto, o aparelho entra deslizando da direita. Abre com
+  **I ou M** (lido por UserInputService e ContextActionService prioridade 100000, com trava de 0,25 s) ou clicando no ícone.
   **ALT segurado solta o mouse** (botão Modal invisível) para clicar. Com o celular aberto a câmera continua girando.
   Apps: Mochila, Skills, Missões, Guia.
   Bug antigo (o I só abria com Shift apertado) **confirmado corrigido** no teste de 01/12/2026.
@@ -873,7 +875,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Pedidos do Felipe: "coisas para os players gastarem robux, pacote de armas, dinheiro por robux, mansão por robux,
   xp 2.0, vaga de gangue... se espelhe em outros jogos", "crie algum carro/arma/casa exclusiva de robux",
   "inventário protegido por 1 hora (robux)" e "ROBUX é importante... a minha maior fonte de renda".
-- `Sistemas/LojaRobux.lua` + `Cliente/LojaRobuxUI.lua` (botão dourado **💎 LOJA** à esquerda, abas Exclusivos /
+- `Sistemas/LojaRobux.lua` + `Cliente/LojaRobuxUI.lua` (botão dourado **💎 LOJA** na barra de cima do Roblox, ao lado do chat — ScreenGui `LojaRobuxTopo` posicionada por
+  `GuiService.TopbarInset` —, abas Exclusivos /
   Dinheiro / Boosts / Pacotes, preço com o ícone do Robux `utf8.char(0xE002)`) + `Config.LojaRobux` + RemoteFunction `LojaRobux`.
   - **Game passes** (`passes`): Mansão VIP 1499, Hipercarro Dourado 799, AK-47 Dourada 699 (arma da sessão de armas,
     `Config.Armas.AKDourada`, nunca cai), VIP 399 (💎 e nome dourado na etiqueta + $15.000 a cada 20 min), XP em dobro 299,

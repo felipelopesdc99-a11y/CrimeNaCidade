@@ -190,8 +190,8 @@ function HUD.iniciar(gui: ScreenGui)
 	})
 	local vidaAntes = nil
 
-	-- MUNIÇÃO (canto inferior direito, à esquerda da ponta do celular) -------------------------------------------------
-	local painelMunicao = UI.painel({ Name = "Municao", Size = UDim2.fromOffset(210, 74), Position = UDim2.new(1, -282, 1, -86), Visible = false, Parent = gui })
+	-- MUNIÇÃO (canto inferior direito; o celular agora é só um ícone no meio da lateral) --------------------------------
+	local painelMunicao = UI.painel({ Name = "Municao", Size = UDim2.fromOffset(210, 74), Position = UDim2.new(1, -226, 1, -86), Visible = false, Parent = gui })
 	local lblArma = UI.texto({
 		Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 8), TextXAlignment = DIR, TextScaled = false, TextSize = 14,
 		Font = Enum.Font.GothamBold, TextColor3 = C.cinza, Parent = painelMunicao,
