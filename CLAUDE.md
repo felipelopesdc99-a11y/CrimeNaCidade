@@ -98,9 +98,12 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - **Soco** (Socos.lua + Armas.lua): clique sem arma na mão; 9 de dano, alcance 5,5, 0,55 s, 5 de energia, empurrão.
 - **Inventário/Celular** (InventarioUI.lua): fechado, é só um **ícone de celular no meio da lateral direita**
   (`IconeCelular`, desenhado com Frames, bolinha vermelha com convite de facção; desde 04/12/2026 — a "ponta" do aparelho
-  aparecendo na borda foi tirada, pedido do Felipe). Aberto, o aparelho entra deslizando da direita. Abre com
+  aparecendo na borda foi tirada, pedido do Felipe). Aberto, o aparelho (320×600) entra deslizando da direita. Abre com
   **I ou M** (lido por UserInputService e ContextActionService prioridade 100000, com trava de 0,25 s) ou clicando no ícone.
   **ALT segurado solta o mouse** (botão Modal invisível) para clicar. Com o celular aberto a câmera continua girando.
+  Linhas dos apps (`linha`/`secao`, 04/12/2026, "melhore para ficar melhor de ler"): letra de TAMANHO FIXO (título 16,
+  detalhe 13 claro, seção 13) em vez de TextScaled, texto comprido quebra e o cartão cresce (AutomaticSize); 1 botão
+  fica à direita, 2 ou mais numa fileira embaixo. A munição do HUD some com o celular aberto (ficava por cima).
   Apps: Mochila, Skills, Missões, Guia.
   Bug antigo (o I só abria com Shift apertado) **confirmado corrigido** no teste de 01/12/2026.
 - **Dinheiro**: Banco (seguro, salvo, leaderstats "Banco") × **Dinheiro sujo** (atributo "Bolsa", cai ao morrer).

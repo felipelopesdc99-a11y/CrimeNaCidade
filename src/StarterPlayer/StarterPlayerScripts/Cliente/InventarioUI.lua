@@ -42,7 +42,7 @@ local AMARELO = Color3.fromRGB(255, 205, 70)
 local CINZA = Color3.fromRGB(165, 165, 180)
 local FUNDO_LINHA = Color3.fromRGB(40, 42, 56)
 
-local LARGURA, ALTURA = 300, 580
+local LARGURA, ALTURA = 320, 600
 local ICONE = 62 -- tamanho do ícone que abre o celular (meio da lateral direita)
 local TweenService = game:GetService("TweenService")
 
@@ -179,47 +179,87 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	UI.novo("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder, Parent = lista })
 
 	-- AJUDANTES PARA MONTAR AS LINHAS DOS APPS
+	-- Letras de TAMANHO FIXO (antes o TextScaled encolhia cada texto de um jeito e o detalhe ficava minúsculo).
+	-- Texto comprido quebra a linha e o cartão cresce sozinho (AutomaticSize). 1 botão fica à direita;
+	-- 2 ou mais vão numa fileira embaixo do texto (sobra a largura toda para ler).
+	local TAM_TITULO, TAM_DETALHE, TAM_SECAO = 16, 13, 13
+	local COR_DETALHE = Color3.fromRGB(196, 202, 222)
+	local LARG_BOTAO, ALT_BOTAO = 78, 30
 	local ordem = 0
 	local function secao(titulo: string)
 		ordem += 1
-		UI.texto({
-			Size = UDim2.new(1, -6, 0, 22), Text = titulo, TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = AMARELO, LayoutOrder = ordem, Parent = lista,
+		local t = UI.texto({
+			Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = titulo, TextScaled = false,
+			TextSize = TAM_SECAO, TextWrapped = true, Font = Enum.Font.GothamBlack, TextColor3 = AMARELO,
+			TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = ordem, Parent = lista,
 		})
+		UI.novo("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 2), PaddingLeft = UDim.new(0, 4), Parent = t })
+	end
+	local function novoBotao(b, pai: Instance, ordemBotao: number)
+		local botao = UI.botao({
+			Size = UDim2.fromOffset(LARG_BOTAO, ALT_BOTAO), BackgroundColor3 = b.cor, Text = b.rotulo,
+			LayoutOrder = ordemBotao, Parent = pai,
+		})
+		UI.novo("UITextSizeConstraint", { MaxTextSize = 15, Parent = botao })
+		botao.MouseButton1Click:Connect(b.acao)
+		return botao
 	end
 	local function linha(texto: string, detalhe: string?, botoes)
 		ordem += 1
 		botoes = botoes or {}
+		local aDireita = #botoes == 1
 		local l = UI.painel({
-			Size = UDim2.new(1, -6, 0, if detalhe then 52 else 38), BackgroundColor3 = FUNDO_LINHA,
-			BackgroundTransparency = 0, LayoutOrder = ordem, Parent = lista,
+			Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = FUNDO_LINHA,
+			BackgroundTransparency = 0.05, LayoutOrder = ordem, Parent = lista,
 		})
-		local largura = 1 - 0.25 * #botoes
+		UI.novo("UIPadding", {
+			PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9), PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 9), Parent = l,
+		})
+		UI.novo("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder, Parent = l })
+		-- textos (título e detalhe), com o espaço do botão da direita descontado
+		local topo = UI.novo("Frame", {
+			Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, Parent = l,
+		})
+		UI.novo("UISizeConstraint", { MinSize = Vector2.new(0, if aDireita then ALT_BOTAO else 0), Parent = topo })
+		local col = UI.novo("Frame", {
+			Size = UDim2.new(1, if aDireita then -(LARG_BOTAO + 8) else 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1, Parent = topo,
+		})
+		UI.novo("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder, Parent = col })
 		UI.texto({
-			Size = UDim2.new(largura, -12, 0, 20), Position = UDim2.fromOffset(8, if detalhe then 6 else 9),
-			Text = texto, TextXAlignment = Enum.TextXAlignment.Left, Parent = l,
+			Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = texto, TextScaled = false,
+			TextSize = TAM_TITULO, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 1, Parent = col,
 		})
 		local rotuloDetalhe = nil
 		if detalhe then
 			rotuloDetalhe = UI.texto({
-				Size = UDim2.new(largura, -12, 0, 16), Position = UDim2.fromOffset(8, 29), Text = detalhe, TextScaled = false,
-				TextSize = 11, TextWrapped = true, Font = Enum.Font.Gotham, TextColor3 = CINZA,
-				TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = l,
+				Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = detalhe, TextScaled = false,
+				TextSize = TAM_DETALHE, TextWrapped = true, Font = Enum.Font.GothamMedium, TextColor3 = COR_DETALHE,
+				TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 2, Parent = col,
 			})
 		end
-		for i, b in botoes do
-			local botao = UI.botao({
-				Size = UDim2.new(0.23, 0, 0, 28), Position = UDim2.new(1 - 0.25 * (#botoes - i + 1), 4, 0.5, -14),
-				BackgroundColor3 = b.cor, Text = b.rotulo, Parent = l,
+		if aDireita then
+			local botao = novoBotao(botoes[1], topo, 1)
+			botao.AnchorPoint = Vector2.new(1, 0.5)
+			botao.Position = UDim2.new(1, 0, 0.5, 0)
+		elseif #botoes > 1 then
+			local fileira = UI.novo("Frame", {
+				Size = UDim2.new(1, 0, 0, ALT_BOTAO), BackgroundTransparency = 1, LayoutOrder = 2, Parent = l,
 			})
-			botao.MouseButton1Click:Connect(b.acao)
+			UI.novo("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right,
+				Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = fileira,
+			})
+			for i, b in botoes do
+				novoBotao(b, fileira, i)
+			end
 		end
 		return l, rotuloDetalhe
 	end
 	-- pinta o nome da linha com a cor da raridade (comum fica branco)
 	local function pintarRaridade(l: Instance, r: string?)
 		local info = r and r ~= "comum" and Config.Raridades[r]
-		local t = info and l:FindFirstChildWhichIsA("TextLabel")
+		local t = info and l:FindFirstChildWhichIsA("TextLabel", true) -- o 1º texto da linha é o título
 		if t then
 			t.TextColor3 = info.cor
 		end

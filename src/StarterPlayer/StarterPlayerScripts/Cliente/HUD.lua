@@ -251,8 +251,8 @@ function HUD.iniciar(gui: ScreenGui)
 
 		local tool = personagem and personagem:FindFirstChildOfClass("Tool")
 		local nome = tool and tool:GetAttribute("Arma")
-		if nome and Config.Armas[nome] and Config.Armas[nome].tipo ~= "branca" then
-			painelMunicao.Visible = true
+		if nome and Config.Armas[nome] and Config.Armas[nome].tipo ~= "branca" and not player:GetAttribute("CelularAberto") then
+			painelMunicao.Visible = true -- (some com o celular aberto: ficava por cima do aparelho)
 			lblArma.Text = maiusculas(Config.Armas[nome].nome or nome)
 			if tool:GetAttribute("Recarregando") then
 				lblMunicao.Text = "RECARREGANDO..."
