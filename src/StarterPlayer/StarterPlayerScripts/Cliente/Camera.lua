@@ -323,10 +323,15 @@ function Camera.iniciar(gui: ScreenGui)
 			aproximar += ((if player:GetAttribute("Mirando") == true then 1 else 0) - aproximar) * math.min(1, dt * 12)
 			local giro = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			local foco = raiz.Position + Vector3.new(0, OMBRO_ALTURA + alturaExtra, 0)
-			distanciaAtual += (distanciaAlvo - distanciaAtual) * math.min(1, dt * 14)
-			-- com arma na mão a câmera vai mais para a direita (por cima do ombro): de costas o corpo não esconde a arma
+			-- com arma na mão a câmera vai mais para a direita (por cima do ombro): de costas o corpo não esconde a arma;
+			-- e não passa de `distanciaMax` (longe demais o boneco e a arma ficam pequenos). Sem arma vale a rodinha inteira.
 			local C3 = Config.Mira.camera3p
 			local comArma = C3 ~= nil and personagem:FindFirstChildOfClass("Tool") ~= nil
+			if comArma and C3.distanciaMax and distanciaAlvo > C3.distanciaMax then
+				distanciaAlvo = C3.distanciaMax -- (assim a rodinha não fica "sem fazer nada" acima do limite)
+			end
+			local distAlvo = distanciaAlvo
+			distanciaAtual += (distAlvo - distanciaAtual) * math.min(1, dt * 14)
 			local alvoExtra = if comArma then C3.ladoArma + C3.ladoPorDistancia * distanciaAtual else 0
 			extraLado += (alvoExtra - extraLado) * math.min(1, dt * 8)
 			local lado = OMBRO_LADO + extraLado * (1 - 0.75 * aproximar) - 0.4 * aproximar -- mirando: perto, quase sem o extra

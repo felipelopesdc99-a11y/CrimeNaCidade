@@ -462,7 +462,9 @@ Config.Mira = {
 		pistola = { giro = 18, cabo = { 0.4, 0.35, 0.1 } }, -- era { -0.05, 0, 0 }: braços esticados mais para a direita
 	},
 	-- 3ª pessoa com arma na mão: a câmera vai mais para a direita (studs a mais + por stud de distância)
-	camera3p = { ladoArma = 1.2, ladoPorDistancia = 0.1 },
+	-- (2ª versão, Felipe: "fica mais de lado mostrando mais a arma"): ladoArma era 1,2; distanciaMax = mais longe que a
+	-- câmera vai com arma na mão (a rodinha continua aproximando)
+	camera3p = { ladoArma = 2.0, ladoPorDistancia = 0.1, distanciaMax = 9 },
 	energiaTiro = 6, -- semiautomáticas (pistolas, escopetas, sniper). Era 2; ×3 (Felipe 04/12: "atirar tem que gastar bem mais energia")
 	energiaTiroAutomatica = 2.5, -- automáticas (era 0,8): um pente da AK (30) gasta 75 de 100; ~23 de energia por segundo atirando
 	espalhamento = 0.6, -- escopeta mirando espalha 60%

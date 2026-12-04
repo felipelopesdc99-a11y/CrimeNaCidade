@@ -1067,6 +1067,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `lado.pistola.cabo = { 0.4, 0.35, 0.1 }` (braços esticados à direita); vale para todos (servidor e outros jogadores).
   `Config.Mira.camera3p` (ladoArma 1,2 + 0,1 por stud de distância): com arma na mão a câmera da 3ª pessoa vai mais
   para a direita; mirando quase não soma (senão o boneco sai da tela).
+  2ª versão ("fica mais de lado mostrando mais a arma"): `ladoArma` 2,0 e `distanciaMax` 9 (com arma na mão a câmera
+  não passa de 9 studs, a rodinha só aproxima; sem arma vai até 18). Boneco à esquerda da tela, visto meio de lado.
 - "Mais fácil de controlar mirando, mais recoil e dispersão sem mirar": `recuo` 0,5 mirando (era 0,65),
   `recuoQuadril` 1,35, `tremorMirando` 0,35; `bloom.mirando` 0,05, `bloom.quadrilMinimo` 1,2° (do quadril nem o 1º tiro
   parado vai no centro) e `bloom.quadril` ×1,3. A cruz da mira abre mostrando isso.
