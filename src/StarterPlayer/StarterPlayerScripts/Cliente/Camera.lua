@@ -49,6 +49,7 @@ local distanciaAlvo = DISTANCIA -- muda com a rodinha
 local distanciaAtual = DISTANCIA -- segue a alvo suavemente
 local travadoTerceira = false -- 3ª pessoa: mouse travado agora (mirando ou girando com o botão direito)
 local aproximar = 0 -- 0 a 1: mirando (botão direito) em 3ª pessoa a câmera chega mais perto do ombro
+local extraLado = 0 -- 3ª pessoa com arma na mão: a câmera vai mais para a direita (Config.Mira.camera3p)
 local BRACOS = {
 	RightUpperArm = true, RightLowerArm = true, RightHand = true,
 	LeftUpperArm = true, LeftLowerArm = true, LeftHand = true,
@@ -322,8 +323,13 @@ function Camera.iniciar(gui: ScreenGui)
 			aproximar += ((if player:GetAttribute("Mirando") == true then 1 else 0) - aproximar) * math.min(1, dt * 12)
 			local giro = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			local foco = raiz.Position + Vector3.new(0, OMBRO_ALTURA + alturaExtra, 0)
-			local lado = OMBRO_LADO - 0.4 * aproximar
 			distanciaAtual += (distanciaAlvo - distanciaAtual) * math.min(1, dt * 14)
+			-- com arma na mão a câmera vai mais para a direita (por cima do ombro): de costas o corpo não esconde a arma
+			local C3 = Config.Mira.camera3p
+			local comArma = C3 ~= nil and personagem:FindFirstChildOfClass("Tool") ~= nil
+			local alvoExtra = if comArma then C3.ladoArma + C3.ladoPorDistancia * distanciaAtual else 0
+			extraLado += (alvoExtra - extraLado) * math.min(1, dt * 8)
+			local lado = OMBRO_LADO + extraLado * (1 - 0.75 * aproximar) - 0.4 * aproximar -- mirando: perto, quase sem o extra
 			local distancia = math.max(distanciaAtual - 4.5 * aproximar, distanciaAtual * 0.55)
 			local desejada = foco + giro:VectorToWorldSpace(Vector3.new(lado, 0, distancia))
 			params.FilterDescendantsInstances = { personagem, camera }
@@ -385,7 +391,9 @@ function Camera.iniciar(gui: ScreenGui)
 		-- mirando em 1ª pessoa a massa de mira da arma faz o papel da cruz
 		-- (sem acessório de mira a cruz continua: a arma fica um pouco abaixo dela)
 		local toolNaMao = personagem and personagem:FindFirstChildOfClass("Tool")
-		local temOtica = toolNaMao ~= nil and toolNaMao:GetAttribute("MiraTipo") ~= nil
+		local tipoOtica = toolNaMao and toolNaMao:GetAttribute("MiraTipo")
+		-- arma parada mirando (estilo CS): só a luneta esconde a cruz; com a holográfica a cruz continua
+		local temOtica = if Config.Mira.armaParadaMirando then tipoOtica == "luneta" else tipoOtica ~= nil
 		local mirandoArma = primeiraPessoa and player:GetAttribute("Mirando") == true and temOtica
 		-- com menu aberto o cursor SEMPRE aparece (a propriedade MouseBehavior pode continuar dizendo LockCenter
 		-- enquanto o botão Modal solta o mouse de verdade: antes isso escondia o cursor nos menus em 1ª pessoa)

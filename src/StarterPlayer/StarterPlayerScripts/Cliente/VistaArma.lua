@@ -911,6 +911,11 @@ local function atualizar(dt: number)
 		olho = Vector3.new(-miraLocal.X, -topoArma - 0.1, -(traseiraArma + Config.Mira.distanciaSemOtica))
 	end
 	local m = tMira * tMira * (3 - 2 * tMira)
+	-- Config.Mira.armaParadaMirando (pedido do Felipe, 04/12/2026: "igual CS 100% das vezes"): mirar só aproxima
+	-- (o zoom é da Camera.lua) e a arma continua no canto, do mesmo jeito. A luneta continua virando a lente.
+	if Config.Mira.armaParadaMirando then
+		m = 0
+	end
 	local pos = quadril:Lerp(olho, m)
 		+ balancoAndar
 		+ swayPos

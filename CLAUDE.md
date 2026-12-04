@@ -1057,3 +1057,17 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Testar ajustes sem reiniciar o Play: LocalScript temporário que dá `require` no Config de verdade e muda os campos
   (o `require` do execute_luau é outra cópia); a VistaArma lê apoioVista/giro a cada quadro e o resto ao equipar.
 
+## Mira estilo CS, arma visível na 3ª pessoa, quadril × mira (04/12/2026, sessão de armas, testado no Play)
+- Pedido do Felipe: "manter a 1ª pessoa do jeito padrão e quando clicar para mirar apenas aproximar... igual CS 100%
+  das vezes". `Config.Mira.armaParadaMirando = true`: o botão direito só faz o zoom (FOV da arma) e a arma fica no canto,
+  do mesmo jeito (VistaArma zera o `m` da mira). A luneta (Sniper/AWP/luneta instalada) continua virando a lente; com a
+  holográfica a cruz continua na tela (Camera.lua só esconde a cruz na luneta). `false` volta ao jeito antigo.
+- "Em 3ª pessoa quero que a arma fique visível": de costas o corpo escondia a arma toda (ficava na frente do peito).
+  `Config.Mira.lado.fuzil.cabo = { 0.3, 0.6, 0.4 }` (fuzil no ombro direito, na altura do rosto) e
+  `lado.pistola.cabo = { 0.4, 0.35, 0.1 }` (braços esticados à direita); vale para todos (servidor e outros jogadores).
+  `Config.Mira.camera3p` (ladoArma 1,2 + 0,1 por stud de distância): com arma na mão a câmera da 3ª pessoa vai mais
+  para a direita; mirando quase não soma (senão o boneco sai da tela).
+- "Mais fácil de controlar mirando, mais recoil e dispersão sem mirar": `recuo` 0,5 mirando (era 0,65),
+  `recuoQuadril` 1,35, `tremorMirando` 0,35; `bloom.mirando` 0,05, `bloom.quadrilMinimo` 1,2° (do quadril nem o 1º tiro
+  parado vai no centro) e `bloom.quadril` ×1,3. A cruz da mira abre mostrando isso.
+- Teste pelo MCP: com o Studio sem foco o mouse não trava (MouseBehavior Default) e a cruz se esconde — é do teste.

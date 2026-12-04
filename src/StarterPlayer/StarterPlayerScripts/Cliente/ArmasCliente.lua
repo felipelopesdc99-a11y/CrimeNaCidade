@@ -106,9 +106,8 @@ local function aplicarRecuo(info)
 	tirosSeguidos += 1
 	local crescimento = math.min(1 + (tirosSeguidos - 1) * (r.crescimento or 0), r.crescimentoMax or 1)
 	local fator = crescimento * (if player:GetAttribute("Agachado") then Config.Movimento.recuoAgachado else 1)
-	if VistaArma.mirando() then
-		fator *= Config.Mira.recuo -- mirando com o botão direito: recuo menor
-	end
+	-- mirando com o botão direito o recuo é menor; do quadril (sem mirar) é maior (Config.Mira.recuoQuadril)
+	fator *= if VistaArma.mirando() then Config.Mira.recuo else (Config.Mira.recuoQuadril or 1)
 	local tool = ferramentaAtual
 	if tool and tool:GetAttribute("Empunhadura") then
 		fator *= tool:GetAttribute("EmpunhaduraRecuo") or Config.Acessorios.Empunhadura.recuo -- acessório: empunhadura (raridade)
@@ -140,11 +139,16 @@ function ArmasCliente.espalhamentoAtual(info): number
 		elseif player:GetAttribute("Correndo") == true then B.correndo
 		elseif vel > 2 then B.andando
 		else 0
-	-- parado e sem ter atirado agora: 1º tiro sempre no centro
-	if movimento == 0 and bloomTiros < 0.05 then
+	local mirando = VistaArma.mirando()
+	-- mirando, parado e sem ter atirado agora: 1º tiro sempre no centro (do quadril não: tem o mínimo B.quadrilMinimo)
+	if movimento == 0 and bloomTiros < 0.05 and (mirando or not B.quadrilMinimo) then
 		return 0
 	end
 	local s = math.min((info.espalhamentoQuadril or 0) + bloomTiros + movimento, B.maximo)
+	if not mirando then
+		-- do quadril (sem mirar): nunca menos que o mínimo e tudo um pouco maior (pedido do Felipe, 04/12/2026)
+		s = math.max(s, B.quadrilMinimo or 0) * (B.quadril or 1)
+	end
 	local tool = ferramentaAtual
 	if tool and tool:GetAttribute("Empunhadura") then
 		s *= tool:GetAttribute("EmpunhaduraEspalhamento") or Config.Acessorios.Empunhadura.espalhamento
@@ -152,7 +156,7 @@ function ArmasCliente.espalhamentoAtual(info): number
 	if player:GetAttribute("Agachado") == true then
 		s *= B.agachado
 	end
-	if VistaArma.mirando() then
+	if mirando then
 		s *= B.mirando
 	end
 	return s
@@ -245,7 +249,7 @@ local function disparar()
 	aplicarRecuo(info)
 	Movimento.cansar(info.energia or (if info.automatica then Config.Mira.energiaTiroAutomatica else Config.Mira.energiaTiro))
 	bloomTiros = math.min(bloomTiros + Config.Mira.bloom.porTiro, Config.Mira.bloom.maximo)
-	local t = math.rad(info.tremor or 0.5) * (if VistaArma.mirando() then 0.5 else 1)
+	local t = math.rad(info.tremor or 0.5) * (if VistaArma.mirando() then (Config.Mira.tremorMirando or 0.5) else 1)
 	tremorV += t
 	tremorH += t * (math.random() * 2 - 1) * 0.6
 	VistaArma.disparou(tool, info) -- clarão, som, cápsula e coice da arma

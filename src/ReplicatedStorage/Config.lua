@@ -443,16 +443,26 @@ Config.Mira = {
 		ombroD = Vector3.new(0.9, -1.8, 0.6), poloD = Vector3.new(1, -1, 0.3),
 		ombroE = Vector3.new(-0.9, -1.8, 0.4), poloE = Vector3.new(-1, -1, 0.2),
 	},
+	-- mirar (botão direito) na 1ª pessoa: true = só aproxima, a arma fica no canto igual (estilo CS, pedido do Felipe
+	-- 04/12/2026); false = a arma vai para o meio da tela (mira holográfica / distanciaSemOtica abaixo)
+	armaParadaMirando = true,
 	distanciaSemOtica = 1.4, -- mirando SEM mira holográfica/luneta: distância da coronha até o olho (maior = arma menor)
 	velocidade = 0.6, -- andar mirando: 60% da velocidade (e não corre)
-	recuo = 0.65, -- mirando, o recuo é 65% do normal
+	-- mirar x quadril (pedido do Felipe 04/12/2026: "mais fácil de controlar mirando, mais recuo e dispersão sem mirar")
+	recuo = 0.5, -- mirando, o recuo é 50% do normal (era 65%)
+	recuoQuadril = 1.35, -- sem mirar (do quadril), o recuo é 135% do normal
+	tremorMirando = 0.35, -- tremida da câmera a cada tiro mirando (×; do quadril = 1)
 	-- energia por tiro (pedido do Felipe): atirando a energia não volta (Config.Movimento.atrasoRecarga depois do último tiro).
 	-- Sem energia a arma continua atirando. Uma arma pode ter o próprio valor com `energia = X` em Config.Armas.
 	-- 3ª pessoa "meio de lado": graus que o tronco gira para a direita e ajuste do cabo {direita, cima, frente negativa}
+	-- 04/12/2026 (Felipe: "em 3ª pessoa quero que a arma fique visível"): o fuzil foi para o OMBRO DIREITO, na altura
+	-- do rosto (antes ficava na frente do peito e de costas o corpo escondia a arma toda)
 	lado = {
-		fuzil = { giro = 38, cabo = { -0.12, 0.05, 0.1 } }, -- armas de duas mãos (apoio longe do cabo)
-		pistola = { giro = 18, cabo = { -0.05, 0, 0 } },
+		fuzil = { giro = 38, cabo = { 0.3, 0.6, 0.4 } }, -- armas de duas mãos (apoio longe do cabo). Era { -0.12, 0.05, 0.1 }
+		pistola = { giro = 18, cabo = { 0.4, 0.35, 0.1 } }, -- era { -0.05, 0, 0 }: braços esticados mais para a direita
 	},
+	-- 3ª pessoa com arma na mão: a câmera vai mais para a direita (studs a mais + por stud de distância)
+	camera3p = { ladoArma = 1.2, ladoPorDistancia = 0.1 },
 	energiaTiro = 6, -- semiautomáticas (pistolas, escopetas, sniper). Era 2; ×3 (Felipe 04/12: "atirar tem que gastar bem mais energia")
 	energiaTiroAutomatica = 2.5, -- automáticas (era 0,8): um pente da AK (30) gasta 75 de 100; ~23 de energia por segundo atirando
 	espalhamento = 0.6, -- escopeta mirando espalha 60%
@@ -470,7 +480,9 @@ Config.Mira = {
 		maximo = 6, -- ...até este limite
 		volta = 7, -- graus por segundo que fecha quando para de atirar
 		agachado = 0.6, -- agachado espalha 60%
-		mirando = 0.1, -- mirando com o botão direito quase não espalha
+		mirando = 0.05, -- mirando com o botão direito quase não espalha (era 0,1)
+		quadrilMinimo = 1.2, -- do quadril (sem mirar) nem o 1º tiro parado vai exatamente no centro: no mínimo isso (graus)
+		quadril = 1.3, -- do quadril tudo espalha 30% a mais (o limite `maximo` vale antes disso)
 	},
 	-- REGISTRO DE ACERTO: o seu jogo diz o que acertou e o servidor confere (com folga para o lag)
 	conferir = {
