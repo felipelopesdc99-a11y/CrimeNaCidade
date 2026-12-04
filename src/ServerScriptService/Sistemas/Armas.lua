@@ -448,10 +448,33 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 	humanoid:SetAttribute("UltimoAtacante", atacante.UserId)
 	local antes = humanoid.Health
 	humanoid:TakeDamage(dano) -- respeita o ForceField de spawn
+	local tirou = antes - humanoid.Health
+	local raizAtacante = atacante.Character and atacante.Character:FindFirstChild("HumanoidRootPart")
+	if tirou > 0 then
+		-- EM COMBATE: quem bate e quem apanha ficam marcados por um tempo (caveira no HUD)
+		local ate = workspace:GetServerTimeNow() + Config.Combate.duracao
+		atacante:SetAttribute("EmCombateAte", ate)
+		if alvo then
+			alvo:SetAttribute("EmCombateAte", ate)
+			-- indicador vermelho na tela da vítima apontando de onde veio o dano
+			Remotes.Dano:FireClient(alvo, raizAtacante and raizAtacante.Position, math.round(tirou))
+		end
+	end
 	if antes > 0 and humanoid.Health <= 0 then
 		-- lista de abates (canto da tela de todo mundo): quem matou quem e com o quê
 		local vitima = alvo and alvo.DisplayName or (humanoid.Parent and humanoid.Parent.Name) or "?"
 		Remotes.Abate:FireAllClients(atacante.DisplayName, vitima, arma or "Soco")
+		if alvo then
+			-- TELA DE MORTE da vítima: quem matou, com o quê, vida que sobrou nele e a distância
+			local humAtacante = atacante.Character and atacante.Character:FindFirstChildOfClass("Humanoid")
+			local raizVitima = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart")
+			local distancia = if raizAtacante and raizVitima then (raizAtacante.Position - raizVitima.Position).Magnitude else nil
+			Remotes.Morte:FireClient(alvo, {
+				nome = atacante.DisplayName, userId = atacante.UserId, arma = arma or "Soco",
+				vida = humAtacante and math.ceil(humAtacante.Health), vidaMax = humAtacante and humAtacante.MaxHealth,
+				distancia = distancia,
+			})
+		end
 	end
 	return humanoid.Health < antes
 end
@@ -590,6 +613,14 @@ end
 
 function Armas.iniciar()
 	Remotes.Socar.OnServerEvent:Connect(socar)
+
+	-- PUNHOS: guarda levantada (todo mundo vê os punhos na frente do rosto). Só de mãos vazias.
+	Remotes.Guarda.OnServerEvent:Connect(function(player, ligada)
+		local personagem = player.Character
+		if personagem then
+			personagem:SetAttribute("Guarda", ligada == true and personagem:FindFirstChildOfClass("Tool") == nil)
+		end
+	end)
 
 	-- para onde cada jogador mira (cima/baixo): todo mundo vê o tronco e a arma inclinarem (PoseArma)
 	Remotes.Mirar.OnServerEvent:Connect(function(player, pitch)

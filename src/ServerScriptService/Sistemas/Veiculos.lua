@@ -26,6 +26,7 @@ local Dados = require(ServerScriptService.Servicos.Dados)
 local Veiculos = {}
 
 local donos = {} -- [Player] = { ids comprados }
+local corNeon = {} -- [Player] = índice em Config.Neon.cores (0 = desligado)
 local ativos = {} -- [Player] = dados do veículo na rua
 local ultimaChamada = {} -- [Player] = os.clock()
 
@@ -44,6 +45,16 @@ end
 
 function Veiculos.carregar(player: Player, salvo)
 	local lista = {}
+	-- formato novo: { lista = {ids}, neon = n }; o antigo era só a lista
+	local neon = 1
+	if typeof(salvo) == "table" and typeof(salvo.lista) == "table" then
+		if typeof(salvo.neon) == "number" and salvo.neon >= 0 and salvo.neon <= #Config.Neon.cores then
+			neon = math.floor(salvo.neon)
+		end
+		salvo = salvo.lista
+	end
+	corNeon[player] = neon
+	player:SetAttribute("CorNeon", neon)
 	if typeof(salvo) == "table" then
 		for _, id in salvo do
 			if typeof(id) == "string" and Config.Veiculos[id] and not table.find(lista, id) then
@@ -90,15 +101,27 @@ local function caixa(objeto: Instance): (Vector3, Vector3)
 	return mn, mx
 end
 
+-- o que não pode ficar no modelo 3D (é só casca): scripts, sons, bancos, juntas e forças antigas
+local function lixoDoModelo(d: Instance): boolean
+	return d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Seat") or d:IsA("VehicleSeat")
+		or d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Constraint") or d:IsA("BodyMover")
+		or d:IsA("Humanoid") or d:IsA("ProximityPrompt") or d:IsA("ClickDetector") or d:IsA("Tool")
+end
+
 local function prepararVisual(id: string): Model?
 	local info = Config.Veiculos[id]
 	local pasta = ServerStorage:FindFirstChild("VeiculosCompraveis")
-	local molde = pasta and pasta:FindFirstChild(id)
+	local molde = pasta and info and pasta:FindFirstChild(info.modelo or id)
 	if not info or not molde or not molde:IsA("Model") then
 		warn("[Veiculos] Modelo não encontrado em ServerStorage > VeiculosCompraveis:", id)
 		return nil
 	end
 	local visual = molde:Clone()
+	for _, d in visual:GetDescendants() do
+		if lixoDoModelo(d) then
+			d:Destroy()
+		end
+	end
 	for _, d in visual:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = true
@@ -106,8 +129,6 @@ local function prepararVisual(id: string): Model?
 			d.CanTouch = false
 			d.CanQuery = false
 			d.Massless = true
-		elseif d:IsA("LuaSourceContainer") then
-			d:Destroy()
 		end
 	end
 	visual:PivotTo(CFrame.new())
@@ -170,18 +191,37 @@ local function montar(player: Player, id: string)
 	modelo:SetAttribute("VeiculoId", id)
 
 	-- RODAS: usa as rodas do modelo quando existem (carros da rgsdev), senão calcula
-	local rodasModelo = {} -- { parte, pos, raio, largura }
+	-- roda do modelo = peça OU grupo (Model/Folder) com "wheel" no nome (o grupo inteiro gira junto)
+	local rodasModelo = {} -- { partes, pos, raio, largura }
+	local function dentroDeRoda(d: Instance): boolean
+		local pai = d.Parent
+		while pai and pai ~= visual do
+			if pai.Name:lower():find("wheel") then
+				return true
+			end
+			pai = pai.Parent
+		end
+		return false
+	end
 	for _, p in visual:GetDescendants() do
-		if p:IsA("BasePart") and p.Name:lower():find("wheel") then
-			local a, b = caixa(p)
-			local t = b - a
-			table.insert(rodasModelo, { parte = p, pos = (a + b) / 2, raio = math.max(t.Y, t.Z) / 2, largura = t.X })
+		if (p:IsA("BasePart") or p:IsA("Model") or p:IsA("Folder")) and p.Name:lower():find("wheel") and not dentroDeRoda(p) then
+			local partes = if p:IsA("BasePart") then { p } else {}
+			for _, d in p:GetDescendants() do
+				if d:IsA("BasePart") then
+					table.insert(partes, d)
+				end
+			end
+			if #partes > 0 then
+				local a, b = caixa(p)
+				local t = b - a
+				table.insert(rodasModelo, { partes = partes, pos = (a + b) / 2, raio = math.max(t.Y, t.Z) / 2, largura = t.X })
+			end
 		end
 	end
-	local rodas = {} -- { pos, raio, largura, frente, visual }
+	local rodas = {} -- { pos, raio, largura, frente, visual = { partes } }
 	if #rodasModelo == 4 then
 		for _, r in rodasModelo do
-			table.insert(rodas, { pos = r.pos, raio = r.raio, largura = math.max(r.largura, 0.6), frente = r.pos.Z < 0, visual = r.parte })
+			table.insert(rodas, { pos = r.pos, raio = r.raio, largura = math.max(r.largura, 0.6), frente = r.pos.Z < 0, visual = r.partes })
 		end
 	else
 		local raio = if duasRodas then math.clamp(tam.Z * 0.16, 0.7, 1.6) else math.clamp(tam.Y * 0.22, 0.9, 2.2)
@@ -231,8 +271,8 @@ local function montar(player: Player, id: string)
 	visual.Parent = modelo
 	local ehRodaVisual = {}
 	for _, r in rodas do
-		if r.visual then
-			ehRodaVisual[r.visual] = true
+		for _, p in r.visual or {} do
+			ehRodaVisual[p] = true
 		end
 	end
 	for _, p in visual:GetDescendants() do
@@ -266,12 +306,44 @@ local function montar(player: Player, id: string)
 		motor.AngularVelocity = 0
 		motor.Parent = roda
 		table.insert(motores, motor)
-		if r.visual then
+		for _, p in r.visual or {} do
 			local w = Instance.new("WeldConstraint")
 			w.Part0 = roda
-			w.Part1 = r.visual
-			w.Parent = r.visual
+			w.Part1 = p
+			w.Parent = p
 		end
+	end
+
+	-- NEON EMBAIXO (esportivos): faixa de neon sob o chassi + luz colorida no chão
+	local neon = nil
+	if info.neon then
+		local folga = math.min(0.9, raio * 0.5)
+		local faixa = novaParte({
+			Name = "Neon", Size = Vector3.new(math.max(tam.X * 0.8, 1.5), 0.15, tam.Z * 0.82),
+			CFrame = CFrame.new(0, folga, 0), Material = Enum.Material.Neon, Transparency = 0.15,
+			CanCollide = false, CanTouch = false, CanQuery = false, Massless = true, CastShadow = false, Parent = modelo,
+		})
+		local luzChao = Instance.new("SurfaceLight")
+		luzChao.Face = Enum.NormalId.Bottom
+		luzChao.Angle = 120
+		luzChao.Range = Config.Neon.alcance
+		luzChao.Brightness = Config.Neon.brilho
+		luzChao.Parent = faixa
+		local luzes = { luzChao }
+		for _, z in { -tam.Z * 0.3, tam.Z * 0.3 } do
+			local a = anexo(faixa, Vector3.new(0, folga - 0.2, z))
+			local ponto = Instance.new("PointLight")
+			ponto.Range = Config.Neon.alcance * 0.8
+			ponto.Brightness = Config.Neon.brilho * 0.6
+			ponto.Shadows = false
+			ponto.Parent = a
+			table.insert(luzes, ponto)
+		end
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = chassi
+		w.Part1 = faixa
+		w.Parent = faixa
+		neon = { faixa = faixa, luzes = luzes }
 	end
 
 	-- MANTER EM PÉ: não deixa capotar (e segura motos e bicicletas de pé)
@@ -294,7 +366,7 @@ local function montar(player: Player, id: string)
 
 	return {
 		modelo = modelo, info = info, id = id, banco = banco, chassi = chassi, prompt = prompt,
-		motores = motores, direcao = direcao, raio = raio, partes = partesFisicas, alinhar = alinhar,
+		motores = motores, direcao = direcao, raio = raio, partes = partesFisicas, alinhar = alinhar, neon = neon,
 		tamanho = Vector3.new(chassi.Size.X, topo, tam.Z),
 	}
 end
@@ -322,6 +394,41 @@ local function mostrarCadeado(player: Player, v)
 	v.prompt.ObjectText = (if v.trancado then "🔒 " else "🔓 ") .. v.info.nome
 	v.modelo:SetAttribute("Trancado", v.trancado)
 	player:SetAttribute("VeiculoTrancado", v.trancado)
+end
+
+-- pinta o neon com a cor escolhida pelo dono (0 = desligado)
+local function pintarNeon(player: Player, v)
+	if not v.neon then
+		return
+	end
+	local n = corNeon[player] or 1
+	local cor = Config.Neon.cores[n]
+	v.neon.faixa.Transparency = if cor then 0.15 else 1
+	if cor then
+		v.neon.faixa.Color = cor.cor
+	end
+	for _, luz in v.neon.luzes do
+		luz.Enabled = cor ~= nil
+		if cor then
+			luz.Color = cor.cor
+		end
+	end
+end
+
+-- N (ou o app) troca a cor do neon: passa para a próxima e depois desliga
+function Veiculos.trocarNeon(player: Player): (boolean, string)
+	local n = ((corNeon[player] or 1) + 1) % (#Config.Neon.cores + 1)
+	corNeon[player] = n
+	player:SetAttribute("CorNeon", n)
+	local v = ativos[player]
+	if v then
+		pintarNeon(player, v)
+	end
+	local cor = Config.Neon.cores[n]
+	if v and not v.neon then
+		return true, "Esse veículo não tem neon (só os esportivos). Cor guardada: " .. (if cor then cor.nome else "desligado") .. "."
+	end
+	return true, if cor then "💡 Neon " .. cor.nome .. "." else "💡 Neon desligado."
 end
 
 -- trancar = true/false; nil inverte
@@ -447,6 +554,7 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 	-- trancado (padrão): só o dono senta
 	v.trancado = true
 	mostrarCadeado(player, v)
+	pintarNeon(player, v)
 	local function definirDonoRede(alvo: Player)
 		for _, p in v.partes do
 			pcall(function()
@@ -656,7 +764,7 @@ function Veiculos.iniciar()
 	criarConcessionaria()
 
 	Dados.registrar("Veiculos", function(player)
-		return donos[player] or {}
+		return { lista = donos[player] or {}, neon = corNeon[player] or 1 }
 	end)
 
 	Remotes.Veiculo.OnServerEvent:Connect(function(player, acao, id)
@@ -666,6 +774,9 @@ function Veiculos.iniciar()
 		elseif acao == "trancar" then
 			local ok, msg = Veiculos.trancar(player, if typeof(id) == "boolean" then id else nil)
 			Remotes.notificar(player, msg, if ok then Remotes.Cores.Azul else Remotes.Cores.Vermelho)
+		elseif acao == "neon" then
+			local _, msg = Veiculos.trocarNeon(player)
+			Remotes.notificar(player, msg, Remotes.Cores.Azul)
 		elseif acao == "guardar" then
 			if ativos[player] then
 				Veiculos.guardar(player)
@@ -680,6 +791,7 @@ function Veiculos.iniciar()
 		-- o salvamento (Dados) roda no mesmo evento; espera ele ler a lista antes de apagar
 		task.delay(10, function()
 			donos[player] = nil
+			corNeon[player] = nil
 		end)
 	end)
 

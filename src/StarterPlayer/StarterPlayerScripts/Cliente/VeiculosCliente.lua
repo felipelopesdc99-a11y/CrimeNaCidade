@@ -19,22 +19,23 @@ function VeiculosCliente.iniciar(gui: ScreenGui)
 		Font = Enum.Font.GothamBlack, Parent = painel,
 	})
 	UI.texto({
-		Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 42), Text = "W/S acelera · A/D vira · Espaço sai",
+		Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 42), Text = "W/S acelera · A/D vira · Espaço sai · N neon",
 		TextScaled = false, TextSize = 11, Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(170, 170, 185), Parent = painel,
 	})
 
-	-- L = tranca/destranca o seu veículo que está na rua (cadeado)
+	-- L = tranca/destranca o seu veículo que está na rua (cadeado) · N = troca a cor do neon
 	local evento = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Veiculo")
 	local ultimoL = 0
 	UserInputService.InputBegan:Connect(function(input, processado)
-		if processado or input.KeyCode ~= Enum.KeyCode.L then
+		local acao = if input.KeyCode == Enum.KeyCode.L then "trancar" elseif input.KeyCode == Enum.KeyCode.N then "neon" else nil
+		if processado or not acao then
 			return
 		end
 		if (player:GetAttribute("VeiculoAtivo") or "") == "" or os.clock() - ultimoL < 0.4 then
 			return
 		end
 		ultimoL = os.clock()
-		evento:FireServer("trancar")
+		evento:FireServer(acao)
 	end)
 
 	RunService.RenderStepped:Connect(function()

@@ -1,8 +1,9 @@
 --[[
 	BARRA DE ARMAS (embaixo, no meio da tela) — substitui a barra padrão do Roblox.
-	- Um espaço por arma, na ordem de Config.Armas (ordem): número, nome e munição (pente | reserva).
-	- Teclas 1 a 9 equipam; apertar o número da arma que está na mão guarda. Clicar no espaço também funciona.
-	- A arma na mão fica destacada em amarelo.
+	- 1º espaço = PUNHOS (tecla 1): guarda a arma e levanta a guarda para socar (Socos.alternarPunhos).
+	- Depois, um espaço por arma, na ordem de Config.Armas (ordem): número, nome e munição (pente | reserva).
+	- Teclas 2 a 9 equipam; apertar o número da arma que está na mão guarda. Clicar no espaço também funciona.
+	- A arma na mão (ou os punhos com a guarda levantada) fica destacada em amarelo.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +13,7 @@ local StarterGui = game:GetService("StarterGui")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
 local InventarioUI = require(script.Parent.InventarioUI)
+local Socos = require(script.Parent.Socos)
 
 local player = Players.LocalPlayer
 local BarraArmas = {}
@@ -58,12 +60,12 @@ local function ferramentas(): { Tool }
 		end
 		return a.Name < b.Name
 	end)
-	-- no máximo 9 espaços (teclas 1 a 9). Quem tem mais armas pega as outras pelo app Mochila;
-	-- a arma que está na mão sempre aparece (no último espaço, se for uma das de fora)
-	if #lista > 9 then
-		local visiveis = table.move(lista, 1, 9, 1, {})
+	-- no máximo 8 armas (teclas 2 a 9; a 1 é dos punhos). Quem tem mais armas pega as outras pelo app
+	-- Mochila; a arma que está na mão sempre aparece (no último espaço, se for uma das de fora)
+	if #lista > 8 then
+		local visiveis = table.move(lista, 1, 8, 1, {})
 		if naMao and not table.find(visiveis, naMao) then
-			visiveis[9] = naMao
+			visiveis[8] = naMao
 		end
 		return visiveis
 	end
@@ -123,7 +125,39 @@ function BarraArmas.iniciar(gui: ScreenGui)
 		if hum and hum.SeatPart and hum.SeatPart:IsA("VehicleSeat") then
 			dirigindo = true
 		end
-		barra.Visible = #atuais > 0 and not dirigindo
+		barra.Visible = not dirigindo
+
+		-- PUNHOS (tecla 1)
+		local punhos = Socos.guarda() and not (player.Character and player.Character:FindFirstChildOfClass("Tool"))
+		local slotPunhos = UI.novo("TextButton", {
+			Size = UDim2.fromOffset(84, 60), BackgroundColor3 = if punhos then Color3.fromRGB(64, 54, 18) else UI.CORES.painel,
+			BackgroundTransparency = if punhos then 0.05 else 0.15, Text = "", AutoButtonColor = true, LayoutOrder = 0, Parent = barra,
+		})
+		UI.cantos(slotPunhos, 12)
+		UI.borda(slotPunhos, if punhos then AMARELO else UI.CORES.borda, if punhos then 0 else 0.45, if punhos then 2 else 1)
+		if punhos then
+			UI.brilho(slotPunhos, 0.6)
+		end
+		local seloPunhos = UI.novo("Frame", {
+			Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(6, 6),
+			BackgroundColor3 = if punhos then AMARELO else UI.CORES.linha, Parent = slotPunhos,
+		})
+		UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = seloPunhos })
+		UI.texto({
+			Size = UDim2.fromScale(1, 1), Text = "1", TextScaled = false, TextSize = 12, Font = Enum.Font.GothamBlack,
+			TextColor3 = if punhos then Color3.fromRGB(50, 36, 0) else UI.CORES.cinza, Parent = seloPunhos,
+		})
+		UI.texto({
+			Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = "PUNHOS", TextScaled = false,
+			TextSize = 12, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = if punhos then AMARELO else UI.CORES.texto, Parent = slotPunhos,
+		})
+		UI.texto({
+			Size = UDim2.new(1, -12, 0, 26), Position = UDim2.fromOffset(6, 30), Text = "👊", TextScaled = false, TextSize = 22,
+			Font = Enum.Font.GothamBold, Parent = slotPunhos,
+		})
+		slotPunhos.MouseButton1Click:Connect(Socos.alternarPunhos)
+
 		for i, tool in atuais do
 			local naMao = tool.Parent == player.Character
 			local slot = UI.novo("TextButton", {
@@ -142,7 +176,7 @@ function BarraArmas.iniciar(gui: ScreenGui)
 			})
 			UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = numero })
 			UI.texto({
-				Size = UDim2.fromScale(1, 1), Text = tostring(i), TextScaled = false, TextSize = 12, Font = Enum.Font.GothamBlack,
+				Size = UDim2.fromScale(1, 1), Text = tostring(i + 1), TextScaled = false, TextSize = 12, Font = Enum.Font.GothamBlack,
 				TextColor3 = if naMao then Color3.fromRGB(50, 36, 0) else UI.CORES.cinza, Parent = numero,
 			})
 			UI.texto({
@@ -179,6 +213,7 @@ function BarraArmas.iniciar(gui: ScreenGui)
 		vigiar(personagem)
 		local hum = personagem:WaitForChild("Humanoid") :: Humanoid
 		hum:GetPropertyChangedSignal("SeatPart"):Connect(desenhar)
+		personagem:GetAttributeChangedSignal("Guarda"):Connect(desenhar)
 		task.defer(desenhar)
 	end
 	player.CharacterAdded:Connect(aoPersonagem)
@@ -202,8 +237,10 @@ function BarraArmas.iniciar(gui: ScreenGui)
 			return
 		end
 		local n = TECLAS[input.KeyCode]
-		if n and atuais[n] then
-			equiparOuGuardar(atuais[n])
+		if n == 1 then
+			Socos.alternarPunhos()
+		elseif n and atuais[n - 1] then
+			equiparOuGuardar(atuais[n - 1])
 		end
 	end)
 end

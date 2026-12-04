@@ -361,6 +361,40 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   ritmo dos passos (`balanco.andar`/`correr`), vai de um lado para outro (`lado`), inclina andando de lado
   (`inclinacao` graus); mirando fica em `balanco.mirando` (20%) para não atrapalhar a pontaria.
 
+## Carros realistas e neon (04/12/2026, testado no Play)
+- Pedido do Felipe: "carros mais estilo vida real, bem fodas, alguns mais simples, bicicleta, moto, com aquelas luz
+  embaixo". SUBSTITUI os modelos da seção "Veículos" (física, cadeado e Garagem continuam iguais).
+- 14 modelos grátis da Creator Store em **ServerStorage > VeiculosCompraveis** com nome `Real_*` (IDs em CREDITOS.md);
+  os 18 antigos foram para `ServerStorage > VeiculosAntigos`. `Config.Veiculos[id].modelo` = nome do molde.
+  Preços de $800 (bicicleta) a $1,6 milhão (Hipercarro X), economia lenta. Nomes sem marca (Sedã Esportivo RS etc.).
+- Moldes limpos por `ferramentas/studio/normalizar_veiculos.lua` (rodar no execute_luau, Edição, com os modelos em
+  `ServerStorage.ImportCarros`): apaga scripts/sons/juntas/efeitos/peças invisíveis, bancos visíveis viram Part, as
+  peças de cada roda (perto das peças FL/FR/RL/RR do chassi A-Chassis ou `Suspension??.Wheel`) viram um Model
+  `wheel_XX` e gira a FRENTE para −Z pelas rodas. Sem rodas nomeadas (motos, bikes, sedã velho, Audi) a frente foi
+  acertada à mão por foto. Nome com "wheel" fora dos grupos é trocado ("Rod"), senão o Veiculos.lua se confunde.
+- `Veiculos.lua`: roda do modelo = peça OU grupo com "wheel" no nome (o grupo inteiro gira na roda física); sem
+  exatamente 4, as rodas são calculadas (as do modelo ficam paradas). `lixoDoModelo` limpa de novo ao clonar.
+- **Neon embaixo** (`info.neon`, `Config.Neon`): faixa Neon + SurfaceLight para baixo + 2 PointLights, cor por jogador
+  (atributo `CorNeon`, salvo em `Dados "Veiculos"` = `{lista, neon}`; o formato antigo, só a lista, ainda carrega).
+  Tecla **N** (VeiculosCliente) ou botão Trocar no app Garagem → `Veiculo("neon")`; a última opção desliga.
+- Testado: os 14 chamados um a um (todos em pé, sem cair), Hipercarro andou 129 studs em 3,5 s, N trocou roxo → azul,
+  L destrancou. NÃO testado: comprar na concessionária com dinheiro (a lógica da Loja não mudou) e a vitrine.
+
+## Combate: tela de morte, seta de dano, Em Combate, contorno (04/12/2026, testado no Play)
+- `Cliente/Combate.lua` + `Config.Combate`. Servidor em `Armas.aplicarDano`: atributo `EmCombateAte` (quem bate e quem
+  apanha, 15 s), remote `Dano` (posição de quem atirou → faixa vermelha na borda de um círculo no meio da tela) e
+  remote `Morte` (nome, foto, arma, vida que sobrou no matador, distância em m) → tela "VOCÊ FOI ABATIDO" com
+  contagem de `Config.TempoRespawn`. Morte sem matador = "VOCÊ MORREU".
+- Proteção de quem nasce: ForceField invisível + Highlight azul "ContornoProtecao" (todo mundo vê). Em 1ª pessoa e
+  morto o contorno some só para o próprio jogador (cobria os braços).
+
+## Punhos (04/12/2026, testado no Play)
+- Pedido do Felipe: "libera para ter como bater com as mãos". Barra de armas: **1º espaço = PUNHOS (tecla 1)**, as
+  armas foram para 2–9 (máximo 8). Tecla 1 guarda a arma e levanta a guarda; de novo abaixa. Socar também levanta.
+  Sentar (carro/cadeira) ou pegar arma abaixa. Atributo `Guarda` no personagem (remote `Guarda`, o servidor repete).
+- `Poses.lua`: guarda = `Config.Soco.guarda` (graus: ombro, fechar, cotovelo, punho); o soco sai da guarda (ombro
+  até 95°, cotovelo reto) e volta. O próprio boneco em 1ª pessoa usa `guarda1p` (punhos nos cantos de baixo da tela).
+
 ## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
 - Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,
   Perfume, Celular, Tênis, Notebook, Bolsa de grife, Barra de ouro → receptador), **Chave 1%** e **Esmerilhadeira 0,1%**

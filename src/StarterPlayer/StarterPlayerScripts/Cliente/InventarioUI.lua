@@ -410,6 +410,12 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		if #comprados == 0 then
 			linha("Nenhum veículo ainda", "Compre na 🏎 concessionária, perto do spawn", nil)
 		end
+		-- NEON embaixo dos esportivos: troca a cor (N dirigindo faz o mesmo)
+		local corNeon = Config.Neon.cores[player:GetAttribute("CorNeon") or 1]
+		secao("💡 NEON (ESPORTIVOS)")
+		linha(if corNeon then "Cor: " .. corNeon.nome else "Neon desligado", "Luz colorida embaixo do carro · N troca", {
+			{ rotulo = "Trocar", cor = AZUL_CADEADO, acao = function() evento:FireServer("neon") end },
+		})
 		secao("🎮 COMO DIRIGIR")
 		linha("E perto do veículo: entrar", "W/S acelera e freia · A/D vira · Espaço sai", nil)
 		linha("Chamar de novo troca o veículo", "Chega trancado 🔒: só você dirige. L tranca/abre", nil)
@@ -844,7 +850,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		InventarioUI.dados = dados
 		desenhar()
 	end)
-	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true,
+	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true, CorNeon = true,
 		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, ConvitesFaccao = true }
 	player.AttributeChanged:Connect(function(nome)
 		if nome == "FaccaoId" or nome == "FaccaoMembros" or nome == "FaccaoLider" then

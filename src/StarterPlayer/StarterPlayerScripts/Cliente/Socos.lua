@@ -1,7 +1,8 @@
 --[[
 	SOCO — sem nenhuma arma na mão, o clique esquerdo dá um soco (no celular: botão 👊).
 	Alterna as mãos, gasta um pouco de energia. O servidor confere o alcance e aplica o dano.
-	Para guardar a arma e ficar de mãos vazias: aperte de novo o número da arma (1, 2, 3...).
+	PUNHOS: tecla 1 (ou o 1º espaço da barra de armas) guarda a arma e levanta a guarda (punhos na
+	frente do rosto, todo mundo vê). Apertar 1 de novo abaixa a guarda. Socar também levanta a guarda.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,7 +20,7 @@ local mao = "Direita"
 local function podeSocar(): boolean
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not hum or hum.Health <= 0 or personagem:FindFirstChildOfClass("Tool") then
+	if not hum or hum.Health <= 0 or hum.SeatPart or personagem:FindFirstChildOfClass("Tool") then
 		return false
 	end
 	if player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") then
@@ -28,11 +29,42 @@ local function podeSocar(): boolean
 	return os.clock() - ultimo >= Config.Soco.intervalo
 end
 
+-- PUNHOS: guarda levantada (atributo "Guarda" no personagem; o servidor repete para os outros verem)
+function Socos.guarda(): boolean
+	local personagem = player.Character
+	return personagem ~= nil and personagem:GetAttribute("Guarda") == true
+end
+
+function Socos.definirGuarda(ligada: boolean)
+	local personagem = player.Character
+	if not personagem or Socos.guarda() == ligada then
+		return
+	end
+	personagem:SetAttribute("Guarda", ligada)
+	ReplicatedStorage.Remotes.Guarda:FireServer(ligada)
+end
+
+-- tecla 1: guarda a arma e levanta os punhos; de punhos levantados, abaixa
+function Socos.alternarPunhos()
+	local personagem = player.Character
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 or hum.SeatPart then
+		return
+	end
+	if personagem:FindFirstChildOfClass("Tool") then
+		hum:UnequipTools()
+		Socos.definirGuarda(true)
+	else
+		Socos.definirGuarda(not Socos.guarda())
+	end
+end
+
 function Socos.socar()
 	if not podeSocar() or not Movimento.gastar(Config.Soco.custoEnergia) then
 		return
 	end
 	ultimo = os.clock()
+	Socos.definirGuarda(true)
 	-- mostra o soco na hora para mim; o servidor repete para os outros verem
 	mao = if mao == "Direita" then "Esquerda" else "Direita"
 	local personagem = player.Character
@@ -59,7 +91,30 @@ function Socos.golpear(info)
 end
 
 function Socos.iniciar(gui: ScreenGui)
-	ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Socar")
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	remotes:WaitForChild("Socar")
+	remotes:WaitForChild("Guarda")
+
+	-- pegou uma arma ou sentou (carro, cadeira): a guarda abaixa
+	local function aoPersonagem(personagem: Model)
+		personagem.ChildAdded:Connect(function(c)
+			if c:IsA("Tool") then
+				Socos.definirGuarda(false)
+			end
+		end)
+		local hum = personagem:WaitForChild("Humanoid", 10) :: Humanoid?
+		if hum then
+			hum:GetPropertyChangedSignal("SeatPart"):Connect(function()
+				if hum.SeatPart then
+					Socos.definirGuarda(false)
+				end
+			end)
+		end
+	end
+	player.CharacterAdded:Connect(aoPersonagem)
+	if player.Character then
+		task.spawn(aoPersonagem, player.Character)
+	end
 
 	UserInputService.InputBegan:Connect(function(input, processado)
 		if processado then

@@ -17,6 +17,13 @@ Config.Dev = {
 Config.DinheiroInicial = 0 -- começa sem nada: trabalhe no posto ou no restaurante
 Config.TempoRespawn = 5 -- segundos depois de morrer
 
+-- COMBATE (tela de morte, indicador de dano, "Em Combate"): Cliente/Combate.lua
+Config.Combate = {
+	duracao = 15, -- segundos marcado "EM COMBATE" depois de bater ou apanhar
+	indicadorTempo = 1.6, -- segundos que a seta vermelha de dano fica na tela
+	corProtecao = Color3.fromRGB(60, 160, 255), -- contorno do boneco durante a proteção de quando nasce
+}
+
 -- Salário que cada policial recebe periodicamente
 Config.SalarioPolicia = 100
 Config.IntervaloSalario = 60
@@ -393,6 +400,9 @@ Config.Soco = {
 	custoEnergia = 3,
 	empurrao = 18, -- força do empurrão em quem apanha
 	duracaoAnimacao = 0.22,
+	-- PUNHOS (tecla 1 na barra de armas): guarda levantada, punhos na frente do rosto (graus)
+	guarda = { ombro = 45, fechar = -28, cotovelo = 115, punho = 10 },
+	guarda1p = { ombro = 18, fechar = -14, cotovelo = 100, punho = 10 }, -- só o que você vê em 1ª pessoa
 }
 
 Config.ArmaInicial = nil -- ninguém começa armado: compre a pistola com o dinheiro do trabalho
@@ -975,7 +985,7 @@ Config.Saque = { duracao = 180 } -- segundos até sumir
 
 --[[
 	VEÍCULOS (compra na concessionária, chama pelo app Garagem do celular)
-	A chave é o nome do modelo em ServerStorage > VeiculosCompraveis.
+	modelo = nome do modelo em ServerStorage > VeiculosCompraveis (sem ele, a própria chave).
 	tipo         "carro", "moto" ou "bike"
 	preco        pago com o dinheiro do banco
 	velocidade   velocidade máxima (studs/s ≈ km/h no velocímetro)
@@ -986,19 +996,38 @@ Config.Saque = { duracao = 180 } -- segundos até sumir
 	direcao      ângulo máximo das rodas da frente ao virar (graus)
 ]]
 Config.Veiculos = {
-	Bike_Zsky = { nome = "Bicicleta Trilha", tipo = "bike", preco = 150, velocidade = 32, aceleracao = 18, re = 8, comprimento = 6.5, giro = 0, direcao = 30, ordem = 1 },
-	Bike_jeremy = { nome = "Bicicleta Dupla", tipo = "bike", preco = 250, velocidade = 30, aceleracao = 16, re = 8, comprimento = 8, giro = 0, direcao = 28, ordem = 2 },
-	Moto_jeremy = { nome = "Moto Street", tipo = "moto", preco = 1500, velocidade = 75, aceleracao = 40, re = 12, comprimento = 8, giro = 0, direcao = 28, ordem = 3 },
-	Moto_CorentinFatus = { nome = "Moto Custom", tipo = "moto", preco = 3000, velocidade = 82, aceleracao = 42, re = 12, comprimento = 8.5, giro = 0, direcao = 28, ordem = 4 },
-	Hatchback = { nome = "Hatch Popular", tipo = "carro", preco = 2500, velocidade = 58, aceleracao = 22, re = 18, comprimento = 13, giro = 0, direcao = 32, ordem = 5 },
-	Pickup = { nome = "Picape", tipo = "carro", preco = 4000, velocidade = 60, aceleracao = 22, re = 18, comprimento = 14.5, giro = 0, direcao = 30, ordem = 6 },
-	SUV = { nome = "SUV", tipo = "carro", preco = 5000, velocidade = 62, aceleracao = 24, re = 18, comprimento = 14.5, giro = 0, direcao = 30, ordem = 7 },
-	Muscle = { nome = "Muscle Car", tipo = "carro", preco = 8000, velocidade = 80, aceleracao = 32, re = 20, comprimento = 15.5, giro = 0, direcao = 30, ordem = 8 },
-	Muscle2 = { nome = "Muscle Car GT", tipo = "carro", preco = 10000, velocidade = 85, aceleracao = 34, re = 20, comprimento = 15.5, giro = 0, direcao = 30, ordem = 9 },
-	Roadster = { nome = "Conversível", tipo = "carro", preco = 14000, velocidade = 90, aceleracao = 36, re = 20, comprimento = 15, giro = 0, direcao = 30, ordem = 10 },
-	Sports = { nome = "Esportivo", tipo = "carro", preco = 20000, velocidade = 100, aceleracao = 40, re = 20, comprimento = 15, giro = 0, direcao = 30, ordem = 11 },
-	Limousine = { nome = "Limusine", tipo = "carro", preco = 25000, velocidade = 65, aceleracao = 22, re = 15, comprimento = 26, giro = 0, direcao = 26, ordem = 12 },
-	MonsterTruck = { nome = "Monster Truck", tipo = "carro", preco = 30000, velocidade = 70, aceleracao = 30, re = 18, comprimento = 16, giro = 0, direcao = 30, ordem = 13 },
+	-- (04/12/2026) modelos realistas da Creator Store em ServerStorage > VeiculosCompraveis, limpos.
+	-- modelo = nome do modelo na pasta; neon = luz colorida embaixo (cor em Config.Neon, tecla N)
+	Bicicleta = { nome = "Bicicleta Fat", modelo = "Real_BikeFat", tipo = "bike", preco = 800, velocidade = 30, aceleracao = 16, re = 8, comprimento = 6.5, giro = 0, direcao = 30, ordem = 1 },
+	BicicletaSpeed = { nome = "Bicicleta Speed", modelo = "Real_BikeSpeed", tipo = "bike", preco = 1500, velocidade = 36, aceleracao = 18, re = 8, comprimento = 6.5, giro = 0, direcao = 28, ordem = 2 },
+	Moto150 = { nome = "Moto 150", modelo = "Real_Moto150", tipo = "moto", preco = 12000, velocidade = 62, aceleracao = 30, re = 10, comprimento = 7.5, giro = 0, direcao = 28, ordem = 3 },
+	SedanVelho = { nome = "Sedã Velho", modelo = "Real_SedanVelho", tipo = "carro", preco = 18000, velocidade = 56, aceleracao = 20, re = 16, comprimento = 15, giro = 0, direcao = 32, ordem = 4 },
+	SUV = { nome = "SUV Urbano", modelo = "Real_SUV", tipo = "carro", preco = 45000, velocidade = 66, aceleracao = 24, re = 18, comprimento = 16, giro = 0, direcao = 30, ordem = 5 },
+	MotoCustom = { nome = "Moto Custom", modelo = "Real_MotoCustom", tipo = "moto", preco = 60000, velocidade = 78, aceleracao = 38, re = 12, comprimento = 8.5, giro = 0, direcao = 28, ordem = 6 },
+	Picape = { nome = "Picape Lifted", modelo = "Real_Picape", tipo = "carro", preco = 75000, velocidade = 68, aceleracao = 26, re = 18, comprimento = 18, giro = 0, direcao = 30, ordem = 7 },
+	MotoEsportiva = { nome = "Moto Esportiva", modelo = "Real_MotoEsportiva", tipo = "moto", preco = 95000, velocidade = 96, aceleracao = 48, re = 12, comprimento = 8, giro = 0, direcao = 28, neon = true, ordem = 8 },
+	MuscleClassico = { nome = "Muscle Clássico", modelo = "Real_Muscle1", tipo = "carro", preco = 120000, velocidade = 84, aceleracao = 34, re = 20, comprimento = 16.5, giro = 0, direcao = 30, neon = true, ordem = 9 },
+	Muscle67 = { nome = "Muscle 67", modelo = "Real_Muscle2", tipo = "carro", preco = 160000, velocidade = 88, aceleracao = 36, re = 20, comprimento = 16.5, giro = 0, direcao = 30, neon = true, ordem = 10 },
+	SedanEsportivo = { nome = "Sedã Esportivo RS", modelo = "Real_SedanRS", tipo = "carro", preco = 250000, velocidade = 94, aceleracao = 40, re = 20, comprimento = 16, giro = 0, direcao = 30, neon = true, ordem = 11 },
+	EsportivoV8 = { nome = "Esportivo V8", modelo = "Real_EsportivoV8", tipo = "carro", preco = 480000, velocidade = 104, aceleracao = 46, re = 20, comprimento = 16, giro = 0, direcao = 30, neon = true, ordem = 12 },
+	Peragrine = { nome = "Peragrine HS7", modelo = "Real_Peragrine", tipo = "carro", preco = 850000, velocidade = 112, aceleracao = 50, re = 20, comprimento = 16, giro = 0, direcao = 30, neon = true, ordem = 13 },
+	Hipercarro = { nome = "Hipercarro X", modelo = "Real_Hipercarro", tipo = "carro", preco = 1600000, velocidade = 124, aceleracao = 56, re = 22, comprimento = 16.5, giro = 0, direcao = 28, neon = true, ordem = 14 },
+}
+
+-- NEON embaixo dos veículos com neon = true. A cor é do jogador (salva); N dirigindo ou o app Garagem trocam.
+Config.Neon = {
+	alcance = 14, -- até onde a luz pinta o chão (studs)
+	brilho = 4,
+	cores = {
+		{ nome = "roxo", cor = Color3.fromRGB(170, 60, 255) },
+		{ nome = "azul", cor = Color3.fromRGB(40, 140, 255) },
+		{ nome = "verde", cor = Color3.fromRGB(40, 255, 110) },
+		{ nome = "vermelho", cor = Color3.fromRGB(255, 40, 60) },
+		{ nome = "rosa", cor = Color3.fromRGB(255, 70, 200) },
+		{ nome = "ciano", cor = Color3.fromRGB(40, 240, 255) },
+		{ nome = "amarelo", cor = Color3.fromRGB(255, 220, 40) },
+		{ nome = "branco", cor = Color3.fromRGB(235, 240, 255) },
+	},
 }
 
 -- Concessionária: o prédio é montado pelo servidor (Sistemas/Veiculos.lua) neste ponto do mapa.
@@ -1006,7 +1035,7 @@ Config.Veiculos = {
 Config.Concessionaria = {
 	posicao = Vector3.new(309, 0, 232),
 	giro = 90,
-	vitrine = { "Sports", "Moto_jeremy", "Bike_Zsky" }, -- modelos expostos no salão (só enfeite)
+	vitrine = { "Hipercarro", "EsportivoV8", "MotoEsportiva" }, -- modelos expostos no salão (só enfeite)
 	esperaChamar = 4, -- segundos entre um "Chamar" e outro
 	-- prédio de verdade (ServerStorage > PrediosNovos > Predio_Concessionaria): giro extra e tamanho máximo (largura, fundo)
 	modeloGiro = 180,

@@ -39,5 +39,13 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - PBR Tree Pack (H0L0HKDOFiH), Realistic Oak Tree (Letaij), Foliage Pack (Realistic) (Qalus) — uso permitido pela
   Creator Store (sem scripts).
 
+## Veículos compráveis (modelos grátis da Creator Store da Roblox, desde 04/12/2026)
+- IDs: 88959422856331 (bicicleta fat), 190804412 (Fixed Gear), 110178080404594 (EFT Lifan LF150, PIXIKRYTO),
+  71121465611355 (1994 Fatboy, Cam_ilaNova9884), 116084199835973 (Akuma), 140417184564372 (sedã velho),
+  73893179863762 (2005 Nissan Murano), 13533217383 (Lifted Ram), 107633789421777 (1970 Plymouth Barracuda),
+  16219472699 (Classic Mustang), 97940541819668 (Audi RS3 Limousine), 5157666229 (2020 Corvette C8),
+  1327624473 (HS7), 2969571039 (Arrinera Hussarya) — uso permitido pela Creator Store (scripts, sons, bancos e
+  juntas removidos). Os carros antigos (rgsdev, Quaternius, Poly Pizza) ficaram em ServerStorage > VeiculosAntigos.
+
 ## Texto curto para o jogo
 Modelos 3D: Kenney, Quaternius, rgsdev (CC0); motos e bicicletas por Corentin Fatus, jeremy e Zsky (CC-BY 3.0, via Poly Pizza).

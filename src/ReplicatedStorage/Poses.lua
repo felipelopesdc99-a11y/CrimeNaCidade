@@ -7,6 +7,8 @@
 	elas podem substituir isto.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local PoseArma = require(ReplicatedStorage:WaitForChild("PoseArma"))
@@ -32,27 +34,46 @@ function Poses.rolando(personagem: Model, agora: number): (boolean, number)
 	return progresso >= 0 and progresso < 1, progresso
 end
 
--- braço esticado para frente durante o soco
+-- GUARDA (punhos levantados, atributo "Guarda") e SOCO (braço esticado para frente).
+-- Com a guarda o soco sai dela e volta para ela; sem guarda sai do braço solto.
 local function aplicarSoco(personagem: Model, agora: number)
+	local guarda = personagem:GetAttribute("Guarda") == true and personagem:FindFirstChildOfClass("Tool") == nil
 	local inicio = personagem:GetAttribute("SocoEm")
-	if not inicio then
+	local t = if inicio then (agora - inicio) / Config.Soco.duracaoAnimacao else 1
+	local socando = t >= 0 and t < 1
+	if not guarda and not socando then
 		return
 	end
-	local t = (agora - inicio) / Config.Soco.duracaoAnimacao
-	if t < 0 or t >= 1 then
-		return
+	local G = Config.Soco.guarda
+	-- o meu boneco em 1ª pessoa: guarda mais baixa e aberta (os punhos ficam nos cantos de baixo da tela)
+	if RunService:IsClient() and personagem == (Players.LocalPlayer and Players.LocalPlayer.Character) then
+		local cabeca = personagem:FindFirstChild("Head") :: BasePart?
+		local camera = workspace.CurrentCamera
+		if cabeca and camera and (camera.CFrame.Position - cabeca.Position).Magnitude < 2 then
+			G = Config.Soco.guarda1p
+		end
 	end
-	local direita = personagem:GetAttribute("SocoMao") ~= "Esquerda"
-	local ombro = if direita then motor(personagem, "RightUpperArm", "RightShoulder") else motor(personagem, "LeftUpperArm", "LeftShoulder")
-	local cotovelo = if direita then motor(personagem, "RightLowerArm", "RightElbow") else motor(personagem, "LeftLowerArm", "LeftElbow")
-	if not ombro then
-		return
-	end
-	-- vai rápido e volta: força máxima no meio do movimento
-	local forca = math.sin(t * math.pi)
-	ombro.Transform = CFrame.Angles(rad(95) * forca, 0, 0)
-	if cotovelo then
-		cotovelo.Transform = CFrame.Angles(rad(25) * (1 - forca), 0, 0)
+	local direitaSoca = personagem:GetAttribute("SocoMao") ~= "Esquerda"
+	for _, lado in { "Right", "Left" } do
+		local ombro = motor(personagem, lado .. "UpperArm", lado .. "Shoulder")
+		local cotovelo = motor(personagem, lado .. "LowerArm", lado .. "Elbow")
+		local punho = motor(personagem, lado .. "Hand", lado .. "Wrist")
+		local soca = socando and (lado == "Right") == direitaSoca
+		if ombro and (guarda or soca) then
+			local sinal = if lado == "Right" then 1 else -1
+			-- vai rápido e volta: força máxima no meio do movimento
+			local forca = if soca then math.sin(t * math.pi) else 0
+			local base = if guarda then 1 else 0
+			local ergue = rad(G.ombro * base + (95 - G.ombro * base) * forca)
+			local fecha = rad(G.fechar * base * (1 - forca)) * sinal
+			ombro.Transform = CFrame.Angles(ergue, 0, fecha)
+			if cotovelo then
+				cotovelo.Transform = CFrame.Angles(rad(G.cotovelo * base * (1 - forca) + 25 * (1 - base) * (1 - forca)), 0, 0)
+			end
+			if punho and guarda then
+				punho.Transform = CFrame.Angles(0, 0, rad(G.punho) * sinal * (1 - forca))
+			end
+		end
 	end
 end
 

@@ -74,8 +74,17 @@ local function porEscudo(player: Player)
 	end
 	local escudo = Instance.new("ForceField")
 	escudo.Name = "EscudoProtecao"
-	escudo.Visible = true
+	escudo.Visible = false -- no lugar do brilho do Roblox: contorno azul no boneco (todo mundo vê)
 	escudo.Parent = personagem
+	local contorno = Instance.new("Highlight")
+	contorno.Name = "ContornoProtecao"
+	contorno.FillTransparency = 0.85
+	contorno.FillColor = Config.Combate.corProtecao
+	contorno.OutlineColor = Config.Combate.corProtecao
+	contorno.OutlineTransparency = 0
+	contorno.DepthMode = Enum.HighlightDepthMode.Occluded
+	contorno.Adornee = personagem
+	contorno.Parent = escudo -- some junto com o escudo
 	local restante = player:GetAttribute("ProtegidoAte") - workspace:GetServerTimeNow()
 	task.delay(restante, function()
 		if not Estado.protegido(player) then
