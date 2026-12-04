@@ -341,6 +341,18 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Testado: as 32 aparecem; Katana tirou 38 do boneco, Desert Eagle 42; sniper com luneta zoom 12; machado com a lâmina
   para cima; nenhum erro na Saída. Não testado: cada arma branca uma a uma (orientação), Cano Serrado e MP5 atirando.
 
+## Movimento estilo PvP (04/12/2026, `Cliente/Movimento.lua` + `Config.Movimento`)
+- Pedido do Felipe: "corrida e movimentação mais no estilo PVP (realista)". Tudo no cliente (WalkSpeed do Humanoid).
+- **Aceleração**: o boneco arranca com `velocidadeInicio` (45%) da velocidade e sobe `aceleracao` studs/s².
+  De lado anda `fatorLado` (90%), para trás `fatorTras` (72%); **só corre para a FRENTE** (Shift andando de lado/para trás não corre).
+- **Pulo**: gasta `puloCusto` de energia e tem `puloEspera` (sem pula-pula, liga/desliga o estado Jumping).
+  Cair de mais de 0,25 s no ar: anda a `aterrissagem.lenta` por `aterrissagem.tempo` e a câmera afunda (`balanco.queda`).
+- **Deslizar**: correndo + C = desliza agachado (LinearVelocity de `deslizar.velocidade` freando até `final` em
+  `duracao` s, custa `custo` de energia, espera `espera`). Atributo `Deslizando` no jogador.
+- **Balanço da câmera** (só 1ª pessoa, RenderStep "BalancoCorpo" em Camera+2, antes da VistaArma): sobe e desce no
+  ritmo dos passos (`balanco.andar`/`correr`), vai de um lado para outro (`lado`), inclina andando de lado
+  (`inclinacao` graus); mirando fica em `balanco.mirando` (20%) para não atrapalhar a pontaria.
+
 ## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
 - Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,
   Perfume, Celular, Tênis, Notebook, Bolsa de grife, Barra de ouro → receptador), **Chave 1%** e **Esmerilhadeira 0,1%**

@@ -65,6 +65,19 @@ Config.Movimento = {
 	velocidadeAgachado = 8,
 	alturaCameraAgachado = 0, -- extra na câmera (0 = só o corpo abaixa, a câmera acompanha)
 	recuoAgachado = 0.6, -- agachado, o recuo cai para 60%
+
+	-- MOVIMENTO ESTILO PVP (04/12/2026)
+	aceleracao = 42, -- studs/s²: o boneco ARRANCA em vez de sair na velocidade máxima
+	velocidadeInicio = 0.45, -- começa a andar com 45% da velocidade
+	fatorLado = 0.9, -- andando de lado: 90%
+	fatorTras = 0.72, -- andando para trás: 72% (e não dá para correr para trás nem de lado)
+	puloCusto = 8, -- energia por pulo
+	puloEspera = 0.6, -- segundos entre um pulo e outro (sem "pula-pula")
+	aterrissagem = { lenta = 0.6, tempo = 0.25 }, -- ao cair no chão anda a 60% por 0,25 s
+	-- DESLIZAR: correndo, aperte C -> desliza agachado e vai freando
+	deslizar = { velocidade = 34, final = 10, duracao = 0.7, custo = 15, espera = 1.2 },
+	-- câmera em 1ª pessoa: balanço ao andar/correr, inclina de leve andando de lado, afunda ao cair
+	balanco = { andar = 0.045, correr = 0.085, lado = 0.03, inclinacao = 1.6, queda = 0.35, mirando = 0.2 },
 }
 
 Config.Protecao = {

@@ -4,6 +4,11 @@
 	- CTRL: rola para o lado que está andando; gasta 30% da energia.
 	- C: agacha / levanta. Agachado anda devagar e o recuo das armas diminui.
 	- A energia recarrega depois de 1 segundo sem correr. Se zerar, fica cansado até recarregar um pouco.
+	ESTILO PVP (04/12/2026):
+	- Arranca aos poucos (aceleração); de lado anda 90%, para trás 72%; só corre para a FRENTE.
+	- Pulo gasta energia e tem espera (sem pula-pula); ao cair no chão freia um instante.
+	- Correndo + C = DESLIZA agachado e vai freando.
+	- 1ª pessoa: a câmera balança no ritmo dos passos, inclina de leve andando de lado e afunda ao cair.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +20,7 @@ local Poses = require(ReplicatedStorage:WaitForChild("Poses"))
 local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local UI = require(script.Parent.UI)
+local Camera = require(script.Parent.Camera)
 
 local player = Players.LocalPlayer
 local M = Config.Movimento
@@ -28,6 +34,13 @@ local correrCelular = false
 local agachado = false
 local rolando = false
 local ultimaRolagem = 0
+local deslizando = false
+local ultimoDeslize = 0
+local velAtual = 0 -- velocidade de agora (vai subindo até a máxima: aceleração)
+local ultimoPulo = 0
+local lentoAte = 0 -- depois de cair no chão anda mais devagar até este momento
+local quedaCamera = 0 -- quanto a câmera afunda ao cair (volta sozinha)
+local noArDesde: number? = nil
 
 local function setAgachado(valor: boolean)
 	if agachado == valor then
@@ -112,11 +125,86 @@ function Movimento.rolar()
 	end)
 end
 
+-- DESLIZAR: correndo + C. Vai agachado para a frente e freia até a velocidade de agachado.
+function Movimento.deslizar(): boolean
+	local personagem = player.Character
+	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	local D = M.deslizar
+	if not hum or not raiz or deslizando or rolando or hum.FloorMaterial == Enum.Material.Air then
+		return false
+	end
+	if os.clock() - ultimoDeslize < D.espera or not Movimento.gastar(D.custo) then
+		return false
+	end
+	local direcao = hum.MoveDirection * Vector3.new(1, 0, 1)
+	if direcao.Magnitude < 0.1 then
+		return false
+	end
+	direcao = direcao.Unit
+	ultimoDeslize = os.clock()
+	deslizando = true
+	player:SetAttribute("Deslizando", true)
+	setAgachado(true)
+	local anexo = Instance.new("Attachment")
+	anexo.Name = "Deslize"
+	anexo.Parent = raiz
+	local impulso = Instance.new("LinearVelocity")
+	impulso.Attachment0 = anexo
+	impulso.RelativeTo = Enum.ActuatorRelativeTo.World
+	impulso.VelocityConstraintMode = Enum.VelocityConstraintMode.Line
+	impulso.LineDirection = direcao
+	impulso.LineVelocity = D.velocidade
+	impulso.MaxForce = 4e5
+	impulso.Parent = raiz
+	local inicio = os.clock()
+	task.spawn(function()
+		while os.clock() - inicio < D.duracao and impulso.Parent do
+			local t = (os.clock() - inicio) / D.duracao
+			impulso.LineVelocity = D.velocidade + (D.final - D.velocidade) * (t * t) -- freia mais no fim
+			task.wait()
+		end
+		impulso:Destroy()
+		anexo:Destroy()
+		deslizando = false
+		velAtual = M.velocidadeAgachado
+		player:SetAttribute("Deslizando", false)
+	end)
+	return true
+end
+
 function Movimento.alternarAgachar()
-	if rolando then
+	if rolando or deslizando then
+		return
+	end
+	-- correndo: em vez de agachar parado, desliza
+	if not agachado and player:GetAttribute("Correndo") == true and Movimento.deslizar() then
 		return
 	end
 	setAgachado(not agachado)
+end
+
+-- pulo com energia e espera; pouso freia e afunda a câmera
+local function ligarPulo(personagem: Model)
+	local hum = personagem:WaitForChild("Humanoid") :: Humanoid
+	hum.StateChanged:Connect(function(_, novo)
+		if novo == Enum.HumanoidStateType.Jumping then
+			ultimoPulo = os.clock()
+			energia = math.max(0, energia - M.puloCusto)
+			ultimoGasto = os.clock()
+		elseif novo == Enum.HumanoidStateType.Freefall then
+			noArDesde = noArDesde or os.clock()
+		elseif novo == Enum.HumanoidStateType.Landed or novo == Enum.HumanoidStateType.Running then
+			if noArDesde then
+				local tempoNoAr = os.clock() - noArDesde
+				noArDesde = nil
+				if tempoNoAr > 0.25 then
+					lentoAte = os.clock() + M.aterrissagem.tempo
+					quedaCamera = M.balanco.queda * math.clamp(tempoNoAr / 0.6, 0.5, 1.6)
+				end
+			end
+		end
+	end)
 end
 
 function Movimento.iniciar(gui: ScreenGui)
@@ -168,7 +256,13 @@ function Movimento.iniciar(gui: ScreenGui)
 	end
 
 	local alturaQuadril: number? = nil -- altura normal guardada enquanto está abaixado
+	if player.Character then
+		task.spawn(ligarPulo, player.Character)
+	end
 	player.CharacterAdded:Connect(function(personagem)
+		task.spawn(ligarPulo, personagem)
+		velAtual = 0
+		deslizando = false
 		energia = energiaMaxima()
 		cansado = false
 		rolando = false
@@ -224,7 +318,11 @@ function Movimento.iniciar(gui: ScreenGui)
 		local quer = shiftApertado or correrCelular
 		local andando = hum.MoveDirection.Magnitude > 0.1
 		local mirando = player:GetAttribute("Mirando") == true -- botão direito com arma: não corre
-		local correr = quer and andando and not cansado and energia > 0 and not rolando and not mirando
+		-- para onde está andando em relação ao corpo: frente (+1), lado (0), trás (-1)
+		local raiz = personagem:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local local_ = if raiz and andando then raiz.CFrame:VectorToObjectSpace(hum.MoveDirection) else Vector3.zero
+		local frente = -local_.Z
+		local correr = quer and andando and frente > 0.5 and not cansado and energia > 0 and not rolando and not mirando and not deslizando
 
 		if correr and agachado then
 			setAgachado(false) -- correr levanta o personagem
@@ -244,15 +342,40 @@ function Movimento.iniciar(gui: ScreenGui)
 			end
 		end
 
+		local alvo
 		if agachado then
-			hum.WalkSpeed = M.velocidadeAgachado * fatorVelocidade
+			alvo = M.velocidadeAgachado * fatorVelocidade
 		elseif correr then
-			hum.WalkSpeed = M.velocidadeCorrida * fatorVelocidade
+			alvo = M.velocidadeCorrida * fatorVelocidade
 		else
-			hum.WalkSpeed = M.velocidadeNormal * fatorVelocidade
+			alvo = M.velocidadeNormal * fatorVelocidade
 		end
 		if mirando then
-			hum.WalkSpeed *= Config.Mira.velocidade
+			alvo *= Config.Mira.velocidade
+		end
+		-- de lado e para trás anda mais devagar
+		if andando and frente < -0.3 then
+			alvo *= M.fatorTras
+		elseif andando and frente < 0.5 then
+			alvo *= M.fatorLado
+		end
+		if os.clock() < lentoAte then
+			alvo *= M.aterrissagem.lenta -- acabou de cair no chão
+		end
+		-- ACELERAÇÃO: parado, recomeça devagar; andando, sobe até o alvo (e desce na hora se o alvo cair)
+		if not andando then
+			velAtual = alvo * M.velocidadeInicio
+		elseif velAtual < alvo then
+			velAtual = math.min(alvo, velAtual + M.aceleracao * dt)
+		else
+			velAtual = alvo
+		end
+		hum.WalkSpeed = velAtual
+
+		-- pulo: só com energia e depois da espera
+		local podePular = not cansado and energia >= M.puloCusto and os.clock() - ultimoPulo >= M.puloEspera and not deslizando
+		if hum:GetStateEnabled(Enum.HumanoidStateType.Jumping) ~= podePular then
+			hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, podePular)
 		end
 
 		player:SetAttribute("Correndo", correr)
@@ -268,6 +391,37 @@ function Movimento.iniciar(gui: ScreenGui)
 			rapidezFov = 16
 		end
 		camera.FieldOfView += (alvoFov - camera.FieldOfView) * math.min(1, dt * rapidezFov)
+	end)
+
+	-- BALANÇO DA CÂMERA (1ª pessoa): roda logo depois da câmera; refeito a cada quadro (não acumula)
+	local fase = 0
+	local inclinacao = 0
+	local B = M.balanco
+	RunService:BindToRenderStep("BalancoCorpo", Enum.RenderPriority.Camera.Value + 2, function(dt)
+		local personagem = player.Character
+		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart") :: BasePart?
+		quedaCamera *= math.exp(-dt * 7)
+		if not hum or not raiz or hum.Health <= 0 or hum.SeatPart or not Camera.emPrimeiraPessoa() then
+			inclinacao = 0
+			return
+		end
+		local vel = raiz.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local noChao = hum.FloorMaterial ~= Enum.Material.Air
+		local rapidez = if noChao then vel.Magnitude else 0
+		local correndo = player:GetAttribute("Correndo") == true
+		local fatorMira = if player:GetAttribute("Mirando") == true then B.mirando else 1
+		fase += dt * rapidez * 0.55
+		local amp = (if correndo then B.correr else B.andar) * math.clamp(rapidez / 16, 0, 1.4) * fatorMira
+		if deslizando or rolando then
+			amp = 0
+		end
+		local lateral = raiz.CFrame:VectorToObjectSpace(vel).X / 16
+		inclinacao += (math.clamp(-lateral, -1, 1) * math.rad(B.inclinacao) * fatorMira - inclinacao) * math.min(1, dt * 8)
+		local cam = workspace.CurrentCamera
+		cam.CFrame = cam.CFrame
+			* CFrame.new(math.sin(fase) * B.lado * amp / B.andar, math.sin(fase * 2) * amp - quedaCamera, 0)
+			* CFrame.Angles(0, 0, inclinacao)
 	end)
 end
 
