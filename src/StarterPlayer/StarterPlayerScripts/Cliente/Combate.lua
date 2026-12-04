@@ -258,6 +258,9 @@ function Combate.iniciar(gui: ScreenGui)
 	end
 	player.CharacterAdded:Connect(ligarPersonagem)
 
+	-- oferta do kit barato de Robux quando morre (Cliente/OfertaMorte.lua, Config.OfertaMorte)
+	task.spawn(require(script.Parent.OfertaMorte).iniciar)
+
 	RunService.RenderStepped:Connect(function()
 		atualizarIndicadores()
 

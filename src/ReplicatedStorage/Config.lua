@@ -17,6 +17,11 @@ Config.Dev = {
 Config.DinheiroInicial = 0 -- começa sem nada: trabalhe no posto ou no restaurante
 Config.TempoRespawn = 5 -- segundos depois de morrer
 
+-- OFERTA AO MORRER (Cliente/OfertaMorte.lua): janelinha com um kit barato de Robux (Config.LojaRobux, chave `produto`).
+-- Só quando morre por outro jogador, no máximo uma vez a cada `intervalo` segundos; fica `duracao` s (passa do renascer).
+-- Sem id do produto (jogo não publicado) só aparece no Studio.
+Config.OfertaMorte = { produto = "KitRevanche", atraso = 1.2, duracao = 20, intervalo = 600, soAbatido = true }
+
 -- COMBATE (tela de morte, indicador de dano, "Em Combate"): Cliente/Combate.lua
 Config.Combate = {
 	duracao = 15, -- segundos marcado "EM COMBATE" depois de bater ou apanhar
@@ -1342,6 +1347,11 @@ Config.LojaRobux = {
 			desc = "Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo)." },
 		{ chave = "Vaga", nome = "+1 vaga na facção", robux = 129, id = 0, aba = "boosts", emoji = "👥", efeito = "vaga",
 			desc = "Mais um membro na sua facção (só o líder). Passa do limite de 10: até 15." },
+		-- KIT REVANCHE (Felipe, 04/12/2026: "pop-up quando morre apresentando um kit de armas barato"): oferecido na tela
+		-- de morte (Config.OfertaMorte, Cliente/OfertaMorte.lua) e também na aba Pacotes. `protecao` = colete/capacete entregues.
+		{ chave = "KitRevanche", nome = "Kit Revanche", robux = 39, id = 0, aba = "pacotes", emoji = "🎒", efeito = "pacote", raridade = "raro",
+			armas = { "Pistola", "CanoSerrado" }, itens = { Municao9mm = 3, Cartucho12 = 2 }, protecao = { Colete = "comum" },
+			desc = "Glock e Cano Serrado RAROS + colete + munição. Volte para a briga!" },
 		{ chave = "PacoteIniciante", nome = "Pacote Iniciante", robux = 149, id = 0, aba = "pacotes", emoji = "🔫", efeito = "pacote", raridade = "raro",
 			armas = { "Pistola", "Submetralhadora" }, itens = { Municao9mm = 4 }, desc = "Glock e Uzi RARAS + 4 pacotes de 9mm." },
 		{ chave = "PacotePesado", nome = "Pacote Pesado", robux = 449, id = 0, aba = "pacotes", emoji = "💥", efeito = "pacote", raridade = "epico",

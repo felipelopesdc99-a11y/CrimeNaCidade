@@ -921,3 +921,16 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   membro online ganha `renda ÷ Config.Ranking.reiDivisor` (50) pontos via `Ranking.dominio` (Centro 12, Beira-Lago 3).
   A facção em 1º ganha o atributo `ReiDaCidade` nos membros e a etiqueta mostra "👑". Testado no modo sem DataStore
   (só a memória do servidor): dominou o Centro → "OsReis 👑 12 pts" e a coroa na etiqueta.
+
+## Oferta ao morrer: Kit Revanche (04/12/2026, testado no Play)
+- Pedido do Felipe: "pop-up quando morre apresentando um kit de armas barato para quem quiser comprar e ter chances no jogo".
+- Produto `KitRevanche` em `Config.LojaRobux.produtos` (39 Robux, aba Pacotes): Glock + Cano Serrado RAROS, colete comum
+  (`protecao = { Colete = "comum" }`, novo no efeito "pacote") e 5 pacotes de munição.
+- `Cliente/OfertaMorte.lua` (iniciado no fim do `Combate.iniciar`) + `Config.OfertaMorte`: cartão "OFERTA" embaixo da tela
+  de morte (acima da barra de armas), só quando morre POR OUTRO JOGADOR (chegou o remote `Morte`), no máximo 1 vez a cada
+  `intervalo` (600 s), fica `duracao` (20 s, passa do renascer). COMPRAR usa o remote `LojaRobux("comprar")`. Sem `id` do
+  produto a oferta só aparece no Studio. Para mudar o kit: troque `Config.OfertaMorte.produto` ou os itens do KitRevanche.
+- Corrigido junto: o efeito "pacote" só punha a arma no inventário (aparecia na barra ao renascer); agora vai na hora
+  (`Armas.darArma`, ou `recriarArma` se já tinha e a raridade melhorou).
+- Testado: morrer sem matador não mostra; abatido mostra e continua depois de renascer; comprar deu Glock/Cano raros na barra,
+  colete 50 e munição. Depois de publicar: criar o developer product e pôr o número em `id`.

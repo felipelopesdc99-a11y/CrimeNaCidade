@@ -33,6 +33,7 @@ local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
 local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
 local Armas = require(ServerScriptService.Sistemas.Armas)
+local Protecao = require(ServerScriptService.Sistemas.Protecao)
 
 local L = Config.LojaRobux
 local LojaRobux = {}
@@ -301,7 +302,11 @@ local function aplicarProduto(player: Player, item): string
 	elseif efeito == "pacote" then
 		for _, arma in item.armas or {} do
 			if Config.Armas[arma] then
-				Inventario.adicionarArma(player, arma, item.raridade)
+				if Inventario.adicionarArma(player, arma, item.raridade) then
+					Armas.darArma(player, arma) -- vai para a barra na hora (antes só aparecia ao renascer)
+				else
+					Armas.recriarArma(player, arma) -- já tinha: a raridade pode ter melhorado
+				end
 			end
 		end
 		for id, pacotes in item.itens or {} do
@@ -309,6 +314,9 @@ local function aplicarProduto(player: Player, item): string
 			if info then
 				Inventario.adicionar(player, id, pacotes * (info.pacote or 1))
 			end
+		end
+		for tipo, raridade in item.protecao or {} do -- colete/capacete (fica o melhor que já tiver)
+			Protecao.equipar(player, tipo, raridade)
 		end
 		Inventario.enviar(player)
 		task.spawn(Dados.salvar, player)
