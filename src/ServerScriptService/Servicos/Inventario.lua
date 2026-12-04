@@ -4,6 +4,9 @@
 	- armas:  { "Pistola", "Fuzil", ... }    (cada arma vira uma ferramenta na mão)
 	- raridades: { [idDaArmaOuAcessorio] = "raro" }  (sorteada na compra; sem entrada = comum;
 	  itens de pilha usam a raridade fixa de Config.Itens)
+	- vence: { [nomeDaArma] = os.time() do fim }  (arma ALUGADA na loja de Robux; sem entrada = para sempre).
+	  O prazo é do servidor e fica salvo junto: arma vencida não carrega do save, temArma dá false e
+	  limparVencidas tira da mochila — com o jogador online ou offline, em qualquer ordem.
 	- dinheiro sujo fica no atributo "Bolsa" do jogador (ver Estado)
 	Tudo isso cai no chão quando o jogador morre. Só o dinheiro do BANCO é seguro.
 ]]
@@ -30,15 +33,22 @@ local function ordemRaridade(r: string?): number
 end
 
 function Inventario.criar(player: Player, salvo)
-	local itens, armas, raridades = {}, {}, {}
+	local itens, armas, raridades, vence = {}, {}, {}, {}
+	local agora = os.time()
 	if salvo then
+		for nome, fim in salvo.vence or {} do
+			if Config.Armas[nome] and typeof(fim) == "number" then
+				vence[nome] = fim
+			end
+		end
 		for id, n in salvo.itens or {} do
 			if Config.Itens[id] and typeof(n) == "number" and n > 0 then
 				itens[id] = math.floor(n)
 			end
 		end
 		for _, nome in salvo.armas or {} do
-			if Config.Armas[nome] and not table.find(armas, nome) then
+			-- arma alugada que venceu (mesmo com o jogador fora do jogo) nem volta
+			if Config.Armas[nome] and not table.find(armas, nome) and not (vence[nome] and vence[nome] <= agora) then
 				table.insert(armas, nome)
 			end
 		end
@@ -48,7 +58,12 @@ function Inventario.criar(player: Player, salvo)
 			end
 		end
 	end
-	dados[player] = { itens = itens, armas = armas, raridades = raridades }
+	for nome in vence do
+		if not table.find(armas, nome) then
+			vence[nome] = nil
+		end
+	end
+	dados[player] = { itens = itens, armas = armas, raridades = raridades, vence = vence }
 	Inventario.enviar(player)
 end
 
@@ -62,13 +77,13 @@ function Inventario.exportar(player: Player)
 	if not d then
 		return nil
 	end
-	return { itens = copiar(d.itens), armas = copiar(d.armas), raridades = copiar(d.raridades) }
+	return { itens = copiar(d.itens), armas = copiar(d.armas), raridades = copiar(d.raridades), vence = copiar(d.vence) }
 end
 
 function Inventario.enviar(player: Player)
 	local d = dados[player]
 	if d then
-		Remotes.Inventario:FireClient(player, { itens = d.itens, armas = d.armas, raridades = d.raridades })
+		Remotes.Inventario:FireClient(player, { itens = d.itens, armas = d.armas, raridades = d.raridades, vence = d.vence })
 	end
 end
 
@@ -148,7 +163,43 @@ end
 
 function Inventario.temArma(player: Player, nome: string): boolean
 	local d = dados[player]
-	return d ~= nil and table.find(d.armas, nome) ~= nil
+	if d == nil or table.find(d.armas, nome) == nil then
+		return false
+	end
+	local fim = d.vence[nome]
+	return fim == nil or fim > os.time() -- alugada e vencida = não tem
+end
+
+-- prazo da arma alugada: ate = os.time() do fim; nil = para sempre (comprou o passe)
+function Inventario.definirVence(player: Player, nome: string, ate: number?)
+	local d = dados[player]
+	if d then
+		d.vence[nome] = ate
+		Inventario.enviar(player)
+	end
+end
+
+function Inventario.venceEm(player: Player, nome: string): number?
+	local d = dados[player]
+	return d and d.vence[nome]
+end
+
+-- tira da mochila as armas com aluguel vencido; devolve os nomes tirados
+function Inventario.limparVencidas(player: Player): { string }
+	local d = dados[player]
+	local tiradas = {}
+	if not d then
+		return tiradas
+	end
+	local agora = os.time()
+	for _, nome in table.clone(d.armas) do
+		local fim = d.vence[nome]
+		if fim and fim <= agora then
+			Inventario.removerArma(player, nome)
+			table.insert(tiradas, nome)
+		end
+	end
+	return tiradas
 end
 
 -- raridade = a da arma que chegou (compra, saque do chão); se já tem a arma, só melhora a raridade
@@ -176,6 +227,7 @@ function Inventario.removerArma(player: Player, nome: string): boolean
 	end
 	table.remove(d.armas, i)
 	d.raridades[nome] = nil
+	d.vence[nome] = nil
 	Inventario.enviar(player)
 	return true
 end
@@ -187,7 +239,8 @@ function Inventario.esvaziar(player: Player)
 		return { itens = {}, armas = {}, raridades = {} }
 	end
 	local conteudo = { itens = d.itens, armas = d.armas, raridades = d.raridades }
-	dados[player] = { itens = {}, armas = {}, raridades = {} }
+	-- o prazo das alugadas fica com o DONO (a arma exclusiva volta para ele no Itens.lua e continua vencendo)
+	dados[player] = { itens = {}, armas = {}, raridades = {}, vence = d.vence }
 	Inventario.enviar(player)
 	return conteudo
 end

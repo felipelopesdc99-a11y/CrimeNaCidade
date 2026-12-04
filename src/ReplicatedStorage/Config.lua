@@ -1325,12 +1325,11 @@ Config.LojaRobux = {
 		{ chave = "VIP", nome = "VIP", robux = 999, id = 0, aba = "exclusivos", emoji = "💎", efeito = "vip",
 			aluguel = { { dias = 7, robux = 149, id = 0 }, { dias = 30, robux = 349, id = 0 } },
 			desc = "💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando." },
-		{ chave = "XP2", nome = "XP em dobro", robux = 699, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
+		-- Felipe (04/12/2026): "coloca um boost de xp permanente mais caro" e depois "xp 2x permanente, 3x não":
+		-- o XP em dobro PARA SEMPRE ficou mais caro (era 699); os aluguéis de 7 e 30 dias continuam baratos.
+		{ chave = "XP2", nome = "XP em dobro", robux = 1499, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
 			aluguel = { { dias = 7, robux = 129, id = 0 }, { dias = 30, robux = 279, id = 0 } },
 			desc = "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×)." },
-		-- Felipe (04/12/2026): "coloca um boost de xp permanente mais caro". XP 3× NO LUGAR do 2× (não multiplica com ele).
-		{ chave = "XP3", nome = "XP triplo", robux = 1499, id = 0, aba = "exclusivos", emoji = "🚀", efeito = "xp3",
-			desc = "Todo XP ganho vale o TRIPLO, para sempre (no lugar do XP em dobro). Soma com o bônus de XP por tempo (6×)." },
 		{ chave = "Bolsa", nome = "Bolsa grande", robux = 449, id = 0, aba = "exclusivos", emoji = "👜", efeito = "bolsa",
 			aluguel = { { dias = 7, robux = 79, id = 0 }, { dias = 30, robux = 179, id = 0 } },
 			desc = "Carrega o DOBRO de dinheiro sujo nos assaltos." },

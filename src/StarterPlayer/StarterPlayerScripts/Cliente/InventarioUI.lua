@@ -35,6 +35,20 @@ local player = Players.LocalPlayer
 local InventarioUI = {}
 InventarioUI.dados = { itens = {}, armas = {} } -- última versão do inventário enviada pelo servidor
 
+-- contagem do aluguel (loja de Robux): o FIM vem do servidor (os.time() dele); a hora é a do servidor também
+local function faltaTexto(fim: number?): string?
+	if typeof(fim) ~= "number" then
+		return nil
+	end
+	local resta = math.max(0, fim - math.floor(workspace:GetServerTimeNow()))
+	if resta >= 86400 then
+		return ("⏳ %dd %dh"):format(resta // 86400, (resta % 86400) // 3600)
+	elseif resta >= 3600 then
+		return ("⏳ %dh %02dmin"):format(resta // 3600, (resta % 3600) // 60)
+	end
+	return ("⏳ %dmin"):format(math.max(1, resta // 60))
+end
+
 local VERDE = Color3.fromRGB(40, 160, 80)
 local VERMELHO = Color3.fromRGB(170, 55, 55)
 local AZUL_CADEADO = Color3.fromRGB(60, 110, 200)
@@ -311,6 +325,10 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			local dano = math.floor(info.dano * R.dano + 0.5)
 			local detalheArma = if info.tipo == "branca" then ("%s · arma branca · dano %d"):format(R.nome, dano)
 				else ("%s · dano %d · pente %d · %s"):format(R.nome, dano, info.pente, Config.Itens[info.municao].nome)
+			local falta = faltaTexto(d.vence and d.vence[nome])
+			if falta then
+				detalheArma = ("ALUGADA %s · %s"):format(falta, detalheArma)
+			end
 			local linhaArma = linha(info.nome or nome, detalheArma, {
 				{ rotulo = "Pegar", cor = VERDE, acao = function()
 					-- põe a arma na mão (útil com mais de 9 armas: a barra só mostra 9)
@@ -452,18 +470,25 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		end)
 		local ativo = player:GetAttribute("VeiculoAtivo") or ""
 		local evento = remotes:WaitForChild("Veiculo")
+		-- carros alugados na loja de Robux: { id = fim do aluguel } (JSON do servidor)
+		local okV, prazos = pcall(function()
+			return HttpService:JSONDecode(player:GetAttribute("VeiculosVence") or "{}")
+		end)
+		prazos = if okV and typeof(prazos) == "table" then prazos else {}
 		secao("🚗 SEUS VEÍCULOS")
 		for _, id in comprados do
 			local v = Config.Veiculos[id]
 			local emoji = if v.tipo == "moto" then "🏍" elseif v.tipo == "bike" then "🚲" else "🚗"
+			local falta = faltaTexto(prazos[id])
+			local alugado = if falta then ("ALUGADO %s · "):format(falta) else ""
 			if id == ativo then
 				local trancado = player:GetAttribute("VeiculoTrancado") ~= false
-				linha(("%s %s"):format(emoji, v.nome), if trancado then "Na rua · 🔒 trancado (só você) · L" else "Na rua · 🔓 aberto (qualquer um) · L", {
+				linha(("%s %s"):format(emoji, v.nome), alugado .. (if trancado then "Na rua · 🔒 trancado (só você) · L" else "Na rua · 🔓 aberto (qualquer um) · L"), {
 					{ rotulo = if trancado then "Abrir" else "Trancar", cor = if trancado then AZUL_CADEADO else VERDE, acao = function() evento:FireServer("trancar") end },
 					{ rotulo = "Guardar", cor = VERMELHO, acao = function() evento:FireServer("guardar") end },
 				})
 			else
-				linha(("%s %s"):format(emoji, v.nome), ("Vel. máx %d km/h"):format(v.velocidade), {
+				linha(("%s %s"):format(emoji, v.nome), alugado .. ("Vel. máx %d km/h"):format(v.velocidade), {
 					{ rotulo = "Chamar", cor = VERDE, acao = function() evento:FireServer("chamar", id) end },
 				})
 			end
@@ -812,8 +837,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		local comprado = player:GetAttribute("ImovelComprado") == true
 		local situacao = "Comprada · é sua para sempre"
 		if not comprado then
-			local resta = math.max(0, (player:GetAttribute("ImovelVence") or 0) - os.time())
-			situacao = ("Alugada · vence em %dh%02dmin"):format(resta // 3600, (resta % 3600) // 60)
+			situacao = ("Alugada · vence em %s"):format(faltaTexto(player:GetAttribute("ImovelVence") or 0) or "?")
 		end
 		secao(("🏠 SUA %s"):format(string.upper(tipo.nome)))
 		linha(tipo.nome .. (if loteId ~= "" then " " .. loteId else ""), situacao, if loteId ~= "" then {
@@ -1093,7 +1117,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		InventarioUI.dados = dados
 		desenhar()
 	end)
-	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true, CorNeon = true,
+	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true, CorNeon = true, VeiculosVence = true,
 		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, FaccaoVagas = true, ConvitesFaccao = true,
 		ImovelTipo = true, ImovelLote = true, ImovelComprado = true, ImovelVence = true, CofreCasa = true, ImovelMoveis = true }
 	player.AttributeChanged:Connect(function(nome)

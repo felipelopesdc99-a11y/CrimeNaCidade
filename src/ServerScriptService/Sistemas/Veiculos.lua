@@ -12,10 +12,14 @@
 	- E perto do veículo para entrar. Um veículo por jogador: some ao chamar outro,
 	  ao guardar pelo celular ou ao sair do jogo.
 	- Compras ficam salvas (Dados.registrar "Veiculos").
+	- ALUGADOS (loja de Robux): o prazo fica gravado no próprio carro (`vence[id]` = os.time() do servidor, salvo
+	  junto). Carro vencido não carrega, não é chamado e sai da garagem — online ou offline, em qualquer ordem.
+	  Atributo "VeiculosVence" (JSON { id = fim }) para a Garagem mostrar a contagem.
 ]]
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -26,6 +30,7 @@ local Dados = require(ServerScriptService.Servicos.Dados)
 local Veiculos = {}
 
 local donos = {} -- [Player] = { ids comprados }
+local vence = {} -- [Player] = { [id] = os.time() do fim } (só carro alugado; sem entrada = para sempre)
 local corNeon = {} -- [Player] = índice em Config.Neon.cores (0 = desligado)
 local ativos = {} -- [Player] = dados do veículo na rua
 local ultimaChamada = {} -- [Player] = os.clock()
@@ -41,6 +46,13 @@ local SINAL_DIRECAO = -1
 ---------------------------------------------------------------------------
 local function publicarLista(player: Player)
 	player:SetAttribute("VeiculosComprados", table.concat(donos[player] or {}, ","))
+	local v = vence[player]
+	player:SetAttribute("VeiculosVence", if v and next(v) then HttpService:JSONEncode(v) else nil)
+end
+
+local function vencido(player: Player, id: string): boolean
+	local fim = vence[player] and vence[player][id]
+	return fim ~= nil and fim <= os.time()
 end
 
 function Veiculos.carregar(player: Player, salvo)
@@ -51,32 +63,72 @@ function Veiculos.carregar(player: Player, salvo)
 		if typeof(salvo.neon) == "number" and salvo.neon >= 0 and salvo.neon <= #Config.Neon.cores then
 			neon = math.floor(salvo.neon)
 		end
+	end
+	local prazos = {}
+	local agora = os.time()
+	if typeof(salvo) == "table" and typeof(salvo.vence) == "table" then
+		for id, fim in salvo.vence do
+			if typeof(id) == "string" and typeof(fim) == "number" then
+				prazos[id] = fim
+			end
+		end
+	end
+	if typeof(salvo) == "table" and typeof(salvo.lista) == "table" then
 		salvo = salvo.lista
 	end
 	corNeon[player] = neon
 	player:SetAttribute("CorNeon", neon)
 	if typeof(salvo) == "table" then
 		for _, id in salvo do
-			if typeof(id) == "string" and Config.Veiculos[id] and not table.find(lista, id) then
+			-- aluguel vencido (mesmo com o jogador fora do jogo) nem volta para a garagem
+			if typeof(id) == "string" and Config.Veiculos[id] and not table.find(lista, id) and not (prazos[id] and prazos[id] <= agora) then
 				table.insert(lista, id)
 			end
 		end
 	end
+	for id in prazos do
+		if not table.find(lista, id) then
+			prazos[id] = nil
+		end
+	end
+	vence[player] = prazos
 	donos[player] = lista
 	publicarLista(player)
 	player:SetAttribute("VeiculoAtivo", "")
 end
 
 function Veiculos.tem(player: Player, id: string): boolean
-	return donos[player] ~= nil and table.find(donos[player], id) ~= nil
+	return donos[player] ~= nil and table.find(donos[player], id) ~= nil and not vencido(player, id)
 end
 
-function Veiculos.adicionar(player: Player, id: string)
-	if not donos[player] or not Config.Veiculos[id] or Veiculos.tem(player, id) then
+-- ate = os.time() do fim do aluguel; nil = para sempre (comprado). Só a loja de Robux passa ate.
+function Veiculos.adicionar(player: Player, id: string, ate: number?)
+	if not donos[player] or not Config.Veiculos[id] then
 		return
 	end
-	table.insert(donos[player], id)
+	if not table.find(donos[player], id) then
+		table.insert(donos[player], id)
+	end
+	vence[player] = vence[player] or {}
+	vence[player][id] = ate
 	publicarLista(player)
+end
+
+-- fim do aluguel do carro (nil = para sempre ou não tem)
+function Veiculos.venceEm(player: Player, id: string): number?
+	return vence[player] and vence[player][id]
+end
+
+-- tira da garagem os carros com aluguel vencido; devolve os ids tirados
+function Veiculos.limparVencidos(player: Player): { string }
+	local tirados = {}
+	for _, id in table.clone(donos[player] or {}) do
+		if vencido(player, id) then
+			Veiculos.remover(player, id)
+			table.insert(tirados, id)
+		end
+	end
+	return tirados
 end
 
 -- tira um veículo da garagem do jogador (aluguel da loja de Robux que acabou); guarda se estiver na rua
@@ -90,6 +142,9 @@ function Veiculos.remover(player: Player, id: string)
 		Veiculos.guardar(player)
 	end
 	table.remove(lista, i)
+	if vence[player] then
+		vence[player][id] = nil
+	end
 	publicarLista(player)
 end
 
@@ -778,7 +833,7 @@ function Veiculos.iniciar()
 	criarConcessionaria()
 
 	Dados.registrar("Veiculos", function(player)
-		return { lista = donos[player] or {}, neon = corNeon[player] or 1 }
+		return { lista = donos[player] or {}, neon = corNeon[player] or 1, vence = vence[player] or {} }
 	end)
 
 	Remotes.Veiculo.OnServerEvent:Connect(function(player, acao, id)
@@ -805,6 +860,7 @@ function Veiculos.iniciar()
 		-- o salvamento (Dados) roda no mesmo evento; espera ele ler a lista antes de apagar
 		task.delay(10, function()
 			donos[player] = nil
+			vence[player] = nil
 			corNeon[player] = nil
 		end)
 	end)

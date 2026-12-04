@@ -193,6 +193,18 @@ function BarraArmas.iniciar(gui: ScreenGui)
 				})
 				UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = faixa })
 			end
+			-- arma ALUGADA (loja de Robux): quanto falta, pelo fim que o servidor gravou na arma (atributo VenceEm)
+			local fim = tool:GetAttribute("VenceEm")
+			if typeof(fim) == "number" then
+				local resta = math.max(0, fim - math.floor(workspace:GetServerTimeNow()))
+				local curto = if resta >= 86400 then ("⏳%dd"):format(resta // 86400)
+					elseif resta >= 3600 then ("⏳%dh"):format(resta // 3600)
+					else ("⏳%dm"):format(math.max(1, resta // 60))
+				UI.texto({
+					Size = UDim2.fromOffset(44, 14), Position = UDim2.new(1, -48, 0, 37), Text = curto, TextScaled = false, TextSize = 11,
+					Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = AMARELO, Parent = slot,
+				})
+			end
 			local municao = textoMunicao(tool)
 			if municao then
 				UI.icone("fogo", { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(8, 36), ImageColor3 = UI.CORES.cinza, Parent = slot })

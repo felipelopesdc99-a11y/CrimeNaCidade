@@ -117,7 +117,7 @@
    "chave": "XP2",
    "nome": "XP em dobro",
    "descricao": "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
-   "robux": 699,
+   "robux": 1499,
    "id": 0
   },
   {
@@ -139,14 +139,6 @@
    "id": 0,
    "aluguelDe": "XP2",
    "dias": 30
-  },
-  {
-   "tipo": "passe",
-   "chave": "XP3",
-   "nome": "XP triplo",
-   "descricao": "Todo XP ganho vale o TRIPLO, para sempre (no lugar do XP em dobro). Soma com o bônus de XP por tempo (6×).",
-   "robux": 1499,
-   "id": 0
   },
   {
    "tipo": "passe",

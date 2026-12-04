@@ -308,6 +308,8 @@ function Armas.criarArma(nome: string, player: Player?): Tool
 	tool:SetAttribute("Arma", nome)
 	-- raridade sorteada na compra (nome colorido na barra; dano × Config.Raridades[x].dano)
 	tool:SetAttribute("Raridade", info.raridadeFixa or (if player then Inventario.raridade(player, nome) else "comum"))
+	-- arma ALUGADA (loja de Robux): fim do aluguel (os.time() do servidor) para a barra/Mochila mostrar a contagem
+	tool:SetAttribute("VenceEm", if player then Inventario.venceEm(player, nome) else nil)
 	if info.dourada then
 		-- exclusiva de Robux: a arma inteira em ouro polido
 		for _, d in tool:GetDescendants() do

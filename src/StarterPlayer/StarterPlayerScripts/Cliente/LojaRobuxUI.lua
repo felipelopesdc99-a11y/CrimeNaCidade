@@ -165,7 +165,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 		local temAluguel = EH_PASSE[item.chave] and item.aluguel ~= nil and #item.aluguel > 0 and not tem
 		if alugadoAte and not tem then
 			local resta = math.max(0, alugadoAte - info.agora)
-			desc = ("ALUGADO: faltam %d d %d h. "):format(resta // 86400, (resta % 86400) // 3600) .. desc
+			desc = ("⏳ ALUGADO: faltam %dd %dh. "):format(resta // 86400, (resta % 86400) // 3600) .. desc
 		elseif item.efeito == "xpTempo" and minutos(info and info.xpAte) > 0 then
 			desc = ("Ativo: %d min restantes. "):format(minutos(info.xpAte)) .. desc
 		elseif item.efeito == "protecaoTempo" and minutos(info and info.protecaoAte) > 0 then

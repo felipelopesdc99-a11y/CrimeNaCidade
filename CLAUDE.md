@@ -971,12 +971,20 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Achado e corrigido: arma de pacote que o jogador já tinha só na mochila do celular (sem a ferramenta) não ia para a
   barra — agora `Armas.darArma` depois do `recriarArma`.
 
-## XP triplo e aluguel vencido offline (04/12/2026)
-- Pedido do Felipe: "coloca um boost de xp permanente mais caro" → passe `XP3` (XP triplo, 1.499 Robux, sem aluguel,
-  efeito "xp3" = atributo `PassXP3`). Vale NO LUGAR do XP em dobro (quem tem os dois ganha 3×, não 6×); o bônus de XP
-  por tempo continua somando (×2). `Personagem.ganharXP`. Catálogo agora tem **35 itens** (8 passes + 27 produtos).
-- Bug achado pela sessão de armas: aluguel que vencia com o jogador OFFLINE era apagado no `aoEntrar` ANTES do Times
-  carregar o Inventario/Veiculos — a AK/o carro não eram tirados e voltavam com o save para sempre. Agora
-  `conferirAlugueis` só roda depois que o save carregou (`carregou` = atributos VeiculosComprados e ImovelTipo) e, ao
-  entrar, `varrerExclusivos` tira arma/carro exclusivo do save de quem não tem passe nem aluguel ativo (só quando a
-  Roblox CONFIRMA que não é dono; se `UserOwnsGamePassAsync` falhar, deixa).
+## Prazo do aluguel gravado no item e XP 2× permanente mais caro (04/12/2026)
+- Pedido do Felipe: "coloca um boost de xp permanente mais caro" e depois "xp 2x permanente, 3x não" → o passe
+  **XP em dobro** para sempre foi de 699 para **1.499 Robux** (aluguéis de 7/30 dias continuam 129/279). Não existe XP 3×.
+  Catálogo: 34 itens.
+- Pedido do Felipe: "tempo de vida naquele item independente do jogador estar online ou offline... comprou dia 1,
+  aquele item vai morrer dia 8, sem chance para bugs" e "o item fica com um countdown e o servidor tem essa informação".
+  - O FIM do aluguel (os.time() do SERVIDOR) fica gravado no PRÓPRIO item e salvo junto:
+    arma → `Inventario` campo `vence[nome]` (`definirVence`, `venceEm`, `limparVencidas`; `temArma` dá false se venceu;
+    `Inventario.criar` nem carrega arma vencida; morrer mantém o prazo); carro → `Veiculos` `vence[id]` (salvo em
+    Dados "Veiculos" = {lista, neon, vence}; `Veiculos.adicionar(player, id, ate)`, `tem` dá false se venceu,
+    `carregar` pula o vencido, `limparVencidos`); casa → `Imoveis` (`vence`, já era assim).
+  - `LojaRobux.aplicarPasse` grava o prazo no item (nil = comprou para sempre). Duas garantias a cada 30 s e ao entrar:
+    `conferirAlugueis` (pelo `d.alugados`, só depois que o save carregou) e `limparItensVencidos` (pelo prazo do item).
+    `varrerExclusivos` tira arma/carro exclusivo de quem a Roblox confirma que não é dono.
+  - Contagem na tela (o fim vem do servidor; o cliente usa `workspace:GetServerTimeNow()`): barra de armas "⏳6d"
+    (atributo `VenceEm` na Tool), Mochila "ALUGADA ⏳ 6d 23h", Garagem "ALUGADO ⏳ ..." (atributo JSON
+    `VeiculosVence`), app Casa "vence em ⏳ ..." e loja 💎 "⏳ ALUGADO: faltam Xd Yh".

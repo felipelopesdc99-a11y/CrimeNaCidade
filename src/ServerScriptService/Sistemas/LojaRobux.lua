@@ -5,7 +5,7 @@
 
 	- GAME PASSES (Config.LojaRobux.passes): valem para sempre. Conferidos com UserOwnsGamePassAsync ao entrar e
 	  quando a compra termina (PromptGamePassPurchaseFinished). Efeitos: atributos PassVIP / PassXP2 / PassBolsa /
-	  PassXP3 / PassSemRatos (lidos por Etiquetas, Personagem e Assalto), carro exclusivo (Veiculos.adicionar), Mansão VIP
+	  PassSemRatos (lidos por Etiquetas, Personagem e Assalto), carro exclusivo (Veiculos.adicionar), Mansão VIP
 	  (Imoveis.darPorRobux) e arma exclusiva (devolvida a cada vez que nasce, se perdeu).
 	- DEVELOPER PRODUCTS (Config.LojaRobux.produtos): ProcessReceipt. Cada recibo é guardado (DataStore
 	  "LojaRobux_v1") para nunca entregar duas vezes. Dinheiro vai para o BANCO.
@@ -159,7 +159,7 @@ local function ativo(player: Player, item): boolean
 	return alugadoAte(player, item) > 0 or possui(player, item)
 end
 
-local ATRIBUTO = { vip = "PassVIP", xp2 = "PassXP2", xp3 = "PassXP3", bolsa = "PassBolsa", ratos = "PassSemRatos" }
+local ATRIBUTO = { vip = "PassVIP", xp2 = "PassXP2", bolsa = "PassBolsa", ratos = "PassSemRatos" }
 
 -- espera os dados de carro e casa do jogador carregarem (Times faz isso logo que ele entra)
 -- o Times já carregou o save dele? (Inventario.criar roda antes de Veiculos.carregar e Imoveis.carregar)
@@ -188,8 +188,16 @@ local function aplicarPasse(player: Player, item, avisar: boolean?)
 			Personagem.atualizar(player)
 		end
 	elseif efeito == "veiculo" then
-		if esperarCarregar(player) and not Veiculos.tem(player, item.veiculo) then
-			Veiculos.adicionar(player, item.veiculo)
+		if not esperarCarregar(player) then
+			return
+		end
+		-- o prazo fica GRAVADO NO CARRO (nil = para sempre): vencido, ele não volta nem com o jogador offline
+		local ate = if possui(player, item) then nil else alugadoAte(player, item)
+		if ate == 0 then
+			return
+		end
+		if not Veiculos.tem(player, item.veiculo) or Veiculos.venceEm(player, item.veiculo) ~= ate then
+			Veiculos.adicionar(player, item.veiculo, ate)
 			task.spawn(Dados.salvar, player)
 		end
 	elseif efeito == "imovel" then
@@ -204,15 +212,28 @@ local function aplicarPasse(player: Player, item, avisar: boolean?)
 			end
 		end
 	elseif efeito == "arma" then
-		if not esperarCarregar(player) then
+		if not esperarCarregar(player) or not item.arma or not Config.Armas[item.arma] then
 			return
 		end
-		if item.arma and Config.Armas[item.arma] and not Inventario.temArma(player, item.arma) then
-			Inventario.adicionarArma(player, item.arma, item.raridade or "lendario")
+		-- o prazo fica GRAVADO NA ARMA (nil = para sempre): vencida, ela não volta nem com o jogador offline
+		local ate = if possui(player, item) then nil else alugadoAte(player, item)
+		if ate == 0 then
+			return
 		end
-		if item.arma and Inventario.temArma(player, item.arma) then
-			Armas.darArma(player, item.arma) -- vai para a barra na hora (antes só aparecia ao renascer)
+		if Inventario.venceEm(player, item.arma) ~= ate or not Inventario.temArma(player, item.arma) then
+			Inventario.definirVence(player, item.arma, ate)
+			if not Inventario.temArma(player, item.arma) then
+				Inventario.adicionarArma(player, item.arma, item.raridade or "lendario")
+			end
+			task.spawn(Dados.salvar, player)
 		end
+		for _, lugar in { player:FindFirstChild("Backpack"), player.Character } do
+			local tool = lugar and lugar:FindFirstChild(item.arma)
+			if tool and tool:IsA("Tool") then
+				tool:SetAttribute("VenceEm", ate) -- renovou: a contagem da barra acompanha
+			end
+		end
+		Armas.darArma(player, item.arma) -- vai para a barra na hora (antes só aparecia ao renascer)
 	end
 	if avisar then
 		Remotes.notificar(player, ("💎 %s ativado! Obrigado pela compra."):format(item.nome), Remotes.Cores.Verde)
@@ -264,6 +285,28 @@ local function conferirAlugueis(player: Player)
 				tirarPasse(player, item)
 			end
 		end
+	end
+end
+
+-- 2ª garantia, pelo prazo gravado no PRÓPRIO item (Inventario.vence / Veiculos vence): tira o que venceu
+local function limparItensVencidos(player: Player)
+	if not carregou(player) then
+		return
+	end
+	local mudou = false
+	for _, nome in Inventario.limparVencidas(player) do
+		Armas.tirarFerramenta(player, nome)
+		local info = Config.Armas[nome]
+		Remotes.notificar(player, ("⏰ O aluguel de %s acabou. Renove na loja 💎."):format(info and info.nome or nome), Remotes.Cores.Amarelo)
+		mudou = true
+	end
+	for _, id in Veiculos.limparVencidos(player) do
+		local info = Config.Veiculos[id]
+		Remotes.notificar(player, ("⏰ O aluguel de %s acabou. Renove na loja 💎."):format(info and info.nome or id), Remotes.Cores.Amarelo)
+		mudou = true
+	end
+	if mudou then
+		task.spawn(Dados.salvar, player)
 	end
 end
 
@@ -550,8 +593,11 @@ function LojaRobux.definirAluguel(player: Player, chavePasse: string, ate: numbe
 	d.alugados[chavePasse] = ate
 	if porChave[chavePasse].efeito == "imovel" then
 		Imoveis.encerrarAluguelRobux(player, ate)
+	elseif ate > os.time() then
+		aplicarPasse(player, porChave[chavePasse], false) -- grava o prazo novo no item
 	end
 	conferirAlugueis(player)
+	limparItensVencidos(player)
 	salvar(player)
 	return true
 end
@@ -600,6 +646,7 @@ local function aoEntrar(player: Player)
 	task.spawn(function()
 		if esperarCarregar(player) then
 			conferirAlugueis(player)
+			limparItensVencidos(player)
 			varrerExclusivos(player)
 		end
 	end)
@@ -664,6 +711,7 @@ function LojaRobux.iniciar()
 			task.wait(30)
 			for _, p in Players:GetPlayers() do
 				conferirAlugueis(p)
+				limparItensVencidos(p)
 			end
 		end
 	end)
