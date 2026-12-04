@@ -176,8 +176,10 @@ local function montarLoja(dados, pasta: Instance)
 	m.Name = if nome == "" then "PredioResidencial" else "Loja_" .. nome
 	local semColisao = SEM_COLISAO
 
-	-- corpo dos andares de cima (igual para loja e prédio residencial)
-	peca(m, base, Vector3.new(w, altura - TERREO, PROF), Vector3.new(0, TERREO + (altura - TERREO) / 2, -PROF / 2), E.parede, E.material)
+	-- corpo dos andares de cima (igual para loja e prédio residencial); loja de 1 andar = só o térreo
+	if andares > 1 then
+		peca(m, base, Vector3.new(w, altura - TERREO, PROF), Vector3.new(0, TERREO + (altura - TERREO) / 2, -PROF / 2), E.parede, E.material)
+	end
 
 	if nome == "" then
 		terreoResidencial(m, base, w, E, x, z)
@@ -204,7 +206,9 @@ local function montarLoja(dados, pasta: Instance)
 	-- topo: cornija larga + platibanda; pilastra na divisa com a vizinha
 	peca(m, base, Vector3.new(w + 0.3, 1, 1.2), Vector3.new(0, altura + 0.3, 0.2), E.detalhe, Enum.Material.Concrete)
 	peca(m, base, Vector3.new(w, 1.4, 0.6), Vector3.new(0, altura + 1.5, -0.3), E.parede, E.material)
-	peca(m, base, Vector3.new(0.6, altura - TERREO, 0.4), Vector3.new(w / 2 - 0.3, TERREO + (altura - TERREO) / 2, 0.1), E.detalhe, Enum.Material.Concrete, semColisao)
+	if andares > 1 then
+		peca(m, base, Vector3.new(0.6, altura - TERREO, 0.4), Vector3.new(w / 2 - 0.3, TERREO + (altura - TERREO) / 2, 0.1), E.detalhe, Enum.Material.Concrete, semColisao)
+	end
 
 	m.Parent = pasta
 end

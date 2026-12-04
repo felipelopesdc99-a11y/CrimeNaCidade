@@ -244,6 +244,10 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	for _, x in Dados.pistasV do
 		retangulo(x - meia + 1, x + meia - 1, -L, L, COR.pista, 3)
 	end
+	-- ruazinhas de bairro (só asfalto; o GPS não passa por elas)
+	for _, r in (Dados :: any).ruasBairro or {} do
+		retangulo(r[1], r[2], r[3], r[4], COR.pista, 3)
+	end
 	-- parque (gramado com os caminhos em cruz)
 	for _, pq in (Dados :: any).parques or {} do
 		retangulo(pq[1], pq[2], pq[3], pq[4], Color3.fromRGB(84, 132, 70), 3, 3)

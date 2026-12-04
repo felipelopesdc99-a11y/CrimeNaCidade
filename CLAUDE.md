@@ -387,6 +387,26 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Corrigido junto: os ícones de Restaurante e Delegacia apareciam no lugar errado (o `WorldPivot` dos modelos ficou no
   quarteirão antigo; `Mapa.posicaoLugar` usa `GetPivot`). Pivôs acertados no Studio para o centro dos prédios.
 
+## Bairros americanos: casas em vez de prédios (03/12/2026, testado no Play)
+- Pedido do Felipe: "muitos prédios, prefiro casas também e menos prédios, que pareça uma cidade dos EUA".
+  SUBSTITUI a "cidade toda urbana" (fileiras de prédio em todas as ruas) da seção "Cara de cidade".
+- **Lojas** (Fachadas) só nas duas avenidas: no centro ("downtown", entre as ruas de fora) com 2–4 andares; fora
+  dele só perto das esquinas (`ESQUINA_LOJAS = 70`) e baixas, de 1–2 andares (Fachadas aceita `andares = 1`).
+  Resultado: 16 lojas (eram 151 prédios).
+- **Casas** (`ServerStorage/CasasEUA.lua`, tabela `CASAS_EUA` gerada): em todas as outras frentes de rua. Casa
+  montada por código (~45 peças): fundação, corpo de "siding" colorido ou tijolo (8 estilos), telhado de duas águas
+  (WedgePart: a rampa sobe do −Z para o +Z), garagem de 1 andar com portão, porta com moldura, varanda (às vezes
+  coberta), janelas com persianas, cerca-viva e às vezes chaminé. 1 ou 2 andares, largura 30–36. A frente é o −Z
+  local e aponta para a rua. Sólidas (não dá para entrar).
+- **Bairro** (`EXTRAS_BAIRRO`): calçada de concreto na beira da rua (`CAL_RES = 4,5`), gramado na frente
+  (`RECUO = 15`), entrada de carro até a garagem, caminho até a porta, caixa de correio e árvore no gramado.
+  12% dos lotes tentam uma casa grande da CasasCidade (canada/palm).
+- **Ruas de bairro** (`RUAS_BAIRRO`, 16 de asfalto, faixa amarela tracejada): z = −236 e z = 236, de x = −148 a −32,
+  cortando os quarteirões grandes. São Parts (tipo 5) com remendo de asfalto por cima da guia na junção (tipo 6).
+  Reservadas ANTES das fileiras de lojas. Aparecem no mapa do celular (`MapaCidade.ruasBairro`); o GPS não usa.
+- Resultado: 29 casas americanas. Ainda sobra gramado nos fundos dos quarteirões e fora das pontas das ruas (±320
+  até a beira do chão em ±400) — dá para mais ruazinhas se o Felipe quiser mais casas.
+
 ## Lago, vara de pescar, portas de empurrar (03/12/2026, testado no Play)
 - **Lago** (`Sistemas/Pesqueiro.lua`, `Config.Pesqueiro`): canto sudoeste, passa da última rua até a beira do chão
   (área −380..−176 × 212..396, reservada no gerador). Abre um BURACO no `workspace.Chao` (troca a peça por 4 pedaços;

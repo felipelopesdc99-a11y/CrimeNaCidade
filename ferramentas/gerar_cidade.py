@@ -190,7 +190,7 @@ def dim_d(m):  # profundidade (Z) em studs
     return NOVOS[m]['d'] if m in NOVOS else prof(m) * S
 
 def zona_centro(x, z):
-    return -160 < x < 200 and -120 < z < 120
+    return RUAS_V[0] < x < RUAS_V[-1] and RUAS_H[0] < z < RUAS_H[-1]
 
 def tentar(modelo, cx, cz, rot):
     w, d = dim_w(modelo), dim_d(modelo)
@@ -229,7 +229,7 @@ def _proximo_nome():
         random.shuffle(_nomes)
     return _nomes.pop()
 
-def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15):
+def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15, andares_opcoes=(2, 3, 3, 3, 4, 4)):
     """Lojas coladas ao longo da avenida (vertical: x = c; senão z = c), do lado 'lado', de ini até fim."""
     mf = meia_faixa(c, DUPLAS_V if vertical else DUPLAS_H)
     frente = c + lado * (mf + CALCADA)
@@ -271,10 +271,18 @@ def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15):
         # a calçada também precisa estar livre (não pode passar por cima de prédio do jogo)
         cal = ((min(c + lado * mf, frente), max(c + lado * mf, frente), t, t + w) if vertical
                else (t, t + w, min(c + lado * mf, frente), max(c + lado * mf, frente)))
-        if livre(r) and livre_sem_ruas(cal) and not no_bairro(r) and not no_bairro(cal):
+        # fora do centro, loja só perto das esquinas (comércio de esquina); o resto da avenida fica para as casas
+        pos_ = t + w / 2
+        cruz_ = [rz_ for rz_ in RUAS_H if rz_ != c] if vertical else [rx_ for rx_ in RUAS_V if rx_ != c]
+        dentro_ = (DOWNTOWN_Z[0] < pos_ < DOWNTOWN_Z[1]) if vertical else (DOWNTOWN_X[0] < pos_ < DOWNTOWN_X[1])
+        esquina_ = min(abs(pos_ - q) for q in cruz_) < ESQUINA_LOJAS
+        if (dentro_ or esquina_) and livre(r) and livre_sem_ruas(cal) and not no_bairro(r) and not no_bairro(cal):
             ocupado.append(r)
             ocupado.append(cal)
-            andares = random.choice([2, 3, 3, 3, 4, 4])
+            # fora do centro (downtown) as lojas são baixas, de 1 ou 2 andares (comércio de avenida americana)
+            pos = t + w / 2
+            dentro = (DOWNTOWN_Z[0] < pos < DOWNTOWN_Z[1]) if vertical else (DOWNTOWN_X[0] < pos < DOWNTOWN_X[1])
+            andares = random.choice(andares_opcoes if dentro else (1, 1, 2))
             # prédio só residencial (porta de entrada em vez de vitrine): nome vazio
             nome = "" if random.random() < chance_residencial else _proximo_nome()
             meio = t + w / 2
@@ -292,8 +300,7 @@ def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15):
 
 # BAIRROS DE CASAS (pedido do Felipe, 03/12/2026: "pode ter casas"): quarteirões inteiros sem prédio colado;
 # as casas da Creator Store (ServerStorage > CasasCidade) ficam de frente para as ruas em volta, com quintal atrás.
-BAIRROS = [(-148, -32, 152, 320),    # entre a rua x = -170 e a avenida x = 0, abaixo da rua z = 130
-           (-320, -192, -108, -32)]  # oeste, entre a rua z = -130 e a avenida z = 0
+BAIRROS = []  # (antigo: quarteirões sem prédio colado; desde os bairros americanos as fileiras só ficam no centro)
 def no_bairro(r):
     return any(r[0] < f and r[1] > e and r[2] < h and r[3] > g_ for (e, f, g_, h) in BAIRROS)
 
@@ -304,88 +311,158 @@ def livre_sem_ruas(r):  # como livre(), mas ignora as faixas das ruas (a calçad
             return False
     return True
 
-# Felipe (03/12/2026) escolheu "cidade toda urbana": prédios colados em TODAS as ruas (onde couber); as casas
-# só entram no que sobrar. Nas avenidas quase tudo é loja; nas ruas, parte é prédio só de apartamentos.
-for rx in sorted(DUPLAS_V):   # avenidas primeiro (ficam com as melhores fachadas)
+# BAIRROS AMERICANOS (pedido do Felipe, 03/12/2026: "muitos prédios, prefiro casas também e menos prédios, que
+# pareça uma cidade dos EUA"). Os prédios de tijolo colados (lojas) ficam SÓ no centro, nas duas avenidas entre
+# as ruas de fora (o "downtown"). Todo o resto vira bairro de casas: calçada de concreto na beira da rua, gramado na
+# frente, casa recuada com garagem, entrada de carro, caminho até a porta, caixa de correio e árvore no gramado.
+# As casas são montadas por código em ServerStorage/CasasEUA.lua (poucas peças cada); de vez em quando entra
+# uma casa grande da Creator Store (ServerStorage > CasasCidade) num lote largo.
+DOWNTOWN_X = (RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), RUAS_V[-1] - meia_faixa(RUAS_V[-1], DUPLAS_V))
+DOWNTOWN_Z = (RUAS_H[0] + meia_faixa(RUAS_H[0], DUPLAS_H), RUAS_H[-1] - meia_faixa(RUAS_H[-1], DUPLAS_H))
+ESQUINA_LOJAS = 70  # fora do centro, as lojas das avenidas só vão até esta distância do meio do cruzamento
+CAL_RES = 4.5      # calçada do bairro (concreto), colada na beira da rua
+extras_bairro = [] # (tipo, x, z, giro, sx, sz) · 1 calçada, 2 entrada de carro, 3 caminho, 4 caixa de correio,
+                   # 5 asfalto da rua de bairro, 6 remendo de asfalto na junção
+# RUAS DE BAIRRO: ruazinhas de mão dupla (16 de asfalto) que cortam os quarteirões grandes onde só sobrava
+# quintal vazio, ligando uma rua à outra. Montadas em Parts pelo CasasEUA (tipo 5 asfalto, 6 remendo na junção).
+# { vertical, centro, de, até } (de/até = beiras das ruas que ela liga)
+MEIA_BAIRRO = 8
+RUAS_BAIRRO = [
+    (False, -236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V)),  # norte, entre x = -170 e a avenida
+    (False, 236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V)),   # sul, idem
+]
+ruas_bairro_mapa = []
+for (vert, c, a, b) in RUAS_BAIRRO:
+    asf = (c - MEIA_BAIRRO, c + MEIA_BAIRRO, a, b) if vert else (a, b, c - MEIA_BAIRRO, c + MEIA_BAIRRO)
+    assert livre((asf[0] - 4, asf[1] + 4, asf[2] + 1, asf[3] - 1)) if vert else livre((asf[0] + 1, asf[1] - 1, asf[2] - 4, asf[3] + 4)), ('rua de bairro em cima de algo', asf)
+    ocupado.append(asf)
+    ruas_bairro_mapa.append(asf)
+    x, z = ((c, (a + b) / 2) if vert else ((a + b) / 2, c))
+    sx, sz = ((MEIA_BAIRRO * 2, b - a) if vert else (b - a, MEIA_BAIRRO * 2))
+    extras_bairro.append((5, round(x, 2), round(z, 2), 0, round(sx, 2), round(sz, 2)))
+    # remendo de asfalto por cima da guia das ruas grandes onde a ruazinha encosta (sem a guia atravessada)
+    for ponta, sentido in ((a, -1), (b, 1)):
+        px_, pz_ = ((c, ponta + sentido * 2.5) if vert else (ponta + sentido * 2.5, c))
+        extras_bairro.append((6, round(px_, 2), round(pz_, 2), 0, (MEIA_BAIRRO * 2 if vert else 5), (5 if vert else MEIA_BAIRRO * 2)))
+
+for rx in sorted(DUPLAS_V):   # avenidas: lojas em toda a extensão (altas só no centro)
     for lado in (1, -1):
-        fileira(True, rx, lado, -LIM + 4, LIM - 4)
+        fileira(True, rx, lado, -LIM + 4, LIM - 4, 0.1, (2, 3, 3, 4))
 for rz in sorted(DUPLAS_H):
     for lado in (1, -1):
-        fileira(False, rz, lado, -LIM + 4, LIM - 4)
-for rx in RUAS_V:
-    if rx not in DUPLAS_V:
-        for lado in (1, -1):
-            fileira(True, rx, lado, -LIM + 4, LIM - 4, 0.4)
-for rz in RUAS_H:
-    if rz not in DUPLAS_H:
-        for lado in (1, -1):
-            fileira(False, rz, lado, -LIM + 4, LIM - 4, 0.4)
+        fileira(False, rz, lado, -LIM + 4, LIM - 4, 0.1, (2, 3, 3, 4))
 print('lojas: %d em %d fileiras' % (len(lojas), len(calcadas)))
 
-CHANCE_LOTE_VAZIO = 0.08 if NOVOS else 0.2  # fora do centro, alguns lotes de casa ficam vazios (quintal / árvore)
-CHANCE_PREDIO_CENTRO = 0.45  # no centro (com os modelos novos): parte prédio de loja/apartamento, parte casa
-usos = {}  # quantas vezes cada modelo novo já foi colocado (para respeitar o "max")
-def sortear(lista):
-    if not NOVOS:
-        return random.choice(lista)
-    ok = [n for n in lista if usos.get(n, 0) < NOVOS[n].get('max', 999)]
-    if not ok:
-        return None
-    return random.choices(ok, weights=[NOVOS[n].get('peso', 1) for n in ok])[0]
-def escolher(x, z):
-    if zona_centro(x, z):
-        if NOVOS:
-            return sortear(COMERCIAL) if random.random() < CHANCE_PREDIO_CENTRO else sortear(CASAS)
-        return random.choice(ARRANHA) if random.random() < 0.25 else random.choice(COMERCIAL)
-    if random.random() < CHANCE_LOTE_VAZIO:
-        return None
-    if NOVOS and random.random() < 0.1:  # de vez em quando um prédio de loja/apto no meio das casas
-        return sortear(COMERCIAL)
-    return sortear(CASAS)
-TENTATIVAS = 10  # se o modelo sorteado não cabe no lote, tenta outros antes de andar
+RECUO = 15         # da beira da rua até a frente da casa (calçada + gramado)
+casas_eua = []     # (x, z, giro, largura, profundidade, andares, estilo, garagem) · x, z = centro da casa
+CASAS_GRANDES = [n for n in CASAS if n in ("casa-canada-1", "casa-canada-2", "casa-palm")]
+CHANCE_CASA_GRANDE = 0.12
+usos = {}
+def sortear_grande():
+    ok = [n for n in CASAS_GRANDES if usos.get(n, 0) < NOVOS[n].get('max', 999)]
+    return random.choices(ok, weights=[NOVOS[n].get('peso', 1) for n in ok])[0] if ok else None
+
+def para_mundo(vertical, c, lado, t, s):
+    """t = posição ao longo da rua, s = distância do centro da rua para o lado da casa -> (x, z)."""
+    return (c + lado * s, t) if vertical else (t, c + lado * s)
+def ret(vertical, c, lado, t0, t1, s0, s1):
+    a, b = sorted((c + lado * s0, c + lado * s1))
+    return (a, b, t0, t1) if vertical else (t0, t1, a, b)
+
+def bairro(vertical, c, lado, ini=-LIM + 4, fim_rua=LIM - 4, mf=None):
+    duplas = DUPLAS_V if vertical else DUPLAS_H
+    if mf is None:
+        mf = meia_faixa(c, duplas)
+    # giro da casa: a FRENTE (LookVector do CFrame) aponta para a rua
+    giro = (90 if lado == 1 else -90) if vertical else (0 if lado == 1 else 180)
+    rot_kenney = (-90 if lado == 1 else 90) if vertical else (180 if lado == 1 else 0)
+    t = ini
+    calc_ini = None
+    def fecha_calcada(fim):
+        nonlocal calc_ini
+        if calc_ini is not None and fim - calc_ini > 6:
+            x, z = para_mundo(vertical, c, lado, (calc_ini + fim) / 2, mf + CAL_RES / 2)
+            sx, sz = (CAL_RES, fim - calc_ini) if vertical else (fim - calc_ini, CAL_RES)
+            extras_bairro.append((1, round(x, 2), round(z, 2), 0, round(sx, 2), round(sz, 2)))
+        calc_ini = None
+    while t < fim_rua:
+        # casa grande da Creator Store?
+        grande = sortear_grande() if (NOVOS and random.random() < CHANCE_CASA_GRANDE) else None
+        if grande:
+            W, D = dim_w(grande), dim_d(grande)
+            L = W + 8
+        else:
+            andares = random.choice([1, 1, 2, 2, 2])
+            W = random.choice([30, 32, 34, 36])
+            D = random.choice([18, 20, 22]) if andares == 2 else random.choice([20, 22, 24])
+            L = W + random.choice([6, 8, 10])
+        lote = ret(vertical, c, lado, t, t + L, mf + 0.5, mf + RECUO + D + 3)
+        if not livre(lote):
+            # sem lote aqui: a calçada continua se a faixa dela estiver livre
+            faixa = ret(vertical, c, lado, t, t + 4, mf + 0.5, mf + CAL_RES)
+            if livre(faixa):
+                if calc_ini is None:
+                    calc_ini = t
+            else:
+                fecha_calcada(t)
+            t += 4
+            continue
+        if calc_ini is None:
+            calc_ini = t
+        ocupado.append(lote)
+        meio = t + L / 2
+        sc = mf + RECUO + D / 2
+        cx, cz = para_mundo(vertical, c, lado, meio, sc)
+        if grande:
+            usos[grande] = usos.get(grande, 0) + 1
+            add(grande, cx, cz, rot_kenney)
+            predios_mapa.append((round(cx, 1), round(cz, 1), round(D if vertical else W, 1), round(W if vertical else D, 1), 3))
+            # caminho até a porta (no meio da frente)
+            x, z = para_mundo(vertical, c, lado, meio, mf + CAL_RES + (RECUO - CAL_RES) / 2)
+            sx, sz = ((RECUO - CAL_RES), 4) if vertical else (4, (RECUO - CAL_RES))
+            extras_bairro.append((3, round(x, 2), round(z, 2), 0, sx, sz))
+        else:
+            gar = random.choice([-1, 1])  # lado da garagem (visto de quem está na rua olhando a casa: -1 esq, 1 dir)
+            estilo = random.randint(1, 8)
+            casas_eua.append((round(cx, 2), round(cz, 2), giro, W, D, andares, estilo, gar))
+            predios_mapa.append((round(cx, 1), round(cz, 1), round(D if vertical else W, 1), round(W if vertical else D, 1), 3))
+            # sinal_t = para que lado de t aponta o +X local da casa (RightVector de CFrame.Angles(0, giro, 0))
+            sinal_t = {0: 1, 180: -1, 90: -1, -90: 1}[giro]
+            G = 11  # largura da garagem (mesmo valor no CasasEUA.lua)
+            t_gar = meio + sinal_t * gar * (W / 2 - G / 2)
+            t_porta = meio - sinal_t * gar * (G / 2)
+            # entrada de carro: da calçada até a garagem
+            x, z = para_mundo(vertical, c, lado, t_gar, mf + CAL_RES + (RECUO + 1.5 - CAL_RES) / 2)
+            sx, sz = ((RECUO + 1.5 - CAL_RES), 9) if vertical else (9, (RECUO + 1.5 - CAL_RES))
+            extras_bairro.append((2, round(x, 2), round(z, 2), 0, sx, sz))
+            # caminho até a porta
+            x, z = para_mundo(vertical, c, lado, t_porta, mf + CAL_RES + (RECUO - CAL_RES) / 2)
+            sx, sz = ((RECUO - CAL_RES), 3) if vertical else (3, (RECUO - CAL_RES))
+            extras_bairro.append((3, round(x, 2), round(z, 2), 0, sx, sz))
+            # caixa de correio do lado de fora da entrada de carro, na beira do gramado
+            x, z = para_mundo(vertical, c, lado, t_gar + sinal_t * gar * 6, mf + CAL_RES + 1.2)
+            extras_bairro.append((4, round(x, 2), round(z, 2), giro, 0, 0))
+            lado_arvore = meio - sinal_t * gar * (W / 2 - 5)
+        if grande:
+            lado_arvore = meio + random.choice([-1, 1]) * (W / 2 - 6)
+        # árvore no gramado da frente (do lado sem garagem), em parte dos lotes
+        if random.random() < 0.6:
+            x, z = para_mundo(vertical, c, lado, lado_arvore, mf + CAL_RES + 5)
+            add(random.choice(["tree-small", "tree-large"]), round(x, 2), round(z, 2), random.choice([0, 90, 180, -90]))
+        t += L
+    fecha_calcada(t)
 
 for rz in RUAS_H:
-    mf = meia_faixa(rz, DUPLAS_H)
     for lado in (1, -1):
-        x = -LIM + 10
-        while x < LIM:
-            res = None
-            for _t in range(TENTATIVAS):
-                m = escolher(x, rz + lado * (mf + 18))
-                if m is None:
-                    break
-                d = dim_d(m)
-                cz = rz + lado * (mf + 4 + d / 2)
-                rot = 180 if lado == 1 else 0
-                res = tentar(m, x + dim_w(m) / 2, cz, rot)
-                if res:
-                    usos[m] = usos.get(m, 0) + 1
-                    break
-            if m is None and not res:
-                x += 30
-                continue
-            x += res[0] + 6 if res else 4
+        bairro(False, rz, lado)
 for rx in RUAS_V:
-    mf = meia_faixa(rx, DUPLAS_V)
     for lado in (1, -1):
-        z = -LIM + 10
-        while z < LIM:
-            res = None
-            for _t in range(TENTATIVAS):
-                m = escolher(rx + lado * (mf + 18), z)
-                if m is None:
-                    break
-                w = dim_d(m)  # a profundidade fica em X quando gira 90
-                cx = rx + lado * (mf + 4 + w / 2)
-                rot = -90 if lado == 1 else 90
-                res = tentar(m, cx, z + dim_w(m) / 2, rot)
-                if res:
-                    usos[m] = usos.get(m, 0) + 1
-                    break
-            if m is None and not res:
-                z += 30
-                continue
-            z += res[1] + 6 if res else 4
+        bairro(True, rx, lado)
+for (vert, c, a, b) in RUAS_BAIRRO:
+    for lado in (1, -1):
+        bairro(vert, c, lado, a + 1, b - 1, MEIA_BAIRRO)
+print('casas: %d americanas + %d grandes, %d peças de calçada/entrada/caixa' % (
+    len(casas_eua), sum(usos.values()), len(extras_bairro)))
 
 # --- ÁRVORES DO PARQUE (longe dos caminhos, da praça da fonte e da quadra) ---
 P_CX, P_CZ = (PARQUE[0] + PARQUE[1]) / 2, (PARQUE[2] + PARQUE[3]) / 2
@@ -534,6 +611,16 @@ L.append('-- meio das ruas largas (4 faixas): { x, z, tamanhoX, tamanhoZ, tipo }
 L.append('local MEIO_RUAS = {')
 for mm in meio:
     L.append('\t{ %s, %s, %s, %s, %d },' % mm)
+L.append('}')
+L.append('-- casas americanas (montadas por ServerStorage.CasasEUA): { x, z, giro, largura, profundidade, andares, estilo, garagem }')
+L.append('local CASAS_EUA = {')
+for ce in casas_eua:
+    L.append('	{ %s, %s, %s, %s, %s, %s, %s, %s },' % ce)
+L.append('}')
+L.append('-- bairro: { tipo, x, z, giro, tamanhoX, tamanhoZ } · 1 calçada, 2 entrada de carro, 3 caminho da porta, 4 caixa de correio')
+L.append('local EXTRAS_BAIRRO = {')
+for eb in extras_bairro:
+    L.append('	{ %s, %s, %s, %s, %s, %s },' % eb)
 L.append('}')
 L.append('-- parque: { xmin, xmax, zmin, zmax, quadraX, quadraZ } (montado por ServerStorage.Parque)')
 L.append('local PARQUE = { %s, %s, %s, %s, %s, %s }' % (PARQUE + (round(QUADRA[0], 1), round(QUADRA[1], 1))))
@@ -713,6 +800,15 @@ function MontarCidade.montar(verAgora: boolean?)
 			warn("[Cidade] Erro ao montar as lojas: " .. tostring(erro))
 		end
 	end
+	local CasasEUA = ServerStorage:FindFirstChild("CasasEUA")
+	if CasasEUA then
+		local ok, erro = pcall(function()
+			require(CasasEUA).montar(CASAS_EUA, EXTRAS_BAIRRO, pasta, verAgora)
+		end)
+		if not ok then
+			warn("[Cidade] Erro ao montar as casas: " .. tostring(erro))
+		end
+	end
 	local Parque = ServerStorage:FindFirstChild("Parque")
 	if Parque then
 		local ok, erro = pcall(function()
@@ -722,7 +818,7 @@ function MontarCidade.montar(verAgora: boolean?)
 			warn("[Cidade] Erro ao montar o parque: " .. tostring(erro))
 		end
 	end
-	print(("[Cidade] Cidade montada: %d peças, %d lojas."):format(colocadas, #LOJAS))
+	print(("[Cidade] Cidade montada: %d peças, %d lojas, %d casas."):format(colocadas, #LOJAS, #CASAS_EUA))
 	return true
 end
 
@@ -758,6 +854,8 @@ ML.append('\tpredios = {')
 for p in predios_mapa:
     ML.append('\t\t{ %s, %s, %s, %s, %d },' % p)
 ML.append('\t},')
+ML.append('\truasBairro = { %s }, -- ruazinhas de bairro { xmin, xmax, zmin, zmax } (asfalto)' % ', '.join(
+    '{ %s, %s, %s, %s }' % tuple(round(v, 1) for v in r) for r in ruas_bairro_mapa))
 ML.append('\tparques = { { %s, %s, %s, %s } }, -- { xmin, xmax, zmin, zmax } (gramado no mapa do celular)' % PARQUE)
 ML.append('\t-- prédios do jogo { xmin, xmax, zmin, zmax }')
 ML.append('\tareasJogo = {')
