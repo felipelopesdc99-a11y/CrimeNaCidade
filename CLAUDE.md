@@ -513,7 +513,23 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Asphalt e sem tracejado amarelo.
 - O mapa/GPS não mudou (continuam usando o MapaCidade). Mexeu no layout das ruas no gerador? O RuasReais acompanha sozinho.
 - Ainda não feito da lista da referência: lixeiras/grades/mato/lixo, prédios de tijolo colados, becos com garagens,
-  ciclo dia/noite (as luzes já estão prontas para ele), endereço da rua no HUD.
+  endereço da rua no HUD.
+- Cada cruzamento ganhou 2 postes curvos (cantos {1,−1} e {−1,1}: os semáforos da Kenney ocupam os outros dois);
+  sem eles o cruzamento ficava escuro de noite. SpotLight: `Config.Ruas.brilhoLuz = 7`, `alcanceLuz = 56` (2,4 não aparecia).
+
+## Ciclo dia/noite (03/12/2026, testado no Play)
+- Pedido do Felipe: "uns 15 min de noite, 45 min de dia". `Config.Ambiente.ciclo` + `Ambiente.iniciarCiclo` (servidor,
+  o Lighting replica): 1 hora real = 1 dia. Entre `amanhecer` (5,8) e `anoitecer` (18,6) o relógio anda na velocidade
+  do dia (45 min); o resto na da noite (15 min). Começa em `Config.Ambiente.hora` (14,5). Conferido: +0,047 h a cada 10 s.
+- Cores: os números de cima do `Config.Ambiente` são os do DIA; `ciclo.noite` (brilho, exposição, ambiente, névoa,
+  tom do ColorCorrection) são os do meio da noite; `Ambiente.luzDoDia(h)` mistura entre `nascer`/`por`
+  e a névoa puxa para `corCrepusculo` (laranja) no nascer/pôr do sol. Noite azulada mas dá para ver.
+- Postes de luz acendem com `Config.Ruas.luzLigaAntes/luzLigaDepois` (6,4 / 17,9): ~20 min acesos por hora.
+- `Ambiente.definirHora(h)` pula o relógio (testes; dá para pôr num botão do menu de dev). Para testar pelo MCP:
+  `Script` temporário no ServerScriptService fazendo `require(Sistemas.Ambiente).definirHora(23)` (o require do
+  execute_luau é outra cópia do módulo e não mexe no relógio de verdade).
+- CUIDADO ao conferir por print do Studio: com a janela em segundo plano, as luzes às vezes não aparecem até algo
+  mudar na cena (criar uma luz qualquer faz redesenhar). No jogo de verdade elas aparecem.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,

@@ -644,6 +644,27 @@ Config.Ambiente = {
 	nuvens = { cobertura = 0.82, densidade = 0.55, cor = Color3.fromRGB(205, 208, 214) },
 	correcao = { saturacao = -0.12, contraste = 0.08, brilho = 0, tom = Color3.fromRGB(236, 240, 250) },
 	bloom = { intensidade = 0.35, tamanho = 22, limite = 1.4 },
+	-- CICLO DIA/NOITE (pedido do Felipe, 03/12/2026): 1 hora de verdade por dia do jogo, ~45 min de dia e ~15 de noite.
+	-- `hora` acima é onde o servidor começa. Os números de cima são os do DIA; `noite` são os do meio da noite;
+	-- no nascer/pôr do sol eles se misturam e a névoa puxa para o laranja.
+	ciclo = {
+		ligado = true,
+		amanhecer = 5.8, -- de amanhecer até anoitecer o relógio anda na velocidade do dia
+		anoitecer = 18.6,
+		minutosDia = 45,
+		minutosNoite = 15,
+		nascer = 6, -- o sol do Roblox nasce ~6h e se põe ~18h (é aqui que as cores mudam)
+		por = 18,
+		noite = {
+			brilho = 1.4,
+			exposicao = 0.15,
+			ambiente = Color3.fromRGB(46, 50, 66),
+			ambienteFora = Color3.fromRGB(84, 92, 120), -- não deixar a noite preta: ainda dá para ver quem atira
+			nevoa = Color3.fromRGB(30, 35, 48),
+			tom = Color3.fromRGB(205, 215, 245), -- ColorCorrection azulada
+		},
+		corCrepusculo = Color3.fromRGB(214, 146, 104), -- névoa no nascer/pôr do sol
+	},
 }
 
 -- RUAS COM CARA DE CIDADE (ServerStorage/RuasReais.lua, roda depois do MontarCidade): asfalto e calçada com
@@ -666,8 +687,10 @@ Config.Ruas = {
 	-- postes de luz curvos (trocam os "light-square" da Kenney)
 	altLuz = 21,
 	corLuz = Color3.fromRGB(255, 186, 110), -- amarelo de sódio
-	luzLigaAntes = 6.5, -- liga se ClockTime < isso
-	luzLigaDepois = 17.6, -- ou > isso
+	brilhoLuz = 7, -- SpotLight (2,4 quase não aparecia no asfalto)
+	alcanceLuz = 56,
+	luzLigaAntes = 6.4, -- liga se ClockTime < isso (combina com Config.Ambiente.ciclo)
+	luzLigaDepois = 17.9, -- ou > isso
 }
 
 -- ÍCONES FLUTUANTES acima dos lugares (Cliente/Marcadores.lua): meio transparentes, dá para ver de longe.

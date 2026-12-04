@@ -311,8 +311,8 @@ local function bracoCobra(pai, topo: Vector3, dir: Vector3)
 	local luz = Instance.new("SpotLight")
 	luz.Face = Enum.NormalId.Bottom
 	luz.Angle = 120
-	luz.Range = 40
-	luz.Brightness = 2.4
+	luz.Range = K.alcanceLuz
+	luz.Brightness = K.brilhoLuz
 	luz.Color = K.corLuz
 	luz.Shadows = false
 	luz.Enabled = false
@@ -389,6 +389,41 @@ local function trocarLuzes(cidade: Instance, pasta: Folder)
 			n += 1
 			if n % 40 == 0 then
 				task.wait()
+			end
+		end
+	end
+	return n
+end
+
+-- 2 postes curvos em cada cruzamento (cantos opostos), com o braço apontando para o meio dele:
+-- os light-square da Kenney ficavam só no meio dos quarteirões e o cruzamento ficava escuro de noite
+local function luzesCruzamentos(ruas, pasta: Folder, params: OverlapParams)
+	local n = 0
+	for _, h in ruas do
+		if h.eixo == "H" then
+			for _, v in ruas do
+				if v.eixo == "V" then
+					-- (os semáforos da Kenney ocupam os cantos {1,1} e {-1,-1}: tenta os outros dois primeiro)
+					local postos = 0
+					for _, canto in { { 1, -1 }, { -1, 1 }, { 1, 1 }, { -1, -1 } } do
+						if postos >= 2 then
+							break
+						end
+						local alvo = Vector3.new(v.c, 0, h.c)
+						for _, recuo in { 1.2, 2.6, 0.6 } do
+							local x = v.c + canto[1] * (v.meia - recuo)
+							local z = h.c + canto[2] * (h.meia - recuo)
+							if #workspace:GetPartBoundsInBox(CFrame.new(x, 7.5, z), Vector3.new(2, 12, 2), params) == 0 then
+								local base = Vector3.new(x, Y_ASF + K.altCalcada, z)
+								local dir = Vector3.new(alvo.X - x, 0, alvo.Z - z).Unit
+								posteCobra(pasta, base, { dir })
+								n += 1
+								postos += 1
+								break
+							end
+						end
+					end
+				end
 			end
 		end
 	end
@@ -561,6 +596,15 @@ function RuasReais.montar()
 	pastaLuz.Name = "PostesLuz"
 	pastaLuz.Parent = raiz
 	local nLuz = trocarLuzes(cidade, pastaLuz)
+	local excluir = { pastaAsf, pastaDet }
+	local chao = workspace:FindFirstChild("Chao")
+	if chao then
+		table.insert(excluir, chao)
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = excluir
+	nLuz += luzesCruzamentos(ruas, pastaLuz, params)
 	atualizarLuzes()
 	Lighting:GetPropertyChangedSignal("ClockTime"):Connect(atualizarLuzes)
 
@@ -568,11 +612,6 @@ function RuasReais.montar()
 	local pastaMad = Instance.new("Folder")
 	pastaMad.Name = "PostesMadeira"
 	pastaMad.Parent = raiz
-	local excluir = { pastaAsf, pastaDet }
-	local chao = workspace:FindFirstChild("Chao")
-	if chao then
-		table.insert(excluir, chao)
-	end
 	local nMad = montarPostesMadeira(ruas, pastaMad, excluir)
 
 	print(string.format("[Ruas] Asfalto e calçadas prontos (%d peças da Kenney trocadas), %d postes de luz curvos, %d postes de madeira.", n, nLuz, nMad))

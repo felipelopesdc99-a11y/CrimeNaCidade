@@ -1,4 +1,4 @@
--- Iluminação da cidade: céu nublado, neblina (Atmosphere), nuvens de verdade (Terrain.Clouds), sombras suaves e
+-- Iluminação da cidade e CICLO DIA/NOITE (Config.Ambiente.ciclo): céu nublado, neblina (Atmosphere), nuvens de verdade (Terrain.Clouds), sombras suaves e
 -- cores um pouco mais frias. Os números ficam em Config.Ambiente. Roda no servidor: o Lighting é replicado.
 -- Obs.: "Technology" (Future/ShadowMap) não pode ser mudado por script; ele é ajustado direto no Studio (Lighting).
 local Lighting = game:GetService("Lighting")
@@ -73,6 +73,69 @@ function Ambiente.iniciar()
 	b.Intensity = K.bloom.intensidade
 	b.Size = K.bloom.tamanho
 	b.Threshold = K.bloom.limite
+
+	if K.ciclo and K.ciclo.ligado then
+		Ambiente.iniciarCiclo(cc)
+	end
+end
+
+------------------------------------------------------------------------ ciclo dia/noite
+-- 1 = dia claro, 0 = noite fechada; no meio = nascer/pôr do sol
+function Ambiente.luzDoDia(h: number): number
+	local C = Config.Ambiente.ciclo
+	if h >= C.nascer + 1 and h <= C.por - 0.5 then
+		return 1
+	end
+	if h <= C.nascer - 0.5 or h >= C.por + 1 then
+		return 0
+	end
+	if h < 12 then
+		return (h - (C.nascer - 0.5)) / 1.5
+	end
+	return ((C.por + 1) - h) / 1.5
+end
+
+-- cores do Lighting para a hora `h` (dia = números normais do Config.Ambiente; noite = ciclo.noite)
+function Ambiente.aplicarHora(h: number, cc: ColorCorrectionEffect?)
+	local K = Config.Ambiente
+	local N = K.ciclo.noite
+	local f = Ambiente.luzDoDia(h)
+	local crepusculo = 1 - math.abs(2 * f - 1) -- 1 bem no meio da passagem
+	Lighting.Brightness = N.brilho + (K.brilho - N.brilho) * f
+	Lighting.ExposureCompensation = N.exposicao + (K.exposicao - N.exposicao) * f
+	Lighting.Ambient = N.ambiente:Lerp(K.ambiente, f)
+	Lighting.OutdoorAmbient = N.ambienteFora:Lerp(K.ambienteFora, f)
+	if K.nevoa then
+		Lighting.FogColor = N.nevoa:Lerp(K.nevoa.cor, f):Lerp(K.ciclo.corCrepusculo, crepusculo * 0.5)
+	end
+	if cc then
+		cc.TintColor = N.tom:Lerp(K.correcao.tom, f)
+	end
+end
+
+local relogio = 12
+
+-- pula o relógio para a hora `h` (testes / menu de dev); o ciclo continua andando dali
+function Ambiente.definirHora(h: number)
+	relogio = h % 24
+end
+
+function Ambiente.iniciarCiclo(cc: ColorCorrectionEffect?)
+	local C = Config.Ambiente.ciclo
+	local horasDia = C.anoitecer - C.amanhecer
+	local porSegundoDia = horasDia / (C.minutosDia * 60)
+	local porSegundoNoite = (24 - horasDia) / (C.minutosNoite * 60)
+	relogio = Config.Ambiente.hora
+	Ambiente.aplicarHora(relogio, cc)
+	task.spawn(function()
+		while true do
+			local dt = task.wait(0.25)
+			local dia = relogio >= C.amanhecer and relogio < C.anoitecer
+			relogio = (relogio + dt * (if dia then porSegundoDia else porSegundoNoite)) % 24
+			Lighting.ClockTime = relogio
+			Ambiente.aplicarHora(relogio, cc)
+		end
+	end)
 end
 
 return Ambiente
