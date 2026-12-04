@@ -24,7 +24,7 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
   Usados na folha `entregas/IconesCelular.png` (montada por `ferramentas/assets/montar_icones.py`).
 
 ## Ícones dos lugares (CC BY 3.0 — crédito obrigatório)
-- game-icons.net (https://game-icons.net), licença CC BY 3.0: Lorc (swap-bag, knife-fork, locked-chest, handcuffs),
+- game-icons.net (https://game-icons.net), licença CC BY 3.0: Lorc (swap-bag, knife-fork, locked-chest, handcuffs, scissors),
   Delapouite (diamond-ring, gas-pump, musical-notes, soap, washing-machine, cardboard-box-closed, fishing-pole,
   police-officer-head), John Colburn (pistol-gun), Skoll (race-car).
   Folha `entregas/IconesLugares.png` (montada por `ferramentas/assets/montar_icones_lugares.py`).

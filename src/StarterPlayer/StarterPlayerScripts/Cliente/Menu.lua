@@ -4,6 +4,9 @@
 	  dos itens do catálogo; "Usar meu avatar do Roblox"; botão JOGAR.
 	- Direita: prévia 3D do boneco girando (arraste para girar). O servidor monta o boneco (Sistemas/Visual.lua).
 	- Menu.personalizar() abre a mesma tela no meio do jogo (app 👕 Estilo do celular), com SALVAR.
+	- BARBEARIA (modo "barbeiro"): o servidor manda o remote "Barbearia" quando o jogador fala com o barbeiro;
+	  a tela abre só com a aba Cabelo e o botão CORTAR · $preço (Visual "cortar"). Quem já tem visual salvo
+	  não troca o cabelo nas outras telas (a aba Cabelo mostra o aviso da barbearia).
 	Os itens estão em Config.Visual.
 ]]
 local Players = game:GetService("Players")
@@ -42,6 +45,7 @@ function Menu.iniciar(gui: ScreenGui)
 	local escolha = table.clone(V.padrao)
 	local modo = "entrar"
 	local abaAtual = "Corpo"
+	local precoCorte = 0
 
 	-- FUNDO escuro + desfoque da cidade
 	local fundo = UI.novo("Frame", {
@@ -66,7 +70,7 @@ function Menu.iniciar(gui: ScreenGui)
 
 	-- CARTÃO DA ESQUERDA -----------------------------------------------------
 	local cartao = UI.painel({ Size = UDim2.fromOffset(460, ALT), BackgroundColor3 = C.fundo, BackgroundTransparency = 0.05, Parent = area })
-	UI.texto({
+	local titulo = UI.texto({
 		Size = UDim2.new(1, -40, 0, 40), Position = UDim2.fromOffset(20, 16), Text = "CRIME NA CIDADE",
 		Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Parent = cartao,
 	})
@@ -348,8 +352,28 @@ function Menu.iniciar(gui: ScreenGui)
 				end)
 			end
 		elseif abaAtual == "Cabelo" then
-			secao("CABELO")
-			itens(V.cabelos, "cabelo")
+			if modo ~= "barbeiro" and player:GetAttribute("TemVisual") then
+				-- cabelo de quem já tem personagem só muda na barbearia
+				secao("CABELO")
+				ordem += 1
+				local caixa = UI.novo("Frame", { Size = UDim2.new(1, -8, 0, 96), BackgroundColor3 = C.linha, LayoutOrder = ordem, Parent = lista })
+				UI.cantos(caixa, 12)
+				local atual = V.cabelos[escolha.cabelo]
+				if atual and atual.id > 0 then
+					UI.novo("ImageLabel", {
+						Size = UDim2.fromOffset(80, 80), Position = UDim2.fromOffset(8, 8), BackgroundTransparency = 1,
+						Image = ("rbxthumb://type=Asset&id=%d&w=150&h=150"):format(atual.id), Parent = caixa,
+					})
+				end
+				UI.texto({
+					Size = UDim2.new(1, -110, 0, 64), Position = UDim2.fromOffset(100, 16), TextScaled = false, TextSize = 15,
+					TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium,
+					Text = "Para mudar o cabelo, vá à BARBEARIA (ícone da tesoura no mapa) e fale com o barbeiro.", Parent = caixa,
+				})
+			else
+				secao(if modo == "barbeiro" then ("CORTES · $%d (o mesmo cabelo é grátis)"):format(precoCorte) else "CABELO")
+				itens(V.cabelos, "cabelo")
+			end
 		elseif abaAtual == "Rosto" then
 			secao("ROSTO")
 			itens(V.rostos, "rosto")
@@ -404,38 +428,90 @@ function Menu.iniciar(gui: ScreenGui)
 		desfoque.Enabled = false
 		UI.janelaAberta("Menu", false)
 	end
+	local function textoBotao(): string
+		if modo == "entrar" then
+			return "JOGAR"
+		elseif modo == "barbeiro" then
+			return ("CORTAR · $%d"):format(precoCorte)
+		end
+		return "SALVAR"
+	end
 	function abrirTela(novoModo: string)
 		modo = novoModo
 		if modo == "entrar" then
 			tocarMusica()
 		end
+		local barbeiro = modo == "barbeiro"
 		fundo.Visible = true
 		desfoque.Enabled = true
 		UI.janelaAberta("Menu", true)
-		textoPrincipal.Text = if modo == "entrar" then "JOGAR" else "SALVAR"
+		titulo.Text = if barbeiro then "BARBEARIA" else "CRIME NA CIDADE"
+		textoPrincipal.Text = textoBotao()
+		principal.BackgroundColor3 = if barbeiro then C.verde else C.vermelho
 		principal.Size = if modo == "entrar" then UDim2.new(1, -32, 0, 50) else UDim2.new(1, -158, 0, 50)
-		cancelar.Visible = modo == "editar"
-		subtitulo.Text = if modo == "entrar" then "Monte seu criminoso e entre na cidade" else "Mude o visual do seu personagem"
+		cancelar.Visible = modo ~= "entrar"
+		subtitulo.TextColor3 = C.cinza
+		subtitulo.Text = if modo == "entrar"
+			then "Monte seu criminoso e entre na cidade"
+			elseif barbeiro then "Escolha o corte e veja na prévia"
+			else "Mude o visual do seu personagem"
 		aviso.Visible = modo == "entrar"
+		botaoAvatar.Visible = not barbeiro
+		-- na barbearia só aparece a aba Cabelo
+		for id, a in botoesAbas do
+			a.botao.Visible = not barbeiro or id == "Cabelo"
+		end
+		if barbeiro then
+			abaAtual = "Cabelo"
+		elseif abaAtual == "Cabelo" and player:GetAttribute("TemVisual") then
+			abaAtual = "Corpo"
+		end
 		task.spawn(function()
 			local ok, e = funcVisual:InvokeServer("pegar")
 			if ok and typeof(e) == "table" then
 				escolha = e
+			end
+			if barbeiro then
+				escolha.avatar = false -- o corte usa o visual do jogo
 			end
 			desenharAba()
 			pedirPrevia()
 		end)
 	end
 
+	local ocupado = false
 	principal.MouseButton1Click:Connect(function()
-		textoPrincipal.Text = if modo == "entrar" then "ENTRANDO..." else "SALVANDO..."
+		if ocupado then
+			return
+		end
+		ocupado = true
+		textoPrincipal.Text = if modo == "entrar" then "ENTRANDO..." elseif modo == "barbeiro" then "CORTANDO..." else "SALVANDO..."
 		task.spawn(function()
+			if modo == "barbeiro" then
+				local ok, msg = funcVisual:InvokeServer("cortar", escolha)
+				if ok then
+					fecharTela()
+				else
+					subtitulo.Text = tostring(msg or "Não deu para cortar")
+					subtitulo.TextColor3 = C.vermelho
+					textoPrincipal.Text = textoBotao()
+				end
+				ocupado = false
+				return
+			end
 			funcVisual:InvokeServer("salvar", escolha)
+			ocupado = false
 			if modo == "entrar" then
 				entrar:FireServer()
 			else
 				fecharTela()
 			end
+		end)
+	end)
+	task.spawn(function()
+		remotes:WaitForChild("Barbearia").OnClientEvent:Connect(function(preco)
+			precoCorte = tonumber(preco) or 0
+			abrirTela("barbeiro")
 		end)
 	end)
 	cancelar.MouseButton1Click:Connect(fecharTela)

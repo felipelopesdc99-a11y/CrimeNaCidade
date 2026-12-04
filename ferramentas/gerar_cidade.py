@@ -68,6 +68,7 @@ reservas = [
     (-245, -176, 133, 210),  # lavanderia
     (35, 141, 136, 244),     # clube (Wave Nightclub)
     (138, 172, -78, -62),    # bonecos de treino (Bonecos.server.lua)
+    (136, 180, -108, -82),   # barbearia (Sistemas/Barbearia.lua monta o prédio; Config.Barbearia)
     (210, 264, 130, 190),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
 reservas = [desloca(r) for r in reservas]  # (as medidas acima são as de antes da grade abrir)

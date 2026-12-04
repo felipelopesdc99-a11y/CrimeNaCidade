@@ -11,7 +11,8 @@ sys.path.append(site.getusersitepackages())
 from PIL import Image
 
 ORDEM = ["banco", "armas", "joalheria", "posto", "restaurante", "concessionaria", "clube", "lavajato",
-         "lavanderia", "receptador", "esconderijo", "pesqueiro", "delegacia", "prisao"]
+         "lavanderia", "receptador", "esconderijo", "pesqueiro", "delegacia", "prisao",
+         "barbearia"]  # barbearia = lorc/scissors (acrescentado direto na folha em 04/12/2026)
 CEL, COLS = 128, 4
 pasta = sys.argv[1]
 linhas = (len(ORDEM) + COLS - 1) // COLS

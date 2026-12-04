@@ -376,7 +376,7 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   (Dijkstra nos cruzamentos de `MapaCidade`): linha vermelha no minimapa/mapa e faixa neon no chão; distância "pelas ruas".
 - **Raridade na joalheria** (`Config.Joalheria.premios` por raridade + `Config.Raridades`); itens novos no Config.Itens.
 - **Ícones flutuantes acima dos lugares** (`Cliente/Marcadores.lua`, `Config.Marcadores`): folha
-  `entregas/IconesLugares.png` (game-icons.net, CC BY — crédito em CREDITOS.md) = rbxassetid://87434318113794;
+  `entregas/IconesLugares.png` (game-icons.net, CC BY — crédito em CREDITOS.md) = rbxassetid://83376847252141 (desde 04/12, com a tesoura);
   círculo na cor do lugar, meio transparente, balança devagar, some a 30 studs. Pedido do Felipe (03/12): mais alto
   (24 studs acima do telhado), todos do MESMO tamanho (46 px fixos) e só os lugares a até 260 studs aparecem (a cidade
   toda poluía a tela); o lugar marcado no GPS aparece sempre. O **nome do lugar** fica escrito ao lado direito
@@ -619,3 +619,20 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   em TODOS os pontos de interação — joalheria 9/9, restaurante 11/11, banco 4/4, posto 9/9, lavanderia 3/3,
   lava-jato 4/4, esconderijo 2/2, clube 6/6, NPC da loja de armas.
 - Backup do lugar antes do aumento: `entregas/JogoCrime_v0.4.5_antes_lugares_maiores.rbxlx` (na pasta do .rbxlx do Studio).
+
+## Barbearia (04/12/2026, testado no Play)
+- Pedido do Felipe: "um barbeiro para conseguir personalizar o cabelo dentro do jogo".
+- `Sistemas/Barbearia.lua` + `Config.Barbearia`: prédio MONTADO POR CÓDIGO em (158, −95), lote ao lado da loja de
+  armas (atrás dos bonecos de treino), frente para a rua z = −130; reserva `(136, 180, -108, -82)` no gerador.
+  Piso xadrez, vitrine com porta aberta de 9 studs, 3 cadeiras de barbeiro (Seat) de frente para espelhos, cartazes
+  com fotos de cortes do `Config.Visual.cabelos`, banco de espera, balcão, letreiro "BARBEARIA DO NECO", toldo
+  listrado e poste de barbeiro. NPC **Neco** (`Config.NPCs`, alvo `BalcaoBarbearia`). `Barbearia.iniciar()` roda no Main
+  antes da Loja/NPCs. Prateleira colada na parede de propósito: o NPC acha o chão por raio de cima (flutuava).
+- Fluxo: E no barbeiro → remote `Barbearia` (preço) → `Menu` abre no modo **"barbeiro"** (só aba Cabelo, botão
+  CORTAR · $250, sem "usar meu avatar") → Visual `"cortar"`: só vale até `tempoLiberado` (180 s) depois de falar com o
+  barbeiro e a até `distancia` (30) do balcão; cobra `preco` (250) do BANCO; mesmo cabelo = grátis; sai do modo avatar.
+- **Cabelo só muda na barbearia** para quem já tem visual salvo: o `"salvar"` (👕 Estilo e tela de entrada) mantém o
+  cabelo antigo e a aba Cabelo mostra o aviso da barbearia. Personagem novo (sem `TemVisual`) escolhe livre.
+- Mapa: `Config.Mapa.lugares` (💈 Barbearia) e ícone de tesoura nos Marcadores (célula 14 da folha).
+- Testado: sem dinheiro recusa ("Você precisa de $250 no banco"); com $1000 clicando na tela → careca, banco 750, tela
+  fecha; cortar de novo sem falar com o barbeiro recusa; 👕 Estilo trocando cabelo manteve o do barbeiro.

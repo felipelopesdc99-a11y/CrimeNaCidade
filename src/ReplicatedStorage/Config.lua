@@ -477,6 +477,7 @@ Config.NPCs = {
 	{ alvo = "Lavagem_LavaJato", nome = "Tonhão", papel = "Lava-jato", pele = Color3.fromRGB(120, 80, 55), camisa = Color3.fromRGB(30, 120, 200), calca = Color3.fromRGB(50, 50, 55) },
 	{ alvo = "Lavagem_Lavanderia", nome = "Dona Rosa", papel = "Lavanderia", pele = Color3.fromRGB(235, 195, 165), camisa = Color3.fromRGB(220, 120, 170), calca = Color3.fromRGB(60, 60, 70) },
 	{ alvo = "Lavagem_Clube", nome = "DJ Kiko", papel = "Clube noturno", pele = Color3.fromRGB(90, 60, 45), camisa = Color3.fromRGB(120, 40, 160), calca = Color3.fromRGB(20, 20, 25) },
+	{ alvo = "BalcaoBarbearia", nome = "Neco", papel = "Barbeiro", pele = Color3.fromRGB(140, 95, 65), camisa = Color3.fromRGB(245, 245, 245), calca = Color3.fromRGB(35, 35, 45) },
 	{ alvo = "BalcaoPeixaria", nome = "Seu Bené", papel = "Peixaria", pele = Color3.fromRGB(170, 115, 80), camisa = Color3.fromRGB(60, 110, 160), calca = Color3.fromRGB(70, 60, 45) },
 }
 
@@ -598,6 +599,22 @@ Config.Visual = {
 	padrao = { genero = "Homem", pele = 3, cabelo = 2, rosto = 1, camisa = 2, calca = 2, avatar = false },
 }
 
+-- BARBEARIA (Sistemas/Barbearia.lua): o único lugar para TROCAR o cabelo depois que o personagem foi criado
+-- (o 👕 Estilo e a tela de entrada não mexem mais no cabelo de quem já tem visual salvo).
+-- Fale com o barbeiro (E) → abre a tela só com os cabelos → CORTAR cobra do banco (o mesmo cabelo não cobra).
+-- O prédio é montado por código; o lote fica reservado no gerar_cidade.py (ao lado da loja de armas).
+Config.Barbearia = {
+	centro = Vector3.new(158, 0, -95), -- meio do prédio (x, z); a frente olha para a rua z = -130 (norte)
+	giro = 0, -- graus (0 = frente para o -Z)
+	largura = 40,
+	fundo = 22,
+	altura = 13,
+	preco = 250, -- preço do corte (dinheiro do BANCO)
+	tempoLiberado = 180, -- segundos: depois de falar com o barbeiro, a tela de corte vale por esse tempo
+	distancia = 30, -- precisa estar a até essa distância do balcão para cortar
+	nome = "BARBEARIA DO NECO",
+}
+
 -- MAPA: minimapa (canto superior direito) e app 🗺 Mapa do celular, com GPS.
 -- As ruas e prédios vêm de ReplicatedStorage.MapaCidade (gerado). Aqui ficam os lugares marcados.
 Config.Mapa = {
@@ -617,6 +634,7 @@ Config.Mapa = {
 		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(270, -74) },
 		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-230, 191) },
 		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(88, 210) },
+		{ id = "Barbearia", nome = "Barbearia (cabelo)", emoji = "💈", cor = Color3.fromRGB(200, 50, 90), alvo = "Barbearia", pos = Vector2.new(158, -95) },
 		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-300, 324) },
 		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-275, 62) },
 		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-260, -240) },
@@ -697,16 +715,17 @@ Config.Ruas = {
 -- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
 -- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.
 Config.Marcadores = {
-	folha = "rbxassetid://87434318113794",
+	folha = "rbxassetid://83376847252141", -- 04/12/2026: + tesoura (barbearia)
 	celula = 128,
 	colunas = 4,
 	icones = { banco = 0, armas = 1, joalheria = 2, posto = 3, restaurante = 4, concessionaria = 5, clube = 6, lavajato = 7,
-		lavanderia = 8, receptador = 9, esconderijo = 10, pesqueiro = 11, delegacia = 12, prisao = 13 },
+		lavanderia = 8, receptador = 9, esconderijo = 10, pesqueiro = 11, delegacia = 12, prisao = 13, barbearia = 14 },
 	-- lugar (id do Config.Mapa.lugares) -> ícone
 	porLugar = {
 		Banco = "banco", LojaDeArmas = "armas", Joalheria = "joalheria", Posto = "posto", Restaurante = "restaurante",
 		Concessionaria = "concessionaria", Clube = "clube", LavaJato = "lavajato", Lavanderia = "lavanderia",
 		Receptador = "receptador", Esconderijo = "esconderijo", Pesqueiro = "pesqueiro", Delegacia = "delegacia", Prisao = "prisao",
+		Barbearia = "barbearia",
 	},
 	acima = 24, -- studs acima do telhado
 	tamanho = 46, -- pixels na tela (todos do mesmo tamanho, a qualquer distância)

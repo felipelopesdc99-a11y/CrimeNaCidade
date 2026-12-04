@@ -5,7 +5,9 @@
 	- A escolha é salva (Dados "Visual") e o boneco nasce com ela (Visual.carregarPersonagem, usado pelo Times).
 	- Prévia: o servidor monta o boneco e coloca em PlayerGui > PreviaVisual (só aquele jogador vê); o menu
 	  copia para a ViewportFrame. (ApplyDescription e CreateHumanoidModelFromDescription só rodam no servidor.)
-	RemoteFunction "Visual": ("pegar") · ("previa", escolha) · ("salvar", escolha)
+	RemoteFunction "Visual": ("pegar") · ("previa", escolha) · ("salvar", escolha) · ("cortar", escolha)
+- CABELO: quem já tem visual salvo só troca o cabelo na BARBEARIA (Sistemas/Barbearia.lua preenche Visual.corte);
+  o "salvar" mantém o cabelo antigo. Na primeira vez (personagem novo) o cabelo é livre.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +20,9 @@ local Dados = require(ServerScriptService.Servicos.Dados)
 
 local V = Config.Visual
 local Visual = {}
+
+-- preenchido pela Barbearia: { preco = n, pode = function(player) -> (ok, motivo), feito = function(player) }
+Visual.corte = nil
 
 local escolhas = {} -- [Player] = escolha validada
 local versaoPrevia = {} -- [Player] = número do último pedido de prévia (pedidos velhos são descartados)
@@ -166,11 +171,8 @@ function ACOES.previa(player: Player, e)
 	return true
 end
 
-function ACOES.salvar(player: Player, e)
-	e = validar(e)
-	if not e then
-		return false
-	end
+-- guarda a escolha e, se já está jogando, troca o visual na hora
+local function aplicar(player: Player, e)
 	escolhas[player] = e
 	player:SetAttribute("TemVisual", true)
 	-- já está jogando: troca o visual na hora
@@ -181,7 +183,51 @@ function ACOES.salvar(player: Player, e)
 		end)
 	end
 	task.spawn(Dados.salvar, player)
+end
+
+function ACOES.salvar(player: Player, e)
+	e = validar(e)
+	if not e then
+		return false
+	end
+	local antigo = escolhas[player]
+	if antigo then
+		e.cabelo = antigo.cabelo -- cabelo só muda na barbearia
+	end
+	aplicar(player, e)
 	return true
+end
+
+-- BARBEARIA: troca só o cabelo, cobrando do banco (o mesmo cabelo não cobra)
+function ACOES.cortar(player: Player, e)
+	local corte = Visual.corte
+	if not corte then
+		return false, "A barbearia está fechada"
+	end
+	local novo = validar(e)
+	if not novo then
+		return false, "Escolha um cabelo"
+	end
+	local ok, motivo = corte.pode(player)
+	if not ok then
+		return false, motivo
+	end
+	local atual = table.clone(escolhas[player] or V.padrao)
+	if atual.cabelo == novo.cabelo and not atual.avatar then
+		corte.feito(player)
+		return true, "Cabelo igual: não cobrou nada"
+	end
+	if Dados.getDinheiro(player) < corte.preco then
+		return false, ("Você precisa de $%d no banco"):format(corte.preco)
+	end
+	Dados.addDinheiro(player, -corte.preco)
+	atual.cabelo = novo.cabelo
+	atual.avatar = false -- o corte usa o visual do jogo (sai do avatar do Roblox)
+	aplicar(player, atual)
+	corte.feito(player)
+	local msg = ("Corte novo! -$%d do banco"):format(corte.preco)
+	Remotes.notificar(player, "💈 " .. msg, Remotes.Cores.Verde)
+	return true, msg
 end
 
 function Visual.iniciar()
