@@ -99,7 +99,8 @@ end
 
 -- quantas vagas a facção tem (facções antigas, sem `vagas`, começam com as iniciais)
 local function vagas(doc): number
-	return math.clamp(doc.vagas or F.vagasIniciais, F.vagasIniciais, F.maxMembros)
+	-- com Robux (LojaRobux) a facção passa do máximo comprado com dinheiro, até F.maxComRobux
+	return math.clamp(doc.vagas or F.vagasIniciais, F.vagasIniciais, math.max(F.maxMembros, F.maxComRobux or 0))
 end
 
 local function publicar(player: Player)
@@ -513,6 +514,39 @@ function ACOES.vaga(player: Player)
 		task.spawn(Dados.salvar, player)
 	end
 	return true, ("Vaga comprada por $%d (%s)! A facção agora tem %d vagas."):format(preco, if doCaixa then "do caixa" else "do seu banco", novo.vagas)
+end
+
+-- vaga comprada com ROBUX (Sistemas/LojaRobux.lua): de graça, passa do máximo de dinheiro até F.maxComRobux
+function Faccoes.podeVagaRobux(player: Player): (boolean, string?)
+	local id = doJogador[player]
+	local doc = id and docs[id]
+	if not doc or doc.lider ~= player.UserId then
+		return false, "Só o líder de uma facção pode comprar vaga."
+	end
+	if vagas(doc) >= (F.maxComRobux or F.maxMembros) then
+		return false, ("A facção já tem o máximo de %d vagas."):format(F.maxComRobux or F.maxMembros)
+	end
+	return true, nil
+end
+
+function Faccoes.vagaRobux(player: Player): (boolean, string)
+	local pode, motivo = Faccoes.podeVagaRobux(player)
+	if not pode then
+		return false, motivo or "Não deu."
+	end
+	local id = doJogador[player] :: string
+	local ok, novo = alterar(id, function(a)
+		if not a then
+			return nil
+		end
+		a.vagas = math.min(vagas(a) + 1, F.maxComRobux or F.maxMembros)
+		return a
+	end)
+	if not ok or not novo then
+		return false, "Não deu para salvar a vaga agora."
+	end
+	publicarMembros(id)
+	return true, ("👥 Vaga extra! A facção agora tem %d vagas."):format(novo.vagas)
 end
 
 -- dados para a tela da facção: nome, líder e lista de membros

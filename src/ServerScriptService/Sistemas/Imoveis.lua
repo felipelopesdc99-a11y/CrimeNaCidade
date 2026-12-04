@@ -335,7 +335,9 @@ local function atualizarPlaca(lote)
 	local tipo = I.tipos[lote.def.tipo]
 	if lote.dono then
 		p.fundo.BackgroundColor3 = Color3.fromRGB(30, 40, 60)
-		p.fundo.Titulo.Text = (if lote.def.tipo == "mansao" then "MANSÃO DE " else "CASA DE ") .. string.upper(lote.dono.DisplayName)
+		local vip = dados[lote.dono] and dados[lote.dono].tipo and I.tipos[dados[lote.dono].tipo].vip
+		p.fundo.BackgroundColor3 = if vip then Color3.fromRGB(60, 44, 8) else p.fundo.BackgroundColor3
+		p.fundo.Titulo.Text = (if vip then "💎 MANSÃO VIP DE " elseif lote.def.tipo == "mansao" then "MANSÃO DE " else "CASA DE ") .. string.upper(lote.dono.DisplayName)
 		p.fundo.Linha1.Text = "Propriedade particular"
 		p.fundo.Linha2.Text = "🔒 Só o dono entra"
 		p.prompt.Enabled = false
@@ -580,6 +582,91 @@ local function montarMansao(lote, pai, sorte: Random)
 	}
 end
 
+-- MANSÃO VIP (exclusiva da loja de Robux, Config.Imoveis.tipos.mansaoVip): enfeites dourados que aparecem
+-- no lote de mansão enquanto o dono VIP mora nele (heliponto, letreiro, faixas douradas, tapete vermelho)
+local OURO = Color3.fromRGB(255, 196, 40)
+local function enfeitarVip(lote, ligar: boolean)
+	local velho = lote.modelo:FindFirstChild("VIP")
+	if velho then
+		velho:Destroy()
+	end
+	if not ligar or lote.def.tipo ~= "mansao" then
+		return
+	end
+	local l = lote.def
+	local pasta = Instance.new("Folder")
+	pasta.Name = "VIP"
+	local r = B.planta.mansao.corpo
+	local y = PISO_ALTURA
+	local yTeto = y + 14 + 1 + 12 + 1.2 -- topo do telhado (térreo 14, laje 1, andar 12, telhado 1,2)
+	-- faixa dourada em volta do telhado
+	for _, f in {
+		{ r[1] - 2, r[2] + 2, r[3] - 2, r[3] - 1.4 }, { r[1] - 2, r[2] + 2, r[4] + 1.4, r[4] + 2 },
+		{ r[1] - 2, r[1] - 1.4, r[3] - 2, r[4] + 2 }, { r[2] + 1.4, r[2] + 2, r[3] - 2, r[4] + 2 },
+	} do
+		caixaL(pasta, l, f[1], f[2], yTeto, yTeto + 0.6, f[3], f[4], OURO, MAT.Neon, false)
+	end
+	-- heliponto no telhado
+	local cLat, cP = (r[1] + r[2]) / 2 + 6, (r[3] + r[4]) / 2
+	local pad = Instance.new("Part")
+	pad.Shape = Enum.PartType.Cylinder
+	pad.Anchored = true
+	pad.Size = Vector3.new(0.3, 26, 26)
+	pad.Color = Color3.fromRGB(45, 48, 54)
+	pad.Material = MAT.Concrete
+	pad.CFrame = l.cf * CFrame.new(cLat, CHAO + yTeto + 0.15, -cP) * CFrame.Angles(0, 0, math.pi / 2)
+	pad.Parent = pasta
+	local branco = Color3.fromRGB(245, 245, 245)
+	caixaL(pasta, l, cLat - 5, cLat - 3.5, yTeto + 0.3, yTeto + 0.36, cP - 6, cP + 6, branco, MAT.SmoothPlastic, false)
+	caixaL(pasta, l, cLat + 3.5, cLat + 5, yTeto + 0.3, yTeto + 0.36, cP - 6, cP + 6, branco, MAT.SmoothPlastic, false)
+	caixaL(pasta, l, cLat - 3.5, cLat + 3.5, yTeto + 0.3, yTeto + 0.36, cP - 0.75, cP + 0.75, branco, MAT.SmoothPlastic, false)
+	for i = 0, 7 do -- luzes douradas em volta do heliponto
+		local a = i * math.pi / 4
+		caixaL(pasta, l, cLat + math.cos(a) * 12.5 - 0.4, cLat + math.cos(a) * 12.5 + 0.4, yTeto + 0.3, yTeto + 0.9,
+			cP + math.sin(a) * 12.5 - 0.4, cP + math.sin(a) * 12.5 + 0.4, OURO, MAT.Neon, false)
+	end
+	-- letreiro dourado acima da porta da frente
+	local placa = caixaL(pasta, l, r[1] + 18, r[1] + 44, y + 11, y + 13.6, r[3] - 0.9, r[3] - 0.5, Color3.fromRGB(20, 20, 24), MAT.SmoothPlastic, false, "LetreiroVIP")
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Back -- +Z local = para a rua
+	gui.LightInfluence = 0
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 30
+	gui.Parent = placa
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.TextColor3 = OURO
+	t.Text = "💎 MANSÃO VIP · " .. string.upper(lote.dono and lote.dono.DisplayName or "")
+	t.Parent = gui
+	-- tapete vermelho do portão até a porta, com 2 colunas douradas
+	caixaL(pasta, l, r[1] + 28.5, r[1] + 33.5, 0.46, 0.52, 0.5, r[3] - 0.5, Color3.fromRGB(170, 20, 30), MAT.Fabric, false)
+	for _, lat in { r[1] + 25, r[1] + 37 } do
+		caixaL(pasta, l, lat - 0.8, lat + 0.8, 0, 9, r[3] - 3.6, r[3] - 2, OURO, MAT.Foil, true)
+		local bola = Instance.new("Part")
+		bola.Shape = Enum.PartType.Ball
+		bola.Anchored = true
+		bola.Size = Vector3.new(2.2, 2.2, 2.2)
+		bola.Color = OURO
+		bola.Material = MAT.Neon
+		bola.CFrame = l.cf * CFrame.new(lat, CHAO + 10, -(r[3] - 2.8))
+		bola.Parent = pasta
+		local luz = Instance.new("PointLight")
+		luz.Color = OURO
+		luz.Range = 16
+		luz.Brightness = 1.5
+		luz.Parent = bola
+	end
+	-- borda dourada na piscina
+	local ps = B.planta.mansao.piscina
+	for _, f in { { ps[1], ps[2], ps[3] - 0.4, ps[3] }, { ps[1], ps[2], ps[4], ps[4] + 0.4 }, { ps[1] - 0.4, ps[1], ps[3], ps[4] }, { ps[2], ps[2] + 0.4, ps[3], ps[4] } } do
+		caixaL(pasta, l, f[1], f[2], 2.6, 2.9, f[3], f[4], OURO, MAT.Neon, false)
+	end
+	pasta.Parent = lote.modelo
+end
+
 ------------------------------------------------------------------------ móveis montados por código
 local FEITOS = {}
 local function m(pai, tam, pos, cor, mat)
@@ -724,6 +811,7 @@ local function publicar(player: Player)
 end
 
 local function desocupar(lote)
+	enfeitarVip(lote, false)
 	lote.dono = nil
 	lote.pastaMoveis:ClearAllChildren()
 	atualizarPlaca(lote)
@@ -737,6 +825,7 @@ local function ocupar(player: Player, lote)
 	for _, mv in d.moveis or {} do
 		colocarMovel(lote, mv)
 	end
+	enfeitarVip(lote, d.tipo ~= nil and I.tipos[d.tipo].vip == true)
 	atualizarPlaca(lote)
 	publicar(player)
 end
@@ -752,6 +841,7 @@ end
 
 -- acha um lote livre do tipo (prefere o `preferido`)
 local function loteLivre(tipo: string, preferido: string?)
+	tipo = I.tipos[tipo] and I.tipos[tipo].lote or tipo -- ex.: a Mansão VIP mora num lote de mansão
 	if preferido and lotes[preferido] and not lotes[preferido].dono and lotes[preferido].def.tipo == tipo then
 		return lotes[preferido]
 	end
@@ -855,6 +945,9 @@ function ACOES.vender(player)
 	if not d or not d.tipo then
 		return false, "Você não tem imóvel."
 	end
+	if I.tipos[d.tipo].soRobux then
+		return false, "A " .. I.tipos[d.tipo].nome .. " é exclusiva (Robux) e não pode ser vendida."
+	end
 	local valor = 0
 	if d.comprado then
 		valor = math.floor(I.tipos[d.tipo].preco * I.venda)
@@ -953,6 +1046,64 @@ function ACOES.info(player)
 		lote = lote and lote.def.id,
 		pos = lote and lote.spawn.Position,
 	}
+end
+
+------------------------------------------------------------------------ loja de Robux (Sistemas/LojaRobux.lua)
+-- pode receber este tipo de imóvel? (não deixa comprar o que já tem nem "rebaixar" a Mansão VIP)
+function Imoveis.podeRobux(player: Player, tipo: string): (boolean, string?)
+	local d = dados[player]
+	if not d then
+		return false, "Espere carregar."
+	end
+	if not I.tipos[tipo] then
+		return false, "Imóvel inválido."
+	end
+	if d.tipo == tipo and d.comprado then
+		return false, "Você já tem " .. I.tipos[tipo].nome .. "."
+	end
+	if d.tipo and I.tipos[d.tipo].vip and not I.tipos[tipo].vip then
+		return false, "Você já tem a " .. I.tipos[d.tipo].nome .. " (melhor que essa)."
+	end
+	if tipo == "casa" and d.tipo == "mansao" and d.comprado then
+		return false, "Você já tem uma mansão."
+	end
+	return true, nil
+end
+
+-- dá o imóvel comprado com Robux: troca o que tinha (o cofre vai junto; móveis de outro tamanho de casa voltam em $)
+function Imoveis.darPorRobux(player: Player, tipo: string): (boolean, string)
+	local pode, motivo = Imoveis.podeRobux(player, tipo)
+	if not pode then
+		return false, motivo or "Não deu."
+	end
+	local d = dados[player]
+	local loteAntes = d.tipo and (I.tipos[d.tipo].lote or d.tipo)
+	local loteNovo = I.tipos[tipo].lote or tipo
+	local atual = loteDe(player)
+	if atual then
+		desocupar(atual)
+	end
+	if loteAntes and loteAntes ~= loteNovo and #(d.moveis or {}) > 0 then
+		local volta = 0
+		for _, mv in d.moveis do
+			local item = catalogo[mv.id]
+			volta += item and item.preco or 0
+		end
+		d.moveis = {}
+		Dados.addDinheiro(player, volta)
+	end
+	d.tipo, d.comprado, d.vence = tipo, true, nil
+	d.cofre = d.cofre or 0
+	local novo = loteLivre(tipo, if loteAntes == loteNovo then d.lote else nil)
+	if novo then
+		ocupar(player, novo)
+	else
+		d.lote = nil
+	end
+	publicar(player)
+	task.spawn(Dados.salvar, player)
+	return true, if novo then ("🏠 %s é sua! Você vai nascer nela."):format(I.tipos[tipo].nome)
+		else ("🏠 %s é sua! Todas estão ocupadas neste servidor: ela aparece no próximo."):format(I.tipos[tipo].nome)
 end
 
 ------------------------------------------------------------------------ jogador

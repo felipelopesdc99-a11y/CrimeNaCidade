@@ -148,7 +148,7 @@ local function ratos()
 		task.wait(Config.Esconderijo.intervaloRatos)
 		for _, p in Players:GetPlayers() do
 			local guardado = p:GetAttribute("SujoGuardado") or 0
-			if guardado > 0 then
+			if guardado > 0 and not p:GetAttribute("PassSemRatos") then -- passe da loja de Robux
 				local comido = math.max(1, math.floor(guardado * Config.Esconderijo.perdaRatos))
 				p:SetAttribute("SujoGuardado", guardado - comido)
 				Remotes.notificar(p, ("🐀 Os ratos comeram $%d do seu esconderijo! Restam $%d."):format(comido, guardado - comido), Remotes.Cores.Vermelho)

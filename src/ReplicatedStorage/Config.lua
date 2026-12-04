@@ -659,6 +659,7 @@ Config.Faccoes = {
 	-- o líder compra cada vaga a mais no app 👥 Facção; paga com o CAIXA da facção e, se não der, com o banco dele.
 	vagasIniciais = 3,
 	maxMembros = 10,
+	maxComRobux = 15, -- com a loja de Robux (+1 vaga por compra) a facção passa de 10 até aqui
 	precoVagas = { 25000, 50000, 100000, 175000, 275000, 400000, 600000 }, -- 4ª, 5ª, ... 10ª vaga
 	minNome = 3,
 	maxNome = 20,
@@ -713,6 +714,8 @@ Config.Imoveis = {
 	tipos = {
 		casa = { nome = "Casa", preco = 250000, aluguel = 2500, cofre = 50000, moveis = 30 },
 		mansao = { nome = "Mansão", preco = 5000000, aluguel = 60000, cofre = 1000000, moveis = 90 },
+		-- exclusiva da loja de Robux: mora num lote de mansão com enfeites dourados (heliponto, letreiro, tapete)
+		mansaoVip = { nome = "Mansão VIP", preco = 0, aluguel = 0, cofre = 5000000, moveis = 150, lote = "mansao", vip = true, soRobux = true },
 	},
 	diaAluguel = 86400, -- segundos de cada aluguel (1 dia real)
 	maxDiasAluguel = 7,
@@ -1220,6 +1223,8 @@ Config.Veiculos = {
 	EsportivoV8 = { nome = "Esportivo V8", modelo = "Real_EsportivoV8", tipo = "carro", preco = 480000, velocidade = 104, aceleracao = 46, re = 20, comprimento = 16, giro = 0, direcao = 30, neon = true, ordem = 12 },
 	Peragrine = { nome = "Peragrine HS7", modelo = "Real_Peragrine", tipo = "carro", preco = 850000, velocidade = 112, aceleracao = 50, re = 20, comprimento = 16, giro = 0, direcao = 30, neon = true, ordem = 13 },
 	Hipercarro = { nome = "Hipercarro X", modelo = "Real_Hipercarro", tipo = "carro", preco = 1600000, velocidade = 124, aceleracao = 56, re = 22, comprimento = 16.5, giro = 0, direcao = 28, neon = true, ordem = 14 },
+	-- EXCLUSIVO da loja de Robux (soRobux: não aparece na concessionária). Molde = Hipercarro pintado de ouro.
+	HipercarroOuro = { nome = "Hipercarro Dourado", modelo = "Real_HipercarroOuro", tipo = "carro", preco = 0, velocidade = 132, aceleracao = 62, re = 22, comprimento = 16.5, giro = 0, direcao = 28, neon = true, ordem = 15, soRobux = true },
 }
 
 -- NEON embaixo dos veículos com neon = true. A cor é do jogador (salva); N dirigindo ou o app Garagem trocam.
@@ -1254,13 +1259,72 @@ Config.Concessionaria = {
 do
 	local produtos = {}
 	for id, v in Config.Veiculos do
-		table.insert(produtos, { tipo = "veiculo", id = id, ordem = v.ordem })
+		if not v.soRobux then
+			table.insert(produtos, { tipo = "veiculo", id = id, ordem = v.ordem })
+		end
 	end
 	table.sort(produtos, function(a, b)
 		return a.ordem < b.ordem
 	end)
 	Config.Lojas.BalcaoConcessionaria = { titulo = "🏎 CONCESSIONÁRIA", produtos = produtos }
 end
+
+--[[
+	LOJA DE ROBUX (Sistemas/LojaRobux.lua + Cliente/LojaRobuxUI.lua, botão 💎 LOJA na tela).
+	Pedido do Felipe (04/12/2026): "coisas para os players gastarem robux... a minha maior fonte de renda".
+	- passes   = GAME PASSES (compra 1 vez, vale para sempre). Criar no Creator Hub > Monetização > Passes.
+	- produtos = DEVELOPER PRODUCTS (compra quantas vezes quiser). Creator Hub > Monetização > Produtos.
+	`id` = número que o Creator Hub dá depois de criar (só dá para criar com o jogo PUBLICADO). Com id = 0 o item
+	aparece "Em breve" no jogo de verdade; NO STUDIO ele é "comprado" na hora de graça (para testar).
+	`robux` é só o preço mostrado na tela: o preço de verdade é o que for posto no Creator Hub (deixe igual).
+	aba: exclusivos / dinheiro / boosts / pacotes
+]]
+Config.LojaRobux = {
+	testeNoStudio = true,
+	vip = { salario = 15000, intervalo = 1200 }, -- VIP ganha $15.000 no banco a cada 20 min online
+	passes = {
+		{ chave = "MansaoVIP", nome = "Mansão VIP", robux = 1499, id = 0, aba = "exclusivos", emoji = "🏰", efeito = "imovel", imovel = "mansaoVip",
+			desc = "Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela." },
+		{ chave = "CarroOuro", nome = "Hipercarro Dourado", robux = 799, id = 0, aba = "exclusivos", emoji = "🏎", efeito = "veiculo", veiculo = "HipercarroOuro",
+			desc = "O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux." },
+		{ chave = "AKDourada", nome = "AK-47 Dourada", robux = 699, id = 0, aba = "exclusivos", emoji = "🔫", efeito = "arma", arma = "AKDourada", raridade = "lendario",
+			desc = "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre: é sua para sempre." },
+		{ chave = "VIP", nome = "VIP", robux = 399, id = 0, aba = "exclusivos", emoji = "💎", efeito = "vip",
+			desc = "💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando." },
+		{ chave = "XP2", nome = "XP em dobro", robux = 299, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
+			desc = "Todo XP ganho vale o dobro, para sempre. Soma com o bônus de 1 hora (4×)." },
+		{ chave = "Bolsa", nome = "Bolsa grande", robux = 199, id = 0, aba = "exclusivos", emoji = "👜", efeito = "bolsa",
+			desc = "Carrega o DOBRO de dinheiro sujo nos assaltos." },
+		{ chave = "SemRatos", nome = "Esconderijo blindado", robux = 149, id = 0, aba = "exclusivos", emoji = "🐀", efeito = "ratos",
+			desc = "Os ratos nunca mais comem o dinheiro guardado no esconderijo." },
+	},
+	produtos = {
+		{ chave = "Dinheiro25k", nome = "$25.000", robux = 49, id = 0, aba = "dinheiro", emoji = "💵", efeito = "dinheiro", valor = 25000 },
+		{ chave = "Dinheiro150k", nome = "$150.000", robux = 199, id = 0, aba = "dinheiro", emoji = "💵", efeito = "dinheiro", valor = 150000, selo = "+50%" },
+		{ chave = "Dinheiro500k", nome = "$500.000", robux = 449, id = 0, aba = "dinheiro", emoji = "💰", efeito = "dinheiro", valor = 500000, selo = "+100%" },
+		{ chave = "Dinheiro2M", nome = "$2.000.000", robux = 1299, id = 0, aba = "dinheiro", emoji = "💰", efeito = "dinheiro", valor = 2000000, selo = "MAIS VENDIDO" },
+		{ chave = "Dinheiro6M", nome = "$6.000.000", robux = 2999, id = 0, aba = "dinheiro", emoji = "🏦", efeito = "dinheiro", valor = 6000000, selo = "MELHOR VALOR" },
+		{ chave = "XP1h", nome = "XP 2× por 1 hora", robux = 49, id = 0, aba = "boosts", emoji = "⭐", efeito = "xpTempo", segundos = 3600,
+			desc = "Dobra todo XP por 1 hora (o tempo soma se comprar de novo)." },
+		{ chave = "XP6h", nome = "XP 2× por 6 horas", robux = 199, id = 0, aba = "boosts", emoji = "🌟", efeito = "xpTempo", segundos = 21600,
+			desc = "Dobra todo XP por 6 horas jogando ou não." },
+		{ chave = "Protecao1h", nome = "Inventário protegido 1 hora", robux = 79, id = 0, aba = "boosts", emoji = "🛡", efeito = "protecaoTempo", segundos = 3600,
+			desc = "Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo)." },
+		{ chave = "Vaga", nome = "+1 vaga na facção", robux = 99, id = 0, aba = "boosts", emoji = "👥", efeito = "vaga",
+			desc = "Mais um membro na sua facção (só o líder). Passa do limite de 10: até 15." },
+		{ chave = "PacoteIniciante", nome = "Pacote Iniciante", robux = 149, id = 0, aba = "pacotes", emoji = "🔫", efeito = "pacote", raridade = "raro",
+			armas = { "Pistola", "Submetralhadora" }, itens = { Municao9mm = 4 }, desc = "Glock e Uzi RARAS + 4 pacotes de 9mm." },
+		{ chave = "PacotePesado", nome = "Pacote Pesado", robux = 449, id = 0, aba = "pacotes", emoji = "💥", efeito = "pacote", raridade = "epico",
+			armas = { "Fuzil", "Escopeta", "DesertEagle" }, itens = { Municao556 = 4, Cartucho12 = 3, Municao45 = 3 },
+			desc = "AK-47, Escopeta 12 e Desert Eagle ÉPICAS + munição." },
+		{ chave = "PacoteSniper", nome = "Pacote Sniper", robux = 699, id = 0, aba = "pacotes", emoji = "🎯", efeito = "pacote", raridade = "lendario",
+			armas = { "AWP" }, itens = { Municao338 = 4 }, desc = "AWP LENDÁRIA + 4 pacotes de .338." },
+		{ chave = "Casa", nome = "Casa no Bairro Nobre", robux = 299, id = 0, aba = "pacotes", emoji = "🏡", efeito = "imovel", imovel = "casa",
+			desc = "Uma casa comprada (não alugada) para nascer, guardar dinheiro e decorar." },
+		{ chave = "Mansao", nome = "Mansão no Bairro Nobre", robux = 999, id = 0, aba = "pacotes", emoji = "🏛", efeito = "imovel", imovel = "mansao",
+			desc = "Mansão comprada com piscina, garagem para 2 e cofre de $1 milhão." },
+	},
+}
 
 -- NOME DO JOGO (pedido do Felipe, 04/12/2026): quem joga com o Roblox em português vê "pt", o resto vê "en".
 Config.NomeJogo = { pt = "REIS DA CIDADE", en = "KINGS OF THE CITY" }

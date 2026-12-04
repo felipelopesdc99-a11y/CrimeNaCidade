@@ -868,3 +868,32 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Joalheria 0,75/0,58/1 · Restaurante 0,85/0,7/1 · Posto 0,9/0,72/1 · Lavanderia 0,85/0,72/1. Teto agora 15–18.
   Clube, Delegacia, Lava-jato e Receptador não mudaram. Backup antes: `entregas/JogoCrime_v0.4.5_antes_diminuir.rbxlx`
   (na pasta do .rbxlx do Studio). Play sobe sem erro; prompts do esconderijo e NPC da loja ok.
+
+## Loja de Robux, borda do mapa e rede contra queda (04/12/2026, testado no Play)
+- Pedidos do Felipe: "coisas para os players gastarem robux, pacote de armas, dinheiro por robux, mansão por robux,
+  xp 2.0, vaga de gangue... se espelhe em outros jogos", "crie algum carro/arma/casa exclusiva de robux",
+  "inventário protegido por 1 hora (robux)" e "ROBUX é importante... a minha maior fonte de renda".
+- `Sistemas/LojaRobux.lua` + `Cliente/LojaRobuxUI.lua` (botão dourado **💎 LOJA** à esquerda, abas Exclusivos /
+  Dinheiro / Boosts / Pacotes, preço com o ícone do Robux `utf8.char(0xE002)`) + `Config.LojaRobux` + RemoteFunction `LojaRobux`.
+  - **Game passes** (`passes`): Mansão VIP 1499, Hipercarro Dourado 799, AK-47 Dourada 699 (arma da sessão de armas,
+    `Config.Armas.AKDourada`, nunca cai), VIP 399 (💎 e nome dourado na etiqueta + $15.000 a cada 20 min), XP em dobro 299,
+    Bolsa grande 199 (dobro de sujo), Esconderijo blindado 149 (sem ratos). Atributos PassVIP/PassXP2/PassBolsa/PassSemRatos.
+  - **Developer products** (`produtos`): dinheiro no banco ($25 mil a $6 milhões), XP 2× por 1 h / 6 h (`XPBoostAte`,
+    soma com o passe = 4×), inventário protegido 1 h (`InventarioProtegidoAte`, lido pelo Itens.lua da sessão de armas),
+    +1 vaga na facção (líder; passa de 10 até `Config.Faccoes.maxComRobux` = 15), pacotes de armas (Iniciante raro,
+    Pesado épico, Sniper lendário), Casa e Mansão compradas.
+  - Recibos guardados no DataStore `LojaRobux_v1` (nunca entrega 2×). Antes de abrir a compra o servidor confere se dá
+    para receber (`Imoveis.podeRobux`, `Faccoes.podeVagaRobux`); se mesmo assim não der, imóvel vira $ e vaga fica pendente.
+  - **IDs**: todos `id = 0` porque o jogo não está publicado (passes/produtos só são criados no Creator Hub de um jogo
+    publicado). Com id 0: NO STUDIO o item é entregue de graça na hora (teste); no jogo publicado aparece "EM BREVE".
+    Depois de publicar: criar cada passe/produto com o mesmo preço e pôr o número em `id`.
+  - **Mansão VIP** (`Config.Imoveis.tipos.mansaoVip`, `lote = "mansao"`, `vip`, `soRobux`): mora num lote de mansão;
+    `enfeitarVip` no Imoveis.lua põe faixa dourada no telhado, heliponto, letreiro "💎 MANSÃO VIP · NOME", tapete vermelho,
+    colunas douradas e borda da piscina. Cofre $5 mi, 150 móveis, não pode ser vendida. `Imoveis.darPorRobux` troca o
+    imóvel que tinha (o cofre vai junto; móveis de outro tamanho de casa voltam em $).
+  - **Hipercarro Dourado** (`Config.Veiculos.HipercarroOuro`, `soRobux` = fora da concessionária): molde
+    `ServerStorage.VeiculosCompraveis.Real_HipercarroOuro` = Hipercarro com a lataria vermelha pintada de ouro (Foil).
+- **Borda do mapa** (`ServerScriptService/LimitesMapa.server.lua`): 8 paredes invisíveis (CanQuery = false: bala e câmera
+  passam) em volta do chão da cidade (±452) e do Bairro Nobre (`BairroNobre.area`). **Rede de segurança**: guarda o último
+  chão firme de cada jogador; abaixo de y = −40 ele (e o carro, se dirigindo) volta para lá. Testado: parou em x = −451 e
+  voltou depois de cair. Varredura de 39.545 raios (grade de 5 studs, cidade + Bairro Nobre): nenhum buraco no chão.

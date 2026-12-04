@@ -36,7 +36,9 @@ function Personagem.maxBolsa(player: Player): number
 	if not Config.Assalto.maxBolsa or Config.Assalto.maxBolsa <= 0 then
 		return math.huge
 	end
-	return math.floor(Config.Assalto.maxBolsa * Niveis.fator(player, "carga"))
+	-- passe "Bolsa grande" da loja de Robux: carrega o dobro
+	local robux = if player:GetAttribute("PassBolsa") then 2 else 1
+	return math.floor(Config.Assalto.maxBolsa * Niveis.fator(player, "carga") * robux)
 end
 
 function Personagem.aplicarVida(player: Player)
@@ -65,6 +67,13 @@ function Personagem.ganhar(player: Player, quantidade: number)
 	if not d or quantidade <= 0 then
 		return
 	end
+	-- loja de Robux (LojaRobux.lua): passe XP em dobro e/ou bônus de XP por tempo (somam: 2× e 4×)
+	if player:GetAttribute("PassXP2") then
+		quantidade *= 2
+	end
+	if (player:GetAttribute("XPBoostAte") or 0) > os.time() then
+		quantidade *= 2
+	end
 	local antes = Niveis.personagem(d.xp)
 	d.xp += math.floor(quantidade)
 	local depois = Niveis.personagem(d.xp)
@@ -86,6 +95,13 @@ function Personagem.definirXP(player: Player, xp: number)
 	d.xp = math.max(0, math.floor(xp))
 	publicar(player)
 	Personagem.aplicarVida(player)
+end
+
+-- recalcula e publica (ex.: comprou o passe "Bolsa grande" na loja de Robux)
+function Personagem.atualizar(player: Player)
+	if dados[player] then
+		publicar(player)
+	end
 end
 
 function Personagem.exportar(player: Player)
