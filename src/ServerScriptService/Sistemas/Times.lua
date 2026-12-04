@@ -18,6 +18,7 @@ local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
 local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
 local Recompensas = require(ServerScriptService.Sistemas.Recompensas)
+local Protecao = require(ServerScriptService.Sistemas.Protecao)
 local Visual = require(ServerScriptService.Sistemas.Visual)
 local Acessorios = require(ServerScriptService.Sistemas.Acessorios)
 local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
@@ -67,7 +68,7 @@ end
 
 local function aoPersonagem(player: Player, personagem: Model)
 	local humanoid = personagem:WaitForChild("Humanoid") :: Humanoid
-	Estado.setColete(player, 0)
+	-- (colete/capacete: somem ao morrer, em Protecao.lua; ao entrar no jogo voltam os salvos)
 	Inventario.enviar(player) -- garante que a tela do inventário está em dia
 	if Estado.time(player) ~= "Presos" then
 		Estado.aoNascer(player) -- liga a proteção de 5 min na primeira vez
@@ -114,6 +115,7 @@ local function aoEntrar(player: Player)
 	Veiculos.carregar(player, salvo and salvo.Veiculos)
 	Ranking.carregar(player, salvo and salvo.Stats)
 	Recompensas.carregar(player, salvo and salvo.Recompensa) -- ficha de procurado
+	Protecao.carregar(player, salvo and salvo.Protecao) -- colete e capacete que estava usando
 	Faccoes.carregar(player, salvo and salvo.Faccao)
 	Visual.carregar(player, salvo and salvo.Visual)
 	Acessorios.carregar(player, salvo and salvo.Acessorios)

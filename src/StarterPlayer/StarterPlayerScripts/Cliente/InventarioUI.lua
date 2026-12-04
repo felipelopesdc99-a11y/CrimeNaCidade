@@ -215,6 +215,14 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		end
 		return l, rotuloDetalhe
 	end
+	-- pinta o nome da linha com a cor da raridade (comum fica branco)
+	local function pintarRaridade(l: Instance, r: string?)
+		local info = r and r ~= "comum" and Config.Raridades[r]
+		local t = info and l:FindFirstChildWhichIsA("TextLabel")
+		if t then
+			t.TextColor3 = info.cor
+		end
+	end
 	local function barra(fracao: number, cor: Color3)
 		ordem += 1
 		local fundo = UI.novo("Frame", {
@@ -254,11 +262,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			return HttpService:JSONDecode(player:GetAttribute("AcessoriosInstalados") or "{}")
 		end)
 		instalados = if okJson and typeof(instalados) == "table" then instalados else {}
+		local raridades = d.raridades or {}
 		for _, nome in armas do
 			local info = Config.Armas[nome]
-			local detalheArma = if info.tipo == "branca" then ("Arma branca · dano %d"):format(info.dano)
-				else ("Pente %d · %s"):format(info.pente, Config.Itens[info.municao].nome)
-			linha(info.nome or nome, detalheArma, {
+			local r = raridades[nome] or "comum"
+			local R = Config.Raridades[r] or Config.Raridades.comum
+			local dano = math.floor(info.dano * R.dano + 0.5)
+			local detalheArma = if info.tipo == "branca" then ("%s · arma branca · dano %d"):format(R.nome, dano)
+				else ("%s · dano %d · pente %d · %s"):format(R.nome, dano, info.pente, Config.Itens[info.municao].nome)
+			local linhaArma = linha(info.nome or nome, detalheArma, {
 				{ rotulo = "Pegar", cor = VERDE, acao = function()
 					-- põe a arma na mão (útil com mais de 9 armas: a barra só mostra 9)
 					local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -269,6 +281,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				end },
 				{ rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "arma", nome) end },
 			})
+			pintarRaridade(linhaArma, r)
 			-- embaixo de cada arma: os acessórios que encaixam nela e que você tem (ou já estão instalados)
 			local ids = {}
 			for id, a in Config.Acessorios do
@@ -283,11 +296,12 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			for _, id in ids do
 				local a, item = Config.Acessorios[id], Config.Itens[id]
 				local noEncaixe = instalados[nome] and instalados[nome][a.encaixe] == id
-				linha(("   - %s %s"):format(item.emoji, item.nome), if noEncaixe then "Instalado" else item.descricao, {
+				local la = linha(("   - %s %s"):format(item.emoji, item.nome), if noEncaixe then "Instalado" else item.descricao, {
 					if noEncaixe
 						then { rotulo = "Tirar", cor = VERMELHO, acao = function() remotes.Acessorio:FireServer("remover", nome, a.encaixe) end }
 						else { rotulo = "Instalar", cor = VERDE, acao = function() remotes.Acessorio:FireServer("instalar", nome, id) end },
 				})
+				pintarRaridade(la, raridades[id])
 			end
 		end
 		if #armas == 0 then
@@ -314,7 +328,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				elseif g.tipo == "peixe" then
 					detalhe = ("Peixaria paga ~%s (limpo, no banco)"):format(UI.dinheiro(info.valor * n))
 				elseif g.tipo == "acessorio" then
-					detalhe = info.descricao
+					local R = Config.Raridades[raridades[id] or "comum"] or Config.Raridades.comum
+					detalhe = R.nome .. " · " .. (info.descricao or "")
 				elseif g.tipo == "ferramenta" then
 					detalhe = if id == "Chave" then "Abre 1 cofre (boate, restaurante, posto)" else "Corta o cofre do BANCO"
 				elseif g.tipo == "consumivel" then
@@ -322,7 +337,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 					table.insert(botoes, { rotulo = "Usar", cor = VERDE, acao = function() acao:FireServer("usar", "item", id) end })
 				end
 				table.insert(botoes, { rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "item", id) end })
-				linha(("%s %s x%d"):format(info.emoji, info.nome, n), detalhe, botoes)
+				local li = linha(("%s %s x%d"):format(info.emoji, info.nome, n), detalhe, botoes)
+				pintarRaridade(li, raridades[id] or info.raridade)
 			end
 			if #ids == 0 then
 				nada()
@@ -701,7 +717,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		secao("🗺 ONDE FICA")
 		linha("🏎 Concessionária (perto do spawn)", "Carros, motos e bicicletas. Chame pelo app Garagem", nil)
 		linha("⛽ Posto / 🍳 Restaurante", "Trabalho honesto: dinheiro direto no banco", nil)
-		linha("🔫 Loja de armas", "Armas, munição e colete", nil)
+		linha("🔫 Loja de armas", "Armas, munição, colete e capacete", nil)
 		linha("💍 Joalheria / 🏦 Banco", "Roubo: precisa SEGURAR uma arma", nil)
 		linha("🕵 Receptadores escondidos", "4 pela cidade (becos e a praça do parque), sem ícone no mapa. Compram roubados: pagam sujo", nil)
 		linha("🧼 Lava-jato · Lavanderia · Clube", "Lavam dinheiro sujo (taxas 30% · 20% · 10%)", nil)

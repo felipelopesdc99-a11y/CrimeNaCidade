@@ -208,9 +208,9 @@ local function montarCaixa(ehBau: boolean): (Model, BasePart)
 end
 
 -- achados do lugar separados por raridade: { comum = { {id, qtd} ou "dinheiro" }, ... }
-local ORDEM_RARIDADE = { "lendario", "raro", "normal", "comum" }
+local ORDEM_RARIDADE = { "lendario", "epico", "raro", "comum" }
 local function poolsDoLugar(lugar)
-	local pools = { comum = {}, normal = {}, raro = {}, lendario = {} }
+	local pools = { comum = {}, raro = {}, epico = {}, lendario = {} }
 	for _, e in lugar.itens or {} do
 		local id = if typeof(e) == "table" then e.id else e
 		local info = Config.Itens[id]
@@ -253,7 +253,7 @@ local function sortearDoLugar(lugar, pools)
 	return nil
 end
 
-local function revirar(player: Player, ehBau: boolean, lugar): boolean
+local function revirar(player: Player, ehBau: boolean, lugar, posicao: Vector3?): boolean
 	if Estado.time(player) ~= "Ladroes" then
 		return false
 	end
@@ -285,6 +285,7 @@ local function revirar(player: Player, ehBau: boolean, lugar): boolean
 		Remotes.notificar(player, "⚙ VOCÊ ACHOU UMA ESMERILHADEIRA! Com ela dá para abrir o cofre do BANCO.", Remotes.Cores.Amarelo)
 	end
 	Personagem.ganhar(player, S.xpCaixa)
+	Ranking.crime(player, posicao, "caixa") -- crime no bairro: influência da facção (Territorios)
 	task.spawn(Dados.salvar, player)
 	return true
 end
@@ -313,7 +314,7 @@ local function ciclo(predio: Model, chao: BasePart, ehBau: boolean, lugar)
 				if aberta then
 					return
 				end
-				if revirar(player, ehBau, lugar) then
+				if revirar(player, ehBau, lugar, corpo.Position) then
 					aberta = true
 				end
 			end)
@@ -403,6 +404,7 @@ local function montarCofre(predio: Model, chao: BasePart)
 		Estado.encerrarProtecao(player)
 		Estado.marcarProcurado(player)
 		Ranking.ganho(player, valor)
+		Ranking.crime(player, corpo.Position, "cofre")
 		Personagem.ganhar(player, S.xpCofre)
 		Alertas.disparar("Cofre" .. predio.Name, "COFRE ARROMBADO", ("Alguém abriu o cofre do %s!"):format(predio.Name), corpo.Position, 10)
 		Remotes.notificar(player, ("💰 Cofre aberto! +$%d SUJO na bolsa. Corra para o esconderijo e lave!"):format(valor), Remotes.Cores.Verde)

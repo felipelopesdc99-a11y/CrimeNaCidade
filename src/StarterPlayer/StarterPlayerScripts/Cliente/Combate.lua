@@ -174,7 +174,7 @@ function Combate.iniciar(gui: ScreenGui)
 
 	-- EM COMBATE (em cima das barras de vida, no canto inferior esquerdo)
 	local emCombate = UI.painel({
-		Name = "EmCombate", Size = UDim2.fromOffset(170, 30), Position = UDim2.new(0, 12, 1, -146), Visible = false, Parent = gui,
+		Name = "EmCombate", Size = UDim2.fromOffset(170, 30), Position = UDim2.new(0, 12, 1, -175), Visible = false, Parent = gui,
 	})
 	UI.texto({
 		Size = UDim2.new(1, -16, 1, -8), Position = UDim2.fromOffset(8, 4), Text = "💀 EM COMBATE", Font = Enum.Font.GothamBlack,

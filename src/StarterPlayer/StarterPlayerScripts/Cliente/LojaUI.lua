@@ -32,9 +32,35 @@ local function descreverProduto(p)
 		local v = Config.Veiculos[p.id]
 		local emoji = if v.tipo == "moto" then "🏍" elseif v.tipo == "bike" then "🚲" else "🚗"
 		return emoji, v.nome, ("Vel. máx %d km/h · fica salvo na Garagem"):format(v.velocidade), v.preco, Color3.fromRGB(110, 60, 170)
+	elseif p.tipo == "capacete" then
+		local C = Config.Capacete
+		return "⛑", "Capacete tático", ("Protege a CABEÇA: %d pontos (comum) até %d (lendário). Some ao morrer."):format(
+			C.protecao, math.floor(C.protecao * Config.Raridades.lendario.protecao + 0.5)), C.preco, Color3.fromRGB(70, 90, 60)
 	else
-		return "🦺", "Colete à prova de balas", "Absorve parte dos tiros. Perde ao morrer.", Config.Colete.preco, Color3.fromRGB(50, 100, 170)
+		local C = Config.Colete
+		return "🦺", "Colete à prova de balas", ("Protege o corpo: %d pontos (comum) até %d (lendário). Some ao morrer."):format(
+			C.protecao, math.floor(C.protecao * Config.Raridades.lendario.protecao + 0.5)), C.preco, Color3.fromRGB(50, 100, 170)
 	end
+end
+
+-- produtos que SORTEIAM raridade na compra
+local function sorteiaRaridade(p): boolean
+	return p.tipo == "arma" or p.tipo == "colete" or p.tipo == "capacete"
+		or (p.tipo == "item" and Config.Itens[p.id] and Config.Itens[p.id].tipo == "acessorio")
+end
+
+-- raridade que o jogador já tem desse produto (nil = não tem)
+local function raridadeAtual(p): string?
+	local d = InventarioUI.dados
+	if p.tipo == "arma" then
+		return if table.find(d.armas, p.id) then (d.raridades and d.raridades[p.id]) or "comum" else nil
+	elseif p.tipo == "colete" or p.tipo == "capacete" then
+		local chave = if p.tipo == "colete" then "Colete" else "Capacete"
+		return if (player:GetAttribute(chave) or 0) > 0 then player:GetAttribute(chave .. "Raridade") else nil
+	elseif p.tipo == "item" and (d.itens[p.id] or 0) > 0 then
+		return (d.raridades and d.raridades[p.id]) or "comum"
+	end
+	return nil
 end
 
 -- cor e ícone do cabeçalho de cada loja
@@ -107,8 +133,45 @@ function LojaUI.iniciar(gui: ScreenGui)
 			end
 		end
 		atualizarSaldo()
+		-- quadro das CHANCES de raridade (a Roblox exige mostrar as chances de sorteio)
+		local temSorteio = false
+		for _, p in loja.produtos do
+			temSorteio = temSorteio or sorteiaRaridade(p)
+		end
+		if temSorteio then
+			local quadroChances = UI.painel({
+				Size = UDim2.new(1, 0, 0, 66), BackgroundColor3 = C.linha, BackgroundTransparency = 0, LayoutOrder = 0, Parent = lista,
+			})
+			UI.texto({
+				Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 5), TextScaled = false, TextSize = 13,
+				Text = "🎲 RARIDADE sorteada na compra (mais dano / proteção):",
+				TextXAlignment = Enum.TextXAlignment.Left, Parent = quadroChances,
+			})
+			local partes = {}
+			for _, e in Config.RaridadeCompra do
+				local R = Config.Raridades[e.id]
+				local cor = R.cor
+				table.insert(partes, ('<font color="#%02X%02X%02X"><b>%s %s%%</b></font>'):format(
+					math.floor(cor.R * 255), math.floor(cor.G * 255), math.floor(cor.B * 255), R.nome, (tostring(e.chance):gsub("%.", ","))))
+			end
+			UI.texto({
+				Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 26), TextScaled = false, TextSize = 13, RichText = true,
+				Text = table.concat(partes, "  ·  "),
+				TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = quadroChances,
+			})
+			UI.texto({
+				Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 46), TextScaled = false, TextSize = 11,
+				Font = Enum.Font.GothamMedium, TextColor3 = C.cinza, Text = "Comprar de novo sorteia outra vez e você fica com a melhor.",
+				TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = quadroChances,
+			})
+		end
 		for i, p in loja.produtos do
 			local emoji, nome, desc, preco, corItem = descreverProduto(p)
+			local atual = if sorteiaRaridade(p) then raridadeAtual(p) else nil
+			local Ratual = atual and Config.Raridades[atual]
+			if Ratual then
+				desc = ("Sua: %s · %s"):format(Ratual.nome, desc)
+			end
 			local linha = UI.painel({
 				Size = UDim2.new(1, 0, 0, 66), BackgroundColor3 = C.linha, BackgroundTransparency = 0, LayoutOrder = i, Parent = lista,
 			})
@@ -116,21 +179,26 @@ function LojaUI.iniciar(gui: ScreenGui)
 			UI.cantos(quadro, 12)
 			UI.brilho(quadro, 0.7)
 			UI.texto({ Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.15), Text = emoji, Parent = quadro })
-			UI.texto({
+			local rotuloNome = UI.texto({
 				Size = UDim2.new(1, -200, 0, 22), Position = UDim2.fromOffset(68, 10), Text = nome, TextScaled = false, TextSize = 17,
 				TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = linha,
 			})
+			if Ratual and atual ~= "comum" then
+				rotuloNome.TextColor3 = Ratual.cor
+			end
 			UI.texto({
 				Size = UDim2.new(1, -200, 0, 28), Position = UDim2.fromOffset(68, 33), Text = desc, Font = Enum.Font.GothamMedium,
 				TextScaled = false, TextSize = 12, TextWrapped = true, TextColor3 = C.cinza, TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Top, Parent = linha,
 			})
-			local jaTem = (p.tipo == "arma" and table.find(InventarioUI.dados.armas, p.id) ~= nil)
-				or (p.tipo == "veiculo" and jaTemVeiculo(p.id))
+			-- arma que já tem: dá para comprar de novo (sorteia outra raridade); lendária não precisa
+			local jaTem = (p.tipo == "veiculo" and jaTemVeiculo(p.id)) or (p.tipo == "arma" and atual == "lendario")
+			local deNovo = p.tipo == "arma" and atual ~= nil and not jaTem
 			local comprar = UI.botao({
 				Size = UDim2.fromOffset(116, 40), Position = UDim2.new(1, -126, 0.5, -20),
-				BackgroundColor3 = if jaTem then Color3.fromRGB(70, 74, 92) else C.verde,
-				Text = if jaTem then "Já tem" else UI.dinheiro(preco), Parent = linha,
+				BackgroundColor3 = if jaTem then Color3.fromRGB(70, 74, 92) elseif deNovo then Color3.fromRGB(120, 70, 190) else C.verde,
+				Text = if jaTem then (if p.tipo == "arma" then "Lendária" else "Já tem") elseif deNovo then "🎲 " .. UI.dinheiro(preco) else UI.dinheiro(preco),
+				Parent = linha,
 			})
 			UI.novo("UITextSizeConstraint", { MaxTextSize = 18, Parent = comprar })
 			comprar.MouseButton1Click:Connect(function()

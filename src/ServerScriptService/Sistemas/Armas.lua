@@ -296,6 +296,8 @@ end
 
 -- Acessorios.lua coloca aqui a função que monta mira/silenciador/pente/empunhadura na arma do jogador
 Armas.enfeitar = nil :: ((Player, string, Tool) -> ())?
+-- e esta remonta as armas que usam um acessório que mudou de raridade (Loja)
+Armas.acessorioMudou = nil :: ((Player, string) -> ())?
 
 function Armas.criarArma(nome: string, player: Player?): Tool
 	local info = Config.Armas[nome]
@@ -304,6 +306,8 @@ function Armas.criarArma(nome: string, player: Player?): Tool
 	tool.CanBeDropped = false
 	tool.ToolTip = info.nome or nome
 	tool:SetAttribute("Arma", nome)
+	-- raridade sorteada na compra (nome colorido na barra; dano × Config.Raridades[x].dano)
+	tool:SetAttribute("Raridade", if player then Inventario.raridade(player, nome) else "comum")
 	if info.tipo == "branca" then
 		tool:SetAttribute("Branca", true) -- golpe com clique (sem munição)
 		return tool
@@ -421,8 +425,15 @@ function Armas.podeDanificar(atacante: Player, alvo: Player?): boolean
 	return true
 end
 
+-- multiplicador de dano da raridade da arma (comum 1 ... lendária 1,25)
+local function multRaridade(tool: Instance?): number
+	local r = tool and Config.Raridades[tool:GetAttribute("Raridade") or "comum"]
+	return r and r.dano or 1
+end
+
 -- devolve true se o golpe/tiro tirou vida (usado pelo marcador de acerto)
-local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, arma: string?): boolean
+-- cabeca = acertou a cabeça: quem protege é o CAPACETE; no corpo, o COLETE
+local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, arma: string?, cabeca: boolean?): boolean
 	if humanoid.Health <= 0 or humanoid:GetAttribute("NPC") then
 		return false -- vendedores/atendentes (NPCs) não levam dano
 	end
@@ -435,11 +446,20 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 	end
 
 	if alvo then
-		local colete = Estado.getColete(alvo)
-		if colete > 0 then
-			local absorvido = math.min(colete, dano * Config.Colete.absorcao)
-			Estado.setColete(alvo, colete - absorvido)
-			dano -= absorvido
+		if cabeca then
+			local capacete = alvo:GetAttribute("Capacete") or 0
+			if capacete > 0 then
+				local absorvido = math.min(capacete, dano * Config.Capacete.absorcao)
+				alvo:SetAttribute("Capacete", math.max(0, capacete - absorvido))
+				dano -= absorvido
+			end
+		else
+			local colete = Estado.getColete(alvo)
+			if colete > 0 then
+				local absorvido = math.min(colete, dano * Config.Colete.absorcao)
+				Estado.setColete(alvo, colete - absorvido)
+				dano -= absorvido
+			end
 		end
 		if Estado.time(atacante) == "Ladroes" and Estado.time(alvo) == "Policia" then
 			Estado.marcarProcurado(atacante)
@@ -566,7 +586,7 @@ local function socar(player: Player, maoPedida: any)
 	if tool and not branca then
 		return
 	end
-	local dano = if branca then branca.dano else Config.Soco.dano
+	local dano = if branca then branca.dano * multRaridade(tool) else Config.Soco.dano
 	local alcance = if branca then branca.alcance else Config.Soco.alcance
 	local intervalo = if branca then branca.cadencia else Config.Soco.intervalo
 	local agora = os.clock()
@@ -712,7 +732,7 @@ function Armas.iniciar()
 					local modelo = parte:FindFirstAncestorOfClass("Model")
 					local hum = modelo and modelo:FindFirstChildOfClass("Humanoid")
 					if hum then
-						local dano = info.dano
+						local dano = info.dano * multRaridade(tool)
 						-- queda de dano: depois de metade do alcance, cai até 50%
 						local dist = (ponto - origem).Magnitude
 						local meio = info.alcance * 0.5
@@ -726,7 +746,7 @@ function Armas.iniciar()
 							dano *= Config.Mira.multPerna
 						end
 						local vidaAntes = hum.Health
-						if aplicarDano(player, hum, dano, nomeArma) then
+						if aplicarDano(player, hum, dano, nomeArma, cabecaAtingida) then
 							acertou = true
 							naCabeca = naCabeca or cabecaAtingida
 							matou = matou or hum.Health <= 0

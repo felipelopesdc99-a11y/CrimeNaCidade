@@ -35,6 +35,7 @@ local ESQ = Enum.TextXAlignment.Left
 local DIR = Enum.TextXAlignment.Right
 local COR_VIDA = Color3.fromRGB(232, 64, 76)
 local COR_COLETE = Color3.fromRGB(70, 150, 255)
+local COR_CAPACETE = Color3.fromRGB(120, 175, 95)
 local COR_ENERGIA, COR_CANSADO = Color3.fromRGB(250, 196, 48), Color3.fromRGB(220, 96, 40)
 
 function HUD.iniciar(gui: ScreenGui)
@@ -139,7 +140,7 @@ function HUD.iniciar(gui: ScreenGui)
 	atualizarAtributos()
 
 	-- VIDA, COLETE E ENERGIA (canto inferior esquerdo) ----------------------------------
-	local barras = UI.painel({ Name = "Barras", Size = UDim2.fromOffset(270, 98), Position = UDim2.new(0, 12, 1, -110), Parent = gui })
+	local barras = UI.painel({ Name = "Barras", Size = UDim2.fromOffset(270, 127), Position = UDim2.new(0, 12, 1, -139), Parent = gui })
 	local function barra(y: number, icone: string, cor: Color3)
 		local iconeImg = UI.icone(icone, { Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(10, y), ImageColor3 = cor, Parent = barras })
 		local fundo = UI.novo("Frame", {
@@ -159,7 +160,8 @@ function HUD.iniciar(gui: ScreenGui)
 	end
 	local bVida = barra(9, "vida", COR_VIDA)
 	local bColete = barra(38, "escudo", COR_COLETE)
-	local bEnergia = barra(67, "energia", COR_ENERGIA)
+	local bCapacete = barra(67, "escudo", COR_CAPACETE) -- capacete: protege só a cabeça
+	local bEnergia = barra(96, "energia", COR_ENERGIA)
 	-- o rastro branco espera um pouco e alcança a barra devagar (mostra quanto você acabou de perder)
 	local function definir(b, fracao: number, dt: number)
 		fracao = math.clamp(fracao, 0, 1)
@@ -236,9 +238,16 @@ function HUD.iniciar(gui: ScreenGui)
 		else
 			vidaAntes = nil
 		end
-		local colete = player:GetAttribute("Colete") or 0
-		definir(bColete, colete / Config.Colete.protecao, dt)
-		bColete.txt.Text = tostring(math.ceil(colete))
+		-- colete e capacete: barra cheia = máximo da raridade; o ícone fica na cor da raridade
+		for _, b in { { b = bColete, chave = "Colete", cfg = Config.Colete, cor = COR_COLETE }, { b = bCapacete, chave = "Capacete", cfg = Config.Capacete, cor = COR_CAPACETE } } do
+			local pontos = player:GetAttribute(b.chave) or 0
+			local max = player:GetAttribute(b.chave .. "Max") or b.cfg.protecao
+			definir(b.b, pontos / math.max(1, max), dt)
+			b.b.txt.Text = tostring(math.ceil(pontos))
+			local r = player:GetAttribute(b.chave .. "Raridade")
+			local R = r and r ~= "comum" and Config.Raridades[r]
+			b.b.icone.ImageColor3 = if R then R.cor else b.cor
+		end
 
 		local tool = personagem and personagem:FindFirstChildOfClass("Tool")
 		local nome = tool and tool:GetAttribute("Arma")

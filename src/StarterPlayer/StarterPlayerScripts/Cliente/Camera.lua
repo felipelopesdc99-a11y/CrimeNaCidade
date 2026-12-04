@@ -367,7 +367,8 @@ function Camera.iniciar(gui: ScreenGui)
 				if d:IsA("BasePart") or d:IsA("Decal") then
 					-- o tronco de cima também some: no boneco novo o "pescoço" dele aparecia embaixo da tela
 					local naCabeca = d.Name == "Head" or d.Name == "UpperTorso" or (d.Parent ~= nil and d.Parent.Name == "Head")
-					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil
+					-- colete/capacete (Protecao.lua) também somem: tapariam a visão
+					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil or d:GetAttribute("Protecao") == true
 					local daArma = vistaArma and (BRACOS[d.Name] == true or d:FindFirstAncestorOfClass("Tool") ~= nil)
 					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio or daArma)
 					d.LocalTransparencyModifier = if esconder then 1 else 0

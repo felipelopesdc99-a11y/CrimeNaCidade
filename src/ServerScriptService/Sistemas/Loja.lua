@@ -13,6 +13,7 @@ local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Armas = require(ServerScriptService.Sistemas.Armas)
 local Missoes = require(ServerScriptService.Servicos.Missoes)
 local Veiculos = require(ServerScriptService.Sistemas.Veiculos)
+local Protecao = require(ServerScriptService.Sistemas.Protecao)
 
 local Loja = {}
 local DISTANCIA_LOJA = 25
@@ -24,11 +25,24 @@ local function vende(lojaId: string, tipo: string, id: string?): boolean
 		return false
 	end
 	for _, p in loja.produtos do
-		if p.tipo == tipo and (tipo == "colete" or p.id == id) then
+		if p.tipo == tipo and (tipo == "colete" or tipo == "capacete" or p.id == id) then
 			return true
 		end
 	end
 	return false
+end
+
+-- "RARO" / "ÉPICO"... e a cor para o aviso do sorteio
+local function nomeRaridade(r: string): string
+	return string.upper((Config.Raridades[r] or Config.Raridades.comum).nome)
+end
+
+-- aviso colorido quando o sorteio sai acima de comum
+local function avisarSorteio(player: Player, r: string, oQue: string)
+	if r ~= "comum" then
+		local info = Config.Raridades[r]
+		Remotes.notificar(player, ("🎲 SAIU %s! %s"):format(nomeRaridade(r), oQue), info and info.cor or Remotes.Cores.Amarelo)
+	end
 end
 
 local function cobrar(player: Player, preco: number): boolean
@@ -74,29 +88,63 @@ function Loja.iniciar()
 			return false, "Esta loja não vende isso."
 		end
 
-		if tipo == "colete" then
-			if not cobrar(player, Config.Colete.preco) then
+		if tipo == "colete" or tipo == "capacete" then
+			local chave = if tipo == "colete" then "Colete" else "Capacete"
+			local cfg = if tipo == "colete" then Config.Colete else Config.Capacete
+			if not cobrar(player, cfg.preco) then
 				return false, "Dinheiro insuficiente no banco."
 			end
-			Estado.setColete(player, Config.Colete.protecao)
-			return true, "Colete equipado!"
+			local sorteio = Inventario.sortearRaridade()
+			local fica = Protecao.equipar(player, chave, sorteio)
+			avisarSorteio(player, sorteio, chave .. " " .. string.lower(nomeRaridade(sorteio)))
+			task.spawn(Dados.salvar, player)
+			if sorteio ~= fica then
+				return true, ("Saiu %s, mas o seu é %s: ficou o melhor (cheio de novo)."):format(nomeRaridade(sorteio), nomeRaridade(fica))
+			end
+			return true, ("%s %s equipado!"):format(chave, nomeRaridade(fica))
 		elseif tipo == "arma" then
 			local info = Config.Armas[id]
-			if Inventario.temArma(player, id) then
-				return false, "Você já tem essa arma."
+			local jaTem = Inventario.temArma(player, id)
+			if jaTem and Inventario.raridade(player, id) == "lendario" then
+				return false, "A sua já é LENDÁRIA."
 			end
 			if not cobrar(player, info.preco) then
 				return false, "Dinheiro insuficiente no banco."
 			end
-			Inventario.adicionarArma(player, id)
+			local sorteio = Inventario.sortearRaridade()
+			local nome = info.nome or id
+			avisarSorteio(player, sorteio, nome .. " " .. string.lower(nomeRaridade(sorteio)))
+			if jaTem then
+				-- comprar de novo: sorteia outra vez e fica com a melhor
+				local fica, melhorou = Inventario.definirRaridade(player, id, sorteio)
+				if melhorou then
+					Armas.recriarArma(player, id)
+				end
+				task.spawn(Dados.salvar, player)
+				return true, if melhorou then ("%s agora é %s!"):format(nome, nomeRaridade(fica))
+					else ("Saiu %s. A sua continua %s."):format(nomeRaridade(sorteio), nomeRaridade(fica))
+			end
+			Inventario.adicionarArma(player, id, sorteio)
 			Armas.darArma(player, id)
 			Missoes.registrar(player, "compraArma", 1)
 			task.spawn(Dados.salvar, player)
-			return true, (info.nome or id) .. " comprada! Não esqueça a munição."
+			return true, ("%s %s comprada! Não esqueça a munição."):format(nome, nomeRaridade(sorteio))
 		elseif tipo == "item" then
 			local info = Config.Itens[id]
 			if not cobrar(player, info.preco) then
 				return false, "Dinheiro insuficiente no banco."
+			end
+			if info.tipo == "acessorio" then
+				local sorteio = Inventario.sortearRaridade()
+				local antes = Inventario.raridade(player, id)
+				Inventario.adicionar(player, id, info.pacote or 1, sorteio)
+				avisarSorteio(player, sorteio, info.nome .. " " .. string.lower(nomeRaridade(sorteio)))
+				local fica = Inventario.raridade(player, id)
+				if fica ~= antes and Armas.acessorioMudou then
+					Armas.acessorioMudou(player, id) -- remonta as armas que usam esse acessório
+				end
+				task.spawn(Dados.salvar, player)
+				return true, ("%s %s no inventário (instale no app Mochila)."):format(info.nome, nomeRaridade(fica))
 			end
 			Inventario.adicionar(player, id, info.pacote or 1)
 			return true, ("%s x%d no inventário (tecla I)."):format(info.nome, info.pacote or 1)

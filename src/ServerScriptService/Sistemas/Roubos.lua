@@ -75,6 +75,7 @@ local function iniciarVitrine(vitrine: BasePart)
 
 		-- o alarme avisa o SERVIDOR INTEIRO (faixa vermelha + marcador no mapa)
 		Alertas.disparar("Joalheria", "JOALHERIA", "Alguém está quebrando as vitrines!", vitrine.Position)
+		Ranking.crime(player, vitrine.Position, "vitrine")
 
 		task.delay(Config.Joalheria.reposicao, function()
 			vitrine:SetAttribute("Quebrada", false)

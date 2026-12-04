@@ -111,7 +111,7 @@ local function aplicarRecuo(info)
 	end
 	local tool = ferramentaAtual
 	if tool and tool:GetAttribute("Empunhadura") then
-		fator *= Config.Acessorios.Empunhadura.recuo -- acessório: empunhadura
+		fator *= tool:GetAttribute("EmpunhaduraRecuo") or Config.Acessorios.Empunhadura.recuo -- acessório: empunhadura (raridade)
 	end
 	recuoVertical = math.min(recuoVertical + math.rad(r.vertical * fator), math.rad(r.maximo))
 	-- lado: padrão FIXO da arma (dá para aprender a compensar) + um tiquinho de variação
@@ -147,7 +147,7 @@ function ArmasCliente.espalhamentoAtual(info): number
 	local s = math.min((info.espalhamentoQuadril or 0) + bloomTiros + movimento, B.maximo)
 	local tool = ferramentaAtual
 	if tool and tool:GetAttribute("Empunhadura") then
-		s *= Config.Acessorios.Empunhadura.espalhamento
+		s *= tool:GetAttribute("EmpunhaduraEspalhamento") or Config.Acessorios.Empunhadura.espalhamento
 	end
 	if player:GetAttribute("Agachado") == true then
 		s *= B.agachado

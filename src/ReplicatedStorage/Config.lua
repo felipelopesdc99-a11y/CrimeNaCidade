@@ -130,10 +130,17 @@ Config.Morte = {
 	porcentagemPolicia = 0.25, -- (futuro, polícia NPC) parte da bolsa para quem abate
 }
 
+-- COLETE e CAPACETE: loja de armas, caros, sorteiam raridade (pontos × Config.Raridades[x].protecao).
+-- Ficam salvos ao sair do jogo; somem ao morrer ou quando os pontos acabam. Aparecem no boneco.
 Config.Colete = {
-	preco = 800,
-	protecao = 50, -- pontos de colete
-	absorcao = 0.6, -- colete absorve 60% de cada tiro enquanto durar
+	preco = 60000,
+	protecao = 50, -- pontos de colete (comum)
+	absorcao = 0.6, -- colete absorve 60% de cada tiro no corpo enquanto durar
+}
+Config.Capacete = {
+	preco = 40000,
+	protecao = 35, -- pontos de capacete (comum)
+	absorcao = 0.65, -- só tiro/golpe na CABEÇA: absorve 65% enquanto durar
 }
 
 --[[
@@ -162,12 +169,15 @@ Config.Colete = {
 	                crescimentoMax  limite desse aumento (3.0 = no máximo 3x o recuo da primeira bala)
 	A pistola é semiautomática: 1 clique = 1 tiro, com intervalo mínimo (cadencia) para não virar spray.
 ]]
+-- PREÇOS (pedido do Felipe, 04/12/2026): "para ter fuzil, colete, armas melhores é preciso dedicação e ser muito bom
+-- no PvP; munição também deve ter um bom gasto para a economia ir fluindo". Glock $1.000 (iniciante) ... AK $300 mil,
+-- AWP $1 milhão; munição de fuzil ~$50 por bala. Tem muito dinheiro espalhado (cofres $50–100 mil, banco ~$300 mil).
 Config.Armas = {
 	Pistola = {
 		nome = "Glock",
 		dano = 13, cadencia = 0.36, automatica = false, pente = 12, recarga = 1.4,
 		alcance = 300, espalhamento = 0, projeteis = 1, multCabeca = 2,
-		preco = 300, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
+		preco = 1000, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
 		modelo = "Pistol_1", comprimento = 1.2, giroModelo = 180,
 		-- como segura (ver "COMO A ARMA É SEGURADA" abaixo)
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
@@ -179,7 +189,7 @@ Config.Armas = {
 		nome = "Escopeta 12",
 		dano = 6, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
-		preco = 1500, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
+		preco = 60000, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
 		modelo = "Shotgun_1", comprimento = 3.3, giroModelo = 180,
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 60,
 		apoio = 0.36, chute = 1.6, capsula = 1.4, espalhamentoQuadril = 0, tremor = 1.6,
@@ -189,7 +199,7 @@ Config.Armas = {
 		nome = "Uzi",
 		dano = 6, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
-		preco = 2500, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
+		preco = 90000, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
 		modelo = "SubmachineGun_1", comprimento = 2.1, giroModelo = 180,
 		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.76, -0.68, -1.55 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.9, zoom = 55,
 		apoio = 0.3, chute = 0.45, capsula = 0.6, espalhamentoQuadril = 1.4, tremor = 0.35,
@@ -201,7 +211,7 @@ Config.Armas = {
 		nome = "AK-47",
 		dano = 10, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
-		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
+		preco = 300000, cor = "Black", ordem = 4, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
@@ -215,7 +225,7 @@ Config.Armas = {
 		nome = "Beretta 9mm",
 		dano = 11, cadencia = 0.3, automatica = false, pente = 15, recarga = 1.4,
 		alcance = 280, espalhamento = 0, projeteis = 1, multCabeca = 2,
-		preco = 600, cor = "Dark stone grey", ordem = 5, municao = "Municao9mm",
+		preco = 5000, cor = "Dark stone grey", ordem = 5, municao = "Municao9mm",
 		modelo = "Pistol_2", comprimento = 1.2, giroModelo = 180,
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 0.6, espalhamentoQuadril = 0.7, tremor = 0.4,
@@ -225,7 +235,7 @@ Config.Armas = {
 		nome = "Revólver .38",
 		dano = 24, cadencia = 0.6, automatica = false, pente = 6, recarga = 2.2,
 		alcance = 320, espalhamento = 0, projeteis = 1, multCabeca = 2,
-		preco = 1200, cor = "Dark stone grey", ordem = 6, municao = "Municao45",
+		preco = 12000, cor = "Dark stone grey", ordem = 6, municao = "Municao45",
 		modelo = "Revolver_1", comprimento = 1.35, giroModelo = 180,
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.2, espalhamentoQuadril = 0.9, tremor = 0.9,
@@ -235,7 +245,7 @@ Config.Armas = {
 		nome = "Desert Eagle",
 		dano = 29, cadencia = 0.55, automatica = false, pente = 7, recarga = 2.0,
 		alcance = 340, espalhamento = 0, projeteis = 1, multCabeca = 2,
-		preco = 3500, cor = "Medium stone grey", ordem = 7, municao = "Municao45",
+		preco = 40000, cor = "Medium stone grey", ordem = 7, municao = "Municao45",
 		modelo = "Pistol_1", comprimento = 1.6, giroModelo = 180,
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.6, espalhamentoQuadril = 1.2, tremor = 1.2,
@@ -245,7 +255,7 @@ Config.Armas = {
 		nome = "Cano Serrado",
 		dano = 6, cadencia = 0.45, automatica = false, pente = 2, recarga = 2.0,
 		alcance = 70, espalhamento = 9, projeteis = 8, multCabeca = 1.5,
-		preco = 1200, cor = "Reddish brown", ordem = 8, municao = "Cartucho12",
+		preco = 20000, cor = "Reddish brown", ordem = 8, municao = "Cartucho12",
 		modelo = "Shotgun_SawedOff", comprimento = 2.2, giroModelo = 180,
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 1.8, espalhamentoQuadril = 0, tremor = 1.8,
@@ -255,7 +265,7 @@ Config.Armas = {
 		nome = "MP5",
 		dano = 8, cadencia = 0.08, automatica = true, pente = 30, recarga = 2.0,
 		alcance = 230, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
-		preco = 3500, cor = "Dark grey", ordem = 9, municao = "Municao9mm",
+		preco = 150000, cor = "Dark grey", ordem = 9, municao = "Municao9mm",
 		modelo = "SubmachineGun_2", comprimento = 2.6, giroModelo = 180,
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 0.4, espalhamentoQuadril = 1.2, tremor = 0.3,
@@ -267,7 +277,7 @@ Config.Armas = {
 		nome = "Sniper .308",
 		dano = 52, cadencia = 1.5, automatica = false, pente = 5, recarga = 3.0,
 		alcance = 1000, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
-		preco = 12000, cor = "Black", ordem = 10, municao = "Municao762",
+		preco = 450000, cor = "Black", ordem = 10, municao = "Municao762",
 		modelo = "AssaultRifle2_1", comprimento = 3.8, giroModelo = 180,
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 2, espalhamentoQuadril = 7, tremor = 2,
@@ -280,7 +290,7 @@ Config.Armas = {
 		nome = "AWP",
 		dano = 74, cadencia = 1.6, automatica = false, pente = 5, recarga = 3.4,
 		alcance = 1200, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
-		preco = 25000, cor = "Olive", ordem = 10.5, municao = "Municao338",
+		preco = 1000000, cor = "Olive", ordem = 10.5, municao = "Municao338",
 		modelo = "AWP", comprimento = 4.0, giroModelo = 0,
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
 		apoio = 0.32, capsula = 1.1, chute = 2.4, espalhamentoQuadril = 10, tremor = 2.6,
@@ -292,7 +302,7 @@ Config.Armas = {
 		nome = "Estilingue",
 		dano = 8, cadencia = 0.9, automatica = false, pente = 1, recarga = 0.6,
 		alcance = 120, espalhamento = 0, projeteis = 1, multCabeca = 1.5,
-		preco = 50, cor = "Brown", ordem = 11, municao = "Pedras",
+		preco = 150, cor = "Brown", ordem = 11, municao = "Pedras",
 		construir = "estilingue", comprimento = 1.0, -- montado por código (forquilha + elástico)
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 0.3, espalhamentoQuadril = 2.5, tremor = 0.2, semClarao = true, semCapsula = true,
@@ -301,27 +311,27 @@ Config.Armas = {
 
 	-- ===== ARMAS BRANCAS (golpe com clique; modelos em ServerStorage > ArmasBrancas) =====
 	-- dano por golpe, cadencia = segundos entre golpes, alcance = studs à frente, comprimento = tamanho na mão
-	FacaCozinha = { tipo = "branca", nome = "Faca de cozinha", modelo = "KitchenKnife", dano = 10, cadencia = 0.45, alcance = 5, preco = 80, comprimento = 1.0, ordem = 20 },
-	Adaga = { tipo = "branca", nome = "Adaga", modelo = "Dagger", dano = 13, cadencia = 0.45, alcance = 5, preco = 200, comprimento = 1.0, ordem = 21 },
-	Kunai = { tipo = "branca", nome = "Kunai", modelo = "Kunai", dano = 13, cadencia = 0.42, alcance = 5, preco = 250, comprimento = 0.9, ordem = 22 },
-	FacaCombate = { tipo = "branca", nome = "Faca de combate", modelo = "Combat_Knife", dano = 15, cadencia = 0.5, alcance = 5.5, preco = 450, comprimento = 1.1, ordem = 23 },
-	CanoEnferrujado = { tipo = "branca", nome = "Cano enferrujado", modelo = "RustyPipe", dano = 13, cadencia = 0.65, alcance = 6, preco = 60, comprimento = 2.2, ordem = 24 },
-	Martelo = { tipo = "branca", nome = "Martelo", modelo = "Hammer", dano = 14, cadencia = 0.7, alcance = 5.5, preco = 120, comprimento = 1.3, ordem = 25 },
-	ChaveDeRoda = { tipo = "branca", nome = "Chave de roda", modelo = "TireIron", dano = 14, cadencia = 0.65, alcance = 6, preco = 150, comprimento = 1.8, ordem = 26 },
-	Pa = { tipo = "branca", nome = "Pá", modelo = "Spade", dano = 15, cadencia = 0.85, alcance = 6.5, preco = 100, comprimento = 2.6, ordem = 27 },
-	PeDeCabra = { tipo = "branca", nome = "Pé de cabra", modelo = "Crowbar", dano = 17, cadencia = 0.75, alcance = 6, preco = 250, comprimento = 2.2, ordem = 28 },
-	Cassetete = { tipo = "branca", nome = "Cassetete", modelo = "PoliceBaton", dano = 15, cadencia = 0.6, alcance = 6, preco = 350, comprimento = 2.0, ordem = 29 },
-	Machadinha = { tipo = "branca", nome = "Machadinha", modelo = "Tomahawk", dano = 19, cadencia = 0.7, alcance = 6, preco = 600, comprimento = 1.6, ordem = 30 },
-	MachadinhaTatica = { tipo = "branca", nome = "Machadinha tática", modelo = "Tomahawk_Modern", dano = 21, cadencia = 0.65, alcance = 6, preco = 900, comprimento = 1.6, ordem = 31 },
-	TacoPregos = { tipo = "branca", nome = "Taco com pregos", modelo = "NailBat", dano = 22, cadencia = 0.85, alcance = 6.5, preco = 700, comprimento = 2.8, ordem = 32 },
-	Machete = { tipo = "branca", nome = "Machete", modelo = "Machete", dano = 21, cadencia = 0.65, alcance = 6.5, preco = 1000, comprimento = 2.2, ordem = 33 },
-	Lanca = { tipo = "branca", nome = "Lança", modelo = "Spear", dano = 21, cadencia = 0.9, alcance = 8.5, preco = 1200, comprimento = 4.0, ordem = 34 },
-	Maca = { tipo = "branca", nome = "Maça", modelo = "MedievalMace", dano = 25, cadencia = 1.0, alcance = 6.5, preco = 1500, comprimento = 2.4, ordem = 35 },
-	MachadoBombeiro = { tipo = "branca", nome = "Machado de bombeiro", modelo = "FireAxe", dano = 28, cadencia = 1.0, alcance = 6.5, preco = 1400, comprimento = 2.8, ordem = 36 },
-	Marreta = { tipo = "branca", nome = "Marreta", modelo = "SledgeHammer", dano = 31, cadencia = 1.25, alcance = 6.5, preco = 1600, comprimento = 3.0, ordem = 37 },
-	MarteloGuerra = { tipo = "branca", nome = "Martelo de guerra", modelo = "MedievalWarhammer", dano = 29, cadencia = 1.1, alcance = 6.5, preco = 2000, comprimento = 2.8, ordem = 38 },
-	MachadoGrande = { tipo = "branca", nome = "Machado grande", modelo = "TwoHandedAxe", dano = 35, cadencia = 1.35, alcance = 7, preco = 2500, comprimento = 3.4, ordem = 39 },
-	Katana = { tipo = "branca", nome = "Katana", modelo = "Katana", dano = 27, cadencia = 0.6, alcance = 7, preco = 5000, comprimento = 3.4, ordem = 40 },
+	FacaCozinha = { tipo = "branca", nome = "Faca de cozinha", modelo = "KitchenKnife", dano = 10, cadencia = 0.45, alcance = 5, preco = 150, comprimento = 1.0, ordem = 20 },
+	Adaga = { tipo = "branca", nome = "Adaga", modelo = "Dagger", dano = 13, cadencia = 0.45, alcance = 5, preco = 500, comprimento = 1.0, ordem = 21 },
+	Kunai = { tipo = "branca", nome = "Kunai", modelo = "Kunai", dano = 13, cadencia = 0.42, alcance = 5, preco = 600, comprimento = 0.9, ordem = 22 },
+	FacaCombate = { tipo = "branca", nome = "Faca de combate", modelo = "Combat_Knife", dano = 15, cadencia = 0.5, alcance = 5.5, preco = 1200, comprimento = 1.1, ordem = 23 },
+	CanoEnferrujado = { tipo = "branca", nome = "Cano enferrujado", modelo = "RustyPipe", dano = 13, cadencia = 0.65, alcance = 6, preco = 120, comprimento = 2.2, ordem = 24 },
+	Martelo = { tipo = "branca", nome = "Martelo", modelo = "Hammer", dano = 14, cadencia = 0.7, alcance = 5.5, preco = 250, comprimento = 1.3, ordem = 25 },
+	ChaveDeRoda = { tipo = "branca", nome = "Chave de roda", modelo = "TireIron", dano = 14, cadencia = 0.65, alcance = 6, preco = 300, comprimento = 1.8, ordem = 26 },
+	Pa = { tipo = "branca", nome = "Pá", modelo = "Spade", dano = 15, cadencia = 0.85, alcance = 6.5, preco = 200, comprimento = 2.6, ordem = 27 },
+	PeDeCabra = { tipo = "branca", nome = "Pé de cabra", modelo = "Crowbar", dano = 17, cadencia = 0.75, alcance = 6, preco = 600, comprimento = 2.2, ordem = 28 },
+	Cassetete = { tipo = "branca", nome = "Cassetete", modelo = "PoliceBaton", dano = 15, cadencia = 0.6, alcance = 6, preco = 800, comprimento = 2.0, ordem = 29 },
+	Machadinha = { tipo = "branca", nome = "Machadinha", modelo = "Tomahawk", dano = 19, cadencia = 0.7, alcance = 6, preco = 3000, comprimento = 1.6, ordem = 30 },
+	MachadinhaTatica = { tipo = "branca", nome = "Machadinha tática", modelo = "Tomahawk_Modern", dano = 21, cadencia = 0.65, alcance = 6, preco = 5000, comprimento = 1.6, ordem = 31 },
+	TacoPregos = { tipo = "branca", nome = "Taco com pregos", modelo = "NailBat", dano = 22, cadencia = 0.85, alcance = 6.5, preco = 3500, comprimento = 2.8, ordem = 32 },
+	Machete = { tipo = "branca", nome = "Machete", modelo = "Machete", dano = 21, cadencia = 0.65, alcance = 6.5, preco = 6000, comprimento = 2.2, ordem = 33 },
+	Lanca = { tipo = "branca", nome = "Lança", modelo = "Spear", dano = 21, cadencia = 0.9, alcance = 8.5, preco = 7000, comprimento = 4.0, ordem = 34 },
+	Maca = { tipo = "branca", nome = "Maça", modelo = "MedievalMace", dano = 25, cadencia = 1.0, alcance = 6.5, preco = 9000, comprimento = 2.4, ordem = 35 },
+	MachadoBombeiro = { tipo = "branca", nome = "Machado de bombeiro", modelo = "FireAxe", dano = 28, cadencia = 1.0, alcance = 6.5, preco = 8000, comprimento = 2.8, ordem = 36 },
+	Marreta = { tipo = "branca", nome = "Marreta", modelo = "SledgeHammer", dano = 31, cadencia = 1.25, alcance = 6.5, preco = 10000, comprimento = 3.0, ordem = 37 },
+	MarteloGuerra = { tipo = "branca", nome = "Martelo de guerra", modelo = "MedievalWarhammer", dano = 29, cadencia = 1.1, alcance = 6.5, preco = 12000, comprimento = 2.8, ordem = 38 },
+	MachadoGrande = { tipo = "branca", nome = "Machado grande", modelo = "TwoHandedAxe", dano = 35, cadencia = 1.35, alcance = 7, preco = 15000, comprimento = 3.4, ordem = 39 },
+	Katana = { tipo = "branca", nome = "Katana", modelo = "Katana", dano = 27, cadencia = 0.6, alcance = 7, preco = 50000, comprimento = 3.4, ordem = 40 },
 }
 --[[
 	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
@@ -425,7 +435,7 @@ Config.Caixas = {
 			itens = { "Hidratante", "GelCabelo", "Tesoura", "Maquininha", "Secador", "NavalhaOuro" } },
 		LojaDeArmas = { caixas = 2, dinheiro = { 40, 120 },
 			-- item que não é "roubado" pode vir com raridade e quantidade próprias: { id, raridade, qtd }
-			itens = { { id = "Municao9mm", qtd = 15 }, "Coldre", { id = "Municao556", raridade = "normal", qtd = 15 }, "Binoculo",
+			itens = { { id = "Municao9mm", qtd = 15 }, "Coldre", { id = "Municao556", raridade = "raro", qtd = 15 }, "Binoculo",
 				{ id = "MiraHolo", raridade = "lendario" } } },
 		Concessionaria = { caixas = 2, baus = 1, dinheiro = { 50, 150 },
 			itens = { "Chaveiro", "Aromatizante", "Calota", "CentralMultimidia", "VolanteEsportivo" } },
@@ -436,7 +446,7 @@ Config.Caixas = {
 	},
 	-- chance de cada raridade (%): comum = 95% de tudo que sai; o resto dividido entre as outras.
 	-- Se o lugar não tiver item daquela raridade, cai para a de baixo.
-	raridades = { comum = 95, normal = 3.5, raro = 1.2, lendario = 0.3 },
+	raridades = { comum = 95, raro = 3.5, epico = 1.2, lendario = 0.3 },
 	caixa = {
 		tempo = 2.5, -- segundos segurando E
 		reposicao = 300, -- segundos para aparecer outra
@@ -503,20 +513,20 @@ Config.ArmaInicial = nil -- ninguém começa armado: compre a pistola com o dinh
 	pacote: quantas unidades vêm numa compra
 ]]
 Config.Itens = {
-	Municao9mm = { nome = "Munição 9mm", emoji = "🔹", tipo = "municao", pacote = 30, preco = 60, ordem = 1 },
-	Cartucho12 = { nome = "Cartucho calibre 12", emoji = "🔸", tipo = "municao", pacote = 12, preco = 80, ordem = 2 },
-	Municao556 = { nome = "Munição 5.56", emoji = "🔺", tipo = "municao", pacote = 30, preco = 120, ordem = 3 },
-	Municao45 = { nome = "Munição .45/.38", emoji = "🔶", tipo = "municao", pacote = 14, preco = 120, ordem = 4 },
-	Municao762 = { nome = "Munição 7.62 (sniper)", emoji = "🔻", tipo = "municao", pacote = 10, preco = 400, ordem = 5 },
-	Municao338 = { nome = "Munição .338 (AWP)", emoji = "🔻", tipo = "municao", pacote = 10, preco = 700, ordem = 5.5 },
-	Pedras = { nome = "Pedras (estilingue)", emoji = "🪨", tipo = "municao", pacote = 20, preco = 10, ordem = 6 },
+	Municao9mm = { nome = "Munição 9mm", emoji = "🔹", tipo = "municao", pacote = 30, preco = 300, ordem = 1 },
+	Cartucho12 = { nome = "Cartucho calibre 12", emoji = "🔸", tipo = "municao", pacote = 12, preco = 600, ordem = 2 },
+	Municao556 = { nome = "Munição 5.56", emoji = "🔺", tipo = "municao", pacote = 30, preco = 1500, ordem = 3 },
+	Municao45 = { nome = "Munição .45/.38", emoji = "🔶", tipo = "municao", pacote = 14, preco = 700, ordem = 4 },
+	Municao762 = { nome = "Munição 7.62 (sniper)", emoji = "🔻", tipo = "municao", pacote = 10, preco = 2500, ordem = 5 },
+	Municao338 = { nome = "Munição .338 (AWP)", emoji = "🔻", tipo = "municao", pacote = 10, preco = 6000, ordem = 5.5 },
+	Pedras = { nome = "Pedras (estilingue)", emoji = "🪨", tipo = "municao", pacote = 20, preco = 40, ordem = 6 },
 	-- itens roubados (joalheria), por raridade: comum < normal < raro < lendário
 	Brinco = { nome = "Brinco de prata", emoji = "✨", tipo = "roubado", raridade = "comum", valor = 50, ordem = 8 },
 	AnelPrata = { nome = "Anel de prata", emoji = "💍", tipo = "roubado", raridade = "comum", valor = 70, ordem = 9 },
-	Joia = { nome = "Anel de ouro", emoji = "💍", tipo = "roubado", raridade = "normal", valor = 220, ordem = 10 },
-	CorrenteOuro = { nome = "Corrente de ouro", emoji = "📿", tipo = "roubado", raridade = "normal", valor = 260, ordem = 11 },
-	Relogio = { nome = "Relógio de luxo", emoji = "⌚", tipo = "roubado", raridade = "raro", valor = 450, ordem = 12 },
-	Colar = { nome = "Colar de diamante", emoji = "💎", tipo = "roubado", raridade = "raro", valor = 600, ordem = 13 },
+	Joia = { nome = "Anel de ouro", emoji = "💍", tipo = "roubado", raridade = "raro", valor = 220, ordem = 10 },
+	CorrenteOuro = { nome = "Corrente de ouro", emoji = "📿", tipo = "roubado", raridade = "raro", valor = 260, ordem = 11 },
+	Relogio = { nome = "Relógio de luxo", emoji = "⌚", tipo = "roubado", raridade = "epico", valor = 450, ordem = 12 },
+	Colar = { nome = "Colar de diamante", emoji = "💎", tipo = "roubado", raridade = "epico", valor = 600, ordem = 13 },
 	DiamanteRosa = { nome = "Diamante rosa", emoji = "💎", tipo = "roubado", raridade = "lendario", valor = 1200, ordem = 14 },
 	RelogioCravejado = { nome = "Relógio cravejado", emoji = "⌚", tipo = "roubado", raridade = "lendario", valor = 1400, ordem = 15 },
 	Marmita = { nome = "Marmita", emoji = "🍱", tipo = "consumivel", cura = 40, preco = 40, pacote = 1, ordem = 20 },
@@ -524,78 +534,78 @@ Config.Itens = {
 	-- peixes (pesqueiro): vendidos na peixaria, dinheiro limpo
 	Lambari = { nome = "Lambari", emoji = "🐟", tipo = "peixe", valor = 25, ordem = 30 },
 	Tilapia = { nome = "Tilápia", emoji = "🐟", tipo = "peixe", valor = 45, ordem = 31 },
-	Tucunare = { nome = "Tucunaré", emoji = "🐠", tipo = "peixe", valor = 90, ordem = 32 },
-	Dourado = { nome = "Dourado", emoji = "🐡", tipo = "peixe", valor = 250, ordem = 33 },
+	Tucunare = { nome = "Tucunaré", emoji = "🐠", tipo = "peixe", raridade = "raro", valor = 90, ordem = 32 },
+	Dourado = { nome = "Dourado", emoji = "🐡", tipo = "peixe", raridade = "epico", valor = 250, ordem = 33 },
 	-- achados em caixas e baús (Config.Caixas): vendidos no receptador
 	Fone = { nome = "Fone de ouvido", emoji = "🎧", tipo = "roubado", raridade = "comum", valor = 90, ordem = 50 },
 	Perfume = { nome = "Perfume importado", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 120, ordem = 51 },
-	Celular = { nome = "Celular", emoji = "📱", tipo = "roubado", raridade = "normal", valor = 150, ordem = 52 },
-	Tenis = { nome = "Tênis de marca", emoji = "👟", tipo = "roubado", raridade = "normal", valor = 250, ordem = 53 },
-	Notebook = { nome = "Notebook", emoji = "💻", tipo = "roubado", raridade = "raro", valor = 900, ordem = 54 },
-	BolsaGrife = { nome = "Bolsa de grife", emoji = "👜", tipo = "roubado", raridade = "raro", valor = 1200, ordem = 55 },
+	Celular = { nome = "Celular", emoji = "📱", tipo = "roubado", raridade = "raro", valor = 150, ordem = 52 },
+	Tenis = { nome = "Tênis de marca", emoji = "👟", tipo = "roubado", raridade = "raro", valor = 250, ordem = 53 },
+	Notebook = { nome = "Notebook", emoji = "💻", tipo = "roubado", raridade = "epico", valor = 900, ordem = 54 },
+	BolsaGrife = { nome = "Bolsa de grife", emoji = "👜", tipo = "roubado", raridade = "epico", valor = 1200, ordem = 55 },
 	BarraOuro = { nome = "Barra de ouro", emoji = "🧈", tipo = "roubado", raridade = "lendario", valor = 3000, ordem = 56 },
 	-- ferramentas de roubo (raras): abrem os cofres
 	-- achados das caixas de cada lugar (Config.Caixas.lugares[x].itens), 04/12/2026
 	GarrafaVodka = { nome = "Garrafa de vodka", emoji = "🍾", tipo = "roubado", raridade = "comum", valor = 40, ordem = 70 },
 	Narguile = { nome = "Narguilé", emoji = "💨", tipo = "roubado", raridade = "comum", valor = 60, ordem = 71 },
-	Champanhe = { nome = "Champanhe", emoji = "🍾", tipo = "roubado", raridade = "normal", valor = 260, ordem = 72 },
-	CaixaDeSom = { nome = "Caixa de som", emoji = "🔊", tipo = "roubado", raridade = "raro", valor = 900, ordem = 73 },
+	Champanhe = { nome = "Champanhe", emoji = "🍾", tipo = "roubado", raridade = "raro", valor = 260, ordem = 72 },
+	CaixaDeSom = { nome = "Caixa de som", emoji = "🔊", tipo = "roubado", raridade = "epico", valor = 900, ordem = 73 },
 	RelogioLuxoClube = { nome = "Relógio do DJ", emoji = "⌚", tipo = "roubado", raridade = "lendario", valor = 4000, ordem = 74 },
 	Talheres = { nome = "Talheres", emoji = "🍴", tipo = "roubado", raridade = "comum", valor = 30, ordem = 75 },
 	VinhoBarato = { nome = "Vinho barato", emoji = "🍷", tipo = "roubado", raridade = "comum", valor = 45, ordem = 76 },
-	VinhoCaro = { nome = "Vinho caro", emoji = "🍷", tipo = "roubado", raridade = "normal", valor = 300, ordem = 77 },
-	FacaChef = { nome = "Faca de chef", emoji = "🔪", tipo = "roubado", raridade = "raro", valor = 800, ordem = 78 },
+	VinhoCaro = { nome = "Vinho caro", emoji = "🍷", tipo = "roubado", raridade = "raro", valor = 300, ordem = 77 },
+	FacaChef = { nome = "Faca de chef", emoji = "🔪", tipo = "roubado", raridade = "epico", valor = 800, ordem = 78 },
 	Caviar = { nome = "Caviar", emoji = "🥫", tipo = "roubado", raridade = "lendario", valor = 3500, ordem = 79 },
 	OleoMotor = { nome = "Óleo de motor", emoji = "🛢", tipo = "roubado", raridade = "comum", valor = 35, ordem = 80 },
 	Cigarros = { nome = "Maço de cigarros", emoji = "🚬", tipo = "roubado", raridade = "comum", valor = 25, ordem = 81 },
-	BateriaCarro = { nome = "Bateria de carro", emoji = "🔋", tipo = "roubado", raridade = "normal", valor = 240, ordem = 82 },
-	RadioCarro = { nome = "Rádio de carro", emoji = "📻", tipo = "roubado", raridade = "raro", valor = 750, ordem = 83 },
+	BateriaCarro = { nome = "Bateria de carro", emoji = "🔋", tipo = "roubado", raridade = "raro", valor = 240, ordem = 82 },
+	RadioCarro = { nome = "Rádio de carro", emoji = "📻", tipo = "roubado", raridade = "epico", valor = 750, ordem = 83 },
 	CartaoCombustivel = { nome = "Cartão de combustível", emoji = "💳", tipo = "roubado", raridade = "lendario", valor = 3000, ordem = 84 },
 	CeraCarro = { nome = "Cera automotiva", emoji = "🧽", tipo = "roubado", raridade = "comum", valor = 30, ordem = 85 },
 	ShampooCarro = { nome = "Shampoo automotivo", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 25, ordem = 86 },
-	Aspirador = { nome = "Aspirador", emoji = "🌀", tipo = "roubado", raridade = "normal", valor = 280, ordem = 87 },
-	LavadoraPressao = { nome = "Lavadora de alta pressão", emoji = "💦", tipo = "roubado", raridade = "raro", valor = 850, ordem = 88 },
+	Aspirador = { nome = "Aspirador", emoji = "🌀", tipo = "roubado", raridade = "raro", valor = 280, ordem = 87 },
+	LavadoraPressao = { nome = "Lavadora de alta pressão", emoji = "💦", tipo = "roubado", raridade = "epico", valor = 850, ordem = 88 },
 	ChaveEsportivo = { nome = "Chave de carro esportivo", emoji = "🔑", tipo = "roubado", raridade = "lendario", valor = 4500, ordem = 89 },
 	SabaoEmPo = { nome = "Sabão em pó", emoji = "🧼", tipo = "roubado", raridade = "comum", valor = 20, ordem = 90 },
 	Amaciante = { nome = "Amaciante", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 20, ordem = 91 },
-	RoupaMarca = { nome = "Roupa de marca", emoji = "👕", tipo = "roubado", raridade = "normal", valor = 220, ordem = 92 },
-	JaquetaCouro = { nome = "Jaqueta de couro", emoji = "🧥", tipo = "roubado", raridade = "raro", valor = 700, ordem = 93 },
+	RoupaMarca = { nome = "Roupa de marca", emoji = "👕", tipo = "roubado", raridade = "raro", valor = 220, ordem = 92 },
+	JaquetaCouro = { nome = "Jaqueta de couro", emoji = "🧥", tipo = "roubado", raridade = "epico", valor = 700, ordem = 93 },
 	CasacoPele = { nome = "Casaco de pele", emoji = "🧥", tipo = "roubado", raridade = "lendario", valor = 3200, ordem = 94 },
 	Carimbo = { nome = "Carimbo do banco", emoji = "🗳", tipo = "roubado", raridade = "comum", valor = 30, ordem = 95 },
 	Calculadora = { nome = "Calculadora", emoji = "🧮", tipo = "roubado", raridade = "comum", valor = 40, ordem = 96 },
-	MacoNotas = { nome = "Maço de notas marcadas", emoji = "💵", tipo = "roubado", raridade = "normal", valor = 350, ordem = 97 },
+	MacoNotas = { nome = "Maço de notas marcadas", emoji = "💵", tipo = "roubado", raridade = "raro", valor = 350, ordem = 97 },
 	Titulos = { nome = "Títulos ao portador", emoji = "📜", tipo = "roubado", raridade = "lendario", valor = 6000, ordem = 98 },
 	Hidratante = { nome = "Hidratante", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 25, ordem = 100 },
 	GelCabelo = { nome = "Gel de cabelo", emoji = "💈", tipo = "roubado", raridade = "comum", valor = 20, ordem = 101 },
 	Tesoura = { nome = "Tesoura de barbeiro", emoji = "✂", tipo = "roubado", raridade = "comum", valor = 45, ordem = 102 },
-	Maquininha = { nome = "Maquininha de cortar", emoji = "💈", tipo = "roubado", raridade = "normal", valor = 260, ordem = 103 },
-	Secador = { nome = "Secador profissional", emoji = "💨", tipo = "roubado", raridade = "raro", valor = 700, ordem = 104 },
+	Maquininha = { nome = "Maquininha de cortar", emoji = "💈", tipo = "roubado", raridade = "raro", valor = 260, ordem = 103 },
+	Secador = { nome = "Secador profissional", emoji = "💨", tipo = "roubado", raridade = "epico", valor = 700, ordem = 104 },
 	NavalhaOuro = { nome = "Navalha de ouro", emoji = "🪒", tipo = "roubado", raridade = "lendario", valor = 3500, ordem = 105 },
 	Coldre = { nome = "Coldre de couro", emoji = "🧷", tipo = "roubado", raridade = "comum", valor = 50, ordem = 106 },
-	Binoculo = { nome = "Binóculo", emoji = "🔭", tipo = "roubado", raridade = "raro", valor = 900, ordem = 107 },
+	Binoculo = { nome = "Binóculo", emoji = "🔭", tipo = "roubado", raridade = "epico", valor = 900, ordem = 107 },
 	Chaveiro = { nome = "Chaveiro", emoji = "🔑", tipo = "roubado", raridade = "comum", valor = 20, ordem = 108 },
 	Aromatizante = { nome = "Aromatizante", emoji = "🌲", tipo = "roubado", raridade = "comum", valor = 15, ordem = 109 },
-	Calota = { nome = "Calota cromada", emoji = "⚙", tipo = "roubado", raridade = "normal", valor = 300, ordem = 110 },
-	CentralMultimidia = { nome = "Central multimídia", emoji = "📺", tipo = "roubado", raridade = "raro", valor = 1100, ordem = 111 },
+	Calota = { nome = "Calota cromada", emoji = "⚙", tipo = "roubado", raridade = "raro", valor = 300, ordem = 110 },
+	CentralMultimidia = { nome = "Central multimídia", emoji = "📺", tipo = "roubado", raridade = "epico", valor = 1100, ordem = 111 },
 	VolanteEsportivo = { nome = "Volante esportivo", emoji = "🏎", tipo = "roubado", raridade = "lendario", valor = 5000, ordem = 112 },
 	Cafe = { nome = "Garrafa de café", emoji = "☕", tipo = "roubado", raridade = "comum", valor = 15, ordem = 113 },
 	Rosquinha = { nome = "Caixa de rosquinhas", emoji = "🍩", tipo = "roubado", raridade = "comum", valor = 20, ordem = 114 },
-	Algemas = { nome = "Algemas", emoji = "⛓", tipo = "roubado", raridade = "normal", valor = 250, ordem = 115 },
-	RadioPolicia = { nome = "Rádio da polícia", emoji = "📻", tipo = "roubado", raridade = "raro", valor = 1000, ordem = 116 },
+	Algemas = { nome = "Algemas", emoji = "⛓", tipo = "roubado", raridade = "raro", valor = 250, ordem = 115 },
+	RadioPolicia = { nome = "Rádio da polícia", emoji = "📻", tipo = "roubado", raridade = "epico", valor = 1000, ordem = 116 },
 	DistintivoOuro = { nome = "Distintivo de ouro", emoji = "🎖", tipo = "roubado", raridade = "lendario", valor = 4000, ordem = 117 },
-	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", ordem = 60 },
-	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", ordem = 61 },
+	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", raridade = "epico", ordem = 60 },
+	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", raridade = "lendario", ordem = 61 },
 	VaraDePesca = { nome = "Vara de pescar", emoji = "🎣", tipo = "ferramenta", ordem = 62 },
 	-- acessórios de arma (Config.Acessorios): compra na loja de armas, instala pelo app Mochila
-	MiraHolo = { nome = "Mira holográfica", emoji = "🔴", tipo = "acessorio", preco = 800, pacote = 1, ordem = 70,
+	MiraHolo = { nome = "Mira holográfica", emoji = "🔴", tipo = "acessorio", preco = 12000, pacote = 1, ordem = 70,
 		descricao = "Ponto vermelho: mira mais limpa e um pouco mais de zoom" },
-	Luneta = { nome = "Luneta 4x", emoji = "🔭", tipo = "acessorio", preco = 2500, pacote = 1, ordem = 71,
+	Luneta = { nome = "Luneta 4x", emoji = "🔭", tipo = "acessorio", preco = 40000, pacote = 1, ordem = 71,
 		descricao = "Zoom forte para longe (só AK-47)" },
-	Silenciador = { nome = "Silenciador", emoji = "🔇", tipo = "acessorio", preco = 1200, pacote = 1, ordem = 72,
+	Silenciador = { nome = "Silenciador", emoji = "🔇", tipo = "acessorio", preco = 25000, pacote = 1, ordem = 72,
 		descricao = "Tiro baixinho e sem clarão no cano" },
-	PenteEstendido = { nome = "Pente estendido", emoji = "📦", tipo = "acessorio", preco = 900, pacote = 1, ordem = 73,
+	PenteEstendido = { nome = "Pente estendido", emoji = "📦", tipo = "acessorio", preco = 15000, pacote = 1, ordem = 73,
 		descricao = "+50% de balas no pente" },
-	Empunhadura = { nome = "Empunhadura", emoji = "✊", tipo = "acessorio", preco = 1000, pacote = 1, ordem = 74,
+	Empunhadura = { nome = "Empunhadura", emoji = "✊", tipo = "acessorio", preco = 20000, pacote = 1, ordem = 74,
 		descricao = "-25% de recuo e espalha menos" },
 }
 
@@ -607,7 +617,7 @@ Config.Lojas = {
 			{ tipo = "arma", id = "Pistola" }, { tipo = "arma", id = "Escopeta" },
 			{ tipo = "arma", id = "Submetralhadora" }, { tipo = "arma", id = "Fuzil" },
 			{ tipo = "item", id = "Municao9mm" }, { tipo = "item", id = "Cartucho12" },
-			{ tipo = "item", id = "Municao556" }, { tipo = "colete" },
+			{ tipo = "item", id = "Municao556" }, { tipo = "colete" }, { tipo = "capacete" },
 			{ tipo = "item", id = "Municao45" }, { tipo = "item", id = "Municao762" }, { tipo = "item", id = "Municao338" }, { tipo = "item", id = "Pedras" },
 			{ tipo = "arma", id = "Beretta" }, { tipo = "arma", id = "Revolver" }, { tipo = "arma", id = "DesertEagle" }, { tipo = "arma", id = "CanoSerrado" }, { tipo = "arma", id = "MP5" }, { tipo = "arma", id = "Sniper" }, { tipo = "arma", id = "AWP" }, { tipo = "arma", id = "Estilingue" }, { tipo = "arma", id = "FacaCozinha" }, { tipo = "arma", id = "Adaga" }, { tipo = "arma", id = "Kunai" }, { tipo = "arma", id = "FacaCombate" }, { tipo = "arma", id = "CanoEnferrujado" }, { tipo = "arma", id = "Martelo" }, { tipo = "arma", id = "ChaveDeRoda" }, { tipo = "arma", id = "Pa" }, { tipo = "arma", id = "PeDeCabra" }, { tipo = "arma", id = "Cassetete" }, { tipo = "arma", id = "Machadinha" }, { tipo = "arma", id = "MachadinhaTatica" }, { tipo = "arma", id = "TacoPregos" }, { tipo = "arma", id = "Machete" }, { tipo = "arma", id = "Lanca" }, { tipo = "arma", id = "Maca" }, { tipo = "arma", id = "MachadoBombeiro" }, { tipo = "arma", id = "Marreta" }, { tipo = "arma", id = "MarteloGuerra" }, { tipo = "arma", id = "MachadoGrande" }, { tipo = "arma", id = "Katana" },
 			{ tipo = "item", id = "MiraHolo" }, { tipo = "item", id = "Luneta" }, { tipo = "item", id = "Silenciador" },
@@ -1156,19 +1166,27 @@ Config.Joalheria = {
 	-- (o valor de cada item está em Config.Itens; o receptador paga esse valor em dinheiro sujo).
 	premios = {
 		{ raridade = "comum", chance = 0.55, itens = { { item = "Brinco", quantidade = 2 }, { item = "AnelPrata", quantidade = 2 } } },
-		{ raridade = "normal", chance = 0.28, itens = { { item = "Joia", quantidade = 1 }, { item = "CorrenteOuro", quantidade = 1 } } },
-		{ raridade = "raro", chance = 0.13, itens = { { item = "Relogio", quantidade = 1 }, { item = "Colar", quantidade = 1 } } },
+		{ raridade = "raro", chance = 0.28, itens = { { item = "Joia", quantidade = 1 }, { item = "CorrenteOuro", quantidade = 1 } } },
+		{ raridade = "epico", chance = 0.13, itens = { { item = "Relogio", quantidade = 1 }, { item = "Colar", quantidade = 1 } } },
 		{ raridade = "lendario", chance = 0.04, itens = { { item = "DiamanteRosa", quantidade = 1 }, { item = "RelogioCravejado", quantidade = 1 } } },
 	},
 }
 
--- RARIDADES dos itens roubados (nome e cor que aparecem no aviso e na mochila)
+-- RARIDADES de TODOS os itens (pedido do Felipe, 04/12/2026): comum < raro < épico < lendário.
+-- Itens de pilha (munição, comida, roubados, peixes, ferramentas) têm a raridade fixa em Config.Itens (sem campo = comum).
+-- Armas, acessórios, colete e capacete SORTEIAM a raridade na compra (Config.RaridadeCompra) e ficam melhores:
+--   dano      = multiplica o dano da arma (de fogo e branca)
+--   protecao  = multiplica os pontos do colete/capacete
+--   acessorio = "força" do acessório (empunhadura tira mais recuo, pente estendido cabe mais bala)
 Config.Raridades = {
-	comum = { nome = "Comum", cor = Color3.fromRGB(190, 192, 205), ordem = 1 },
-	normal = { nome = "Normal", cor = Color3.fromRGB(90, 205, 115), ordem = 2 },
-	raro = { nome = "Raro", cor = Color3.fromRGB(80, 155, 255), ordem = 3 },
-	lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 180, 40), ordem = 4 },
+	comum = { nome = "Comum", cor = Color3.fromRGB(205, 207, 215), ordem = 1, dano = 1, protecao = 1, acessorio = 1 },
+	raro = { nome = "Raro", cor = Color3.fromRGB(70, 150, 255), ordem = 2, dano = 1.08, protecao = 1.2, acessorio = 1.3 },
+	epico = { nome = "Épico", cor = Color3.fromRGB(175, 85, 255), ordem = 3, dano = 1.16, protecao = 1.4, acessorio = 1.6 },
+	lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 185, 40), ordem = 4, dano = 1.25, protecao = 1.7, acessorio = 2 },
 }
+-- chance (%) de cada raridade ao COMPRAR arma, acessório, colete ou capacete (aparece na loja).
+-- Comprar de novo o que já tem sorteia outra vez e fica com a MELHOR.
+Config.RaridadeCompra = { { id = "comum", chance = 95 }, { id = "raro", chance = 4 }, { id = "epico", chance = 0.9 }, { id = "lendario", chance = 0.1 } }
 
 -- Saque que cai no chão quando alguém morre (ou larga itens)
 Config.Saque = { duracao = 180 } -- segundos até sumir

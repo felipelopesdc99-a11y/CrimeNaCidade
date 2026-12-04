@@ -106,7 +106,13 @@ end
 
 local GIRO_TUBO = CFrame.Angles(0, math.rad(90), 0) -- cilindro do Roblox deita no eixo X: vira para o eixo do cano
 
-local function montar(nome: string, tool: Tool, lista)
+-- "força" do acessório pela raridade dele (comum 1 ... lendário 2)
+local function forca(player: Player?, id: string): number
+	local r = player and Config.Raridades[Inventario.raridade(player, id)]
+	return r and r.acessorio or 1
+end
+
+local function montar(nome: string, tool: Tool, lista, player: Player?)
 	local handle = tool:FindFirstChild("Handle")
 	if not handle or not handle:IsA("BasePart") then
 		return
@@ -177,7 +183,8 @@ local function montar(nome: string, tool: Tool, lista)
 		local z = if pistola then 0.02 else -L * 0.1
 		peca(pasta, handle, { Name = "PenteEstendido", Size = Vector3.new(0.14, H * 0.55 + 0.25, 0.26), Color = Color3.fromRGB(55, 55, 60) },
 			CFrame.new(0, -H * 0.45 - 0.15, z) * CFrame.Angles(math.rad(if pistola then 0 else -12), 0, 0))
-		tool:SetAttribute("Pente", math.floor(info.pente * Config.Acessorios.PenteEstendido.pente))
+		local extra = (Config.Acessorios.PenteEstendido.pente - 1) * forca(player, id) -- raridade: mais balas
+		tool:SetAttribute("Pente", math.floor(info.pente * (1 + extra)))
 	end
 
 	id = lista.empunhadura
@@ -186,6 +193,10 @@ local function montar(nome: string, tool: Tool, lista)
 		peca(pasta, handle, { Name = "Empunhadura", Size = Vector3.new(0.12, 0.42, 0.15) }, CFrame.new(p.X, p.Y - 0.2, p.Z))
 		apoio.Position = Vector3.new(p.X, p.Y - 0.3, p.Z) -- a mão esquerda segura a empunhadura
 		tool:SetAttribute("Empunhadura", true)
+		-- raridade: tira mais recuo/espalhamento (comum 0,75 → lendária 0,5)
+		local E, f = Config.Acessorios.Empunhadura, forca(player, id)
+		tool:SetAttribute("EmpunhaduraRecuo", math.max(0.3, 1 - (1 - E.recuo) * f))
+		tool:SetAttribute("EmpunhaduraEspalhamento", math.max(0.3, 1 - (1 - E.espalhamento) * f))
 	end
 end
 
@@ -196,7 +207,7 @@ local function enfeitar(player: Player?, nome: string, tool: Tool)
 		lista[encaixe] = id
 	end
 	if next(lista) then
-		montar(nome, tool, lista)
+		montar(nome, tool, lista, player)
 	end
 end
 
@@ -245,6 +256,17 @@ end
 
 function Acessorios.iniciar()
 	Armas.enfeitar = enfeitar
+	-- comprou um acessório de raridade melhor: remonta as armas onde ele está instalado
+	Armas.acessorioMudou = function(player: Player, id: string)
+		for arma, encaixes in instalados[player] or {} do
+			for _, aid in encaixes do
+				if aid == id then
+					Armas.recriarArma(player, arma)
+					break
+				end
+			end
+		end
+	end
 	Remotes.Acessorio.OnServerEvent:Connect(trocar)
 	Dados.registrar("Acessorios", function(player)
 		return instalados[player]

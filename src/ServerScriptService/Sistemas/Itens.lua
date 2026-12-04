@@ -16,7 +16,13 @@ local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Armas = require(ServerScriptService.Sistemas.Armas)
 
 local Itens = {}
-local conteudos = {} -- [peça da mochila] = { sujo, itens, armas }
+local conteudos = {} -- [peça da mochila] = { sujo, itens, armas, raridades = { [id] = "raro" } }
+
+-- " [Raro]" depois do nome (comum não mostra)
+local function etiquetaRaridade(r: string?): string
+	local info = r and r ~= "comum" and Config.Raridades[r]
+	return if info then " [" .. info.nome .. "]" else ""
+end
 
 local function vazio(c): boolean
 	return c.sujo <= 0 and next(c.itens) == nil and #c.armas == 0
@@ -31,7 +37,8 @@ local function descrever(c): string
 		table.insert(partes, ("%s %s x%d"):format(Config.Itens[id].emoji, Config.Itens[id].nome, n))
 	end
 	for _, nome in c.armas do
-		table.insert(partes, "🔫 " .. nome)
+		local info = Config.Armas[nome]
+		table.insert(partes, "🔫 " .. (info and info.nome or nome) .. etiquetaRaridade(c.raridades and c.raridades[nome]))
 	end
 	return table.concat(partes, ", ")
 end
@@ -104,17 +111,27 @@ function Itens.criarSaque(posicao: Vector3, c)
 			table.insert(pegou, ("$%d"):format(dinheiro))
 		end
 		-- itens: tudo
+		local rars = cont.raridades or {}
 		for id, n in cont.itens do
-			Inventario.adicionar(player, id, n)
-			table.insert(pegou, ("%s x%d"):format(Config.Itens[id].nome, n))
+			Inventario.adicionar(player, id, n, rars[id])
+			table.insert(pegou, ("%s x%d%s"):format(Config.Itens[id].nome, n, etiquetaRaridade(rars[id])))
 		end
 		cont.itens = {}
-		-- armas: só as que ainda não tem (as repetidas ficam no chão)
+		-- armas: as que ainda não tem; repetida só se for de raridade MELHOR (fica com a melhor)
 		local sobrou = {}
 		for _, nome in cont.armas do
-			if Inventario.adicionarArma(player, nome) then
+			local nomeArma = (Config.Armas[nome] and Config.Armas[nome].nome or nome) .. etiquetaRaridade(rars[nome])
+			if Inventario.temArma(player, nome) then
+				local _, melhorou = Inventario.definirRaridade(player, nome, rars[nome])
+				if melhorou then
+					Armas.recriarArma(player, nome) -- a ferramenta na mão passa a ter a raridade nova
+					table.insert(pegou, nomeArma)
+				else
+					table.insert(sobrou, nome)
+				end
+			elseif Inventario.adicionarArma(player, nome, rars[nome]) then
 				Armas.darArma(player, nome)
-				table.insert(pegou, nome)
+				table.insert(pegou, nomeArma)
 			else
 				table.insert(sobrou, nome)
 			end
@@ -148,7 +165,7 @@ function Itens.aoMorrer(player: Player, posicao: Vector3?)
 	local inv = Inventario.esvaziar(player)
 	Estado.limpar(player)
 	if posicao then
-		Itens.criarSaque(posicao, { sujo = sujo, itens = inv.itens, armas = inv.armas })
+		Itens.criarSaque(posicao, { sujo = sujo, itens = inv.itens, armas = inv.armas, raridades = inv.raridades })
 	end
 	if sujo > 0 or next(inv.itens) or #inv.armas > 0 then
 		Remotes.notificar(player, "Você morreu e deixou tudo que carregava no chão. Só o banco está seguro.", Remotes.Cores.Vermelho)
@@ -190,13 +207,16 @@ function Itens.iniciar()
 				return
 			end
 			if tipo == "item" and Config.Itens[id] then
+				local rar = Inventario.raridade(player, id) -- antes de tirar (acabou = a raridade some)
 				local n = Inventario.tirar(player, id, math.huge)
 				if n > 0 then
-					Itens.criarSaque(pos, { sujo = 0, itens = { [id] = n }, armas = {} })
+					Itens.criarSaque(pos, { sujo = 0, itens = { [id] = n }, armas = {}, raridades = { [id] = rar } })
 				end
-			elseif tipo == "arma" and Inventario.removerArma(player, id) then
+			elseif tipo == "arma" and Config.Armas[id] and Inventario.temArma(player, id) then
+				local rar = Inventario.raridade(player, id)
+				Inventario.removerArma(player, id)
 				Armas.tirarFerramenta(player, id)
-				Itens.criarSaque(pos, { sujo = 0, itens = {}, armas = { id } })
+				Itens.criarSaque(pos, { sujo = 0, itens = {}, armas = { id }, raridades = { [id] = rar } })
 			elseif tipo == "sujo" then
 				local sujo = Estado.getBolsa(player)
 				if sujo > 0 then

@@ -160,6 +160,8 @@ function BarraArmas.iniciar(gui: ScreenGui)
 
 		for i, tool in atuais do
 			local naMao = tool.Parent == player.Character
+			local r = tool:GetAttribute("Raridade")
+			local rar = if r and r ~= "comum" then Config.Raridades[r] else nil
 			local slot = UI.novo("TextButton", {
 				Size = UDim2.fromOffset(104, 60), BackgroundColor3 = if naMao then Color3.fromRGB(64, 54, 18) else UI.CORES.painel,
 				BackgroundTransparency = if naMao then 0.05 else 0.15, Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = barra,
@@ -182,8 +184,15 @@ function BarraArmas.iniciar(gui: ScreenGui)
 			UI.texto({
 				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = maiusculas((Config.Armas[tool:GetAttribute("Arma") or ""] or {}).nome or tool.Name), TextScaled = false,
 				TextSize = 12, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-				TextColor3 = if naMao then AMARELO else UI.CORES.texto, Parent = slot,
+				TextColor3 = if naMao then AMARELO elseif rar then rar.cor else UI.CORES.texto, Parent = slot,
 			})
+			if rar then
+				-- faixinha da raridade embaixo do espaço (raro azul, épico roxo, lendário dourado)
+				local faixa = UI.novo("Frame", {
+					Size = UDim2.new(1, -24, 0, 3), Position = UDim2.new(0, 12, 1, -5), BackgroundColor3 = rar.cor, BorderSizePixel = 0, Parent = slot,
+				})
+				UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = faixa })
+			end
 			local municao = textoMunicao(tool)
 			if municao then
 				UI.icone("fogo", { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(8, 36), ImageColor3 = UI.CORES.cinza, Parent = slot })
