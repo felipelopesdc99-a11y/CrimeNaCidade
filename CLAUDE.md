@@ -115,7 +115,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - **Nível do personagem** (Personagem.lua + Niveis.lua): XP de toda atividade; níveis 1–100. Sem pontos para escolher:
   cada nível melhora tudo sozinho até `Config.Personagem.bonusNoMaximo` (vida, energia, fôlego e carga dobram no 100;
   velocidade só +25%, pedido do Felipe). Testado: nível 100 = vida 200, energia 200, bolsa $3.000, andar 20, correr 32,5.
-- **Energia** (02/12/2026): correr gasta 12/s (~8 s), rolar 20, soco 3.
+- **Energia** (02/12/2026): correr gasta 12/s (~8 s), rolar 20, soco 8 (era 3; 04/12 o Felipe pediu para gastar mais).
 - **Menu de dev** (Sistemas/Dev.lua + Cliente/DevUI.lua): botão 🛠 DEV ou F2; só para `Config.Dev.ids` e só no Studio
   (servidor confere). Dinheiro, infinito, bolsa cheia, armas+munição, itens, todos os veículos, nível, curar.
 - **Missões** (Missoes.lua): 7 missões em cadeia (Config.Missoes), mostradas no celular e no painel.
