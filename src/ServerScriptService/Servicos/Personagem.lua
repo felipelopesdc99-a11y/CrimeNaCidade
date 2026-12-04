@@ -67,8 +67,10 @@ function Personagem.ganhar(player: Player, quantidade: number)
 	if not d or quantidade <= 0 then
 		return
 	end
-	-- loja de Robux (LojaRobux.lua): passe XP em dobro e/ou bônus de XP por tempo (somam: 2× e 4×)
-	if player:GetAttribute("PassXP2") then
+	-- loja de Robux (LojaRobux.lua): passe XP triplo OU em dobro (o maior vale) × bônus de XP por tempo (2×)
+	if player:GetAttribute("PassXP3") then
+		quantidade *= 3
+	elseif player:GetAttribute("PassXP2") then
 		quantidade *= 2
 	end
 	if (player:GetAttribute("XPBoostAte") or 0) > os.time() then

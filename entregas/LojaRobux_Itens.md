@@ -3,7 +3,7 @@
 Gerado por `ferramentas/loja_robux.py catalogo` a partir do `Config.LojaRobux`. Cada item precisa existir no
 Creator Hub com o MESMO preço. A `chave` é como o jogo acha o item; o `id` é o número que o Creator Hub dá.
 
-Total: **7 game passes** (compra única) e **27 developer products** (compra repetida).
+Total: **8 game passes** (compra única) e **27 developer products** (compra repetida).
 
 ## Game passes (Creator Hub > Monetização > Passes)
 
@@ -14,6 +14,7 @@ Total: **7 game passes** (compra única) e **27 developer products** (compra rep
 | AKDourada | AK-47 Dourada | 1999 | — | AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre. |
 | VIP | VIP | 999 | — | 💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando. |
 | XP2 | XP em dobro | 699 | — | Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×). |
+| XP3 | XP triplo | 1499 | — | Todo XP ganho vale o TRIPLO, para sempre (no lugar do XP em dobro). Soma com o bônus de XP por tempo (6×). |
 | Bolsa | Bolsa grande | 449 | — | Carrega o DOBRO de dinheiro sujo nos assaltos. |
 | SemRatos | Esconderijo blindado | 349 | — | Os ratos nunca mais comem o dinheiro guardado no esconderijo. |
 

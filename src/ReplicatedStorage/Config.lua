@@ -1328,6 +1328,9 @@ Config.LojaRobux = {
 		{ chave = "XP2", nome = "XP em dobro", robux = 699, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
 			aluguel = { { dias = 7, robux = 129, id = 0 }, { dias = 30, robux = 279, id = 0 } },
 			desc = "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×)." },
+		-- Felipe (04/12/2026): "coloca um boost de xp permanente mais caro". XP 3× NO LUGAR do 2× (não multiplica com ele).
+		{ chave = "XP3", nome = "XP triplo", robux = 1499, id = 0, aba = "exclusivos", emoji = "🚀", efeito = "xp3",
+			desc = "Todo XP ganho vale o TRIPLO, para sempre (no lugar do XP em dobro). Soma com o bônus de XP por tempo (6×)." },
 		{ chave = "Bolsa", nome = "Bolsa grande", robux = 449, id = 0, aba = "exclusivos", emoji = "👜", efeito = "bolsa",
 			aluguel = { { dias = 7, robux = 79, id = 0 }, { dias = 30, robux = 179, id = 0 } },
 			desc = "Carrega o DOBRO de dinheiro sujo nos assaltos." },

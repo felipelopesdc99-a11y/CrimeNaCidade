@@ -970,3 +970,13 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   jogo) compra os 34 em ordem e confere cada efeito. Resultado: 34/34 (a vaga testada como líder: 3 → 4 vagas).
   Achado e corrigido: arma de pacote que o jogador já tinha só na mochila do celular (sem a ferramenta) não ia para a
   barra — agora `Armas.darArma` depois do `recriarArma`.
+
+## XP triplo e aluguel vencido offline (04/12/2026)
+- Pedido do Felipe: "coloca um boost de xp permanente mais caro" → passe `XP3` (XP triplo, 1.499 Robux, sem aluguel,
+  efeito "xp3" = atributo `PassXP3`). Vale NO LUGAR do XP em dobro (quem tem os dois ganha 3×, não 6×); o bônus de XP
+  por tempo continua somando (×2). `Personagem.ganharXP`. Catálogo agora tem **35 itens** (8 passes + 27 produtos).
+- Bug achado pela sessão de armas: aluguel que vencia com o jogador OFFLINE era apagado no `aoEntrar` ANTES do Times
+  carregar o Inventario/Veiculos — a AK/o carro não eram tirados e voltavam com o save para sempre. Agora
+  `conferirAlugueis` só roda depois que o save carregou (`carregou` = atributos VeiculosComprados e ImovelTipo) e, ao
+  entrar, `varrerExclusivos` tira arma/carro exclusivo do save de quem não tem passe nem aluguel ativo (só quando a
+  Roblox CONFIRMA que não é dono; se `UserOwnsGamePassAsync` falhar, deixa).

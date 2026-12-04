@@ -5,7 +5,7 @@
 
 	- GAME PASSES (Config.LojaRobux.passes): valem para sempre. Conferidos com UserOwnsGamePassAsync ao entrar e
 	  quando a compra termina (PromptGamePassPurchaseFinished). Efeitos: atributos PassVIP / PassXP2 / PassBolsa /
-	  PassSemRatos (lidos por Etiquetas, Personagem e Assalto), carro exclusivo (Veiculos.adicionar), Mansão VIP
+	  PassXP3 / PassSemRatos (lidos por Etiquetas, Personagem e Assalto), carro exclusivo (Veiculos.adicionar), Mansão VIP
 	  (Imoveis.darPorRobux) e arma exclusiva (devolvida a cada vez que nasce, se perdeu).
 	- DEVELOPER PRODUCTS (Config.LojaRobux.produtos): ProcessReceipt. Cada recibo é guardado (DataStore
 	  "LojaRobux_v1") para nunca entregar duas vezes. Dinheiro vai para o BANCO.
@@ -159,15 +159,20 @@ local function ativo(player: Player, item): boolean
 	return alugadoAte(player, item) > 0 or possui(player, item)
 end
 
-local ATRIBUTO = { vip = "PassVIP", xp2 = "PassXP2", bolsa = "PassBolsa", ratos = "PassSemRatos" }
+local ATRIBUTO = { vip = "PassVIP", xp2 = "PassXP2", xp3 = "PassXP3", bolsa = "PassBolsa", ratos = "PassSemRatos" }
 
 -- espera os dados de carro e casa do jogador carregarem (Times faz isso logo que ele entra)
+-- o Times já carregou o save dele? (Inventario.criar roda antes de Veiculos.carregar e Imoveis.carregar)
+local function carregou(player: Player): boolean
+	return player:GetAttribute("VeiculosComprados") ~= nil and player:GetAttribute("ImovelTipo") ~= nil
+end
+
 local function esperarCarregar(player: Player): boolean
 	for _ = 1, 120 do
 		if not player.Parent then
 			return false
 		end
-		if player:GetAttribute("VeiculosComprados") ~= nil and player:GetAttribute("ImovelTipo") ~= nil then
+		if carregou(player) then
 			return true
 		end
 		task.wait(0.5)
@@ -199,6 +204,9 @@ local function aplicarPasse(player: Player, item, avisar: boolean?)
 			end
 		end
 	elseif efeito == "arma" then
+		if not esperarCarregar(player) then
+			return
+		end
 		if item.arma and Config.Armas[item.arma] and not Inventario.temArma(player, item.arma) then
 			Inventario.adicionarArma(player, item.arma, item.raridade or "lendario")
 		end
@@ -242,7 +250,9 @@ end
 
 local function conferirAlugueis(player: Player)
 	local d = dados[player]
-	if not d then
+	-- só depois que o save do jogador carregou: antes disso o Inventario/Veiculos ainda estão vazios, o item não
+	-- seria tirado e depois voltaria com o save — para sempre (o laço de 30 s tenta de novo)
+	if not d or not carregou(player) then
 		return
 	end
 	local agora = os.time()
@@ -547,10 +557,52 @@ function LojaRobux.definirAluguel(player: Player, chavePasse: string, ate: numbe
 end
 
 ------------------------------------------------------------------------ início
+-- dono com certeza? true / false / nil (não deu para saber: a Roblox não respondeu)
+local function donoCerteza(player: Player, item): boolean?
+	local d = dados[player]
+	if d and (d.possui[item.chave] or d.passesTeste[item.chave]) then
+		return true
+	end
+	if not item.id or item.id <= 0 then
+		return false
+	end
+	local ok, tem = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, item.id)
+	end)
+	if not ok then
+		return nil
+	end
+	if tem and d then
+		d.possui[item.chave] = true
+	end
+	return tem
+end
+
+-- ao entrar: arma/carro EXCLUSIVO de Robux no save sem passe nem aluguel ativo (ex.: aluguel venceu e algo falhou)
+-- é tirado. Só tira quando tem CERTEZA de que não é dono (se a Roblox não responder, deixa como está).
+local function varrerExclusivos(player: Player)
+	if not esperarCarregar(player) then
+		return
+	end
+	for _, item in L.passes do
+		if (item.efeito == "arma" or item.efeito == "veiculo") and alugadoAte(player, item) == 0 then
+			local tem = if item.efeito == "arma" then Inventario.temArma(player, item.arma) else Veiculos.tem(player, item.veiculo)
+			if tem and donoCerteza(player, item) == false then
+				tirarPasse(player, item)
+			end
+		end
+	end
+end
+
 local function aoEntrar(player: Player)
 	carregar(player)
 	publicarTempos(player)
-	conferirAlugueis(player)
+	task.spawn(function()
+		if esperarCarregar(player) then
+			conferirAlugueis(player)
+			varrerExclusivos(player)
+		end
+	end)
 	conferirPasses(player)
 	player.CharacterAdded:Connect(function()
 		task.wait(1)

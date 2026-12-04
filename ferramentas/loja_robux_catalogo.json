@@ -142,6 +142,14 @@
   },
   {
    "tipo": "passe",
+   "chave": "XP3",
+   "nome": "XP triplo",
+   "descricao": "Todo XP ganho vale o TRIPLO, para sempre (no lugar do XP em dobro). Soma com o bônus de XP por tempo (6×).",
+   "robux": 1499,
+   "id": 0
+  },
+  {
+   "tipo": "passe",
    "chave": "Bolsa",
    "nome": "Bolsa grande",
    "descricao": "Carrega o DOBRO de dinheiro sujo nos assaltos.",
