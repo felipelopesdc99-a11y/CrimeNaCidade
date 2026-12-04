@@ -73,7 +73,10 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - **Proteção inicial 5 min** (Estado.lua): escudo + contador; acaba se atirar, assaltar, algemar ou socar.
   Pendente: sair e voltar renova (ideia: só renovar após 1 h).
 - **Câmera FPS** (Camera.lua): 1ª pessoa travada (LockFirstPerson); **V** alterna 3ª pessoa por cima do ombro
-  (câmera própria Scriptable, segue o mouse, não atravessa parede). Corpo visível em 1ª pessoa (só cabeça/acessórios escondidos).
+  (câmera própria Scriptable, segue o mouse, não atravessa parede). **Rodinha do mouse = zoom** (04/12/2026): rodar para trás
+  na 1ª pessoa sai para a 3ª pessoa colada no ombro (`DIST_MIN` 3,5), continua afastando até `DIST_MAX` 18 (passo 1,5)
+  e qualquer meio-termo fica; rodar para frente no mínimo volta à 1ª pessoa. O V lembra a última distância.
+  Testado no Play com `user_mouse_input` scrollDown/scrollUp. Corpo visível em 1ª pessoa (só cabeça/acessórios escondidos).
   Mira desenhada numa ScreenGui com IgnoreGuiInset (centro exato).
 - **Movimento** (Movimento.lua): Shift corre (gasta energia), **Ctrl rola** (30 de energia, LinearVelocity),
   **C agacha** (mais lento, recuo ×0,6). Poses de agachar/rolar/soco feitas por código em `Poses.lua`

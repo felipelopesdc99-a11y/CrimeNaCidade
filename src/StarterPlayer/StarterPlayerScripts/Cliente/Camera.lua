@@ -3,6 +3,9 @@
 	- 1ª pessoa (padrão): o mouse gira o boneco e a mira fica no centro da tela.
 	- 3ª pessoa "por cima do ombro": também guiada pelo mouse, mira no centro.
 	- Troca: tecla V, ou o botão "📷" embaixo do minimapa (no celular, toque nele).
+	- RODINHA do mouse = zoom: em 1ª pessoa, rodar para trás sai para a 3ª pessoa bem perto do ombro;
+	  continua afastando até DIST_MAX, e qualquer meio-termo fica. Rodar para frente aproxima e, no
+	  mínimo, volta para a 1ª pessoa. O V lembra a última distância da 3ª pessoa.
 	- Com uma janela aberta (loja), o mouse fica livre para clicar.
 ]]
 local Players = game:GetService("Players")
@@ -19,7 +22,10 @@ local Camera = {}
 -- ajustes da 3ª pessoa
 local OMBRO_LADO = 2.2 -- câmera à direita do personagem
 local OMBRO_ALTURA = 2.0 -- acima do quadril
-local DISTANCIA = 9 -- atrás do personagem
+local DISTANCIA = 9 -- atrás do personagem (distância inicial da 3ª pessoa)
+local DIST_MIN = 3.5 -- a mais perto (meio-termo entre 1ª e 3ª pessoa)
+local DIST_MAX = 18 -- a mais longe
+local PASSO_ZOOM = 1.5 -- studs por "clique" da rodinha
 local SENSIBILIDADE_MOUSE = 0.0035 -- radianos por pixel
 local SENSIBILIDADE_TOQUE = 0.006
 local PITCH_MAX = math.rad(70)
@@ -33,6 +39,8 @@ local ultimoMouseVeiculo = 0
 local camVeiculo: CFrame? = nil
 local deltaToque = Vector2.zero
 local alturaExtra = 0 -- suaviza a descida da câmera ao agachar/rolar
+local distanciaAlvo = DISTANCIA -- muda com a rodinha
+local distanciaAtual = DISTANCIA -- segue a alvo suavemente
 local aproximar = 0 -- 0 a 1: mirando (botão direito) em 3ª pessoa a câmera chega mais perto do ombro
 local BRACOS = {
 	RightUpperArm = true, RightLowerArm = true, RightHand = true,
@@ -108,6 +116,9 @@ function Camera.alternar()
 		return
 	end
 	primeiraPessoa = not primeiraPessoa
+	if not primeiraPessoa then
+		distanciaAtual = distanciaAlvo -- volta direto para a última distância usada
+	end
 	aplicarModo()
 	if Camera.aoAlternar then
 		Camera.aoAlternar()
@@ -152,7 +163,7 @@ function Camera.iniciar(gui: ScreenGui)
 	})
 	local function atualizarIndicador()
 		local modo = if primeiraPessoa then "1ª pessoa" else "3ª pessoa"
-		indicador.Text = if celular then ("📷 %s (toque)"):format(modo) else ("📷 %s  [V] trocar"):format(modo)
+		indicador.Text = if celular then ("📷 %s (toque)"):format(modo) else ("📷 %s  [V]/rodinha"):format(modo)
 	end
 	atualizarIndicador()
 	Camera.aoAlternar = atualizarIndicador
@@ -170,10 +181,36 @@ function Camera.iniciar(gui: ScreenGui)
 		end
 	end)
 
+	-- ZOOM pela rodinha (1ª pessoa <-> 3ª pessoa, com meio-termo)
+	local function zoom(cliques: number)
+		local _, _, hum = componentes()
+		if not hum or hum.Health <= 0 or janelaAberta() or (hum.SeatPart and hum.SeatPart:IsA("VehicleSeat")) then
+			return
+		end
+		if primeiraPessoa then
+			if cliques < 0 then -- rodou para trás: sai da 1ª pessoa bem perto do ombro
+				distanciaAlvo = DIST_MIN
+				Camera.alternar()
+			end
+			return
+		end
+		if cliques > 0 and distanciaAlvo <= DIST_MIN + 0.01 then
+			Camera.alternar() -- já estava no mínimo: entra na 1ª pessoa
+			return
+		end
+		distanciaAlvo = math.clamp(distanciaAlvo - cliques * PASSO_ZOOM, DIST_MIN, DIST_MAX)
+	end
+	Camera.zoom = zoom
+
 	-- arrastar o dedo na tela gira a câmera em 3ª pessoa (celular)
 	UserInputService.InputChanged:Connect(function(input, processado)
-		if not processado and input.UserInputType == Enum.UserInputType.Touch then
+		if processado then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Touch then
 			deltaToque += Vector2.new(input.Delta.X, input.Delta.Y)
+		elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+			zoom(input.Position.Z)
 		end
 	end)
 
@@ -263,7 +300,8 @@ function Camera.iniciar(gui: ScreenGui)
 			local giro = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			local foco = raiz.Position + Vector3.new(0, OMBRO_ALTURA + alturaExtra, 0)
 			local lado = OMBRO_LADO - 0.4 * aproximar
-			local distancia = DISTANCIA - 4.5 * aproximar
+			distanciaAtual += (distanciaAlvo - distanciaAtual) * math.min(1, dt * 14)
+			local distancia = math.max(distanciaAtual - 4.5 * aproximar, distanciaAtual * 0.55)
 			local desejada = foco + giro:VectorToWorldSpace(Vector3.new(lado, 0, distancia))
 			params.FilterDescendantsInstances = { personagem, camera }
 			local bateu = workspace:Raycast(foco, desejada - foco, params)
