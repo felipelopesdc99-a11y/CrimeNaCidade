@@ -34,6 +34,8 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
   (SurviveAllDays), Small Gas Station (Duckyduckcloud), "The Wave" Nightclub (visionpsyche7), Laundromat (DeadZMercury),
   Car Dealership (Tarton), Car Wash (crazybrandon999000), Steel Warehouse — uso permitido pela Creator Store
   (scripts e sons removidos).
+- Peixaria do pesqueiro: "Freds Fishing" (energydragon0967, 7950355552) — uso permitido pela Creator Store
+  (sem scripts; letreiro em inglês e porta baixa removidos).
 
 ## Árvores (modelos grátis da Creator Store da Roblox)
 - PBR Tree Pack (H0L0HKDOFiH), Realistic Oak Tree (Letaij), Foliage Pack (Realistic) (Qalus) — uso permitido pela

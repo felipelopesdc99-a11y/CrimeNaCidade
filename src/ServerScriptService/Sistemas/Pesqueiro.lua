@@ -62,6 +62,13 @@ local function escrever(placa: BasePart, texto: string, faces)
 		label.TextColor3 = Color3.new(1, 1, 1)
 		label.TextStrokeTransparency = 0.4
 		label.Parent = gui
+		-- margem: o texto não encosta na beira da placa (os postes ficavam por cima das letras)
+		local margem = Instance.new("UIPadding")
+		margem.PaddingLeft = UDim.new(0.06, 0)
+		margem.PaddingRight = UDim.new(0.06, 0)
+		margem.PaddingTop = UDim.new(0.12, 0)
+		margem.PaddingBottom = UDim.new(0.12, 0)
+		margem.Parent = label
 	end
 end
 
@@ -297,6 +304,88 @@ local function peixaria(modelo: Model, base: CFrame)
 	end
 end
 
+-- placa com texto numa face (Front = -Z da peça)
+local function letreiro(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, texto: string, cor: Color3)
+	local p = bloco(pai, nome, tamanho, cf, cor, Enum.Material.SmoothPlastic, { CanCollide = false })
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0.3
+	gui.Parent = p
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = texto
+	label.TextScaled = true
+	label.Font = Enum.Font.GothamBlack
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0.5
+	label.Parent = gui
+	local margem = Instance.new("UIPadding")
+	margem.PaddingLeft = UDim.new(0.05, 0)
+	margem.PaddingRight = UDim.new(0.05, 0)
+	margem.PaddingTop = UDim.new(0.1, 0)
+	margem.PaddingBottom = UDim.new(0.1, 0)
+	margem.Parent = label
+	return p
+end
+
+-- PEIXARIA DE VERDADE (pedido do Felipe, 04/12/2026: "escolhe algum modelo de pesqueiro... está um quadradão"):
+-- loja de pesca da Creator Store (ServerStorage > PrediosNovos > Predio_Peixaria, frente = -Z, pivô no chão, sem as
+-- letras em inglês e com a porta de vidro aberta). `base` = meio da frente, no chão; -Z do base aponta para a rua.
+-- Medidas do molde (antes da escala): salão do meio x -24..24, frente dele em z -19; alas dos lados com portas
+-- abertas (x ±44, frente em z -12): a de -X vira "VARAS" (onde fica o ExpositorVaras), a de +X vira "ISCAS".
+local function peixariaModelo(modelo: Model, molde: Model, base: CFrame, escala: number)
+	local casa = Instance.new("Model")
+	casa.Name = "Peixaria"
+	casa.Parent = modelo
+	local visual = molde:Clone()
+	visual.Name = "Visual"
+	for _, d in visual:GetDescendants() do
+		if d:IsA("LuaSourceContainer") or d:IsA("Sound") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+		end
+	end
+	visual:ScaleTo(escala)
+	local _, tam = visual:GetBoundingBox()
+	visual:PivotTo(base * CFrame.new(0, -0.3, tam.Z / 2))
+	visual.Parent = casa
+	-- de molde para o lote: x igual, z conta da frente (molde z = -tam.Z/2 na frente)
+	local frente = tam.Z / (2 * escala)
+	local function em(xm, ym, zm)
+		return base * CFrame.new(xm * escala, ym * escala - 0.3, (zm + frente) * escala)
+	end
+	local piso = 1.5 * escala - 0.3
+	local function b(nome, tamanho, x, y, z, cor, mat, props)
+		return bloco(casa, nome, tamanho, base * CFrame.new(x, y, z), cor, mat, props)
+	end
+	-- letreiros em português no lugar das letras do molde
+	letreiro(casa, "PlacaPeixaria", Vector3.new(15, 4.2, 0.3), em(0, 22.8, -19.6), "🐟 PEIXARIA DO SEU BENÉ", Color3.fromRGB(30, 60, 110))
+	letreiro(casa, "PlacaVaras", Vector3.new(8, 2.4, 0.3), em(-45, 18.2, -12.6), "🎣 VARAS", Color3.fromRGB(30, 90, 60))
+	letreiro(casa, "PlacaIscas", Vector3.new(8, 2.4, 0.3), em(44.4, 18.9, -12.6), "ISCAS", Color3.fromRGB(150, 70, 30))
+	-- balcão do Seu Bené no salão do meio (o NPC fica atrás) + isopores com gelo
+	local zSalao = (frente - 19) * escala -- onde começa o salão do meio (atrás da porta)
+	b("BalcaoPeixaria", Vector3.new(12, 3.6, 3), 0, piso + 1.8, zSalao + 9, Color3.fromRGB(210, 210, 215), Enum.Material.Marble)
+	for _, s in { -1, 1 } do
+		b("Isopor", Vector3.new(3, 1.8, 2.4), s * 8.5, piso + 0.9, zSalao + 9, Color3.fromRGB(240, 240, 240), Enum.Material.SmoothPlastic)
+	end
+	-- expositor das varas na ala "VARAS" (onde se compra a vara)
+	local zAla = (frente - 12) * escala
+	local expo = b("ExpositorVaras", Vector3.new(4, 7, 1), -45 * escala, piso + 3.5, zAla + 7, MADEIRA_ESCURA)
+	for i = -1, 1 do
+		bloco(casa, "VaraExposta", Vector3.new(0.18, 6.4, 0.18), expo.CFrame * CFrame.new(i * 1.2, 0.2, -0.6) * CFrame.Angles(0, 0, math.rad(8)), Color3.fromRGB(40, 40, 45), Enum.Material.Metal, { CanCollide = false })
+	end
+	-- "Fachada" invisível na frente: o NPCs.lua usa ela para saber para onde fica a entrada (o Seu Bené fica
+	-- atrás do balcão olhando para a porta; sem ela ele ia para o lado de fora do balcão)
+	b("Fachada", Vector3.new(20, 8, 0.4), 0, 4, 0, MADEIRA, nil, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
+	-- calçada da avenida até a porta do meio
+	local ate = Config.Pesqueiro.peixaria.calcada or 28
+	b("CaminhoPeixaria", Vector3.new(9, 0.3, ate), 0, 0.15, -ate / 2, Color3.fromRGB(175, 175, 170), Enum.Material.Concrete)
+end
+
 function Pesqueiro.iniciar()
 	local P = Config.Pesqueiro
 	local antigo = workspace:FindFirstChild("Pesqueiro")
@@ -322,10 +411,18 @@ function Pesqueiro.iniciar()
 	local comp = (p1 - inicioCaminho).Magnitude
 	bloco(modelo, "Caminho", Vector3.new(6, 0.5, comp), CFrame.lookAt((inicioCaminho + p1) / 2 + Vector3.new(0, 0.25, 0), p1 + Vector3.new(0, 0.25, 0)), MADEIRA)
 	-- a frente da peixaria (-Z do base) aponta para a rua (+X)
-	peixaria(modelo, CFrame.lookAt(Vector3.new(entrada.X - 20, 0, entrada.Z - 28), Vector3.new(entrada.X + 10, 0, entrada.Z - 28)))
+	local molde = ServerStorage:FindFirstChild("PrediosNovos")
+	molde = molde and molde:FindFirstChild("Predio_Peixaria")
+	if molde and P.peixaria then
+		local pos = P.peixaria.pos
+		peixariaModelo(modelo, molde, CFrame.lookAt(pos, pos + Vector3.xAxis), P.peixaria.escala)
+	else
+		peixaria(modelo, CFrame.lookAt(Vector3.new(entrada.X - 20, 0, entrada.Z - 28), Vector3.new(entrada.X + 10, 0, entrada.Z - 28)))
+	end
 	local placa = bloco(modelo, "PlacaPesqueiro", Vector3.new(0.3, 3.2, 16), CFrame.new(entrada.X - 2, 8, entrada.Z + 12), Color3.fromRGB(30, 90, 60), Enum.Material.SmoothPlastic)
 	escrever(placa, "🎣 PESQUEIRO · LAGO")
-	for _, dz in { 4.5, 19.5 } do
+	-- postes FORA da placa (a placa vai de +4 a +20): antes ficavam por cima da primeira e da última letra
+	for _, dz in { 3.55, 20.45 } do
 		bloco(modelo, "PostePlaca", Vector3.new(0.6, 9.6, 0.6), CFrame.new(entrada.X - 2, 4.8, entrada.Z + dz), MADEIRA_ESCURA)
 	end
 

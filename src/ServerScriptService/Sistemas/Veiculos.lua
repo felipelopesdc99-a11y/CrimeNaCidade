@@ -820,8 +820,13 @@ local function criarConcessionaria()
 					d.CanQuery = true
 				end
 			end
-			local x = -LARG / 2 + LARG * (i - 0.5) / n
-			enfeite:PivotTo(base * CFrame.new(x, 0.4, -2) * CFrame.Angles(0, math.rad(-30), 0) * enfeite:GetPivot())
+			local pos = c.vitrinePos and c.vitrinePos[i]
+			if pos then
+				enfeite:PivotTo(base * CFrame.new(pos[1], 0.4, pos[2]) * CFrame.Angles(0, math.rad(pos[3]), 0) * enfeite:GetPivot())
+			else
+				local x = -LARG / 2 + LARG * (i - 0.5) / n
+				enfeite:PivotTo(base * CFrame.new(x, 0.4, -2) * CFrame.Angles(0, math.rad(-30), 0) * enfeite:GetPivot())
+			end
 			enfeite.Name = "Vitrine_" .. id
 			enfeite.Parent = predio
 		end

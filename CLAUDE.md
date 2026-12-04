@@ -1112,3 +1112,40 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Pente por raridade (vale para todas as armas de fogo): `Config.penteComRaridade(base, r)` = base + 10% da base
   (mínimo 1) por nível (`pentePassos` 0/1/2/3) + `penteExtra` 1 na lendária. AK 30/33/36/40, Glock 12/13/14/16,
   pente de 10 → 10/11/12/14. Aplicado em `Armas.criarArma` no atributo "Pente" (por cima do pente estendido).
+
+## Lugares que dá para entrar, com caixas e baús (04/12/2026, sessão de armas)
+- Pedido do Felipe: "casas ou lugares que dê pra entrar e tenha baús ou coisas para lootear; todas essas caixas têm que
+  dar chance de vir chave para abrir cofre 1%".
+- `ServerStorage/LugaresAbertos.lua` + `Config.LugaresAbertos` (quantidade 12, `ordem` dos tipos): 12 das ~100 casas do
+  bairro (CasasEUA) viram lugares abertos NO MESMO LOTE (o mapa, as ruas e o gerador não mudam). `CasasEUA.montar`
+  chama `LugaresAbertos.escolher` (sempre as mesmas: começa na casa mais perto do centro e vai pegando a mais longe das já
+  escolhidas, então ficam espalhadas, quase todas na beira da cidade) e `LugaresAbertos.montar` no lugar da casa.
+  Tipos, montados por código: **Casa abandonada** (janelas tapadas com tábuas, porta da frente e dos fundos, 2 cômodos,
+  sofá, mesa, colchão, lixo, lâmpada, pichação) · **Depósito** (galpão de metal, portão de enrolar meio aberto,
+  prateleiras com caixas de papelão, pallets) · **Oficina** ("AUTO MECÂNICA", 2 portões, elevador, pneus, bancada) ·
+  **Trailer** (em cima de blocos, degraus, cama, pia; tambor com fogo no quintal). A porta fica no x do caminho do jardim.
+- Cada um: Model em `workspace.LugaresAbertos` (`<Tipo>_<nº da casa>`) com `Piso` invisível no chão, `Visual`
+  (paredes/chão/teto), `Moveis`, `Quintal`, atributo `TipoSaque` e tag **"LugarSaque"**. O `Saque.lua` escuta a tag e
+  põe as caixas/baús de `Config.Caixas.tipos[tipo]` (itens próprios: ~18 itens novos em `Config.Itens`, ordem 118–135).
+  Teto de dentro sempre acima de 8 studs do chão de fora (o Saque acha o chão com um raio que começa 8 acima do Piso).
+- **Chave de cofre 1%**: o sorteio (`Config.Caixas.chanceChave`) fica no `revirar` do Saque.lua, que é usado por TODA
+  caixa e baú (lugares do jogo e lugares abertos). O cartão do E agora mostra "Caixa · 🔑 1%" / "Baú · 🔑 1%".
+
+## Montanhas na borda, peixaria de verdade, vitrine da concessionária (04/12/2026, testado no Play)
+- Pedido do Felipe: "umas montanhas... que não fique essa borda sem nada, está muito feio um quadradão flutuante".
+  `ferramentas/studio/montanhas.lua` (rodar no execute_luau, EDIÇÃO, e salvar o lugar: o Terreno fica no .rbxlx):
+  anel de Terreno de 360 studs em volta do chão da cidade (±452) e do Bairro Nobre (x 452..720, z -320..320).
+  Começa rente ao chão, sobe em morros de grama e vira montanha de pedra/ardósia com neve acima de ~215.
+  Só escreve colunas FORA do chão do jogo (lago e resto do Terreno ficam). `FAIXA = {a, b}` roda só alguns blocos
+  (1..56). Feito: 48 blocos, 116 mil colunas, ~2 s. A grama do Terreno tem a cor do `workspace.Chao`.
+- Pedido: "modelo de pesqueiro no lugar da peixaria do Seu Bené que está um quadradão". Molde
+  `ServerStorage.PrediosNovos.Predio_Peixaria` (Freds Fishing, Creator Store 7950355552; sem scripts, letreiro
+  em inglês e porta de vidro baixa tirados; frente = −Z, pivô embaixo no meio). `Pesqueiro.peixariaModelo` monta
+  com `Config.Pesqueiro.peixaria` (pos = meio da frente, escala 0,6, virada para a avenida x = −200) e põe letreiros
+  em português ("🐟 PEIXARIA DO SEU BENÉ", "🎣 VARAS", "ISCAS"), balcão, isopores, ExpositorVaras na ala das varas,
+  caminho até a calçada e uma peça invisível "Fachada" (o NPCs.lua usa ela para pôr o Seu Bené ATRÁS do balcão).
+  Sem o molde volta à peixaria antiga de blocos.
+- Placa "🎣 PESQUEIRO · LAGO": os postes tampavam o nome; agora ficam fora do painel.
+- Outdoors.lua não põe outdoor na área do pesqueiro (a peixaria é montada depois e ficava atrás de um).
+- Concessionária: `Config.Concessionaria.vitrinePos` = { x, z, giro } de cada carro da vitrine no espaço do lote
+  (vidro em x = 14,3, porta em z 9..12). Antes a moto saía 1,3 stud para fora do vidro.

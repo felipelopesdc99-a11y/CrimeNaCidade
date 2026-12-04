@@ -186,6 +186,11 @@ function Outdoors.montar()
 				break
 			end
 		end
+		-- não tampa a frente do pesqueiro (a peixaria é montada depois dos outdoors e ficava atrás de um)
+		local lago = Config.Pesqueiro and Config.Pesqueiro.area
+		if lago and cand.pos.X > lago[1] - 10 and cand.pos.X < lago[2] + 40 and cand.pos.Z > lago[3] - 10 and cand.pos.Z < lago[4] + 10 then
+			longe = false
+		end
 		if longe then
 			local cf = CFrame.lookAt(cand.pos, cand.pos + cand.frente)
 			local altura = O.altura + O.alturaPainel + 2

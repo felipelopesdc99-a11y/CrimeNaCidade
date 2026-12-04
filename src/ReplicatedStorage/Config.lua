@@ -1334,6 +1334,9 @@ Config.Pesqueiro = {
 	piers = { { 0, 40 }, { 95, 34 }, { 250, 36 } }, -- { ângulo a partir do centro (0 = leste, 90 = sul), comprimento }
 	cadeiras = { -40, -25, 25, 40, 55, 120, 135, 150 }, -- ângulos das duplas de cadeiras de praia com guarda-sol
 	precoVara = 250,
+	-- peixaria de verdade (ServerStorage > PrediosNovos > Predio_Peixaria): pos = meio da frente, virada para a
+	-- avenida x = -200 (+X); escala do molde; calcada = comprimento do caminho até a calçada da avenida
+	peixaria = { pos = Vector3.new(-269, 0, 325), escala = 0.6, calcada = 27 },
 }
 
 -- PORTAS (Sistemas/Portas.lua): portas marcadas com a tag "Porta" são de vai e vem: abrem quando o boneco empurra
@@ -1567,6 +1570,10 @@ Config.Concessionaria = {
 	posicao = Vector3.new(309, 0, 232),
 	giro = 90,
 	vitrine = { "Hipercarro", "EsportivoV8", "MotoEsportiva" }, -- modelos expostos no salão (só enfeite)
+	-- onde fica cada um da vitrine (mesma ordem): { x, z, giro } no espaço do lote. O vidro da frente do prédio
+	-- fica em x = 14,3 e o salão vai de x -13,5 a 14,3 e de z -17,9 a ~40 (porta em z 9..12, balcão em z 14).
+	-- Medido no Studio em 04/12/2026: antes a moto saía 1,3 stud para fora do vidro.
+	vitrinePos = { { 6, -7, -25 }, { 6, 29, -25 }, { 9, 17, -25 } },
 	esperaChamar = 4, -- segundos entre um "Chamar" e outro
 	-- prédio de verdade (ServerStorage > PrediosNovos > Predio_Concessionaria): giro extra e tamanho máximo (largura, fundo)
 	modeloGiro = 180,
