@@ -11,6 +11,7 @@ task.spawn(function()
 	-- asfalto/calçada de verdade, postes de madeira com fios e postes de luz curvos (Config.Ruas)
 	local ok, erro = pcall(function()
 		require(game:GetService("ServerStorage").RuasReais).montar()
+		require(game:GetService("ServerStorage").Outdoors).montar() -- placas de propaganda (Config.Outdoors)
 	end)
 	if not ok then
 		warn("[Ruas] erro: " .. tostring(erro))

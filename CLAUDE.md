@@ -696,3 +696,16 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   sacar acima do caixa recusa, sacar $100 e enviar $50 foram para o banco, valor negativo recusado; pílula e mapa conferidos.
   Não testado: abate entre 2 jogadores de facções diferentes, DataStore de verdade (jogo publicado).
 - Achado no teste: o módulo `Sistemas.Barbearia` NÃO estava no Studio (Main parava na linha 48). Recolocado a partir de src.
+
+## Semáforos e outdoors (04/12/2026, testado no Play)
+- Pedido do Felipe: "farol, outdoors". **"Farol" = semáforo** (ele confirmou).
+- **Semáforos** (`RuasReais.lua`, `Config.Ruas.semaforo`): os `traffic-light` da Kenney são apagados; em cada cruzamento
+  2 postes (cantos {1,1} e {−1,−1}, na calçada a `recuo` da guia) com 2 braços cada (um sobre as faixas da rua H daquele
+  lado, outro sobre as da rua V), uma luz de 3 cores por faixa. Todos os cruzamentos trocam juntos (servidor, `ligarCiclo`):
+  H verde 14 s → amarelo 3 → todos vermelhos 1,5 → V verde... Luz acesa = Neon. 18 postes, 108 luzes acesas por vez.
+  Só visual (não há trânsito de NPC).
+- **Outdoors** (`ServerStorage/Outdoors.lua`, `Config.Outdoors`, chamado no Main logo depois do RuasReais): painel de
+  30×11 em 2 postes a 16 studs, refletores com SpotLight, arte em SurfaceGui (degradê, emoji, título, frase; LightInfluence 0).
+  Candidatos a cada `distancia` atrás da calçada das ruas grandes; só põe onde a caixa (painel + 12 studs atrás) está livre
+  (não cola em prédio) e a `distanciaMinima` de outro. Resultado: 10 outdoors. Anúncios inventados + lugares do jogo
+  (barbearia, pesqueiro, concessionária, "casas para comprar ou alugar").

@@ -761,6 +761,37 @@ Config.Ruas = {
 	alcanceLuz = 56,
 	luzLigaAntes = 6.4, -- liga se ClockTime < isso (combina com Config.Ambiente.ciclo)
 	luzLigaDepois = 17.9, -- ou > isso
+	-- SEMÁFOROS de braço por cima da avenida (pedido do Felipe 04/12/2026: "farol" = semáforo). 2 postes por cruzamento,
+	-- cada um com um braço sobre cada rua; todos os cruzamentos trocam juntos: rua H verde → amarelo → todos vermelhos →
+	-- rua V verde → amarelo → todos vermelhos.
+	semaforo = { verde = 14, amarelo = 3, todosVermelhos = 1.5, altura = 19, recuo = 2.5 },
+}
+
+-- OUTDOORS (ServerStorage/Outdoors.lua, pedido do Felipe 04/12/2026): placas de propaganda na beira das ruas grandes.
+-- Marcas inventadas; algumas anunciam lugares do próprio jogo. Para trocar um anúncio, mude a lista `anuncios`.
+Config.Outdoors = {
+	maximo = 22, -- quantos no máximo
+	distancia = 40, -- studs entre candidatos ao longo da rua
+	distanciaMinima = 90, -- entre dois outdoors
+	afastamento = 7, -- da beira da rua (fim da calçada) até o outdoor
+	folgaCruzamento = 25, -- não põe tão perto de cruzamento
+	altura = 16, -- altura dos postes (base do painel)
+	largura = 30,
+	alturaPainel = 11,
+	anuncios = {
+		{ emoji = "🏎", titulo = "HIPERCARRO X", frase = "0 a 100 antes do semáforo abrir · Concessionária", cor1 = Color3.fromRGB(20, 20, 30), cor2 = Color3.fromRGB(200, 30, 60) },
+		{ emoji = "🍔", titulo = "TIO BETO BURGER", frase = "O hambúrguer mais suculento da cidade", cor1 = Color3.fromRGB(255, 170, 30), cor2 = Color3.fromRGB(220, 60, 20) },
+		{ emoji = "💈", titulo = "BARBEARIA DO NECO", frase = "Corte na régua por $250 · perto da loja de armas", cor1 = Color3.fromRGB(30, 60, 160), cor2 = Color3.fromRGB(200, 40, 50) },
+		{ emoji = "📻", titulo = "REIS FM 98.7", frase = "O som que manda nas ruas", cor1 = Color3.fromRGB(120, 30, 200), cor2 = Color3.fromRGB(255, 60, 170) },
+		{ emoji = "🎣", titulo = "PESQUEIRO SEU BENÉ", frase = "Vara de pescar por $250 · Beira-Lago", cor1 = Color3.fromRGB(20, 120, 200), cor2 = Color3.fromRGB(40, 200, 170) },
+		{ emoji = "🏦", titulo = "BANCO DA CIDADE", frase = "Seu dinheiro guardado com segurança*", cor1 = Color3.fromRGB(10, 70, 60), cor2 = Color3.fromRGB(40, 160, 90) },
+		{ emoji = "🥤", titulo = "BOLHAS COLA", frase = "Gelada de verdade", cor1 = Color3.fromRGB(180, 10, 20), cor2 = Color3.fromRGB(255, 70, 60) },
+		{ emoji = "💪", titulo = "ACADEMIA FORÇA TOTAL", frase = "Primeiro mês grátis", cor1 = Color3.fromRGB(30, 30, 30), cor2 = Color3.fromRGB(255, 200, 0), corTexto = Color3.new(1, 1, 1) },
+		{ emoji = "🏡", titulo = "MORE COMO UM REI", frase = "Mansões e casas para comprar ou alugar", cor1 = Color3.fromRGB(150, 110, 40), cor2 = Color3.fromRGB(240, 200, 90) },
+		{ emoji = "📱", titulo = "CELULAR NOVO", frase = "Aperte I e veja tudo da cidade", cor1 = Color3.fromRGB(60, 40, 140), cor2 = Color3.fromRGB(40, 160, 255) },
+		{ emoji = "🚗", titulo = "LAVA-JATO BOLHA AZUL", frase = "Seu carro brilhando em minutos", cor1 = Color3.fromRGB(0, 110, 200), cor2 = Color3.fromRGB(120, 220, 255) },
+		{ emoji = "🍕", titulo = "PIZZA DA NONNA", frase = "Entrega em 30 minutos ou é de graça", cor1 = Color3.fromRGB(30, 130, 50), cor2 = Color3.fromRGB(210, 40, 40) },
+	},
 }
 
 -- ÍCONES FLUTUANTES acima dos lugares (Cliente/Marcadores.lua): meio transparentes, dá para ver de longe.

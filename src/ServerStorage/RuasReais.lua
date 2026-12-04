@@ -437,6 +437,123 @@ local function trocarLuzes(cidade: Instance, pasta: Folder)
 	return n
 end
 
+------------------------------------------------------------------------ semáforos de braço (Config.Ruas.semaforo)
+local COR_SEMAFORO = Color3.fromRGB(38, 40, 42)
+local ACESA = { vermelho = Color3.fromRGB(255, 40, 30), amarelo = Color3.fromRGB(255, 176, 20), verde = Color3.fromRGB(40, 255, 120) }
+local APAGADA = { vermelho = Color3.fromRGB(66, 22, 20), amarelo = Color3.fromRGB(66, 50, 16), verde = Color3.fromRGB(16, 56, 30) }
+local lampadas = {} -- [eixo "H"/"V"] = { vermelho = {Part}, amarelo = {...}, verde = {...} }
+local cicloLigado = false
+
+-- grupo de 3 luzes com o centro em `pos`, virado para `frente` (horizontal); controla o trânsito da rua `eixo`
+local function cabecaSemaforo(pai, pos: Vector3, frente: Vector3, eixo: string)
+	local cf = CFrame.lookAt(pos, pos + frente) -- -Z local = frente
+	peca(pai, Vector3.new(1.5, 4.4, 1.3), cf, COR_SEMAFORO, MAT.Metal, false)
+	peca(pai, Vector3.new(2.3, 5.2, 0.15), cf * CFrame.new(0, 0, 0.72), COR_SEMAFORO, MAT.SmoothPlastic, false) -- placa de fundo
+	for i, nome in { "vermelho", "amarelo", "verde" } do
+		local y = 1.35 - (i - 1) * 1.35
+		local lente = peca(pai, Vector3.new(0.2, 1.05, 1.05), cf * CFrame.new(0, y, -0.62) * CFrame.Angles(0, math.pi / 2, 0), APAGADA[nome], MAT.SmoothPlastic, false)
+		lente.Shape = Enum.PartType.Cylinder
+		lente.Name = "Luz_" .. nome
+		peca(pai, Vector3.new(1.2, 0.08, 0.55), cf * CFrame.new(0, y + 0.6, -0.9), COR_SEMAFORO, MAT.Metal, false) -- viseira
+		table.insert(lampadas[eixo][nome], lente)
+	end
+end
+
+-- poste com braços: cada braço = { dir, comprimento, cabecas = {distâncias}, frente, eixo }
+local function posteSemaforo(pai, base: Vector3, bracos)
+	local alt = K.semaforo.altura
+	barra(pai, base, base + Vector3.new(0, alt + 1.2, 0), 1.3, COR_SEMAFORO, MAT.Metal, true)
+	peca(pai, Vector3.new(2.6, 0.6, 2.6), CFrame.new(base + Vector3.new(0, 0.3, 0)), COR_SEMAFORO, MAT.Metal, true)
+	-- caixinha do botão de pedestre
+	peca(pai, Vector3.new(0.9, 1.3, 0.6), CFrame.new(base + Vector3.new(0, 4, 0)) * CFrame.new(0, 0, -0.9), Color3.fromRGB(200, 170, 40), MAT.SmoothPlastic, false)
+	for _, b in bracos do
+		local ini = base + Vector3.new(0, alt, 0)
+		barra(pai, ini, ini + b.dir * b.comprimento, 0.7, COR_SEMAFORO, MAT.Metal, false)
+		barra(pai, ini + Vector3.new(0, 2, 0), ini + b.dir * (b.comprimento * 0.4), 0.22, COR_SEMAFORO, MAT.Metal, false) -- tirante
+		for _, d in b.cabecas do
+			local preso = ini + b.dir * d
+			barra(pai, preso, preso - Vector3.new(0, 0.6, 0), 0.25, COR_SEMAFORO, MAT.Metal, false)
+			cabecaSemaforo(pai, preso - Vector3.new(0, 2.8, 0), b.frente, b.eixo)
+		end
+	end
+end
+
+-- 2 postes por cruzamento (cantos {1,1} e {-1,-1}, onde ficavam os semáforos da Kenney); cada um tem um braço
+-- sobre as faixas da rua H e outro sobre as da rua V daquele lado, com uma luz por faixa
+local function montarSemaforos(ruas, pasta: Folder): number
+	local S = K.semaforo
+	lampadas = {
+		H = { vermelho = {}, amarelo = {}, verde = {} },
+		V = { vermelho = {}, amarelo = {}, verde = {} },
+	}
+	local n = 0
+	for _, h in ruas do
+		if h.eixo == "H" then
+			for _, v in ruas do
+				if v.eixo == "V" then
+					for _, s in { 1, -1 } do
+						local x = v.c + s * (v.asf + S.recuo)
+						local z = h.c + s * (h.asf + S.recuo)
+						local function cabecas(r)
+							local meio = if r.ave then K.meioCanteiro else 0
+							local largura = (r.asf - meio) / K.faixasPorSentido
+							local lista = {}
+							for i = 1, K.faixasPorSentido do
+								table.insert(lista, S.recuo + (i - 0.5) * largura)
+							end
+							return lista, S.recuo + r.asf - meio - 0.5
+						end
+						local cabH, compH = cabecas(h)
+						local cabV, compV = cabecas(v)
+						posteSemaforo(pasta, Vector3.new(x, Y_ASF + K.altCalcada, z), {
+							-- sobre a rua H (faixas do lado s): carros vindo de -s·X, luz virada para eles
+							{ dir = Vector3.new(0, 0, -s), comprimento = compH, cabecas = cabH, frente = Vector3.new(-s, 0, 0), eixo = "H" },
+							-- sobre a rua V (faixas do lado s): carros vindo de +s·Z
+							{ dir = Vector3.new(-s, 0, 0), comprimento = compV, cabecas = cabV, frente = Vector3.new(0, 0, s), eixo = "V" },
+						})
+						n += 1
+					end
+				end
+			end
+		end
+	end
+	return n
+end
+
+local function acender(eixo: string, cor: string)
+	for nome, lista in lampadas[eixo] do
+		local acesa = nome == cor
+		for _, l in lista do
+			if l.Parent then
+				l.Color = if acesa then ACESA[nome] else APAGADA[nome]
+				l.Material = if acesa then MAT.Neon else MAT.SmoothPlastic
+			end
+		end
+	end
+end
+
+-- todos os cruzamentos juntos: H verde → amarelo → todos vermelhos → V verde → amarelo → todos vermelhos
+local function ligarCiclo()
+	if cicloLigado then
+		return
+	end
+	cicloLigado = true
+	task.spawn(function()
+		local S = K.semaforo
+		while true do
+			for _, eixo in { "H", "V" } do
+				acender(if eixo == "H" then "V" else "H", "vermelho")
+				acender(eixo, "verde")
+				task.wait(S.verde)
+				acender(eixo, "amarelo")
+				task.wait(S.amarelo)
+				acender(eixo, "vermelho")
+				task.wait(S.todosVermelhos)
+			end
+		end
+	end)
+end
+
 -- 2 postes curvos em cada cruzamento (cantos opostos), com o braço apontando para o meio dele:
 -- os light-square da Kenney ficavam só no meio dos quarteirões e o cruzamento ficava escuro de noite
 local function luzesCruzamentos(ruas, pasta: Folder, params: OverlapParams)
@@ -633,6 +750,19 @@ function RuasReais.montar()
 		meio:Destroy()
 	end
 
+	-- 2b) semáforos de braço no lugar dos semáforos da Kenney
+	for _, d in cidade:GetDescendants() do
+		if d.Name == "traffic-light" and d.Parent then
+			d:Destroy()
+		end
+	end
+	local pastaSem = Instance.new("Folder")
+	pastaSem.Name = "Semaforos"
+	local nSem = montarSemaforos(ruas, pastaSem)
+	pastaSem.Parent = raiz
+	ligarCiclo()
+	task.wait()
+
 	-- 3) postes de luz curvos
 	local pastaLuz = Instance.new("Folder")
 	pastaLuz.Name = "PostesLuz"
@@ -656,7 +786,7 @@ function RuasReais.montar()
 	pastaMad.Parent = raiz
 	local nMad = montarPostesMadeira(ruas, pastaMad, excluir)
 
-	print(string.format("[Ruas] Asfalto e calçadas prontos (%d peças da Kenney trocadas), %d postes de luz curvos, %d postes de madeira.", n, nLuz, nMad))
+	print(string.format("[Ruas] Asfalto e calçadas prontos (%d peças da Kenney trocadas), %d semáforos, %d postes de luz curvos, %d postes de madeira.", n, nSem, nLuz, nMad))
 end
 
 return RuasReais
