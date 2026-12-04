@@ -113,7 +113,7 @@ for _, item in fila do
 	local ok, msg = remote:InvokeServer("comprar", item.chave)
 	task.wait(if item.efeito == "imovel" or (item.de and item.de.efeito == "imovel") then 2 else 0.8)
 	if not ok then
-		local esperado = item.efeito == "vaga" or (item.passe ~= nil and string.find(tostring(msg), "já tem") ~= nil)
+		local esperado = item.efeito == "vaga" or (porChave[item.chave] ~= nil and string.find(tostring(msg), "já tem") ~= nil)
 		table.insert(linhas, ("%s %s: recusado%s — %s"):format(if esperado then "·" else "✗", item.chave, if esperado then " (esperado)" else "", tostring(msg)))
 		if not esperado then
 			falhaN += 1

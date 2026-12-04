@@ -988,6 +988,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   - Contagem na tela (o fim vem do servidor; o cliente usa `workspace:GetServerTimeNow()`): barra de armas "⏳6d"
     (atributo `VenceEm` na Tool), Mochila "ALUGADA ⏳ 6d 23h", Garagem "ALUGADO ⏳ ..." (atributo JSON
     `VeiculosVence`), app Casa "vence em ⏳ ..." e loja 💎 "⏳ ALUGADO: faltam Xd Yh".
+  - Testado no Play (04/12): alugar AK/carro grava `VenceEm`/`VeiculosVence`; prazo do item vencido online → o laço
+    de 30 s tirou a arma da barra e o carro da garagem; save com prazo vencido não carrega; aluguel vencido pela loja
+    → morrer, Pegar do celular e Chamar não trazem de volta. (Para testar, mude o prazo pela LOJA —
+    `LojaRobux.definirAluguel` — senão o `d.alugados` ainda no prazo devolve o item ao nascer.)
 
 ## Kits, pacotes de 1 arma e VIP fora da loja de Robux (04/12/2026)
 - "tira esse VIP, depois vejo outra coisa": o passe VIP (e os aluguéis VIP_7d/30d) saiu do `Config.LojaRobux`. O código
@@ -1002,6 +1006,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   - Kit para sempre é developer product (não dá posse de game pass): grava `d.permanentes[passe] = true` no DataStore
     `LojaRobux_v1` e `possui()`/`donoCerteza()` olham isso. Passe que o jogador já tem para sempre é pulado.
   - `aplicarPasse` do imóvel agora também age quando já mora na Mansão VIP alugada e ela vira para sempre (ou o prazo cresce).
+- Testado no Play pela sessão de armas com `testar_loja_robux.lua`: 3 kits completos, 5 pacotes com as armas, aluguéis
+  OK; os passes recusados com "já tem" depois do KitPermanente agora contam como esperado.
 - Catálogo: 35 itens (6 passes + 29 produtos). `loja_robux.py` só reconhece `passes = {` / `produtos = {` como seção
   quando a linha é SÓ isso (a lista `passes = {...}` dos kits confundia).
 
