@@ -126,7 +126,7 @@ Config.Armas = {
 		preco = 300, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
 		modelo = "Pistol_1", comprimento = 1.2, giroModelo = 180,
 		-- como segura (ver "COMO A ARMA É SEGURADA" abaixo)
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.6 }, vistaGiro = { -1, -4 }, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, chute = 0.7, capsula = 0.6, espalhamentoQuadril = 0.6, tremor = 0.5,
 		-- som: tiro de pistola "meia distância" (menos seco). Outras opções: 140323511940486, 92011177452282
 		som = "rbxassetid://73444384934536", volume = 0.45, tom = 1, somDuracao = 1.3,
@@ -137,7 +137,7 @@ Config.Armas = {
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
 		preco = 1500, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
 		modelo = "Shotgun_1", comprimento = 3.3, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.62, -0.74, -1.5 }, vistaGiro = { -2, -6 }, miraDist = 0.8, zoom = 60,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 60,
 		apoio = 0.36, chute = 1.6, capsula = 1.4, espalhamentoQuadril = 0, tremor = 1.6,
 		som = "rbxassetid://82651111765871", volume = 0.6, tom = 1, somDuracao = 1.5,
 	},
@@ -147,7 +147,7 @@ Config.Armas = {
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 2500, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
 		modelo = "SubmachineGun_1", comprimento = 2.1, giroModelo = 180,
-		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.58, -0.7, -1.5 }, vistaGiro = { -2, -6 }, miraDist = 0.9, zoom = 55,
+		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.76, -0.68, -1.55 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.9, zoom = 55,
 		apoio = 0.3, chute = 0.45, capsula = 0.6, espalhamentoQuadril = 1.4, tremor = 0.35,
 		som = "rbxassetid://136659495852659", volume = 0.42, tom = 1, somDuracao = 0.4,
 		recuo = { vertical = 0.35, horizontal = 0.4, crescimento = 0.10, crescimentoMax = 3.0, maximo = 14, recuperacao = 16,
@@ -159,7 +159,7 @@ Config.Armas = {
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
 		modelo = "AssaultRifle_1", comprimento = 3.0, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.62, -0.74, -1.5 }, vistaGiro = { -2, -6 }, miraDist = 0.75, zoom = 45,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
 		-- som: tiro de fuzil forte com eco. Outras opções: 76727380063178, 6975483207
 		som = "rbxassetid://844448660", volume = 0.5, tom = 1, somDuracao = 1,
@@ -171,7 +171,8 @@ Config.Armas = {
 	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
 	mundo     = posição do cabo em relação ao peito (direita, cima, frente negativa) - o que os OUTROS veem e a 3ª pessoa
 	vista     = posição do cabo em relação à câmera na 1ª pessoa (direita, baixo, frente negativa)
-	vistaGiro = graus {para baixo, para fora} da arma na 1ª pessoa sem mirar (a ponta fica longe do centro da tela)
+	vistaGiro = graus {cima/baixo, cano para o centro (+), inclinada de lado} da arma na 1ª pessoa sem mirar:
+	            estilo "arma de lado" — fica no canto direito virada um pouco para o meio, mostrando o lado da arma
 	miraDist  = distância da massa de mira até o olho quando mira com o botão direito
 	zoom      = campo de visão (FOV) mirando: menor = mais zoom
 	apoio     = onde a mão esquerda segura, em fração do comprimento à frente do cabo (apoioLado = para o lado)

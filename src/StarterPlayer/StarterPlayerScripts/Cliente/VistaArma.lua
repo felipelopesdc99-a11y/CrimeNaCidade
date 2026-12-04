@@ -620,8 +620,8 @@ local function atualizar(dt: number)
 		+ Vector3.new(0, 0, chuteZ)
 	local rot = CFrame.Angles(balancoX + chuteRot - 0.45 * tCorrida - 0.3 * tRecarga - 0.8 * (1 - sacar), balancoY + 0.55 * tCorrida, math.sin(passo) * 0.02 * amp + 0.3 * tCorrida + 0.55 * tRecarga)
 	-- sem mirar, a arma fica um pouco virada para baixo e para fora: a ponta não tampa o centro da tela
-	local g = info.vistaGiro or { 0, 0 }
-	local giroQuadril = CFrame.Angles(math.rad(g[1]) * (1 - m), math.rad(g[2]) * (1 - m), 0)
+	local g = info.vistaGiro or { 0, 0, 0 }
+	local giroQuadril = CFrame.Angles(math.rad(g[1]) * (1 - m), math.rad(g[2]) * (1 - m), math.rad(g[3] or 0) * (1 - m))
 	local cabo = cam * CFrame.new(pos) * giroQuadril * rot
 	caboAtual = cabo
 	;(armaVista :: BasePart).CFrame = cabo * relModelo
