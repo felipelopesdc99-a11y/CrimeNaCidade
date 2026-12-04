@@ -2,6 +2,8 @@
 	SAQUE: caixas e baús espalhados pelos lugares + cofres (números em Config.Caixas)
 	- CAIXA / BAÚ: segure E para revirar. Dá itens roubados (venda no receptador) e tem chance pequena de
 	  CHAVE DE COFRE (1%) ou ESMERILHADEIRA (0,1%). Depois some e reaparece em outro canto do prédio.
+	- Cada lugar tem os SEUS achados (Config.Caixas.lugares[x].itens: barbearia = hidratante, maquininha...)
+	  e um pouco de dinheiro sujo. A raridade é sorteada primeiro (Config.Caixas.raridades: comum 95%).
 	- COFRE (boate, restaurante, posto): precisa de 1 chave (é gasta). Dá dinheiro SUJO direto na bolsa
 	  (pode passar do limite) e dispara o alarme do servidor inteiro. Enche de novo depois de um tempo.
 	- O cofre do BANCO fica no Assalto.lua (precisa de esmerilhadeira).
@@ -205,17 +207,73 @@ local function montarCaixa(ehBau: boolean): (Model, BasePart)
 	return m, corpo
 end
 
-local function revirar(player: Player, ehBau: boolean): boolean
+-- achados do lugar separados por raridade: { comum = { {id, qtd} ou "dinheiro" }, ... }
+local ORDEM_RARIDADE = { "lendario", "raro", "normal", "comum" }
+local function poolsDoLugar(lugar)
+	local pools = { comum = {}, normal = {}, raro = {}, lendario = {} }
+	for _, e in lugar.itens or {} do
+		local id = if typeof(e) == "table" then e.id else e
+		local info = Config.Itens[id]
+		if not info then
+			warn("[Saque] item desconhecido nas caixas: " .. tostring(id))
+			continue
+		end
+		local raridade = (typeof(e) == "table" and e.raridade) or info.raridade or "comum"
+		table.insert(pools[raridade] or pools.comum, { id = id, qtd = (typeof(e) == "table" and e.qtd) or 1 })
+	end
+	if lugar.dinheiro then
+		table.insert(pools.comum, "dinheiro")
+	end
+	return pools
+end
+
+-- sorteia a raridade (comum 95%...) e depois um achado dela; sem achado nessa raridade, cai para a de baixo
+local function sortearDoLugar(lugar, pools)
+	local R = S.raridades
+	local total = 0
+	for _, nome in ORDEM_RARIDADE do
+		total += R[nome] or 0
+	end
+	local r = rng:NextNumber() * total
+	local escolhida = "comum"
+	for _, nome in ORDEM_RARIDADE do
+		r -= R[nome] or 0
+		if r <= 0 then
+			escolhida = nome
+			break
+		end
+	end
+	local inicio = table.find(ORDEM_RARIDADE, escolhida) :: number
+	for i = inicio, #ORDEM_RARIDADE do
+		local pool = pools[ORDEM_RARIDADE[i]]
+		if #pool > 0 then
+			return pool[rng:NextInteger(1, #pool)]
+		end
+	end
+	return nil
+end
+
+local function revirar(player: Player, ehBau: boolean, lugar): boolean
 	if Estado.time(player) ~= "Ladroes" then
 		return false
 	end
 	local regra = if ehBau then S.bau else S.caixa
 	local achados = {}
+	local pools = if lugar and lugar.itens then poolsDoLugar(lugar) else nil
 	for _ = 1, regra.sorteios do
-		local id = sortear(regra.premios)
-		Inventario.adicionar(player, id, 1)
-		local info = Config.Itens[id]
-		table.insert(achados, ("%s %s ($%d)"):format(info.emoji, info.nome, info.valor or 0))
+		local achado = if pools then sortearDoLugar(lugar, pools) else { id = sortear(regra.premios), qtd = 1 }
+		if achado == "dinheiro" then
+			local valor = rng:NextInteger(lugar.dinheiro[1], lugar.dinheiro[2])
+			Estado.setBolsa(player, Estado.getBolsa(player) + valor) -- dinheiro SUJO
+			table.insert(achados, ("💵 $%d sujo"):format(valor))
+		elseif achado then
+			Inventario.adicionar(player, achado.id, achado.qtd)
+			local info = Config.Itens[achado.id]
+			local raro = if info.raridade and info.raridade ~= "comum" and Config.Raridades[info.raridade]
+				then " [" .. Config.Raridades[info.raridade].nome .. "]" else ""
+			local qtd = if achado.qtd > 1 then achado.qtd .. "x " else ""
+			table.insert(achados, ("%s %s%s%s"):format(info.emoji, qtd, info.nome, raro) .. (if info.valor then (" ($%d)"):format(info.valor) else ""))
+		end
 	end
 	Remotes.notificar(player, (if ehBau then "🧰 Baú: " else "📦 Caixa: ") .. table.concat(achados, ", "), Remotes.Cores.Verde)
 	if rng:NextNumber() < S.chanceChave then
@@ -232,7 +290,7 @@ local function revirar(player: Player, ehBau: boolean): boolean
 end
 
 -- uma caixa/baú: aparece, é revirada, some e volta em outro lugar do mesmo prédio
-local function ciclo(predio: Model, chao: BasePart, ehBau: boolean)
+local function ciclo(predio: Model, chao: BasePart, ehBau: boolean, lugar)
 	local regra = if ehBau then S.bau else S.caixa
 	local pasta = predio:FindFirstChild("Saque") or Instance.new("Folder")
 	pasta.Name = "Saque"
@@ -255,7 +313,7 @@ local function ciclo(predio: Model, chao: BasePart, ehBau: boolean)
 				if aberta then
 					return
 				end
-				if revirar(player, ehBau) then
+				if revirar(player, ehBau, lugar) then
 					aberta = true
 				end
 			end)
@@ -365,10 +423,10 @@ function Saque.iniciar()
 			continue
 		end
 		for _ = 1, regra.caixas or 0 do
-			ciclo(predio, chao, false)
+			ciclo(predio, chao, false, regra)
 		end
 		for _ = 1, regra.baus or 0 do
-			ciclo(predio, chao, true)
+			ciclo(predio, chao, true, regra)
 		end
 		if regra.cofre then
 			montarCofre(predio, chao)

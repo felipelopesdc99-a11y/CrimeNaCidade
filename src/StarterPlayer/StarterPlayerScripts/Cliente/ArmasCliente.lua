@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
 local VistaArma = require(script.Parent.VistaArma)
 local Socos = require(script.Parent.Socos)
+local Movimento = require(script.Parent.Movimento)
 
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
@@ -239,6 +240,7 @@ local function disparar()
 	end
 	remotes.Disparar:FireServer(tool, origem, direcoes, alegados)
 	aplicarRecuo(info)
+	Movimento.cansar(info.energia or (if info.automatica then Config.Mira.energiaTiroAutomatica else Config.Mira.energiaTiro))
 	bloomTiros = math.min(bloomTiros + Config.Mira.bloom.porTiro, Config.Mira.bloom.maximo)
 	local t = math.rad(info.tremor or 0.5) * (if VistaArma.mirando() then 0.5 else 1)
 	tremorV += t

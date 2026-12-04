@@ -48,14 +48,40 @@ local mirandoBotao = false
 local mirandoToque = false
 local mirando = false
 local tMira, tSacar, tRecarga, tCorrida = 0, 0, 0, 0
-local chuteZ, chuteRot = 0, 0
-local balancoX, balancoY = 0, 0
+local chuteZ, chuteRot, chuteRoll = 0, 0, 0
+-- MOLAS (estilo dos jogos de tiro do Roblox): a arma atrasa ao girar a câmera, passa um pouco do ponto e volta;
+-- inclina andando de lado; sobe caindo e afunda ao pousar
+local swayRot, swayRotV = Vector3.zero, Vector3.zero -- (cima/baixo, lado, inclinação)
+local swayPos, swayPosV = Vector3.zero, Vector3.zero
+local tParede = 0 -- 0..1: encostado na parede a arma recua e abaixa
+local relogio = 0 -- respiração
+local ferrolhoInicio, ferrolho = -100, nil -- AWP: puxa o ferrolho depois de cada tiro
+local paramsParede = RaycastParams.new()
+paramsParede.FilterType = Enum.RaycastFilterType.Exclude
+paramsParede.RespectCanCollide = true
 local passo = 0
 local ultimaRot: CFrame? = nil
 local ultimoPitch, ultimoEnvio = 0, 0
 
 local function suave(atual: number, alvo: number, velocidade: number, dt: number): number
 	return atual + (alvo - atual) * math.min(1, dt * velocidade)
+end
+
+-- mola amortecida (k = força, amort = freio); em passos pequenos para ficar igual em qualquer FPS
+local function mola(x: Vector3, v: Vector3, alvo: Vector3, dt: number, k: number, amort: number): (Vector3, Vector3)
+	local n = math.clamp(math.ceil(dt * 120), 1, 8)
+	local h = dt / n
+	for _ = 1, n do
+		v += (alvo - x) * k * h
+		v *= math.exp(-amort * h)
+		x += v * h
+	end
+	return x, v
+end
+
+-- AWP: está puxando o ferrolho? (não dá para mirar nem atirar até acabar)
+local function ferrolhando(): boolean
+	return ferrolho ~= nil and os.clock() - ferrolhoInicio < ferrolho.atraso + ferrolho.tempo
 end
 
 -- CÓPIA DOS BRAÇOS E DA ARMA ---------------------------------------------------------------
@@ -301,12 +327,17 @@ function VistaArma.mirando(): boolean
 	return mirando
 end
 
+function VistaArma.ferrolhando(): boolean
+	return ferrolhando()
+end
+
 -- o MEU tiro (chamado pelo ArmasCliente na hora do clique)
 function VistaArma.disparou(tool: Tool, dados)
 	local escala = if dados.projeteis > 1 then 1.4 else (if dados.automatica then 0.9 else 1)
 	local fator = if mirando then 0.5 else 1
 	chuteZ += 0.14 * (dados.chute or 1) * fator
 	chuteRot += 0.06 * (dados.chute or 1) * fator
+	chuteRoll += (math.random() * 2 - 1) * 0.05 * (dados.chute or 1) * fator -- cada tiro torce a arma um pouco
 	local cano, ejetor, paiSom
 	if vista and caboAtual and armaVista then
 		cano = caboAtual * CFrame.new(canoLocal)
@@ -330,6 +361,18 @@ function VistaArma.disparou(tool: Tool, dados)
 		tocar(dados.som, paiSom, (dados.volume or 0.6) * (if silenciado then S.volume else 1), (dados.tom or 1) * (if silenciado then 1.3 else 1),
 			dados.somDuracao, if silenciado then S.alcanceSom else nil)
 	end
+	-- arma de ferrolho: sai da mira, puxa o ferrolho (som) e volta a mirar se ainda segura o botão direito
+	if dados.ferrolho then
+		ferrolho = dados.ferrolho
+		ferrolhoInicio = os.clock()
+		local F = dados.ferrolho
+		task.delay(F.atraso, function()
+			local pai = (if armaVista and armaVista.Parent then armaVista else nil) or tool:FindFirstChild("Handle")
+			if pai then
+				tocar(F.som, pai, F.volume or 0.6, F.tom or 1, 2, 60)
+			end
+		end)
+	end
 end
 
 -- tiro de OUTRO jogador (chega pelo EfeitoTiro)
@@ -346,6 +389,15 @@ function VistaArma.tiroDeOutro(tool: Tool)
 	local S = Config.Acessorios.Silenciador
 	tocar(dados.som, tool:FindFirstChild("Handle") or tool, (dados.volume or 0.6) * (if silenciado then S.volume else 1),
 		(dados.tom or 1) * (if silenciado then 1.3 else 1), dados.somDuracao, if silenciado then S.alcanceSom else nil)
+	if dados.ferrolho then
+		local F = dados.ferrolho
+		task.delay(F.atraso, function()
+			local handle = tool:FindFirstChild("Handle")
+			if handle then
+				tocar(F.som, handle, F.volume or 0.6, F.tom or 1, 2, 60)
+			end
+		end)
+	end
 	local camera = workspace.CurrentCamera
 	if (camera.CFrame.Position - cano.Position).Magnitude < 60 then
 		capsula(cano * CFrame.new(0.1, 0.1, (dados.comprimento or 2) * 0.6), dados.capsula or 1, dados.projeteis > 1)
@@ -551,7 +603,7 @@ local function atualizar(dt: number)
 
 	-- MIRAR (botão direito / 🎯)
 	local mirarAgora = ferramenta ~= nil and vivo and not dirigindo and not janela and (mirandoBotao or mirandoToque)
-		and not (player:GetAttribute("Rolando") == true)
+		and not (player:GetAttribute("Rolando") == true) and not ferrolhando()
 	if mirarAgora ~= mirando then
 		mirando = mirarAgora
 		player:SetAttribute("Mirando", mirando)
@@ -579,18 +631,29 @@ local function atualizar(dt: number)
 		return
 	end
 
-	-- balanço quando gira a câmera (a arma "atrasa" um pouco)
+	local vel = (raiz :: BasePart).AssemblyLinearVelocity
+	local velPlano = vel * Vector3.new(1, 0, 1)
+	local velCam = cam:VectorToObjectSpace(velPlano) -- X = andando de lado, Z = frente/trás
+	local noChao = hum.FloorMaterial ~= Enum.Material.Air
+	local fatorMira = 1 - 0.7 * tMira
+
+	-- MOLA DE GIRO: girando a câmera a arma atrasa (e passa um pouco do ponto ao parar); de lado ela inclina
 	local giro = if ultimaRot then ultimaRot:ToObjectSpace(cam.Rotation) else CFrame.identity
 	ultimaRot = cam.Rotation
 	local gx, gy = giro:ToEulerAnglesYXZ()
-	local fatorMira = 1 - 0.7 * tMira
-	balancoX = suave(balancoX, math.clamp(-gx / math.max(dt, 1e-3) * 0.012, -0.12, 0.12) * fatorMira, 10, dt)
-	balancoY = suave(balancoY, math.clamp(-gy / math.max(dt, 1e-3) * 0.012, -0.12, 0.12) * fatorMira, 10, dt)
+	local lado = math.clamp(velCam.X / 16, -1.3, 1.3)
+	local alvoRot = Vector3.new(
+		math.clamp(-gx / math.max(dt, 1e-3) * 0.012, -0.12, 0.12),
+		math.clamp(-gy / math.max(dt, 1e-3) * 0.012, -0.12, 0.12),
+		-lado * 0.07
+	) * fatorMira
+	swayRot, swayRotV = mola(swayRot, swayRotV, alvoRot, dt, 170, 12)
+	-- MOLA DE POSIÇÃO: de lado a arma vai um pouco para o outro lado; caindo ela sobe, ao pousar afunda
+	local alvoPos = Vector3.new(-lado * 0.035, math.clamp(-vel.Y * 0.004, -0.08, 0.12), 0) * fatorMira
+	swayPos, swayPosV = mola(swayPos, swayPosV, alvoPos, dt, 110, 8)
 
 	-- balanço ao andar
-	local vel = (raiz :: BasePart).AssemblyLinearVelocity * Vector3.new(1, 0, 1)
-	local noChao = hum.FloorMaterial ~= Enum.Material.Air
-	local rapidez = if noChao then vel.Magnitude else 0
+	local rapidez = if noChao then velPlano.Magnitude else 0
 	passo += dt * rapidez * 0.55
 	local amp = math.min(rapidez / 16, 1.6) * (1 - 0.85 * tMira)
 	local balancoAndar = Vector3.new(math.sin(passo) * 0.045 * amp, -math.abs(math.cos(passo)) * 0.04 * amp, 0)
@@ -600,6 +663,26 @@ local function atualizar(dt: number)
 	tCorrida = suave(tCorrida, if player:GetAttribute("Correndo") == true and not mirando then 1 else 0, 9, dt)
 	chuteZ *= math.exp(-dt * 14)
 	chuteRot *= math.exp(-dt * 12)
+	chuteRoll *= math.exp(-dt * 10)
+
+	-- PAREDE: se o cano entraria na parede, a arma recua e abaixa
+	paramsParede.FilterDescendantsInstances = { personagem :: Model, camera }
+	local alcanceArma = (info.comprimento or 2) * Config.Mira.escalaVista + 0.9
+	local bate = workspace:Raycast(cam.Position, cam.LookVector * alcanceArma, paramsParede)
+	tParede = suave(tParede, if bate then math.clamp((alcanceArma - bate.Distance) / alcanceArma * 1.6, 0, 1) else 0, 12, dt)
+
+	-- FERROLHO (AWP): a arma gira para o lado e desce um pouco enquanto puxa
+	local f = 0
+	if ferrolho then
+		local t = (os.clock() - ferrolhoInicio - ferrolho.atraso) / ferrolho.tempo
+		if t > 0 and t < 1 then
+			f = math.sin(math.pi * t)
+		end
+	end
+
+	-- respiração parada (bem leve)
+	relogio += dt
+	local respira = Vector3.new(math.sin(relogio * 1.3) * 0.006, math.sin(relogio * 2.6) * 0.008, 0)
 
 	local sacar = 1 - (1 - tSacar) ^ 3
 	local v = info.vista or { 0.5, -0.6, -1.1 }
@@ -616,11 +699,20 @@ local function atualizar(dt: number)
 	local m = tMira * tMira * (3 - 2 * tMira)
 	local pos = quadril:Lerp(olho, m)
 		+ balancoAndar
+		+ swayPos
+		+ Vector3.new(-swayRot.Y * 0.35, swayRot.X * 0.25, 0) -- a mola de giro também desloca
+		+ respira * (1 - 0.8 * m)
 		+ Vector3.new(-0.12, -0.18, 0.12) * tCorrida
 		+ Vector3.new(0, -0.3, 0.05) * tRecarga
 		+ Vector3.new(0, -0.8, 0.2) * (1 - sacar)
+		+ Vector3.new(0, -0.12, 0.55) * tParede
+		+ Vector3.new(-0.06, -0.08, 0.12) * f
 		+ Vector3.new(0, 0, chuteZ)
-	local rot = CFrame.Angles(balancoX + chuteRot - 0.45 * tCorrida - 0.3 * tRecarga - 0.8 * (1 - sacar), balancoY + 0.55 * tCorrida, math.sin(passo) * 0.02 * amp + 0.3 * tCorrida + 0.55 * tRecarga)
+	local rot = CFrame.Angles(
+		swayRot.X + chuteRot - 0.45 * tCorrida - 0.3 * tRecarga - 0.8 * (1 - sacar) - 0.55 * tParede + 0.12 * f,
+		swayRot.Y + 0.55 * tCorrida + 0.15 * f,
+		swayRot.Z + chuteRoll + math.sin(passo) * 0.02 * amp + 0.3 * tCorrida + 0.55 * tRecarga + 0.6 * f
+	)
 	-- sem mirar, a arma fica um pouco virada para baixo e para fora: a ponta não tampa o centro da tela
 	local g = info.vistaGiro or { 0, 0, 0 }
 	local giroQuadril = CFrame.Angles(math.rad(g[1]) * (1 - m), math.rad(g[2]) * (1 - m), math.rad(g[3] or 0) * (1 - m))

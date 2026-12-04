@@ -51,5 +51,9 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - "Clenched Right Fist" / "Left Fist" (mboy789, 2686025446 / 2686025370), som "Punch Swing 1" (132176641904643) e
   "Punch hit." (x_iifran, 109316755832781) — uso permitido pela Creator Store.
 
+## AWP e sons (Creator Store da Roblox, desde 04/12/2026)
+- Modelo "AWP" (2420641880, Skytophil123; scripts, sons e efeitos removidos), som "Sniper Rifle Single Shot 1"
+  (CBE_Simon, 98063753863205) e "Bullet Load Bolt Action" (99473608044731) — uso permitido pela Creator Store.
+
 ## Texto curto para o jogo
 Modelos 3D: Kenney, Quaternius, rgsdev (CC0); motos e bicicletas por Corentin Fatus, jeremy e Zsky (CC-BY 3.0, via Poly Pizza).

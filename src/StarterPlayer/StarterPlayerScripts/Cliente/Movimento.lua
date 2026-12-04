@@ -1,7 +1,8 @@
 --[[
 	MOVIMENTO (todos os números ficam em Config.Movimento)
 	- SHIFT segurado andando: corre e gasta energia (celular: botão 🏃).
-	- CTRL: rola para o lado que está andando; gasta 30% da energia.
+	- CTRL: DESLIZA um pouco para onde está andando (sem cambalhota; pedido do Felipe 04/12) e levanta no fim.
+	  (Movimento.rolar, a cambalhota antiga, ficou guardada mas não está ligada em nenhuma tecla.)
 	- C: agacha / levanta. Agachado anda devagar e o recuo das armas diminui.
 	- A energia recarrega depois de 1 segundo sem correr. Se zerar, fica cansado até recarregar um pouco.
 	ESTILO PVP (04/12/2026):
@@ -71,6 +72,12 @@ function Movimento.gastar(quantidade: number): boolean
 	return true
 end
 
+-- gasta energia SEM recusar (o tiro gasta um pouco, mas atira mesmo sem energia) e segura a recarga
+function Movimento.cansar(quantidade: number)
+	energia = math.max(0, energia - quantidade)
+	ultimoGasto = os.clock()
+end
+
 function Movimento.rolar()
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
@@ -125,8 +132,9 @@ function Movimento.rolar()
 	end)
 end
 
--- DESLIZAR: correndo + C. Vai agachado para a frente e freia até a velocidade de agachado.
-function Movimento.deslizar(): boolean
+-- DESLIZAR: correndo + C (fica agachado no fim) ou CTRL (de qualquer jeito, levanta no fim).
+-- Vai agachado para a frente e freia até a velocidade de agachado.
+function Movimento.deslizar(doCtrl: boolean?): boolean
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
@@ -139,7 +147,10 @@ function Movimento.deslizar(): boolean
 	end
 	local direcao = hum.MoveDirection * Vector3.new(1, 0, 1)
 	if direcao.Magnitude < 0.1 then
-		return false
+		if not doCtrl then
+			return false
+		end
+		direcao = raiz.CFrame.LookVector * Vector3.new(1, 0, 1) -- parado: desliza para a frente
 	end
 	direcao = direcao.Unit
 	ultimoDeslize = os.clock()
@@ -167,8 +178,12 @@ function Movimento.deslizar(): boolean
 		impulso:Destroy()
 		anexo:Destroy()
 		deslizando = false
-		velAtual = M.velocidadeAgachado
 		player:SetAttribute("Deslizando", false)
+		if doCtrl and agachado then
+			setAgachado(false) -- Ctrl: levanta e continua andando
+		else
+			velAtual = M.velocidadeAgachado
+		end
 	end)
 	return true
 end
@@ -227,7 +242,7 @@ function Movimento.iniciar(gui: ScreenGui)
 		elseif sentado then
 			return
 		elseif ehCtrl(k) then
-			Movimento.rolar()
+			Movimento.deslizar(true)
 		elseif k == Enum.KeyCode.C then
 			Movimento.alternarAgachar()
 		end
@@ -248,7 +263,9 @@ function Movimento.iniciar(gui: ScreenGui)
 			correrCelular = not correrCelular
 			correr.BackgroundColor3 = if correrCelular then corOn else corOff
 		end)
-		rolar.MouseButton1Click:Connect(Movimento.rolar)
+		rolar.MouseButton1Click:Connect(function()
+			Movimento.deslizar(true)
+		end)
 		agachar.MouseButton1Click:Connect(Movimento.alternarAgachar)
 		player:GetAttributeChangedSignal("Agachado"):Connect(function()
 			agachar.BackgroundColor3 = if agachado then corOn else corOff

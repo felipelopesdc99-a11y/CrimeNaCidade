@@ -3,7 +3,9 @@
 	- Joalheria: quebre as vitrines segurando uma ARMA DE FOGO na mão.
 	  Cada vitrine dá joias/relógios/colares (itens roubados, vão para o inventário).
 	  O alarme avisa o servidor inteiro. As vitrines voltam depois de um tempo.
-	- Receptador (van no canto nordeste, longe do esconderijo): compra os itens roubados e paga em DINHEIRO SUJO (precisa lavar).
+	- RECEPTADORES (04/12/2026, pedido do Felipe): 4 personagens ESCONDIDOS pela cidade (3 em becos e 1 na praça
+	  do parque), sem ícone no mapa: o jogador precisa achar. Compram os itens roubados e pagam em DINHEIRO SUJO
+	  (precisa lavar). Lugares e roupas em Config.Receptadores. (A van antiga no meio da rua foi apagada.)
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -82,10 +84,10 @@ local function iniciarVitrine(vitrine: BasePart)
 	end)
 end
 
-local function iniciarReceptador(van: BasePart)
+local function iniciarReceptador(van: BasePart, nome: string?)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Vender itens roubados"
-	prompt.ObjectText = "Receptador"
+	prompt.ObjectText = nome or "Receptador"
 	prompt.HoldDuration = 1
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
@@ -137,6 +139,109 @@ local function iniciarReceptador(van: BasePart)
 	end)
 end
 
+-- RECEPTADOR ESCONDIDO: boneco R15 de capuz, de frente para o lado mais aberto do beco
+local function criarReceptador(info, pasta: Folder)
+	local R = Config.Receptadores
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { pasta }
+	local base = info.pos
+	local chao = workspace:Raycast(base + Vector3.new(0, 60, 0), Vector3.new(0, -120, 0), params)
+	local y = if chao then chao.Position.Y else base.Y
+	-- olha para onde tem mais espaço (a saída do beco)
+	local olho = Vector3.new(base.X, y + 3, base.Z)
+	local melhor, frente = -1, Vector3.new(0, 0, -1)
+	for i = 0, 15 do
+		local a = i * math.pi / 8
+		local d = Vector3.new(math.cos(a), 0, math.sin(a))
+		local h = workspace:Raycast(olho, d * 60, params)
+		local livre = if h then h.Distance else 60
+		if livre > melhor then
+			melhor, frente = livre, d
+		end
+	end
+	local desc = Instance.new("HumanoidDescription")
+	desc.HeadColor = info.pele
+	desc.LeftArmColor = info.pele
+	desc.RightArmColor = info.pele
+	desc.TorsoColor = info.camisa
+	desc.LeftLegColor = info.calca
+	desc.RightLegColor = info.calca
+	local ok, npc = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not npc then
+		warn("[Roubos] Não consegui criar o receptador", info.nome, npc)
+		return
+	end
+	npc.Name = "Receptador_" .. info.nome
+	local hum = npc:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local raiz = npc:FindFirstChild("HumanoidRootPart") :: BasePart
+	hum:SetAttribute("NPC", true) -- não leva dano (Armas ignora)
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.BreakJointsOnDeath = false
+	hum.MaxHealth = math.huge
+	hum.Health = math.huge
+	raiz.Anchored = true
+	-- capuz escuro por cima da cabeça
+	local cabeca = npc:FindFirstChild("Head") :: BasePart?
+	if cabeca then
+		local capuz = Instance.new("Part")
+		capuz.Name = "Capuz"
+		capuz.Shape = Enum.PartType.Ball
+		capuz.Size = Vector3.new(1.45, 1.45, 1.5)
+		capuz.Color = info.camisa
+		capuz.Material = Enum.Material.Fabric
+		capuz.CanCollide = false
+		capuz.CanQuery = false
+		capuz.Massless = true
+		capuz.CFrame = cabeca.CFrame * CFrame.new(0, 0.12, 0.12)
+		local solda = Instance.new("WeldConstraint")
+		solda.Part0 = cabeca
+		solda.Part1 = capuz
+		solda.Parent = capuz
+		capuz.Parent = npc
+	end
+	local _, tam = npc:GetBoundingBox()
+	local pos = Vector3.new(base.X, y + tam.Y / 2, base.Z)
+	npc:PivotTo(CFrame.lookAt(pos, pos + frente))
+	npc.Parent = pasta
+	-- nome só de pertinho (quem acha, sabe)
+	if cabeca then
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(170, 40)
+		bb.StudsOffset = Vector3.new(0, 2.4, 0)
+		bb.MaxDistance = R.distanciaNome
+		bb.Parent = cabeca
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(1, 0.6)
+		t.BackgroundTransparency = 1
+		t.Text = info.nome
+		t.TextScaled = true
+		t.Font = Enum.Font.GothamBlack
+		t.TextColor3 = Color3.fromRGB(255, 205, 70)
+		t.TextStrokeTransparency = 0.4
+		t.Parent = bb
+		local p = t:Clone()
+		p.Size = UDim2.fromScale(1, 0.4)
+		p.Position = UDim2.fromScale(0, 0.6)
+		p.Text = "Receptador · compra roubados"
+		p.Font = Enum.Font.GothamMedium
+		p.TextColor3 = Color3.fromRGB(230, 230, 235)
+		p.Parent = bb
+	end
+	-- parado, mexendo de leve
+	pcall(function()
+		local animador = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
+		local a = Instance.new("Animation")
+		a.AnimationId = "rbxassetid://507766388"
+		local trilha = (animador :: Animator):LoadAnimation(a)
+		trilha.Looped = true
+		trilha:Play()
+	end)
+	iniciarReceptador(raiz, info.nome .. " · Receptador")
+end
+
 function Roubos.iniciar()
 	for i = 1, 6 do
 		local v = workspace:FindFirstChild("Vitrine" .. i, true)
@@ -144,11 +249,18 @@ function Roubos.iniciar()
 			iniciarVitrine(v)
 		end
 	end
-	local van = workspace:FindFirstChild("Receptador", true)
-	if van and van:IsA("BasePart") then
-		iniciarReceptador(van)
-	else
-		warn("[Roubos] Peça 'Receptador' não encontrada no mapa")
+	-- a van antiga (se ainda estiver no mapa) sai do meio da rua
+	for _, nome in { "Receptador", "Placa_RECEPTADOR" } do
+		local velha = workspace:FindFirstChild(nome)
+		if velha then
+			velha:Destroy()
+		end
+	end
+	local pasta = Instance.new("Folder")
+	pasta.Name = "Receptadores"
+	pasta.Parent = workspace
+	for _, info in Config.Receptadores.lugares do
+		task.spawn(criarReceptador, info, pasta)
 	end
 end
 

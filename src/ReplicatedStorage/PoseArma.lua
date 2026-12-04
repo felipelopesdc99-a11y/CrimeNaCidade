@@ -4,6 +4,9 @@
 	  (atributo "MiraPitch" no personagem, enviado pelo cliente).
 	- O braço DIREITO vai até o cabo; o braço ESQUERDO vai até o "Apoio" (Attachment na frente da arma).
 	- O tronco e a cabeça inclinam junto com a mira (cintura + pescoço).
+	- "Meio de lado" (04/12/2026, pedido do Felipe): o tronco gira para a direita (ombro esquerdo para a frente,
+	  como quem segura arma de verdade) e a cabeça volta para a frente; a arma continua apontando para a mira.
+	  Graus e ajuste do cabo em Config.Mira.lado (fuzil = armas de duas mãos, pistola) ou `lado` na própria arma.
 	Roda em todos os clientes (para ver os outros) e no servidor (o tiro acerta o corpo na pose certa).
 	O mesmo cálculo de braço (PoseArma.braco) é usado pela visão em 1ª pessoa (Cliente/VistaArma).
 ]]
@@ -163,15 +166,20 @@ function PoseArma.aplicar(personagem: Model, rolando: boolean)
 	local cintura = st.pitch * 0.5
 	local resto = st.pitch - cintura
 
-	j.waist.Transform = CFrame.Angles(cintura, 0, 0)
+	-- meio de lado: armas de duas mãos giram mais que as pistolas
+	local L = info.lado or (if (info.apoio or 0) > 0.1 then Config.Mira.lado.fuzil else Config.Mira.lado.pistola)
+	local giro = math.rad(L.giro)
+	j.waist.Transform = CFrame.Angles(cintura, 0, 0) * CFrame.Angles(0, -giro, 0)
 	if j.neck then
-		j.neck.Transform = CFrame.Angles(resto * 0.7, 0, 0)
+		j.neck.Transform = CFrame.Angles(resto * 0.7, 0, 0) * CFrame.Angles(0, giro * 0.85, 0) -- olha para a frente
 	end
 	local quadril = hrp.CFrame * j.root.C0 * j.root.Transform * j.root.C1:Inverse()
 	local tronco = quadril * j.waist.C0 * j.waist.Transform * j.waist.C1:Inverse()
+	-- a arma é posta pelo tronco SEM o giro de lado: continua apontando para onde o jogador mira
+	local troncoReto = quadril * j.waist.C0 * CFrame.Angles(cintura, 0, 0) * j.waist.C1:Inverse()
 
-	local m = info.mundo
-	local cabo = tronco * CFrame.Angles(resto, 0, 0) * CFrame.new(m[1], m[2], m[3])
+	local m, d = info.mundo, L.cabo or { 0, 0, 0 }
+	local cabo = troncoReto * CFrame.Angles(resto, 0, 0) * CFrame.new(m[1] + d[1], m[2] + d[2], m[3] + d[3])
 	-- mão direita: o Roblox prende a arma assim -> mão * C0 = cabo * C1
 	local maoDireita = cabo * (grip :: any).C1 * (grip :: any).C0:Inverse()
 	posicionarBraco(tronco, j.rs, j.re, j.rw, maoDireita, tronco:VectorToWorldSpace(Vector3.new(1, -1.2, 0.4)))

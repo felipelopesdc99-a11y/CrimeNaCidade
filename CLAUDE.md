@@ -86,7 +86,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   setas também giram. Com arma e mouse solto: cursor `GunCursor.png`, o boneco vira para o cursor e
   `ArmasCliente.pontoDaMira` usa o raio do cursor (ViewportPointToRay). 1ª pessoa continua travada. Corpo visível em 1ª pessoa (só cabeça/acessórios escondidos).
   Mira desenhada numa ScreenGui com IgnoreGuiInset (centro exato).
-- **Movimento** (Movimento.lua): Shift corre (gasta energia), **Ctrl rola** (30 de energia, LinearVelocity),
+- **Movimento** (Movimento.lua): Shift corre (gasta energia), **Ctrl desliza** (desde 04/12/2026, sem cambalhota; levanta no fim),
   **C agacha** (mais lento, recuo ×0,6). Poses de agachar/rolar/soco feitas por código em `Poses.lua`
   (Motor6D.Transform no Stepped, aplicadas no servidor também para o hitbox). Faltam animações de verdade (Animation Editor).
   Shift Lock padrão desligado (`DevEnableMouseLock = false`).
@@ -102,7 +102,8 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   Apps: Mochila, Skills, Missões, Guia.
   Bug antigo (o I só abria com Shift apertado) **confirmado corrigido** no teste de 01/12/2026.
 - **Dinheiro**: Banco (seguro, salvo, leaderstats "Banco") × **Dinheiro sujo** (atributo "Bolsa", cai ao morrer).
-  **Receptador** (van, canto nordeste, longe do esconderijo de propósito) compra itens roubados e paga **sujo**.
+  **Receptadores** (desde 04/12/2026: 4 NPCs escondidos, 3 em becos e 1 na praça do parque, SEM ícone no mapa;
+  `Config.Receptadores`) compram itens roubados e pagam **sujo**. A van antiga foi apagada.
   **Lavagem** (Lavagem.lua) é o único jeito de sujo virar banco: Lava-jato 30%/rápido, Lavanderia 20%, Clube noturno 10%/lento;
   precisa ficar perto do balcão. **Esconderijo** = cofre de sujo (E guarda, F pega); **ratos comem 5% a cada 10 min** (só online).
 - **Morte**: tudo que carrega (sujo, armas, munição, itens) cai numa mochila no chão (Itens.lua), qualquer um pega com E.
@@ -115,7 +116,8 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - **Nível do personagem** (Personagem.lua + Niveis.lua): XP de toda atividade; níveis 1–100. Sem pontos para escolher:
   cada nível melhora tudo sozinho até `Config.Personagem.bonusNoMaximo` (vida, energia, fôlego e carga dobram no 100;
   velocidade só +25%, pedido do Felipe). Testado: nível 100 = vida 200, energia 200, bolsa $3.000, andar 20, correr 32,5.
-- **Energia** (02/12/2026): correr gasta 12/s (~8 s), rolar 20, soco 8 (era 3; 04/12 o Felipe pediu para gastar mais).
+- **Energia** (02/12/2026): correr gasta 12/s (~8 s), rolar 20, soco 8 (era 3; 04/12 o Felipe pediu para gastar mais),
+  tiro 2 (semi) / 0,8 (automáticas) e atirando a energia NÃO recarrega (`Config.Mira.energiaTiro*`, `Movimento.cansar`).
 - **Menu de dev** (Sistemas/Dev.lua + Cliente/DevUI.lua): botão 🛠 DEV ou F2; só para `Config.Dev.ids` e só no Studio
   (servidor confere). Dinheiro, infinito, bolsa cheia, armas+munição, itens, todos os veículos, nível, curar.
 - **Missões** (Missoes.lua): 7 missões em cadeia (Config.Missoes), mostradas no celular e no painel.
@@ -778,3 +780,30 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   recusa), app Casa e painel Decorar abrem. NÃO testado: cofre/garagem pelos botões E/F, aluguel vencendo, 2 jogadores.
   Visto: miniaturas de alguns móveis da Kenney saem vazias no painel; a tela "VOCÊ MORREU" ficou presa depois de matar o
   boneco pelo servidor com a GUI desligada (pode ser só do teste).
+
+## Armas e combate, rodada de 04/12/2026 (sessão de armas, testado no Play)
+- **Dano de todas as armas −30%** (pedido "personagens mais tank"): os números em `Config.Armas` já estão reduzidos.
+  Desert Eagle com volume 0,3.
+- **AWP** (`Config.Armas.AWP`, munição nova `Municao338`, $25.000): modelo da Creator Store 2420641880 (limpo, só as
+  20 peças visuais, cano para −Z) em **ServerStorage > Armas > AWP**. `lunetaPropria = true` (o modelo já tem luneta:
+  o Acessorios só liga a mira de luneta). **Ferrolho** (`ferrolho = {atraso, tempo, som}`): depois do tiro sai da luneta,
+  a arma gira puxando o ferrolho (som 99473608044731) e volta a mirar sozinha se o botão direito continua apertado.
+- **1ª pessoa** (VistaArma.lua): molas (a arma atrasa ao girar e passa do ponto), inclina andando de lado, sobe caindo
+  e afunda ao pousar, respiração leve, cada tiro torce a arma (`chuteRoll`), **encostado na parede a arma recua e abaixa**.
+- **3ª pessoa "meio de lado"** (PoseArma.lua, `Config.Mira.lado`): tronco gira 38° (fuzis) / 18° (pistolas), cabeça
+  volta para a frente e a arma é posta pelo tronco SEM o giro (continua apontando para a mira). Roda no servidor também.
+- **Procurados / recompensa pela cabeça** (`Sistemas/Recompensas.lua`, `Config.Recompensas`): abates sem morrer viram
+  estrelas (3/5/8/12/17); a recompensa vai para o BANCO de quem matar o procurado (mesma facção não leva). Matar o mesmo
+  jogador de novo em 120 s não conta; matar procurado não conta; esfria 1 abate a cada 180 s. Atributos Estrelas,
+  Recompensa, AbatesProcurado; salvo em Dados "Recompensa" (carregado no Times). Etiqueta mostra "⭐⭐ PROCURADO · $".
+  **Quadro "MAIS PROCURADOS"** (top 10 do servidor) montado na frente da `Delegacia` (pela Fachada/ParedeFundo);
+  app **🎯 Procurados** no celular lista todos do servidor (lê atributos). Testado com 5 abates simulados (2⭐, $2.700).
+  NÃO testado: abate de verdade entre 2 jogadores.
+- **Caixas por lugar** (Saque.lua, `Config.Caixas.lugares[x].itens/dinheiro`, no máximo 3 por lugar): cada lugar tem
+  os seus achados (barbearia = hidratante, gel, tesoura, maquininha, secador, navalha de ouro...) + dinheiro sujo.
+  Raridade sorteada primeiro: `Config.Caixas.raridades` = comum 95 / normal 3,5 / raro 1,2 / lendário 0,3 (sem item
+  daquela raridade, cai para a de baixo). Item não "roubado" aceita `{ id, raridade, qtd }` (munição na loja de armas).
+  12 lugares com caixas: Clube, Restaurante, Posto, LavaJato, Lavanderia, Joalheria, Banco, Barbearia, LojaDeArmas,
+  Concessionaria, Delegacia, Esconderijo. ~45 itens novos em `Config.Itens` (ordem 70–117).
+- Achado de becos: varredura por raio no Play (chão fora do asfalto, paredes dos dois lados, céu aberto).
+

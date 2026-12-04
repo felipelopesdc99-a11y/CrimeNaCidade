@@ -62,7 +62,7 @@ Config.Movimento = {
 	fovNormal = 70,
 	fovCorrida = 82,
 
-	-- Rolagem (Ctrl): um impulso rápido para o lado que você anda
+	-- Rolagem (cambalhota antiga, DESLIGADA: o Ctrl agora desliza com os números de `deslizar` abaixo)
 	rolagemCusto = 35, -- pontos de energia por rolagem (barra cheia = 2 rolagens seguidas; era 20)
 	rolagemVelocidade = 34, -- 34 x 0,35 s = uns 12 studs (antes 17: rolava longe demais)
 	rolagemDuracao = 0.35, -- segundos
@@ -100,6 +100,30 @@ Config.Prisao = {
 	distanciaAlgemar = 10,
 	recompensaMin = 150, -- policial ganha no mínimo isso por prisão
 	porcentagemBolsa = 0.5, -- ...ou 50% da bolsa do ladrão, o que for maior
+}
+
+-- RECEPTADORES ESCONDIDOS (Sistemas/Roubos.lua, 04/12/2026): sem ícone no mapa, o jogador precisa achar.
+-- pos = ponto no chão (o y é achado por raio); ele vira sozinho para a saída do beco.
+Config.Receptadores = {
+	distanciaNome = 14, -- o nome em cima da cabeça só aparece de perto
+	lugares = {
+		{ nome = "Zé Sombra", pos = Vector3.new(152, 0, 232), pele = Color3.fromRGB(161, 102, 64), camisa = Color3.fromRGB(35, 35, 40), calca = Color3.fromRGB(45, 50, 70) }, -- beco no sudeste
+		{ nome = "Magrão", pos = Vector3.new(-266, 0, -77), pele = Color3.fromRGB(224, 172, 126), camisa = Color3.fromRGB(70, 30, 30), calca = Color3.fromRGB(30, 30, 35) }, -- beco no oeste
+		{ nome = "Dona Cida", pos = Vector3.new(303, 0, -242), pele = Color3.fromRGB(125, 78, 48), camisa = Color3.fromRGB(40, 60, 45), calca = Color3.fromRGB(35, 35, 40) }, -- beco no nordeste
+		{ nome = "Velho Tonho", pos = Vector3.new(134, 0, -276), pele = Color3.fromRGB(241, 194, 155), camisa = Color3.fromRGB(80, 70, 55), calca = Color3.fromRGB(55, 50, 45) }, -- praça do parque (chafariz)
+	},
+}
+
+-- PROCURADOS / RECOMPENSA PELA CABEÇA (Sistemas/Recompensas.lua, 04/12/2026). Só vale neste servidor.
+Config.Recompensas = {
+	estrelas = { 3, 5, 8, 12, 17 }, -- abates (sem morrer) para ter 1, 2, 3, 4 e 5 estrelas
+	base = 500, -- cada abate desde que virou procurado soma base + porAbate x estrelas na recompensa
+	porAbate = 300,
+	maximo = 100000, -- recompensa máxima
+	repetido = 120, -- matar o MESMO jogador de novo antes disso não conta
+	esfria = 180, -- sem matar ninguém, perde 1 abate a cada X segundos (online)
+	-- quadro "MAIS PROCURADOS" na frente da delegacia (studs): afastar = da fachada para a rua, lado = para o lado
+	quadro = { afastar = 8, lado = 10, largura = 12, altura = 8, alturaDoChao = 2.5 },
 }
 
 Config.Morte = {
@@ -141,7 +165,7 @@ Config.Colete = {
 Config.Armas = {
 	Pistola = {
 		nome = "Glock",
-		dano = 18, cadencia = 0.36, automatica = false, pente = 12, recarga = 1.4,
+		dano = 13, cadencia = 0.36, automatica = false, pente = 12, recarga = 1.4,
 		alcance = 300, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 300, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
 		modelo = "Pistol_1", comprimento = 1.2, giroModelo = 180,
@@ -153,7 +177,7 @@ Config.Armas = {
 	},
 	Escopeta = {
 		nome = "Escopeta 12",
-		dano = 8, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
+		dano = 6, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
 		preco = 1500, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
 		modelo = "Shotgun_1", comprimento = 3.3, giroModelo = 180,
@@ -163,7 +187,7 @@ Config.Armas = {
 	},
 	Submetralhadora = {
 		nome = "Uzi",
-		dano = 9, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
+		dano = 6, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 2500, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
 		modelo = "SubmachineGun_1", comprimento = 2.1, giroModelo = 180,
@@ -175,7 +199,7 @@ Config.Armas = {
 	},
 	Fuzil = {
 		nome = "AK-47",
-		dano = 14, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
+		dano = 10, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 4000, cor = "Black", ordem = 4, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
@@ -189,7 +213,7 @@ Config.Armas = {
 	-- ===== ARMAS DE FOGO NOVAS (03/12/2026) =====
 	Beretta = {
 		nome = "Beretta 9mm",
-		dano = 16, cadencia = 0.3, automatica = false, pente = 15, recarga = 1.4,
+		dano = 11, cadencia = 0.3, automatica = false, pente = 15, recarga = 1.4,
 		alcance = 280, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 600, cor = "Dark stone grey", ordem = 5, municao = "Municao9mm",
 		modelo = "Pistol_2", comprimento = 1.2, giroModelo = 180,
@@ -199,7 +223,7 @@ Config.Armas = {
 	},
 	Revolver = {
 		nome = "Revólver .38",
-		dano = 34, cadencia = 0.6, automatica = false, pente = 6, recarga = 2.2,
+		dano = 24, cadencia = 0.6, automatica = false, pente = 6, recarga = 2.2,
 		alcance = 320, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 1200, cor = "Dark stone grey", ordem = 6, municao = "Municao45",
 		modelo = "Revolver_1", comprimento = 1.35, giroModelo = 180,
@@ -209,17 +233,17 @@ Config.Armas = {
 	},
 	DesertEagle = {
 		nome = "Desert Eagle",
-		dano = 42, cadencia = 0.55, automatica = false, pente = 7, recarga = 2.0,
+		dano = 29, cadencia = 0.55, automatica = false, pente = 7, recarga = 2.0,
 		alcance = 340, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 3500, cor = "Medium stone grey", ordem = 7, municao = "Municao45",
 		modelo = "Pistol_1", comprimento = 1.6, giroModelo = 180,
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.6, espalhamentoQuadril = 1.2, tremor = 1.2,
-		som = "rbxassetid://3102797479", volume = 0.5, tom = 0.95, somDuracao = 1.6,
+		som = "rbxassetid://3102797479", volume = 0.3, tom = 0.95, somDuracao = 1.6,
 	},
 	CanoSerrado = {
 		nome = "Cano Serrado",
-		dano = 9, cadencia = 0.45, automatica = false, pente = 2, recarga = 2.0,
+		dano = 6, cadencia = 0.45, automatica = false, pente = 2, recarga = 2.0,
 		alcance = 70, espalhamento = 9, projeteis = 8, multCabeca = 1.5,
 		preco = 1200, cor = "Reddish brown", ordem = 8, municao = "Cartucho12",
 		modelo = "Shotgun_SawedOff", comprimento = 2.2, giroModelo = 180,
@@ -229,7 +253,7 @@ Config.Armas = {
 	},
 	MP5 = {
 		nome = "MP5",
-		dano = 11, cadencia = 0.08, automatica = true, pente = 30, recarga = 2.0,
+		dano = 8, cadencia = 0.08, automatica = true, pente = 30, recarga = 2.0,
 		alcance = 230, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 3500, cor = "Dark grey", ordem = 9, municao = "Municao9mm",
 		modelo = "SubmachineGun_2", comprimento = 2.6, giroModelo = 180,
@@ -241,7 +265,7 @@ Config.Armas = {
 	},
 	Sniper = {
 		nome = "Sniper .308",
-		dano = 75, cadencia = 1.5, automatica = false, pente = 5, recarga = 3.0,
+		dano = 52, cadencia = 1.5, automatica = false, pente = 5, recarga = 3.0,
 		alcance = 1000, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
 		preco = 12000, cor = "Black", ordem = 10, municao = "Municao762",
 		modelo = "AssaultRifle2_1", comprimento = 3.8, giroModelo = 180,
@@ -250,9 +274,23 @@ Config.Armas = {
 		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 12, -- já vem com luneta (zoom bem forte)
 		som = "rbxassetid://844448660", volume = 0.6, tom = 0.8, somDuracao = 1.6,
 	},
+	-- AWP (04/12/2026, pedido do Felipe): sniper de FERROLHO. Depois de cada tiro sai da luneta, puxa o ferrolho
+	-- (`ferrolho`: espera, duração e som) e volta a mirar sozinha se o botão direito continua apertado.
+	AWP = {
+		nome = "AWP",
+		dano = 74, cadencia = 1.6, automatica = false, pente = 5, recarga = 3.4,
+		alcance = 1200, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
+		preco = 25000, cor = "Olive", ordem = 10.5, municao = "Municao338",
+		modelo = "AWP", comprimento = 4.0, giroModelo = 0,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		apoio = 0.32, capsula = 1.1, chute = 2.4, espalhamentoQuadril = 10, tremor = 2.6,
+		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 10, lunetaPropria = true, -- o modelo já tem luneta
+		ferrolho = { atraso = 0.25, tempo = 0.95, som = "rbxassetid://99473608044731", volume = 0.7, tom = 1 },
+		som = "rbxassetid://98063753863205", volume = 0.55, tom = 1, somDuracao = 2.5,
+	},
 	Estilingue = {
 		nome = "Estilingue",
-		dano = 12, cadencia = 0.9, automatica = false, pente = 1, recarga = 0.6,
+		dano = 8, cadencia = 0.9, automatica = false, pente = 1, recarga = 0.6,
 		alcance = 120, espalhamento = 0, projeteis = 1, multCabeca = 1.5,
 		preco = 50, cor = "Brown", ordem = 11, municao = "Pedras",
 		construir = "estilingue", comprimento = 1.0, -- montado por código (forquilha + elástico)
@@ -263,27 +301,27 @@ Config.Armas = {
 
 	-- ===== ARMAS BRANCAS (golpe com clique; modelos em ServerStorage > ArmasBrancas) =====
 	-- dano por golpe, cadencia = segundos entre golpes, alcance = studs à frente, comprimento = tamanho na mão
-	FacaCozinha = { tipo = "branca", nome = "Faca de cozinha", modelo = "KitchenKnife", dano = 15, cadencia = 0.45, alcance = 5, preco = 80, comprimento = 1.0, ordem = 20 },
-	Adaga = { tipo = "branca", nome = "Adaga", modelo = "Dagger", dano = 18, cadencia = 0.45, alcance = 5, preco = 200, comprimento = 1.0, ordem = 21 },
-	Kunai = { tipo = "branca", nome = "Kunai", modelo = "Kunai", dano = 18, cadencia = 0.42, alcance = 5, preco = 250, comprimento = 0.9, ordem = 22 },
-	FacaCombate = { tipo = "branca", nome = "Faca de combate", modelo = "Combat_Knife", dano = 22, cadencia = 0.5, alcance = 5.5, preco = 450, comprimento = 1.1, ordem = 23 },
-	CanoEnferrujado = { tipo = "branca", nome = "Cano enferrujado", modelo = "RustyPipe", dano = 18, cadencia = 0.65, alcance = 6, preco = 60, comprimento = 2.2, ordem = 24 },
-	Martelo = { tipo = "branca", nome = "Martelo", modelo = "Hammer", dano = 20, cadencia = 0.7, alcance = 5.5, preco = 120, comprimento = 1.3, ordem = 25 },
-	ChaveDeRoda = { tipo = "branca", nome = "Chave de roda", modelo = "TireIron", dano = 20, cadencia = 0.65, alcance = 6, preco = 150, comprimento = 1.8, ordem = 26 },
-	Pa = { tipo = "branca", nome = "Pá", modelo = "Spade", dano = 22, cadencia = 0.85, alcance = 6.5, preco = 100, comprimento = 2.6, ordem = 27 },
-	PeDeCabra = { tipo = "branca", nome = "Pé de cabra", modelo = "Crowbar", dano = 24, cadencia = 0.75, alcance = 6, preco = 250, comprimento = 2.2, ordem = 28 },
-	Cassetete = { tipo = "branca", nome = "Cassetete", modelo = "PoliceBaton", dano = 22, cadencia = 0.6, alcance = 6, preco = 350, comprimento = 2.0, ordem = 29 },
-	Machadinha = { tipo = "branca", nome = "Machadinha", modelo = "Tomahawk", dano = 27, cadencia = 0.7, alcance = 6, preco = 600, comprimento = 1.6, ordem = 30 },
-	MachadinhaTatica = { tipo = "branca", nome = "Machadinha tática", modelo = "Tomahawk_Modern", dano = 30, cadencia = 0.65, alcance = 6, preco = 900, comprimento = 1.6, ordem = 31 },
-	TacoPregos = { tipo = "branca", nome = "Taco com pregos", modelo = "NailBat", dano = 32, cadencia = 0.85, alcance = 6.5, preco = 700, comprimento = 2.8, ordem = 32 },
-	Machete = { tipo = "branca", nome = "Machete", modelo = "Machete", dano = 30, cadencia = 0.65, alcance = 6.5, preco = 1000, comprimento = 2.2, ordem = 33 },
-	Lanca = { tipo = "branca", nome = "Lança", modelo = "Spear", dano = 30, cadencia = 0.9, alcance = 8.5, preco = 1200, comprimento = 4.0, ordem = 34 },
-	Maca = { tipo = "branca", nome = "Maça", modelo = "MedievalMace", dano = 36, cadencia = 1.0, alcance = 6.5, preco = 1500, comprimento = 2.4, ordem = 35 },
-	MachadoBombeiro = { tipo = "branca", nome = "Machado de bombeiro", modelo = "FireAxe", dano = 40, cadencia = 1.0, alcance = 6.5, preco = 1400, comprimento = 2.8, ordem = 36 },
-	Marreta = { tipo = "branca", nome = "Marreta", modelo = "SledgeHammer", dano = 45, cadencia = 1.25, alcance = 6.5, preco = 1600, comprimento = 3.0, ordem = 37 },
-	MarteloGuerra = { tipo = "branca", nome = "Martelo de guerra", modelo = "MedievalWarhammer", dano = 42, cadencia = 1.1, alcance = 6.5, preco = 2000, comprimento = 2.8, ordem = 38 },
-	MachadoGrande = { tipo = "branca", nome = "Machado grande", modelo = "TwoHandedAxe", dano = 50, cadencia = 1.35, alcance = 7, preco = 2500, comprimento = 3.4, ordem = 39 },
-	Katana = { tipo = "branca", nome = "Katana", modelo = "Katana", dano = 38, cadencia = 0.6, alcance = 7, preco = 5000, comprimento = 3.4, ordem = 40 },
+	FacaCozinha = { tipo = "branca", nome = "Faca de cozinha", modelo = "KitchenKnife", dano = 10, cadencia = 0.45, alcance = 5, preco = 80, comprimento = 1.0, ordem = 20 },
+	Adaga = { tipo = "branca", nome = "Adaga", modelo = "Dagger", dano = 13, cadencia = 0.45, alcance = 5, preco = 200, comprimento = 1.0, ordem = 21 },
+	Kunai = { tipo = "branca", nome = "Kunai", modelo = "Kunai", dano = 13, cadencia = 0.42, alcance = 5, preco = 250, comprimento = 0.9, ordem = 22 },
+	FacaCombate = { tipo = "branca", nome = "Faca de combate", modelo = "Combat_Knife", dano = 15, cadencia = 0.5, alcance = 5.5, preco = 450, comprimento = 1.1, ordem = 23 },
+	CanoEnferrujado = { tipo = "branca", nome = "Cano enferrujado", modelo = "RustyPipe", dano = 13, cadencia = 0.65, alcance = 6, preco = 60, comprimento = 2.2, ordem = 24 },
+	Martelo = { tipo = "branca", nome = "Martelo", modelo = "Hammer", dano = 14, cadencia = 0.7, alcance = 5.5, preco = 120, comprimento = 1.3, ordem = 25 },
+	ChaveDeRoda = { tipo = "branca", nome = "Chave de roda", modelo = "TireIron", dano = 14, cadencia = 0.65, alcance = 6, preco = 150, comprimento = 1.8, ordem = 26 },
+	Pa = { tipo = "branca", nome = "Pá", modelo = "Spade", dano = 15, cadencia = 0.85, alcance = 6.5, preco = 100, comprimento = 2.6, ordem = 27 },
+	PeDeCabra = { tipo = "branca", nome = "Pé de cabra", modelo = "Crowbar", dano = 17, cadencia = 0.75, alcance = 6, preco = 250, comprimento = 2.2, ordem = 28 },
+	Cassetete = { tipo = "branca", nome = "Cassetete", modelo = "PoliceBaton", dano = 15, cadencia = 0.6, alcance = 6, preco = 350, comprimento = 2.0, ordem = 29 },
+	Machadinha = { tipo = "branca", nome = "Machadinha", modelo = "Tomahawk", dano = 19, cadencia = 0.7, alcance = 6, preco = 600, comprimento = 1.6, ordem = 30 },
+	MachadinhaTatica = { tipo = "branca", nome = "Machadinha tática", modelo = "Tomahawk_Modern", dano = 21, cadencia = 0.65, alcance = 6, preco = 900, comprimento = 1.6, ordem = 31 },
+	TacoPregos = { tipo = "branca", nome = "Taco com pregos", modelo = "NailBat", dano = 22, cadencia = 0.85, alcance = 6.5, preco = 700, comprimento = 2.8, ordem = 32 },
+	Machete = { tipo = "branca", nome = "Machete", modelo = "Machete", dano = 21, cadencia = 0.65, alcance = 6.5, preco = 1000, comprimento = 2.2, ordem = 33 },
+	Lanca = { tipo = "branca", nome = "Lança", modelo = "Spear", dano = 21, cadencia = 0.9, alcance = 8.5, preco = 1200, comprimento = 4.0, ordem = 34 },
+	Maca = { tipo = "branca", nome = "Maça", modelo = "MedievalMace", dano = 25, cadencia = 1.0, alcance = 6.5, preco = 1500, comprimento = 2.4, ordem = 35 },
+	MachadoBombeiro = { tipo = "branca", nome = "Machado de bombeiro", modelo = "FireAxe", dano = 28, cadencia = 1.0, alcance = 6.5, preco = 1400, comprimento = 2.8, ordem = 36 },
+	Marreta = { tipo = "branca", nome = "Marreta", modelo = "SledgeHammer", dano = 31, cadencia = 1.25, alcance = 6.5, preco = 1600, comprimento = 3.0, ordem = 37 },
+	MarteloGuerra = { tipo = "branca", nome = "Martelo de guerra", modelo = "MedievalWarhammer", dano = 29, cadencia = 1.1, alcance = 6.5, preco = 2000, comprimento = 2.8, ordem = 38 },
+	MachadoGrande = { tipo = "branca", nome = "Machado grande", modelo = "TwoHandedAxe", dano = 35, cadencia = 1.35, alcance = 7, preco = 2500, comprimento = 3.4, ordem = 39 },
+	Katana = { tipo = "branca", nome = "Katana", modelo = "Katana", dano = 27, cadencia = 0.6, alcance = 7, preco = 5000, comprimento = 3.4, ordem = 40 },
 }
 --[[
 	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
@@ -311,8 +349,8 @@ Config.Armas = {
 Config.Acessorios = {
 	MiraHolo = { encaixe = "mira", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true, Beretta = true, Revolver = true, DesertEagle = true, CanoSerrado = true, MP5 = true }, zoomExtra = 8 },
 	Luneta = { encaixe = "mira", armas = { Fuzil = true }, zoom = 22 }, -- campo de visão mirando (menor = mais zoom)
-	Silenciador = { encaixe = "cano", armas = { Pistola = true, Submetralhadora = true, Fuzil = true, Beretta = true, DesertEagle = true, MP5 = true, Sniper = true }, volume = 0.3, alcanceSom = 70 },
-	PenteEstendido = { encaixe = "pente", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true, Beretta = true, DesertEagle = true, MP5 = true, Sniper = true }, pente = 1.5 },
+	Silenciador = { encaixe = "cano", armas = { Pistola = true, Submetralhadora = true, Fuzil = true, Beretta = true, DesertEagle = true, MP5 = true, Sniper = true, AWP = true }, volume = 0.3, alcanceSom = 70 },
+	PenteEstendido = { encaixe = "pente", armas = { Pistola = true, Escopeta = true, Submetralhadora = true, Fuzil = true, Beretta = true, DesertEagle = true, MP5 = true, Sniper = true, AWP = true }, pente = 1.5 },
 	Empunhadura = { encaixe = "empunhadura", armas = { Escopeta = true, Submetralhadora = true, Fuzil = true, MP5 = true, Sniper = true }, recuo = 0.75, espalhamento = 0.8 },
 }
 
@@ -322,6 +360,15 @@ Config.Mira = {
 	distanciaSemOtica = 1.4, -- mirando SEM mira holográfica/luneta: distância da coronha até o olho (maior = arma menor)
 	velocidade = 0.6, -- andar mirando: 60% da velocidade (e não corre)
 	recuo = 0.65, -- mirando, o recuo é 65% do normal
+	-- energia por tiro (pedido do Felipe): atirando a energia não volta (Config.Movimento.atrasoRecarga depois do último tiro).
+	-- Sem energia a arma continua atirando. Uma arma pode ter o próprio valor com `energia = X` em Config.Armas.
+	-- 3ª pessoa "meio de lado": graus que o tronco gira para a direita e ajuste do cabo {direita, cima, frente negativa}
+	lado = {
+		fuzil = { giro = 38, cabo = { -0.12, 0.05, 0.1 } }, -- armas de duas mãos (apoio longe do cabo)
+		pistola = { giro = 18, cabo = { -0.05, 0, 0 } },
+	},
+	energiaTiro = 2, -- semiautomáticas (pistolas, escopetas, sniper)
+	energiaTiroAutomatica = 0.8, -- automáticas (AK/Uzi/MP5: ~7 de energia por segundo atirando)
 	espalhamento = 0.6, -- escopeta mirando espalha 60%
 	somAcerto = "rbxassetid://138148057831879", -- "tic" do marcador de acerto (hitmarker)
 	somRecarga = "rbxassetid://139048584127232",
@@ -356,15 +403,40 @@ Config.Mira = {
 ]]
 Config.Caixas = {
 	-- prédio no Workspace -> quantas caixas, baús e se tem cofre
+	-- NO MÁXIMO 3 por lugar (caixas + baús), pelo tamanho (pedido do Felipe 04/12/2026).
+	-- itens = o que dá para achar ALI (ids de Config.Itens; cada item tem a raridade dele);
+	-- dinheiro = {mín, máx} de dinheiro SUJO que conta como um achado comum.
 	lugares = {
-		Clube = { caixas = 4, baus = 1, cofre = true },
-		Restaurante = { caixas = 4, baus = 1, cofre = true },
-		Posto = { caixas = 3, baus = 1, cofre = true },
-		LavaJato = { caixas = 3, baus = 1 },
-		Lavanderia = { caixas = 2, baus = 1 }, -- é pequena: mais que isso não cabe
-		Joalheria = { caixas = 2, baus = 1 },
-		Banco = { caixas = 2, baus = 1 },
+		Clube = { caixas = 2, baus = 1, cofre = true, dinheiro = { 40, 120 },
+			itens = { "GarrafaVodka", "Narguile", "Champanhe", "CaixaDeSom", "RelogioLuxoClube" } },
+		Restaurante = { caixas = 2, baus = 1, cofre = true, dinheiro = { 30, 90 },
+			itens = { "Talheres", "VinhoBarato", "VinhoCaro", "FacaChef", "Caviar" } },
+		Posto = { caixas = 2, baus = 1, cofre = true, dinheiro = { 30, 90 },
+			itens = { "OleoMotor", "Cigarros", "BateriaCarro", "RadioCarro", "CartaoCombustivel" } },
+		LavaJato = { caixas = 2, baus = 1, dinheiro = { 20, 70 },
+			itens = { "CeraCarro", "ShampooCarro", "Aspirador", "LavadoraPressao", "ChaveEsportivo" } },
+		Lavanderia = { caixas = 1, baus = 1, dinheiro = { 10, 50 }, -- é pequena
+			itens = { "SabaoEmPo", "Amaciante", "RoupaMarca", "JaquetaCouro", "CasacoPele" } },
+		Joalheria = { caixas = 2, baus = 1, dinheiro = { 40, 120 },
+			itens = { "Brinco", "AnelPrata", "Joia", "CorrenteOuro", "Relogio", "Colar", "DiamanteRosa", "RelogioCravejado" } },
+		Banco = { caixas = 2, baus = 1, dinheiro = { 80, 250 },
+			itens = { "Carimbo", "Calculadora", "MacoNotas", "BarraOuro", "Titulos" } },
+		Barbearia = { caixas = 2, dinheiro = { 20, 80 },
+			itens = { "Hidratante", "GelCabelo", "Tesoura", "Maquininha", "Secador", "NavalhaOuro" } },
+		LojaDeArmas = { caixas = 2, dinheiro = { 40, 120 },
+			-- item que não é "roubado" pode vir com raridade e quantidade próprias: { id, raridade, qtd }
+			itens = { { id = "Municao9mm", qtd = 15 }, "Coldre", { id = "Municao556", raridade = "normal", qtd = 15 }, "Binoculo",
+				{ id = "MiraHolo", raridade = "lendario" } } },
+		Concessionaria = { caixas = 2, baus = 1, dinheiro = { 50, 150 },
+			itens = { "Chaveiro", "Aromatizante", "Calota", "CentralMultimidia", "VolanteEsportivo" } },
+		Delegacia = { caixas = 2, dinheiro = { 20, 60 },
+			itens = { "Cafe", "Rosquinha", "Algemas", "RadioPolicia", "DistintivoOuro" } },
+		Esconderijo = { caixas = 1, dinheiro = { 10, 40 },
+			itens = { "Cigarros", "Fone", "Celular", "Notebook" } },
 	},
+	-- chance de cada raridade (%): comum = 95% de tudo que sai; o resto dividido entre as outras.
+	-- Se o lugar não tiver item daquela raridade, cai para a de baixo.
+	raridades = { comum = 95, normal = 3.5, raro = 1.2, lendario = 0.3 },
 	caixa = {
 		tempo = 2.5, -- segundos segurando E
 		reposicao = 300, -- segundos para aparecer outra
@@ -436,6 +508,7 @@ Config.Itens = {
 	Municao556 = { nome = "Munição 5.56", emoji = "🔺", tipo = "municao", pacote = 30, preco = 120, ordem = 3 },
 	Municao45 = { nome = "Munição .45/.38", emoji = "🔶", tipo = "municao", pacote = 14, preco = 120, ordem = 4 },
 	Municao762 = { nome = "Munição 7.62 (sniper)", emoji = "🔻", tipo = "municao", pacote = 10, preco = 400, ordem = 5 },
+	Municao338 = { nome = "Munição .338 (AWP)", emoji = "🔻", tipo = "municao", pacote = 10, preco = 700, ordem = 5.5 },
 	Pedras = { nome = "Pedras (estilingue)", emoji = "🪨", tipo = "municao", pacote = 20, preco = 10, ordem = 6 },
 	-- itens roubados (joalheria), por raridade: comum < normal < raro < lendário
 	Brinco = { nome = "Brinco de prata", emoji = "✨", tipo = "roubado", raridade = "comum", valor = 50, ordem = 8 },
@@ -462,6 +535,54 @@ Config.Itens = {
 	BolsaGrife = { nome = "Bolsa de grife", emoji = "👜", tipo = "roubado", raridade = "raro", valor = 1200, ordem = 55 },
 	BarraOuro = { nome = "Barra de ouro", emoji = "🧈", tipo = "roubado", raridade = "lendario", valor = 3000, ordem = 56 },
 	-- ferramentas de roubo (raras): abrem os cofres
+	-- achados das caixas de cada lugar (Config.Caixas.lugares[x].itens), 04/12/2026
+	GarrafaVodka = { nome = "Garrafa de vodka", emoji = "🍾", tipo = "roubado", raridade = "comum", valor = 40, ordem = 70 },
+	Narguile = { nome = "Narguilé", emoji = "💨", tipo = "roubado", raridade = "comum", valor = 60, ordem = 71 },
+	Champanhe = { nome = "Champanhe", emoji = "🍾", tipo = "roubado", raridade = "normal", valor = 260, ordem = 72 },
+	CaixaDeSom = { nome = "Caixa de som", emoji = "🔊", tipo = "roubado", raridade = "raro", valor = 900, ordem = 73 },
+	RelogioLuxoClube = { nome = "Relógio do DJ", emoji = "⌚", tipo = "roubado", raridade = "lendario", valor = 4000, ordem = 74 },
+	Talheres = { nome = "Talheres", emoji = "🍴", tipo = "roubado", raridade = "comum", valor = 30, ordem = 75 },
+	VinhoBarato = { nome = "Vinho barato", emoji = "🍷", tipo = "roubado", raridade = "comum", valor = 45, ordem = 76 },
+	VinhoCaro = { nome = "Vinho caro", emoji = "🍷", tipo = "roubado", raridade = "normal", valor = 300, ordem = 77 },
+	FacaChef = { nome = "Faca de chef", emoji = "🔪", tipo = "roubado", raridade = "raro", valor = 800, ordem = 78 },
+	Caviar = { nome = "Caviar", emoji = "🥫", tipo = "roubado", raridade = "lendario", valor = 3500, ordem = 79 },
+	OleoMotor = { nome = "Óleo de motor", emoji = "🛢", tipo = "roubado", raridade = "comum", valor = 35, ordem = 80 },
+	Cigarros = { nome = "Maço de cigarros", emoji = "🚬", tipo = "roubado", raridade = "comum", valor = 25, ordem = 81 },
+	BateriaCarro = { nome = "Bateria de carro", emoji = "🔋", tipo = "roubado", raridade = "normal", valor = 240, ordem = 82 },
+	RadioCarro = { nome = "Rádio de carro", emoji = "📻", tipo = "roubado", raridade = "raro", valor = 750, ordem = 83 },
+	CartaoCombustivel = { nome = "Cartão de combustível", emoji = "💳", tipo = "roubado", raridade = "lendario", valor = 3000, ordem = 84 },
+	CeraCarro = { nome = "Cera automotiva", emoji = "🧽", tipo = "roubado", raridade = "comum", valor = 30, ordem = 85 },
+	ShampooCarro = { nome = "Shampoo automotivo", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 25, ordem = 86 },
+	Aspirador = { nome = "Aspirador", emoji = "🌀", tipo = "roubado", raridade = "normal", valor = 280, ordem = 87 },
+	LavadoraPressao = { nome = "Lavadora de alta pressão", emoji = "💦", tipo = "roubado", raridade = "raro", valor = 850, ordem = 88 },
+	ChaveEsportivo = { nome = "Chave de carro esportivo", emoji = "🔑", tipo = "roubado", raridade = "lendario", valor = 4500, ordem = 89 },
+	SabaoEmPo = { nome = "Sabão em pó", emoji = "🧼", tipo = "roubado", raridade = "comum", valor = 20, ordem = 90 },
+	Amaciante = { nome = "Amaciante", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 20, ordem = 91 },
+	RoupaMarca = { nome = "Roupa de marca", emoji = "👕", tipo = "roubado", raridade = "normal", valor = 220, ordem = 92 },
+	JaquetaCouro = { nome = "Jaqueta de couro", emoji = "🧥", tipo = "roubado", raridade = "raro", valor = 700, ordem = 93 },
+	CasacoPele = { nome = "Casaco de pele", emoji = "🧥", tipo = "roubado", raridade = "lendario", valor = 3200, ordem = 94 },
+	Carimbo = { nome = "Carimbo do banco", emoji = "🗳", tipo = "roubado", raridade = "comum", valor = 30, ordem = 95 },
+	Calculadora = { nome = "Calculadora", emoji = "🧮", tipo = "roubado", raridade = "comum", valor = 40, ordem = 96 },
+	MacoNotas = { nome = "Maço de notas marcadas", emoji = "💵", tipo = "roubado", raridade = "normal", valor = 350, ordem = 97 },
+	Titulos = { nome = "Títulos ao portador", emoji = "📜", tipo = "roubado", raridade = "lendario", valor = 6000, ordem = 98 },
+	Hidratante = { nome = "Hidratante", emoji = "🧴", tipo = "roubado", raridade = "comum", valor = 25, ordem = 100 },
+	GelCabelo = { nome = "Gel de cabelo", emoji = "💈", tipo = "roubado", raridade = "comum", valor = 20, ordem = 101 },
+	Tesoura = { nome = "Tesoura de barbeiro", emoji = "✂", tipo = "roubado", raridade = "comum", valor = 45, ordem = 102 },
+	Maquininha = { nome = "Maquininha de cortar", emoji = "💈", tipo = "roubado", raridade = "normal", valor = 260, ordem = 103 },
+	Secador = { nome = "Secador profissional", emoji = "💨", tipo = "roubado", raridade = "raro", valor = 700, ordem = 104 },
+	NavalhaOuro = { nome = "Navalha de ouro", emoji = "🪒", tipo = "roubado", raridade = "lendario", valor = 3500, ordem = 105 },
+	Coldre = { nome = "Coldre de couro", emoji = "🧷", tipo = "roubado", raridade = "comum", valor = 50, ordem = 106 },
+	Binoculo = { nome = "Binóculo", emoji = "🔭", tipo = "roubado", raridade = "raro", valor = 900, ordem = 107 },
+	Chaveiro = { nome = "Chaveiro", emoji = "🔑", tipo = "roubado", raridade = "comum", valor = 20, ordem = 108 },
+	Aromatizante = { nome = "Aromatizante", emoji = "🌲", tipo = "roubado", raridade = "comum", valor = 15, ordem = 109 },
+	Calota = { nome = "Calota cromada", emoji = "⚙", tipo = "roubado", raridade = "normal", valor = 300, ordem = 110 },
+	CentralMultimidia = { nome = "Central multimídia", emoji = "📺", tipo = "roubado", raridade = "raro", valor = 1100, ordem = 111 },
+	VolanteEsportivo = { nome = "Volante esportivo", emoji = "🏎", tipo = "roubado", raridade = "lendario", valor = 5000, ordem = 112 },
+	Cafe = { nome = "Garrafa de café", emoji = "☕", tipo = "roubado", raridade = "comum", valor = 15, ordem = 113 },
+	Rosquinha = { nome = "Caixa de rosquinhas", emoji = "🍩", tipo = "roubado", raridade = "comum", valor = 20, ordem = 114 },
+	Algemas = { nome = "Algemas", emoji = "⛓", tipo = "roubado", raridade = "normal", valor = 250, ordem = 115 },
+	RadioPolicia = { nome = "Rádio da polícia", emoji = "📻", tipo = "roubado", raridade = "raro", valor = 1000, ordem = 116 },
+	DistintivoOuro = { nome = "Distintivo de ouro", emoji = "🎖", tipo = "roubado", raridade = "lendario", valor = 4000, ordem = 117 },
 	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", ordem = 60 },
 	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", ordem = 61 },
 	VaraDePesca = { nome = "Vara de pescar", emoji = "🎣", tipo = "ferramenta", ordem = 62 },
@@ -487,8 +608,8 @@ Config.Lojas = {
 			{ tipo = "arma", id = "Submetralhadora" }, { tipo = "arma", id = "Fuzil" },
 			{ tipo = "item", id = "Municao9mm" }, { tipo = "item", id = "Cartucho12" },
 			{ tipo = "item", id = "Municao556" }, { tipo = "colete" },
-			{ tipo = "item", id = "Municao45" }, { tipo = "item", id = "Municao762" }, { tipo = "item", id = "Pedras" },
-			{ tipo = "arma", id = "Beretta" }, { tipo = "arma", id = "Revolver" }, { tipo = "arma", id = "DesertEagle" }, { tipo = "arma", id = "CanoSerrado" }, { tipo = "arma", id = "MP5" }, { tipo = "arma", id = "Sniper" }, { tipo = "arma", id = "Estilingue" }, { tipo = "arma", id = "FacaCozinha" }, { tipo = "arma", id = "Adaga" }, { tipo = "arma", id = "Kunai" }, { tipo = "arma", id = "FacaCombate" }, { tipo = "arma", id = "CanoEnferrujado" }, { tipo = "arma", id = "Martelo" }, { tipo = "arma", id = "ChaveDeRoda" }, { tipo = "arma", id = "Pa" }, { tipo = "arma", id = "PeDeCabra" }, { tipo = "arma", id = "Cassetete" }, { tipo = "arma", id = "Machadinha" }, { tipo = "arma", id = "MachadinhaTatica" }, { tipo = "arma", id = "TacoPregos" }, { tipo = "arma", id = "Machete" }, { tipo = "arma", id = "Lanca" }, { tipo = "arma", id = "Maca" }, { tipo = "arma", id = "MachadoBombeiro" }, { tipo = "arma", id = "Marreta" }, { tipo = "arma", id = "MarteloGuerra" }, { tipo = "arma", id = "MachadoGrande" }, { tipo = "arma", id = "Katana" },
+			{ tipo = "item", id = "Municao45" }, { tipo = "item", id = "Municao762" }, { tipo = "item", id = "Municao338" }, { tipo = "item", id = "Pedras" },
+			{ tipo = "arma", id = "Beretta" }, { tipo = "arma", id = "Revolver" }, { tipo = "arma", id = "DesertEagle" }, { tipo = "arma", id = "CanoSerrado" }, { tipo = "arma", id = "MP5" }, { tipo = "arma", id = "Sniper" }, { tipo = "arma", id = "AWP" }, { tipo = "arma", id = "Estilingue" }, { tipo = "arma", id = "FacaCozinha" }, { tipo = "arma", id = "Adaga" }, { tipo = "arma", id = "Kunai" }, { tipo = "arma", id = "FacaCombate" }, { tipo = "arma", id = "CanoEnferrujado" }, { tipo = "arma", id = "Martelo" }, { tipo = "arma", id = "ChaveDeRoda" }, { tipo = "arma", id = "Pa" }, { tipo = "arma", id = "PeDeCabra" }, { tipo = "arma", id = "Cassetete" }, { tipo = "arma", id = "Machadinha" }, { tipo = "arma", id = "MachadinhaTatica" }, { tipo = "arma", id = "TacoPregos" }, { tipo = "arma", id = "Machete" }, { tipo = "arma", id = "Lanca" }, { tipo = "arma", id = "Maca" }, { tipo = "arma", id = "MachadoBombeiro" }, { tipo = "arma", id = "Marreta" }, { tipo = "arma", id = "MarteloGuerra" }, { tipo = "arma", id = "MachadoGrande" }, { tipo = "arma", id = "Katana" },
 			{ tipo = "item", id = "MiraHolo" }, { tipo = "item", id = "Luneta" }, { tipo = "item", id = "Silenciador" },
 			{ tipo = "item", id = "PenteEstendido" }, { tipo = "item", id = "Empunhadura" },
 		},
@@ -550,7 +671,8 @@ Config.Territorios = {
 		{ id = "BairroNobre", nome = "Bairro Nobre", area = { 460, 720, -330, 330 }, renda = 450 },
 	},
 	pontos = {
-		presenca = 2, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura)
+		presenca = 6, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura); era 2 (04/12: "sobe mais rápido")
+		crime = { caixa = 20, vitrine = 25, cofre = 60, banco = 120, outro = 20 }, -- crime cometido no bairro (Ranking.crime)
 		porDolar = 1 / 25, -- dinheiro ganho no bairro (crime, trabalho): 1 ponto a cada $25
 		abate = 40, -- abater alguém no bairro
 		perdaMorte = 25, -- a facção de quem morreu perde isso no bairro
@@ -752,7 +874,7 @@ Config.Mapa = {
 		{ id = "LojaDeArmas", nome = "Loja de armas", emoji = "🔫", cor = Color3.fromRGB(90, 110, 140), alvo = "LojaDeArmas", pos = Vector2.new(91, -80) },
 		{ id = "Banco", nome = "Banco", emoji = "🏦", cor = Color3.fromRGB(200, 60, 60), alvo = "Banco", pos = Vector2.new(-90, -80) },
 		{ id = "Joalheria", nome = "Joalheria", emoji = "💍", cor = Color3.fromRGB(200, 60, 60), alvo = "Joalheria", pos = Vector2.new(-120, -235) },
-		{ id = "Receptador", nome = "Receptador", emoji = "🚐", cor = Color3.fromRGB(220, 150, 40), alvo = "Receptador", pos = Vector2.new(346, -332) },
+		-- (Receptador saiu do mapa em 04/12/2026: agora são 4 escondidos, ver Config.Receptadores)
 		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(322, -84) },
 		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-282, 243) },
 		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(98, 262) },
@@ -1003,7 +1125,7 @@ Config.Missoes = {
 	{ titulo = "Primeiro emprego", texto = "Faça 3 trabalhos no posto ou no restaurante.", tipo = "trabalho", meta = 3, dinheiro = 60, xp = 50 },
 	{ titulo = "Ferramenta de trabalho", texto = "Compre uma arma na loja de armas.", tipo = "compraArma", meta = 1, dinheiro = 0, xp = 60 },
 	{ titulo = "Brilho fácil", texto = "Quebre 2 vitrines da joalheria (segurando a arma).", tipo = "vitrine", meta = 2, dinheiro = 0, xp = 80 },
-	{ titulo = "Conhecendo o receptador", texto = "Venda itens roubados na van do receptador (canto nordeste da cidade).", tipo = "venda", meta = 1, dinheiro = 0, xp = 80 },
+	{ titulo = "Conhecendo o receptador", texto = "Ache um dos 4 receptadores escondidos (becos e praça) e venda itens roubados.", tipo = "venda", meta = 1, dinheiro = 0, xp = 80 },
 	{ titulo = "Dinheiro limpo", texto = "Lave $300 sujos (lava-jato, lavanderia ou clube).", tipo = "lavagem", meta = 300, dinheiro = 100, xp = 100 },
 	{ titulo = "O grande golpe", texto = "Tire $500 do cofre do banco.", tipo = "banco", meta = 500, dinheiro = 0, xp = 150 },
 	{ titulo = "Lei da rua", texto = "Abata 3 jogadores.", tipo = "abate", meta = 3, dinheiro = 0, xp = 200 },

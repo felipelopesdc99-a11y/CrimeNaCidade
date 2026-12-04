@@ -558,7 +558,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			local dono = if e and e.dono then (if e.dono == id then "✅ sua facção" else "🚩 " .. (e.nome or "?")) else "sem dono"
 			linha(("%s · $%d/min"):format(b.nome, b.renda), ("%s · sua influência %d"):format(dono, TerritoriosCliente.meusPontos(b.id)), nil)
 		end
-		linha("Como dominar", ("Fique no bairro, ganhe dinheiro e abata rivais lá. Precisa de %d de influência e mais que as outras."):format(Config.Territorios.minimo), nil)
+		linha("Como dominar", ("Fique no bairro e cometa crimes lá (caixas, cofres, vitrines, banco). Sem dono: precisa de %d de influência."):format(Config.Territorios.minimo), nil)
+		linha("Como tomar de outra facção", "Faça o mesmo no bairro dela: a influência dela cai e a sua sobe. Passou, o bairro é seu na hora.", nil)
 	end
 
 	-- RANKING -------------------------------------------------------------
@@ -589,6 +590,41 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				linha(("%s %s"):format(medalha, e.nome), e.texto, nil)
 			end
 		end
+	end
+
+	-- PROCURADOS (todos os procurados DESTE servidor; Sistemas/Recompensas.lua põe os atributos) ---------------
+	function APPS.Procurados()
+		local lista_ = {}
+		for _, p in Players:GetPlayers() do
+			local e = p:GetAttribute("Estrelas") or 0
+			if e > 0 then
+				table.insert(lista_, { p = p, e = e, valor = p:GetAttribute("Recompensa") or 0 })
+			end
+		end
+		table.sort(lista_, function(a, b)
+			return a.valor > b.valor
+		end)
+		local minhas = player:GetAttribute("Estrelas") or 0
+		if minhas > 0 then
+			secao("⚠ VOCÊ ESTÁ SENDO PROCURADO")
+			linha(("%s  recompensa $%d"):format(string.rep("⭐", minhas), player:GetAttribute("Recompensa") or 0),
+				"Fique vivo: a ficha esfria sozinha se você parar de matar", nil)
+		end
+		secao(("🎯 PROCURADOS NESTE SERVIDOR (%d)"):format(#lista_))
+		if #lista_ == 0 then
+			linha("Ninguém procurado agora", "Quem mata muita gente vira procurado e a cabeça vale dinheiro", nil)
+		end
+		local meu = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		for i, e in lista_ do
+			local dele = e.p.Character and e.p.Character:FindFirstChild("HumanoidRootPart")
+			local dist = if meu and dele then ("%d m"):format(math.floor(((meu :: BasePart).Position - (dele :: BasePart).Position).Magnitude * 0.28)) else "?"
+			local faccao = e.p:GetAttribute("Faccao") or ""
+			linha(("%d. %s %s"):format(i, string.rep("⭐", e.e), e.p.DisplayName),
+				("💰 $%d  ·  📍 %s%s"):format(e.valor, dist, if faccao ~= "" then "  ·  [" .. faccao .. "]" else ""), nil)
+		end
+		secao("COMO FUNCIONA")
+		linha("Matou muito sem morrer? Vira procurado", ("%d abates = 1 estrela; matar o mesmo jogador seguido não conta"):format(Config.Recompensas.estrelas[1]), nil)
+		linha("Quem abater um procurado leva a recompensa", "Vai direto para o banco (da mesma facção não vale). Top 10 no quadro da delegacia", nil)
 	end
 
 	-- MAPA -----------------------------------------------------------------
@@ -657,11 +693,11 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		linha("⛽ Posto / 🍳 Restaurante", "Trabalho honesto: dinheiro direto no banco", nil)
 		linha("🔫 Loja de armas", "Armas, munição e colete", nil)
 		linha("💍 Joalheria / 🏦 Banco", "Roubo: precisa SEGURAR uma arma", nil)
-		linha("🚐 Receptador (canto nordeste)", "Compra roubados: paga sujo. Longe do esconderijo!", nil)
+		linha("🕵 Receptadores escondidos", "4 pela cidade (becos e a praça do parque), sem ícone no mapa. Compram roubados: pagam sujo", nil)
 		linha("🧼 Lava-jato · Lavanderia · Clube", "Lavam dinheiro sujo (taxas 30% · 20% · 10%)", nil)
 		linha("🏚 Esconderijo", "E guarda · F pega dinheiro sujo (ratos!)", nil)
 		secao("⌨ TECLAS")
-		linha("Shift correr · Ctrl rolar · C agachar", "Correr e rolar gastam energia", nil)
+		linha("Shift correr · Ctrl deslizar · C agachar", "Correr, deslizar e atirar gastam energia", nil)
 		linha("V câmera · R recarregar · I/M celular", "E interage com balcões e objetos", nil)
 		linha("Clique sem arma: soco 👊", "Aperte o número da arma de novo para guardar", nil)
 	end
@@ -760,6 +796,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Garagem", icone = "garagem", nome = "Garagem", cor = Color3.fromRGB(150, 70, 210) },
 		{ id = "Faccao", icone = "faccao", nome = "Facção", cor = Color3.fromRGB(205, 55, 60) },
 		{ id = "Ranking", icone = "ranking", nome = "Ranking", cor = Color3.fromRGB(240, 145, 25) },
+		{ id = "Procurados", icone = "alvo", nome = "Procurados", cor = Color3.fromRGB(190, 35, 35) },
 		{ id = "Casa", icone = "casa", nome = "Casa", cor = Color3.fromRGB(200, 150, 50) },
 		{ id = "Guia", icone = "guia", nome = "Guia", cor = Color3.fromRGB(80, 90, 120) },
 		-- apps com "acao" não abrem tela no celular: fazem outra coisa (e fecham o celular)

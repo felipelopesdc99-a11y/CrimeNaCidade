@@ -149,6 +149,11 @@ local function montar(nome: string, tool: Tool, lista)
 			mira.Position = Vector3.new(base.X, y + 0.13, base.Z) -- o olho fica atrás do ponto vermelho
 			tool:SetAttribute("MiraTipo", "holo")
 			tool:SetAttribute("ZoomMira", (info.zoom or 60) - Config.Acessorios.MiraHolo.zoomExtra)
+		elseif id == "Luneta" and info.lunetaPropria then
+			-- o modelo já tem luneta (AWP): só liga a mira de luneta, sem montar outra por cima
+			mira.Position = Vector3.new(base.X, base.Y + 0.16, base.Z)
+			tool:SetAttribute("MiraTipo", "luneta")
+			tool:SetAttribute("ZoomMira", info.zoomLuneta or Config.Acessorios.Luneta.zoom)
 		elseif id == "Luneta" then
 			local comp = L * 0.36
 			local y = base.Y + 0.16
