@@ -881,9 +881,26 @@ Config.Celular = {
 -- grátis, conferidos no Studio em 02/12/2026 (AvatarEditorService:SearchCatalogAsync + GetProductInfo).
 -- A escolha fica salva (Dados "Visual"). "Usar meu avatar" usa o avatar do Roblox do jogador.
 Config.Visual = {
-	corpos = { -- partes dos pacotes "Homem" (238) e "Mulher" (239) da Roblox
+	-- CORPOS: partes de pacotes grátis da Roblox (o campo da escolha chama "genero" por causa dos saves antigos).
+	-- `pacote` = id do pacote (foto no menu); `mulher` = troca o rosto padrão para o de mulher.
+	corpos = {
 		Homem = { Torso = 86500008, RightArm = 86500036, LeftArm = 86500054, LeftLeg = 86500064, RightLeg = 86500078 },
 		Mulher = { Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793 },
+		-- corpos R15 que aceitam camisa/calça clássica (os Rthro e os "Corpo base" vêm com a roupa pintada no corpo)
+		Atletico = { Torso = 301826032, RightArm = 301825492, LeftArm = 301824684, LeftLeg = 301825699, RightLeg = 301825891 }, -- pacote John (mãos com dedos)
+		Esguio = { Torso = 4637290950, RightArm = 4637286849, LeftArm = 4637157175, LeftLeg = 4637285693, RightLeg = 4637289137 }, -- pacote Kenneth
+		Forte = { Torso = 4637244207, RightArm = 4637242874, LeftArm = 4637116155, LeftLeg = 4637242166, RightLeg = 4637243648 }, -- pacote Dennis (largo)
+		Atletica = { Torso = 301824116, RightArm = 301822975, LeftArm = 301822804, LeftLeg = 301823492, RightLeg = 301823806 }, -- pacote Lin
+		Forte2 = { Torso = 4637265517, RightArm = 4637263998, LeftArm = 4637262680, LeftLeg = 4637263492, RightLeg = 4637264878 }, -- pacote Lindsey (larga)
+	},
+	listaCorpos = { -- ordem e nome no menu
+		{ id = "Homem", nome = "Homem", pacote = 238 },
+		{ id = "Atletico", nome = "Atlético", pacote = 126 },
+		{ id = "Esguio", nome = "Esguio", pacote = 608 },
+		{ id = "Forte", nome = "Forte", pacote = 605 },
+		{ id = "Mulher", nome = "Mulher", pacote = 239, mulher = true },
+		{ id = "Atletica", nome = "Atlética", pacote = 130, mulher = true },
+		{ id = "Forte2", nome = "Forte", pacote = 607, mulher = true },
 	},
 	peles = {
 		Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 155), Color3.fromRGB(224, 172, 126), Color3.fromRGB(198, 134, 92),
@@ -946,6 +963,17 @@ Config.Visual = {
 		{ id = 144076436, nome = "Listrada" },
 		{ id = 4047884046, nome = "Guitarra" },
 		{ id = 382537702, nome = "Verde-azulada" },
+		-- camisas de TATUAGEM (a parte sem tinta é transparente: aparece a pele). Ficam numa seção própria no menu.
+		{ id = 98275519072508, nome = "Tatuado total", tatuagem = true },
+		{ id = 138841467204790, nome = "Regata tatuada", tatuagem = true },
+		{ id = 87553118312988, nome = "Braços fechados", tatuagem = true },
+		{ id = 115824355354599, nome = "Peito e braços", tatuagem = true },
+		{ id = 91394061998869, nome = "Old school", tatuagem = true },
+		{ id = 122799083103924, nome = "Braço e peito", tatuagem = true },
+		{ id = 102162647840216, nome = "Colorida", tatuagem = true },
+		{ id = 123670141852646, nome = "Dragão vermelho", tatuagem = true },
+		{ id = 122512727187653, nome = "Corpo inteiro", tatuagem = true },
+		{ id = 137333825337276, nome = "Poucas", tatuagem = true },
 	},
 	calcas = {
 		{ id = 0, nome = "Nenhuma" },
@@ -957,8 +985,92 @@ Config.Visual = {
 		{ id = 382537806, nome = "Shorts" },
 		{ id = 398634487, nome = "Jeans claro" },
 	},
+	-- ABA ESTILO (pegada gangster). Itens do catálogo (vários de criadores UGC): o jogo só VESTE o boneco com eles
+	-- pelo id, o jogador não ganha o item na conta. Conferidos no Studio em 04/12/2026. id 0 = nenhum.
+	-- `escondeCabelo` = tira o cabelo (capuz, máscara, durag: o cabelo atravessava).
+	casacos = { -- roupa 3D (layered): veste por cima da camisa. tipo = "Jacket" ou "Sweater"
+		{ id = 0, nome = "Nenhum" },
+		{ id = 7192553841, nome = "Moletom preto", tipo = "Jacket" },
+		{ id = 16094950806, nome = "Capuz na cabeça", tipo = "Jacket", escondeCabelo = true },
+		{ id = 16985777994, nome = "Moletom capuz", tipo = "Jacket" },
+		{ id = 18513379473, nome = "Zíper preto", tipo = "Jacket" },
+		{ id = 12444039569, nome = "Moletom vermelho", tipo = "Sweater" },
+		{ id = 13000326136, nome = "Moletom azul", tipo = "Sweater" },
+		{ id = 110152135097779, nome = "Vermelho rachado", tipo = "Jacket" },
+		{ id = 92815266996044, nome = "Grunge", tipo = "Sweater" },
+		{ id = 7192549218, nome = "Jaqueta de couro", tipo = "Jacket" },
+		{ id = 8516620262, nome = "Jaqueta c/ capuz", tipo = "Jacket" },
+		{ id = 8516609675, nome = "Jaqueta jeans", tipo = "Jacket" },
+		{ id = 9240757332, nome = "Tricô preto", tipo = "Sweater" },
+	},
+	chapeus = { -- boné, gorro, durag, bandana, capuz e máscara (só 1 de cada vez)
+		{ id = 0, nome = "Nenhum" },
+		{ id = 18950002897, nome = "Boné preto" },
+		{ id = 85616560284508, nome = "Boné escuro" },
+		{ id = 17859991502, nome = "Boné NY" },
+		{ id = 12894428975, nome = "Gorro preto" },
+		{ id = 90311209417270, nome = "Gorro vermelho" },
+		{ id = 117209057273302, nome = "Gorro cinza" },
+		{ id = 16150927739, nome = "Gorro estampado" },
+		{ id = 12805077075, nome = "Durag preto", escondeCabelo = true },
+		{ id = 87886998949752, nome = "Durag vermelho", escondeCabelo = true },
+		{ id = 88850298571552, nome = "Durag branco", escondeCabelo = true },
+		{ id = 120179376700582, nome = "Durag paisley", escondeCabelo = true },
+		{ id = 96087706219507, nome = "Bandana preta", escondeCabelo = true },
+		{ id = 71093541199689, nome = "Bandana vermelha", escondeCabelo = true },
+		{ id = 115221246586019, nome = "Bandana amarrada", escondeCabelo = true },
+		{ id = 124910041238126, nome = "Capuz preto", escondeCabelo = true },
+		{ id = 108704603556627, nome = "Capuz e gorro", escondeCabelo = true },
+		{ id = 13621691283, nome = "Capuz tubarão", escondeCabelo = true },
+		{ id = 82118550637286, nome = "Capuz e máscara", escondeCabelo = true },
+		{ id = 102406711512569, nome = "Máscara de esqui", escondeCabelo = true },
+		{ id = 14074670578, nome = "Balaclava", escondeCabelo = true },
+		{ id = 90001040249317, nome = "Máscara tática", escondeCabelo = true },
+		{ id = 15685478235, nome = "Máscara camuflada", escondeCabelo = true },
+	},
+	faces = { -- óculos escuros e bandana no rosto
+		{ id = 0, nome = "Nenhum" },
+		{ id = 86770275822745, nome = "Óculos pretos" },
+		{ id = 95751166636215, nome = "Óculos quadrados" },
+		{ id = 99118213784520, nome = "Aviador preto" },
+		{ id = 113649029902559, nome = "Aviador" },
+		{ id = 122786120888780, nome = "Redondo dourado" },
+		{ id = 13395223818, nome = "Óculos brancos" },
+		{ id = 72770082507551, nome = "Bandana preta" },
+		{ id = 108210247582433, nome = "Bandana vermelha" },
+		{ id = 83252900208687, nome = "Bandana escura" },
+		{ id = 91878493153332, nome = "Bandana paisley" },
+	},
+	pescocos = { -- correntes
+		{ id = 0, nome = "Nenhuma" },
+		{ id = 13905724564, nome = "Corrente de ouro" },
+		{ id = 12419967185, nome = "Cubana grossa" },
+		{ id = 72077516621155, nome = "Cubana" },
+		{ id = 89387655114556, nome = "Duas correntes" },
+		{ id = 115498700166240, nome = "Com cruz" },
+		{ id = 136348472295789, nome = "Dupla com $" },
+		{ id = 95691449492966, nome = "Ouro e prata $" },
+		{ id = 17275644062, nome = "Corrente preta" },
+		{ id = 13905362287, nome = "Prata" },
+		{ id = 116200814676938, nome = "Prata dupla" },
+	},
 	-- escolha de quem ainda não personalizou (índices das listas acima)
-	padrao = { genero = "Homem", pele = 3, cabelo = 2, rosto = 1, camisa = 2, calca = 2, avatar = false },
+	padrao = { genero = "Homem", pele = 3, cabelo = 2, rosto = 1, camisa = 2, calca = 2, casaco = 1, chapeu = 1, face = 1, pescoco = 1, avatar = false },
+}
+
+-- DICAS para quem está começando (Sistemas/Dicas.lua + Cliente/DicaMira.lua).
+-- "mira": atirando SEM mirar (sem o botão direito), aparece um aviso meio transparente dizendo que mirando o tiro
+-- é mais preciso. Só no PRIMEIRO DIA desde a 1ª vez que o jogador entrou, no máximo `maxVezes` vezes, e o
+-- jogador pode clicar em "Não mostrar mais" (segurando ALT para soltar o mouse). Fica salvo (Dados "Dicas").
+Config.Dicas = {
+	mira = {
+		primeiroDia = 24 * 3600, -- segundos desde a 1ª entrada em que a dica ainda aparece
+		maxVezes = 5, -- no máximo quantas vezes no total
+		tiros = 4, -- quantos tiros sem mirar (em `janela` segundos) para mostrar
+		janela = 6,
+		intervalo = 120, -- segundos entre um aviso e outro
+		duracao = 7, -- segundos na tela
+	},
 }
 
 -- BARBEARIA (Sistemas/Barbearia.lua): o único lugar para TROCAR o cabelo depois que o personagem foi criado

@@ -1,6 +1,6 @@
 --[[
 	TELA INICIAL + PERSONALIZAR PERSONAGEM
-	- Esquerda: abas Corpo (homem/mulher, tom de pele) · Cabelo · Rosto · Roupa (camisa e calça), com as fotos
+	- Esquerda: abas Corpo (7 corpos, tom de pele) · Cabelo · Rosto · Roupa (camisa, tatuagem e calça) · Estilo (casaco, boné/capuz/máscara, óculos, corrente), com as fotos
 	  dos itens do catálogo; "Usar meu avatar do Roblox"; botão JOGAR.
 	- Direita: prévia 3D do boneco girando (arraste para girar). O servidor monta o boneco (Sistemas/Visual.lua).
 	- Menu.personalizar() abre a mesma tela no meio do jogo (app 👕 Estilo do celular), com SALVAR.
@@ -94,6 +94,7 @@ function Menu.iniciar(gui: ScreenGui)
 		{ id = "Cabelo", icone = "cabelo" },
 		{ id = "Rosto", icone = "rosto" },
 		{ id = "Roupa", icone = "roupa" },
+		{ id = "Estilo", icone = "fogo" }, -- casaco, boné/capuz/máscara, óculos, corrente
 	}
 	local barraAbas = UI.novo("Frame", { Size = UDim2.new(1, -32, 0, 46), Position = UDim2.fromOffset(16, 90), BackgroundTransparency = 1, Parent = cartao })
 	UI.novo("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = barraAbas })
@@ -101,12 +102,12 @@ function Menu.iniciar(gui: ScreenGui)
 	local desenharAba -- definida abaixo
 	for _, a in ABAS do
 		local b = UI.novo("TextButton", {
-			Size = UDim2.new(0.25, -5, 1, 0), BackgroundColor3 = C.linha, Text = "", AutoButtonColor = true, Parent = barraAbas,
+			Size = UDim2.new(1 / #ABAS, -5, 1, 0), BackgroundColor3 = C.linha, Text = "", AutoButtonColor = true, Parent = barraAbas,
 		})
 		UI.cantos(b, 10)
-		local ic = UI.icone(a.icone, { Size = UDim2.fromOffset(22, 22), Position = UDim2.new(0, 10, 0.5, -11), ImageColor3 = C.cinza, Parent = b })
+		local ic = UI.icone(a.icone, { Size = UDim2.fromOffset(20, 20), Position = UDim2.new(0, 7, 0.5, -10), ImageColor3 = C.cinza, Parent = b })
 		local tx = UI.texto({
-			Size = UDim2.new(1, -40, 0, 18), Position = UDim2.new(0, 36, 0.5, -9), Text = a.id, TextScaled = false, TextSize = 14,
+			Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 30, 0.5, -9), Text = a.id, TextScaled = false, TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.cinza, Parent = b,
 		})
 		botoesAbas[a.id] = { botao = b, icone = ic, texto = tx }
@@ -209,7 +210,17 @@ function Menu.iniciar(gui: ScreenGui)
 		carregando.Visible = true
 		task.delay(0.15, function()
 			if meu == pedidos then
-				funcVisual:InvokeServer("previa", escolha)
+				local enviar = escolha
+				if modo == "barbeiro" then
+					-- na barbearia a prévia tira o que esconde o cabelo (boné, capuz, máscara)
+					enviar = table.clone(escolha)
+					enviar.chapeu = 1
+					local casaco = V.casacos[enviar.casaco or 1]
+					if casaco and casaco.escondeCabelo then
+						enviar.casaco = 1
+					end
+				end
+				funcVisual:InvokeServer("previa", enviar)
 			end
 		end)
 	end
@@ -290,10 +301,13 @@ function Menu.iniciar(gui: ScreenGui)
 		desenharAba()
 		pedirPrevia()
 	end
-	-- grade de itens do catálogo, com a foto de cada um
-	local function itens(listaItens, campo: string)
+	-- grade de itens do catálogo, com a foto de cada um (filtro: só os itens que passam; o "nenhum" sempre entra)
+	local function itens(listaItens, campo: string, filtro: ((any) -> boolean)?)
 		local g = grade(Vector2.new(96, 116))
 		for i, item in listaItens do
+			if filtro and item.id > 0 and not filtro(item) then
+				continue
+			end
 			local b = UI.novo("TextButton", { Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = g })
 			UI.cantos(b, 12)
 			destacar(b, escolha[campo] == i)
@@ -332,21 +346,28 @@ function Menu.iniciar(gui: ScreenGui)
 		marcado.Visible = escolha.avatar
 		if abaAtual == "Corpo" then
 			secao("CORPO")
-			local g = grade(Vector2.new(206, 64))
-			for i, genero in { "Homem", "Mulher" } do
+			local g = grade(Vector2.new(96, 116))
+			for i, corpo in V.listaCorpos do
 				local b = UI.novo("TextButton", { Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = g })
 				UI.cantos(b, 12)
-				destacar(b, escolha.genero == genero)
-				UI.selo(if genero == "Homem" then "homem" else "mulher", if genero == "Homem" then C.azul else Color3.fromRGB(230, 80, 150), 40, {
-					Position = UDim2.fromOffset(12, 12), Parent = b,
+				destacar(b, escolha.genero == corpo.id)
+				UI.novo("ImageLabel", {
+					Size = UDim2.fromOffset(80, 80), Position = UDim2.fromOffset(8, 6), BackgroundTransparency = 1,
+					Image = ("rbxthumb://type=BundleThumbnail&id=%d&w=150&h=150"):format(corpo.pacote), Parent = b,
 				})
-				UI.texto({ Size = UDim2.new(1, -70, 0, 22), Position = UDim2.fromOffset(62, 21), Text = genero, TextXAlignment = Enum.TextXAlignment.Left, Parent = b })
+				UI.texto({
+					Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 1, -22), Text = corpo.nome, TextScaled = false, TextSize = 12,
+					Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd, Parent = b,
+				})
+				UI.selo(if corpo.mulher then "mulher" else "homem", if corpo.mulher then Color3.fromRGB(230, 80, 150) else C.azul, 20, {
+					Position = UDim2.fromOffset(4, 4), Parent = b,
+				})
 				b.MouseButton1Click:Connect(function()
-					-- se o rosto ainda é o padrão de um gênero, troca junto
+					-- se o rosto ainda é o padrão de homem/mulher, troca junto
 					if escolha.rosto == 1 or escolha.rosto == 2 then
-						escolha.rosto = if genero == "Mulher" then 2 else 1
+						escolha.rosto = if corpo.mulher then 2 else 1
 					end
-					escolher("genero", genero)
+					escolher("genero", corpo.id)
 				end)
 			end
 			secao("TOM DE PELE")
@@ -385,11 +406,26 @@ function Menu.iniciar(gui: ScreenGui)
 		elseif abaAtual == "Rosto" then
 			secao("ROSTO")
 			itens(V.rostos, "rosto")
-		else
+		elseif abaAtual == "Roupa" then
 			secao("CAMISA")
-			itens(V.camisas, "camisa")
+			itens(V.camisas, "camisa", function(item)
+				return not item.tatuagem
+			end)
+			secao("TATUAGEM (fica no lugar da camisa)")
+			itens(V.camisas, "camisa", function(item)
+				return item.tatuagem == true
+			end)
 			secao("CALÇA")
 			itens(V.calcas, "calca")
+		else
+			secao("CASACO E MOLETOM (por cima da camisa)")
+			itens(V.casacos, "casaco")
+			secao("CABEÇA: BONÉ, GORRO, DURAG, CAPUZ, MÁSCARA")
+			itens(V.chapeus, "chapeu")
+			secao("ÓCULOS E BANDANA NO ROSTO")
+			itens(V.faces, "face")
+			secao("CORRENTE")
+			itens(V.pescocos, "pescoco")
 		end
 	end
 

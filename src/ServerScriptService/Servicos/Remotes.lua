@@ -10,7 +10,7 @@ if not pasta then
 	pasta.Parent = ReplicatedStorage
 end
 
-local EVENTOS = { "EscolherTime", "Disparar", "Recarregar", "EfeitoTiro", "Prender", "Notificar", "AbrirLoja", "Agachar", "Rolar", "Inventario", "InventarioAcao", "Energia", "DistribuirPonto", "Alerta", "Socar", "Veiculo", "Dev", "Acerto", "Mirar", "Abate", "Acessorio", "Barbearia", "Dano", "Morte", "Guarda", "Utilitario", "Explosao" }
+local EVENTOS = { "EscolherTime", "Disparar", "Recarregar", "EfeitoTiro", "Prender", "Notificar", "AbrirLoja", "Agachar", "Rolar", "Inventario", "InventarioAcao", "Energia", "DistribuirPonto", "Alerta", "Socar", "Veiculo", "Dev", "Acerto", "Mirar", "Abate", "Acessorio", "Barbearia", "Dano", "Morte", "Guarda", "Utilitario", "Explosao", "Dica" }
 local FUNCOES = { "Comprar", "Faccao", "Ranking", "Visual", "Imovel", "LojaRobux" }
 
 for _, nome in EVENTOS do

@@ -1,7 +1,8 @@
 --[[
 	VISUAL DO PERSONAGEM (Config.Visual)
-	- O jogador escolhe no menu inicial (ou no app 👕 Estilo): homem/mulher, tom de pele, cabelo, rosto,
-	  camisa e calça — ou "usar meu avatar do Roblox".
+	- O jogador escolhe no menu inicial (ou no app 👕 Estilo): corpo, tom de pele, cabelo, rosto,
+	  camisa (ou tatuagem) e calça, e na aba Estilo: casaco/moletom, boné/gorro/durag/capuz/máscara,
+	  óculos/bandana e corrente — ou "usar meu avatar do Roblox".
 	- A escolha é salva (Dados "Visual") e o boneco nasce com ela (Visual.carregarPersonagem, usado pelo Times).
 	- Prévia: o servidor monta o boneco e coloca em PlayerGui > PreviaVisual (só aquele jogador vê); o menu
 	  copia para a ViewportFrame. (ApplyDescription e CreateHumanoidModelFromDescription só rodam no servidor.)
@@ -37,12 +38,16 @@ local function validar(e)
 		return if typeof(valor) == "number" and lista[valor] ~= nil then math.floor(valor) else 1
 	end
 	return {
-		genero = if e.genero == "Mulher" then "Mulher" else "Homem",
+		genero = if typeof(e.genero) == "string" and V.corpos[e.genero] then e.genero else "Homem",
 		pele = indice(e.pele, V.peles),
 		cabelo = indice(e.cabelo, V.cabelos),
 		rosto = indice(e.rosto, V.rostos),
 		camisa = indice(e.camisa, V.camisas),
 		calca = indice(e.calca, V.calcas),
+		casaco = indice(e.casaco, V.casacos),
+		chapeu = indice(e.chapeu, V.chapeus),
+		face = indice(e.face, V.faces),
+		pescoco = indice(e.pescoco, V.pescocos),
 		avatar = e.avatar == true,
 	}
 end
@@ -70,11 +75,25 @@ function Visual.descricao(player: Player, e): HumanoidDescription
 	local pele = V.peles[e.pele]
 	d.HeadColor, d.TorsoColor = pele, pele
 	d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = pele, pele, pele, pele
+	local chapeu = V.chapeus[e.chapeu]
+	local casaco = V.casacos[e.casaco]
 	local cabelo = V.cabelos[e.cabelo].id
+	if chapeu.escondeCabelo or casaco.escondeCabelo then
+		cabelo = 0 -- capuz, máscara e durag: o cabelo atravessava
+	end
 	d.HairAccessory = if cabelo > 0 then tostring(cabelo) else ""
+	d.HatAccessory = if chapeu.id > 0 then tostring(chapeu.id) else ""
+	d.FaceAccessory = if V.faces[e.face].id > 0 then tostring(V.faces[e.face].id) else ""
+	d.NeckAccessory = if V.pescocos[e.pescoco].id > 0 then tostring(V.pescocos[e.pescoco].id) else ""
 	d.Head = V.rostos[e.rosto].id -- cabeça já com rosto
 	d.Shirt = V.camisas[e.camisa].id
 	d.Pants = V.calcas[e.calca].id
+	if casaco.id > 0 then
+		-- roupa 3D (layered) por cima da camisa
+		d:SetAccessories({
+			{ AssetId = casaco.id, AccessoryType = Enum.AccessoryType[casaco.tipo], IsLayered = true, Order = 5 },
+		}, false)
+	end
 	return d
 end
 

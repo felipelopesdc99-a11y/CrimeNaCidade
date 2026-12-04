@@ -22,6 +22,7 @@ local Protecao = require(ServerScriptService.Sistemas.Protecao)
 local Visual = require(ServerScriptService.Sistemas.Visual)
 local Acessorios = require(ServerScriptService.Sistemas.Acessorios)
 local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
+local Dicas = require(ServerScriptService.Sistemas.Dicas)
 
 local Times = {}
 Times.objetos = {}
@@ -118,6 +119,7 @@ local function aoEntrar(player: Player)
 	Protecao.carregar(player, salvo and salvo.Protecao) -- colete e capacete que estava usando
 	Faccoes.carregar(player, salvo and salvo.Faccao)
 	Visual.carregar(player, salvo and salvo.Visual)
+	Dicas.carregar(player, salvo and salvo.Dicas) -- dicas do primeiro dia (atirar sem mirar...)
 	Acessorios.carregar(player, salvo and salvo.Acessorios)
 	Imoveis.carregar(player, salvo and salvo.Imovel) -- casa/mansão do Bairro Nobre (nasce nela)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
