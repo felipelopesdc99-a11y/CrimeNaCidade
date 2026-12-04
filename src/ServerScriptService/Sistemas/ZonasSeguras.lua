@@ -5,6 +5,11 @@
 	- ZonasSeguras.bloqueia(atacante, vitima): true se um dos dois estiver numa zona segura → sem dano.
 	  Usado em Armas.aplicarDano (tiro e soco).
 	- O jogador ganha o atributo "ZonaSegura" (nome do lugar) enquanto está dentro: o cliente mostra o aviso.
+	- EM COMBATE NÃO ENTRA (pedido do Felipe, 04/12/2026): cada zona tem uma BARREIRA invisível em
+	  workspace.BarreirasZonaSegura (sem colisão no servidor). O cliente de quem está em combate (atributo
+	  "EmCombateAte") liga a colisão SÓ PARA ELE e a mostra como parede vermelha (Cliente/Combate.lua): bate e não
+	  entra, a pé ou de carro. Chegando perto, o servidor avisa "saia do PvP...". Se mesmo assim entrar (lag, exploit),
+	  o servidor devolve para o último ponto fora da zona. Quem já estava dentro quando entrou em combate não é tirado.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +21,47 @@ local Remotes = require(ServerScriptService.Servicos.Remotes)
 local ZonasSeguras = {}
 local zonas = {} -- { nome, cf, tam }
 local avisado = {} -- [Player] = os.clock() do último aviso de "zona segura"
+local avisadoCombate = {} -- [Player] = os.clock() do último aviso de "saia do PvP"
+local zonaAntes = {} -- [Player] = zona onde estava na volta anterior do laço (nil = fora)
+local ultimoFora = {} -- [Player] = CFrame da última posição fora de qualquer zona
+
+-- barreiras: 1 peça invisível por zona (o cliente em combate liga a colisão só para ele)
+local pastaBarreiras = Instance.new("Folder")
+pastaBarreiras.Name = "BarreirasZonaSegura"
+pastaBarreiras.Parent = workspace
+
+local function atualizarBarreiras()
+	local C = Config.ZonasSeguras.combate
+	for i, z in zonas do
+		local b = pastaBarreiras:FindFirstChild(z.nome)
+		if not b then
+			b = Instance.new("Part")
+			b.Name = z.nome
+			b.Anchored = true
+			b.CanCollide = false -- só o cliente de quem está em combate liga
+			b.CanQuery = false -- tiro, câmera e raios passam
+			b.CanTouch = false
+			b.CastShadow = false
+			b.Transparency = 1
+			b.Parent = pastaBarreiras
+		end
+		-- do chão (fundo da caixa) até bem alto: não dá para pular por cima
+		local baixo = -z.tam.Y / 2 - 6
+		local alto = z.tam.Y / 2 + C.alturaBarreira
+		b.Size = Vector3.new(z.tam.X, alto - baixo, z.tam.Z)
+		b.CFrame = z.cf * CFrame.new(0, (alto + baixo) / 2, 0)
+		b:SetAttribute("Ordem", i)
+	end
+	for _, b in pastaBarreiras:GetChildren() do
+		local existe = false
+		for _, z in zonas do
+			existe = existe or z.nome == b.Name
+		end
+		if not existe then
+			b:Destroy()
+		end
+	end
+end
 
 local function recalcular()
 	local novas = {}
@@ -33,6 +79,7 @@ local function recalcular()
 		end
 	end
 	zonas = novas
+	atualizarBarreiras()
 end
 
 -- devolve o nome da zona segura onde a posição está (ou nil)
@@ -44,6 +91,26 @@ function ZonasSeguras.em(pos: Vector3): string?
 		end
 	end
 	return nil
+end
+
+-- distância (no chão, X/Z) da posição até a borda da zona mais perto; 0 = dentro
+local function distanciaZona(pos: Vector3): (number, string?)
+	local melhor, nome = math.huge, nil
+	for _, z in zonas do
+		local rel = z.cf:PointToObjectSpace(pos)
+		local dx = math.max(math.abs(rel.X) - z.tam.X / 2, 0)
+		local dz = math.max(math.abs(rel.Z) - z.tam.Z / 2, 0)
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d < melhor then
+			melhor, nome = d, z.nome
+		end
+	end
+	return melhor, nome
+end
+
+function ZonasSeguras.emCombate(player: Player): boolean
+	local ate = player:GetAttribute("EmCombateAte")
+	return typeof(ate) == "number" and ate > workspace:GetServerTimeNow()
 end
 
 function ZonasSeguras.doJogador(player: Player?): string?
@@ -79,6 +146,28 @@ function ZonasSeguras.iniciar()
 			end
 			for _, p in Players:GetPlayers() do
 				local zona = ZonasSeguras.doJogador(p)
+				local raiz = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+				local emCombate = ZonasSeguras.emCombate(p)
+				if zona and emCombate and not zonaAntes[p] and raiz and hum and not hum.SeatPart and ultimoFora[p] then
+					-- entrou na zona em combate (a barreira do cliente não segurou): volta para fora
+					p.Character:PivotTo(ultimoFora[p])
+					zona = nil
+				end
+				if raiz and not zona then
+					ultimoFora[p] = raiz.CFrame
+					-- em combate e encostando na zona: avisa (a barreira vermelha segura no cliente)
+					if emCombate then
+						local d, nome = distanciaZona(raiz.Position)
+						if d < Config.ZonasSeguras.combate.distanciaAviso
+							and (not avisadoCombate[p] or os.clock() - avisadoCombate[p] > Config.ZonasSeguras.combate.intervaloAviso) then
+							avisadoCombate[p] = os.clock()
+							local falta = math.ceil(p:GetAttribute("EmCombateAte") - workspace:GetServerTimeNow())
+							Remotes.notificar(p, ("⚔ Você está em combate: saia do PvP para entrar em %s (%ds)"):format(nome, falta), Remotes.Cores.Vermelho)
+						end
+					end
+				end
+				zonaAntes[p] = zona
 				if p:GetAttribute("ZonaSegura") ~= zona then
 					p:SetAttribute("ZonaSegura", zona)
 				end
@@ -87,6 +176,9 @@ function ZonasSeguras.iniciar()
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		avisado[p] = nil
+		avisadoCombate[p] = nil
+		zonaAntes[p] = nil
+		ultimoFora[p] = nil
 	end)
 end
 

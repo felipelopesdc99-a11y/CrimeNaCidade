@@ -349,8 +349,8 @@ function ArmasCliente.iniciar(gui: ScreenGui)
 		end
 	end)
 	-- lista de abates (quem matou quem, com qual arma)
-	remotes:WaitForChild("Abate").OnClientEvent:Connect(function(matador, vitima, arma)
-		VistaArma.abate(tostring(matador), tostring(vitima), tostring(arma))
+	remotes:WaitForChild("Abate").OnClientEvent:Connect(function(matador, vitima, arma, raridade)
+		VistaArma.abate(tostring(matador), tostring(vitima), tostring(arma), if typeof(raridade) == "string" then raridade else nil)
 	end)
 
 	-- RECUO: a cada quadro, gira a câmera só pela DIFERENÇA desde o último quadro.

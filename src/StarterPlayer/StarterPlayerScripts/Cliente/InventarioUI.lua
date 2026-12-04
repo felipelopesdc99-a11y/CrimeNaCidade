@@ -324,7 +324,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			local R = Config.Raridades[r] or Config.Raridades.comum
 			local dano = math.floor(info.dano * R.dano + 0.5)
 			local detalheArma = if info.tipo == "branca" then ("%s · arma branca · dano %d"):format(R.nome, dano)
-				else ("%s · dano %d · pente %d · %s"):format(R.nome, dano, info.pente, Config.Itens[info.municao].nome)
+				else ("%s · dano %d · pente %d · %s"):format(R.nome, dano, Config.penteComRaridade(info.pente, r), Config.Itens[info.municao].nome)
 			local falta = faltaTexto(d.vence and d.vence[nome])
 			if falta then
 				detalheArma = ("ALUGADA %s · %s"):format(falta, detalheArma)

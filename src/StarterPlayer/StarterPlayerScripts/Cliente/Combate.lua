@@ -5,6 +5,9 @@
 	- EM COMBATE: enquanto o atributo "EmCombateAte" (servidor) não passou, aparece "💀 EM COMBATE" em cima das barras.
 	- TELA DE MORTE: ao morrer escurece a tela e mostra quem matou (foto, nome, arma, vida que sobrou nele,
 	  distância) — remote "Morte" — e a contagem para renascer (Config.TempoRespawn). Sem atacante: "VOCÊ MORREU".
+	- ZONA SEGURA EM COMBATE: as barreiras de workspace.BarreirasZonaSegura (servidor, ZonasSeguras.lua) viram
+	  parede SÓ PARA MIM enquanto estou em combate e fora da zona (colisão local: a pé e de carro), e aparecem como
+	  parede vermelha quando chego perto. Se eu já estiver dentro, a daquela zona não liga (não me prende).
 	(Os números de dano e o marcador de acerto continuam na VistaArma.)
 ]]
 local Players = game:GetService("Players")
@@ -19,6 +22,48 @@ local player = Players.LocalPlayer
 local Combate = {}
 
 local VERMELHO = Color3.fromRGB(235, 45, 45)
+
+---------------------------------------------------------------------------
+-- BARREIRA DAS ZONAS SEGURAS (em combate não entra)
+---------------------------------------------------------------------------
+local function dentroDaCaixa(b: BasePart, pos: Vector3): boolean
+	local rel = b.CFrame:PointToObjectSpace(pos)
+	return math.abs(rel.X) <= b.Size.X / 2 and math.abs(rel.Z) <= b.Size.Z / 2
+end
+
+local function atualizarBarreiras()
+	local pasta = workspace:FindFirstChild("BarreirasZonaSegura")
+	if not pasta then
+		return
+	end
+	local C = Config.ZonasSeguras.combate
+	local ate = player:GetAttribute("EmCombateAte")
+	local emCombate = typeof(ate) == "number" and ate > workspace:GetServerTimeNow()
+	local raiz = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	for _, b in pasta:GetChildren() do
+		if b:IsA("BasePart") then
+			local solida = emCombate and raiz ~= nil and not dentroDaCaixa(b, raiz.Position)
+			if b.CanCollide ~= solida then
+				b.CanCollide = solida
+			end
+			-- parede vermelha (campo de força) quando está perto
+			local perto = false
+			if solida and raiz then
+				local rel = b.CFrame:PointToObjectSpace(raiz.Position)
+				local dx = math.max(math.abs(rel.X) - b.Size.X / 2, 0)
+				local dz = math.max(math.abs(rel.Z) - b.Size.Z / 2, 0)
+				perto = math.sqrt(dx * dx + dz * dz) < C.distanciaVer
+			end
+			if perto then
+				b.Material = Enum.Material.ForceField
+				b.Color = C.cor
+				b.Transparency = 0
+			elseif b.Transparency ~= 1 then
+				b.Transparency = 1
+			end
+		end
+	end
+end
 
 ---------------------------------------------------------------------------
 -- INDICADOR DE DANO
@@ -261,8 +306,13 @@ function Combate.iniciar(gui: ScreenGui)
 	-- oferta do kit barato de Robux quando morre (Cliente/OfertaMorte.lua, Config.OfertaMorte)
 	task.spawn(require(script.Parent.OfertaMorte).iniciar)
 
+	local proximaBarreira = 0
 	RunService.RenderStepped:Connect(function()
 		atualizarIndicadores()
+		if os.clock() >= proximaBarreira then
+			proximaBarreira = os.clock() + 0.1
+			atualizarBarreiras()
+		end
 
 		-- em combate
 		local ate = player:GetAttribute("EmCombateAte")

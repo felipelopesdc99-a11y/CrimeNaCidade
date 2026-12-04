@@ -1294,6 +1294,14 @@ Config.Portas = {
 -- alvo = nome do prédio no Workspace (a área é a caixa do prédio + margem).
 Config.ZonasSeguras = {
 	margem = 6,
+	-- quem está EM COMBATE (Config.Combate.duracao) não entra: barreira vermelha só para ele + aviso
+	combate = {
+		alturaBarreira = 60, -- studs acima do prédio (não dá para pular por cima)
+		distanciaAviso = 4, -- a menos disso da borda aparece "saia do PvP..."
+		intervaloAviso = 4, -- segundos entre um aviso e outro
+		distanciaVer = 30, -- a parede vermelha aparece a menos disso (studs)
+		cor = Color3.fromRGB(255, 60, 60),
+	},
 	lugares = {
 		{ alvo = "LojaDeArmas", nome = "Loja de armas" },
 		{ alvo = "Delegacia", nome = "Delegacia" },
@@ -1396,11 +1404,24 @@ Config.Joalheria = {
 --   acessorio = "força" do acessório (empunhadura tira mais recuo, pente estendido cabe mais bala)
 -- cores (Felipe, 04/12/2026): comum VERDE, raro AZUL, épico ROXO, lendário LARANJA
 Config.Raridades = {
-	comum = { nome = "Comum", cor = Color3.fromRGB(85, 200, 95), ordem = 1, dano = 1, protecao = 1, acessorio = 1 },
-	raro = { nome = "Raro", cor = Color3.fromRGB(60, 140, 255), ordem = 2, dano = 1.08, protecao = 1.2, acessorio = 1.3 },
-	epico = { nome = "Épico", cor = Color3.fromRGB(170, 80, 255), ordem = 3, dano = 1.16, protecao = 1.4, acessorio = 1.6 },
-	lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 140, 30), ordem = 4, dano = 1.25, protecao = 1.7, acessorio = 2 },
+	-- PENTE (Felipe 04/12/2026): cada raridade soma 10% do pente (no mínimo 1 bala) e a lendária +1 a mais:
+	-- AK 30 → 33 → 36 → 40; pente de 10 → 11 → 12 → 14. pentePassos = quantos 10%; penteExtra = balas a mais.
+	-- A conta está em Config.penteComRaridade (logo abaixo).
+	comum = { nome = "Comum", cor = Color3.fromRGB(85, 200, 95), ordem = 1, dano = 1, protecao = 1, acessorio = 1, pentePassos = 0 },
+	raro = { nome = "Raro", cor = Color3.fromRGB(60, 140, 255), ordem = 2, dano = 1.08, protecao = 1.2, acessorio = 1.3, pentePassos = 1 },
+	epico = { nome = "Épico", cor = Color3.fromRGB(170, 80, 255), ordem = 3, dano = 1.16, protecao = 1.4, acessorio = 1.6, pentePassos = 2 },
+	-- corAbate = cor na lista de abates (Felipe: "lendária vai ser dourado" lá)
+	lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 140, 30), corAbate = Color3.fromRGB(255, 205, 40), ordem = 4, dano = 1.25, protecao = 1.7, acessorio = 2, pentePassos = 3, penteExtra = 1 },
 }
+-- balas no pente de uma arma desta raridade (base = pente da arma, já com o pente estendido)
+function Config.penteComRaridade(base: number, raridade: string?): number
+	local R = Config.Raridades[raridade or "comum"] or Config.Raridades.comum
+	if base <= 0 then
+		return base
+	end
+	local passo = math.max(1, math.floor(base * 0.1 + 0.5))
+	return base + passo * (R.pentePassos or 0) + (R.penteExtra or 0)
+end
 -- chance (%) de cada raridade ao COMPRAR arma, acessório, colete ou capacete (aparece na loja).
 -- Comprar de novo o que já tem sorteia outra vez e fica com a MELHOR.
 Config.RaridadeCompra = { { id = "comum", chance = 95 }, { id = "raro", chance = 4 }, { id = "epico", chance = 0.9 }, { id = "lendario", chance = 0.1 } }

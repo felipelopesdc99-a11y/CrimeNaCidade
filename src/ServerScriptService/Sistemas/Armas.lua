@@ -336,6 +336,10 @@ function Armas.criarArma(nome: string, player: Player?): Tool
 	if Armas.enfeitar then
 		Armas.enfeitar(player, nome, tool) -- acessórios instalados + os que já vêm na arma (luneta do sniper)
 	end
+	-- RARIDADE AUMENTA O PENTE (Felipe, 04/12/2026: AK comum 30, rara 33, épica 36, lendária 40):
+	-- Config.penteComRaridade (já com o pente estendido). Fica no atributo "Pente" (o cliente lê)
+	local base = tool:GetAttribute("Pente") or info.pente or 0
+	tool:SetAttribute("Pente", Config.penteComRaridade(base, tool:GetAttribute("Raridade")))
 	tool:SetAttribute("Municao", Armas.pente(tool))
 	return tool
 end
@@ -504,7 +508,13 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 	if antes > 0 and humanoid.Health <= 0 then
 		-- lista de abates (canto da tela de todo mundo): quem matou quem e com o quê
 		local vitima = alvo and alvo.DisplayName or (humanoid.Parent and humanoid.Parent.Name) or "?"
-		Remotes.Abate:FireAllClients(atacante.DisplayName, vitima, arma or "Soco")
+		-- raridade da arma que matou (a da mão, se for ela mesma; granada/molotov/soco = sem raridade)
+		local naMao = atacante.Character and atacante.Character:FindFirstChildOfClass("Tool")
+		local infoMao = naMao and Config.Armas[naMao:GetAttribute("Arma") or ""]
+		local raridade = if infoMao and arma and (infoMao.nome == arma or naMao:GetAttribute("Arma") == arma)
+			then (naMao:GetAttribute("Raridade") or "comum")
+			else nil
+		Remotes.Abate:FireAllClients(atacante.DisplayName, vitima, arma or "Soco", raridade)
 		if alvo then
 			-- TELA DE MORTE da vítima: quem matou, com o quê, vida que sobrou nele e a distância
 			local humAtacante = atacante.Character and atacante.Character:FindFirstChildOfClass("Humanoid")

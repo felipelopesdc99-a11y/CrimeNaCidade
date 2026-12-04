@@ -1073,3 +1073,17 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `recuoQuadril` 1,35, `tremorMirando` 0,35; `bloom.mirando` 0,05, `bloom.quadrilMinimo` 1,2° (do quadril nem o 1º tiro
   parado vai no centro) e `bloom.quadril` ×1,3. A cruz da mira abre mostrando isso.
 - Teste pelo MCP: com o Studio sem foco o mouse não trava (MouseBehavior Default) e a cruz se esconde — é do teste.
+
+## Zona segura em combate, lista de abates colorida e pente por raridade (04/12/2026, sessão de armas, testado no Play)
+- "Jogador em combate não pode entrar em área protegida, aparece um aviso": `ZonasSeguras.lua` cria
+  `workspace.BarreirasZonaSegura` (1 peça invisível por zona, sem colisão/CanQuery). O cliente em combate
+  (`EmCombateAte`) liga a colisão SÓ PARA ELE das zonas onde não está (Combate.lua, 10x/s) e mostra a parede
+  vermelha (ForceField) a menos de `distanciaVer`; a pé e de carro. Perto da borda o servidor avisa "⚔ Você está em
+  combate: saia do PvP para entrar em <zona> (Xs)". Se entrar mesmo assim (lag/exploit) volta para o último ponto fora.
+  Quem já estava dentro não é tirado e sai livre. Números em `Config.ZonasSeguras.combate`.
+- Lista de abates: o nome da arma (não muda) sai na cor da raridade da arma na mão de quem matou (remote `Abate`
+  com 4º argumento `raridade`): comum verde, raro azul, épico roxo, lendário DOURADO (`corAbate` no lendário; o
+  resto do jogo continua laranja). Granada, molotov e soco ficam cinza.
+- Pente por raridade (vale para todas as armas de fogo): `Config.penteComRaridade(base, r)` = base + 10% da base
+  (mínimo 1) por nível (`pentePassos` 0/1/2/3) + `penteExtra` 1 na lendária. AK 30/33/36/40, Glock 12/13/14/16,
+  pente de 10 → 10/11/12/14. Aplicado em `Armas.criarArma` no atributo "Pente" (por cima do pente estendido).

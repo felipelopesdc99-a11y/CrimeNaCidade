@@ -703,11 +703,16 @@ end
 
 -- LISTA DE ABATES (canto superior direito, embaixo do minimapa)
 local listaAbates: Frame? = nil
-function VistaArma.abate(matador: string, vitima: string, arma: string)
+function VistaArma.abate(matador: string, vitima: string, arma: string, raridade: string?)
 	if not listaAbates then
 		return
 	end
 	local eu = player.DisplayName
+	-- nome da arma na cor da raridade (pedido do Felipe, 04/12/2026): comum verde, raro azul, épico roxo,
+	-- lendário dourado (`corAbate` em Config.Raridades passa por cima da `cor`); sem raridade = cinza
+	local r = raridade and Config.Raridades[raridade]
+	local corArma = if r then (r.corAbate or r.cor) else Color3.fromRGB(200, 200, 210)
+	local textoArma = ('<font color="#%s">[%s]</font>'):format(corArma:ToHex(), arma)
 	local linha = UI.novo("Frame", {
 		Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = Color3.fromRGB(15, 15, 20),
 		BackgroundTransparency = if matador == eu or vitima == eu then 0.1 else 0.35, Parent = listaAbates,
@@ -716,7 +721,7 @@ function VistaArma.abate(matador: string, vitima: string, arma: string)
 	UI.texto({
 		Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), RichText = true, TextScaled = false, TextSize = 13,
 		Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Right,
-		Text = ('<font color="#ff6060">%s</font>  [%s]  <font color="#ffffff">%s</font>'):format(matador, arma, vitima),
+		Text = ('<font color="#ff6060">%s</font>  %s  <font color="#ffffff">%s</font>'):format(matador, textoArma, vitima),
 		TextColor3 = Color3.fromRGB(200, 200, 210), Parent = linha,
 	})
 	task.delay(6, function()
