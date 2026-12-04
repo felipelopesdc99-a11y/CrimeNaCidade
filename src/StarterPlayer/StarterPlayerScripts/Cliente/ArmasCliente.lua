@@ -165,6 +165,12 @@ local function pontoDaMira(personagem: Model, alcance: number): Vector3
 	params.FilterDescendantsInstances = { personagem, camera }
 	local origem = camera.CFrame.Position
 	local direcao = camera.CFrame.LookVector * (alcance + 50)
+	-- mouse SOLTO (3ª pessoa sem mirar, ver Camera.lua): o tiro vai onde o cursor aponta
+	if UserInputService.MouseBehavior == Enum.MouseBehavior.Default and UserInputService.MouseEnabled then
+		local m = UserInputService:GetMouseLocation()
+		local raio = camera:ViewportPointToRay(m.X, m.Y)
+		origem, direcao = raio.Origin, raio.Direction * (alcance + 50)
+	end
 	local r = workspace:Raycast(origem, direcao, params)
 	return if r then r.Position else origem + direcao
 end

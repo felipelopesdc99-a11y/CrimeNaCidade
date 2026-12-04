@@ -7,6 +7,10 @@
 	  continua afastando até DIST_MAX, e qualquer meio-termo fica. Rodar para frente aproxima e, no
 	  mínimo, volta para a 1ª pessoa. O V lembra a última distância da 3ª pessoa.
 	- Com uma janela aberta (loja), o mouse fica livre para clicar.
+	- 3ª pessoa com MOUSE SOLTO (04/12/2026, como nos jogos de cidade do Roblox): o mouse só trava mirando
+	  (botão direito com arma). Sem arma, segurar o botão direito gira a câmera; as setas também giram.
+	  Com arma na mão e mouse solto, o boneco vira para o cursor e o tiro vai onde o cursor aponta
+	  (ArmasCliente.pontoDaMira) — o cursor vira uma mira.
 ]]
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -29,6 +33,8 @@ local PASSO_ZOOM = 1.5 -- studs por "clique" da rodinha
 local SENSIBILIDADE_MOUSE = 0.0035 -- radianos por pixel
 local SENSIBILIDADE_TOQUE = 0.006
 local PITCH_MAX = math.rad(70)
+local GIRO_SETAS = 2.4 -- radianos por segundo com as setas (3ª pessoa, mouse solto)
+local CURSOR_ARMA = "rbxasset://textures/GunCursor.png"
 
 local primeiraPessoa = true
 local yaw, pitch = 0, 0
@@ -41,6 +47,7 @@ local deltaToque = Vector2.zero
 local alturaExtra = 0 -- suaviza a descida da câmera ao agachar/rolar
 local distanciaAlvo = DISTANCIA -- muda com a rodinha
 local distanciaAtual = DISTANCIA -- segue a alvo suavemente
+local travadoTerceira = false -- 3ª pessoa: mouse travado agora (mirando ou girando com o botão direito)
 local aproximar = 0 -- 0 a 1: mirando (botão direito) em 3ª pessoa a câmera chega mais perto do ombro
 local BRACOS = {
 	RightUpperArm = true, RightLowerArm = true, RightHand = true,
@@ -284,14 +291,25 @@ function Camera.iniciar(gui: ScreenGui)
 				camera.CameraType = Enum.CameraType.Scriptable
 			end
 
+			-- mouse solto; trava só mirando (centro) ou segurando o botão direito sem arma (gira a câmera)
+			local mirandoAgora = player:GetAttribute("Mirando") == true
+			local girandoMouse = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+			travadoTerceira = not janelaAberta() and (mirandoAgora or girandoMouse)
 			if janelaAberta() then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 				deltaToque = Vector2.zero
 			else
-				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
-				local d = UserInputService:GetMouseDelta() * SENSIBILIDADE_MOUSE + deltaToque * SENSIBILIDADE_TOQUE
+				UserInputService.MouseBehavior = if mirandoAgora then Enum.MouseBehavior.LockCenter
+					elseif girandoMouse then Enum.MouseBehavior.LockCurrentPosition
+					else Enum.MouseBehavior.Default
+				local d = deltaToque * SENSIBILIDADE_TOQUE
+				if travadoTerceira then
+					d += UserInputService:GetMouseDelta() * SENSIBILIDADE_MOUSE
+				end
 				deltaToque = Vector2.zero
-				yaw -= d.X
+				local setas = (if UserInputService:IsKeyDown(Enum.KeyCode.Left) then 1 else 0)
+					- (if UserInputService:IsKeyDown(Enum.KeyCode.Right) then 1 else 0)
+				yaw -= d.X - setas * GIRO_SETAS * dt
 				pitch = math.clamp(pitch - d.Y, -PITCH_MAX, PITCH_MAX)
 			end
 
@@ -308,8 +326,26 @@ function Camera.iniciar(gui: ScreenGui)
 			local pos = if bateu then bateu.Position + (foco - desejada).Unit * 0.5 else desejada
 			camera.CFrame = CFrame.new(pos) * giro
 
-			-- o boneco vira junto com a câmera (só no eixo horizontal)
-			raiz.CFrame = CFrame.new(raiz.Position) * CFrame.Angles(0, yaw, 0)
+			-- travado: o boneco vira junto com a câmera (só no eixo horizontal).
+			-- mouse solto: com arma vira para o cursor; sem arma anda livre (vira para onde anda)
+			local toolMao = personagem:FindFirstChildOfClass("Tool")
+			if travadoTerceira then
+				hum.AutoRotate = false
+				raiz.CFrame = CFrame.new(raiz.Position) * CFrame.Angles(0, yaw, 0)
+			elseif toolMao and not janelaAberta() then
+				hum.AutoRotate = false
+				local m = UserInputService:GetMouseLocation()
+				local raio = camera:ViewportPointToRay(m.X, m.Y)
+				local bateuCursor = workspace:Raycast(raio.Origin, raio.Direction * 600, params)
+				local ponto = if bateuCursor then bateuCursor.Position else raio.Origin + raio.Direction * 600
+				local plano = Vector3.new(ponto.X - raiz.Position.X, 0, ponto.Z - raiz.Position.Z)
+				if plano.Magnitude > 0.5 then
+					local alvoCF = CFrame.lookAt(raiz.Position, raiz.Position + plano)
+					raiz.CFrame = raiz.CFrame:Lerp(alvoCF, math.min(1, dt * 18))
+				end
+			else
+				hum.AutoRotate = true
+			end
 		elseif camera.CameraType == Enum.CameraType.Scriptable and personagem then
 			-- morreu em 3ª pessoa: devolve a câmera normal
 			camera.CameraType = Enum.CameraType.Custom
@@ -347,6 +383,9 @@ function Camera.iniciar(gui: ScreenGui)
 		local mirandoArma = primeiraPessoa and player:GetAttribute("Mirando") == true and temOtica
 		mira.Visible = jogando and travado and not dirigindo and not mirandoArma
 		UserInputService.MouseIconEnabled = not (jogando and travado)
+		-- mouse solto com arma na mão (3ª pessoa): o cursor vira uma mira
+		local cursorArma = jogando and not travado and not primeiraPessoa and not dirigindo and toolNaMao ~= nil and not janelaAberta()
+		UserInputService.MouseIcon = if cursorArma then CURSOR_ARMA else ""
 	end)
 end
 
