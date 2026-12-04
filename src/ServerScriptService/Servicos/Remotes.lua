@@ -11,7 +11,7 @@ if not pasta then
 end
 
 local EVENTOS = { "EscolherTime", "Disparar", "Recarregar", "EfeitoTiro", "Prender", "Notificar", "AbrirLoja", "Agachar", "Rolar", "Inventario", "InventarioAcao", "Energia", "DistribuirPonto", "Alerta", "Socar", "Veiculo", "Dev", "Acerto", "Mirar", "Abate", "Acessorio", "Barbearia", "Dano", "Morte", "Guarda" }
-local FUNCOES = { "Comprar", "Faccao", "Ranking", "Visual" }
+local FUNCOES = { "Comprar", "Faccao", "Ranking", "Visual", "Imovel" }
 
 for _, nome in EVENTOS do
 	local r = pasta:FindFirstChild(nome) or Instance.new("RemoteEvent")

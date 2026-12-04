@@ -19,6 +19,7 @@ local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
 local Visual = require(ServerScriptService.Sistemas.Visual)
 local Acessorios = require(ServerScriptService.Sistemas.Acessorios)
+local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 
 local Times = {}
 Times.objetos = {}
@@ -114,6 +115,7 @@ local function aoEntrar(player: Player)
 	Faccoes.carregar(player, salvo and salvo.Faccao)
 	Visual.carregar(player, salvo and salvo.Visual)
 	Acessorios.carregar(player, salvo and salvo.Acessorios)
+	Imoveis.carregar(player, salvo and salvo.Imovel) -- casa/mansão do Bairro Nobre (nasce nela)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
 end

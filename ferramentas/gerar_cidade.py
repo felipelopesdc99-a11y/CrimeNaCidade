@@ -98,6 +98,10 @@ reservas.append(desloca2((-420, -192, 232, 420)))  # pesqueiro/lago (Config.Pesq
 # PARQUE (montado por ServerStorage/Parque.lua): um quarteirão inteiro com gramado, caminhos, fonte, bancos,
 # quadra e árvores. Pedido do Felipe (03/12/2026): "cada espaço meio diferente" (casas, árvores, um parque).
 PARQUE = desloca2((36, 186, -316, -154))
+# BAIRRO NOBRE (04/12/2026, casas/mansões para comprar ou alugar; montado por Sistemas/Imoveis.lua com o layout de
+# ReplicatedStorage/BairroNobre.lua): fica FORA do chão da cidade, a leste (x 452..720). A avenida z = 0 segue até lá:
+# esta faixa entre o anel e a beira do chão fica sem casa.
+reservas.append((399, 460, -32, 32))
 reservas.append(PARQUE)
 N_RESERVAS_PREDIOS = len(reservas)  # daqui para baixo são as ruas
 for rz in RUAS_H:
@@ -882,7 +886,9 @@ ML = ['''--[[
 	Coordenadas em studs (x, z). Norte do mapa = -Z.
 ]]
 return {''']
-ML.append('\tlimite = %d, -- o mapa mostra de -limite a +limite (o chão inteiro)' % 452)
+# o mapa mostra x de centroX - limite a centroX + limite e z de -limite a +limite: cidade (±452) + Bairro Nobre (até 720)
+ML.append('\tlimite = %d, -- meia largura do quadrado que o mapa mostra' % 586)
+ML.append('\tcentroX = %d, -- x do meio do mapa (a cidade vai de -452 a 452 e o Bairro Nobre até 720)' % 134)
 ML.append('\tfimRuas = %d, -- as ruas grandes vão de -fimRuas a +fimRuas' % (LIM + 10))
 ML.append('\tlarguraPista = %d, -- cada pista tem esta largura' % S)
 ML.append('\truasH = %s, -- centro das ruas leste-oeste (z)' % lista_lua(RUAS_H))

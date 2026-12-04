@@ -24,6 +24,7 @@ local Prompts = require(script.Prompts)
 local Marcadores = require(script.Marcadores)
 local Combate = require(script.Combate)
 local TerritoriosCliente = require(script.TerritoriosCliente)
+local ImoveisCliente = require(script.ImoveisCliente)
 
 local gui = UI.criarTela()
 task.spawn(HUD.iniciar, gui)
@@ -44,3 +45,4 @@ task.spawn(Prompts.iniciar) -- visual dos botões de interação (E / F)
 task.spawn(Marcadores.iniciar) -- ícones flutuantes acima dos lugares
 task.spawn(Combate.iniciar, gui) -- tela de morte, seta de dano, "Em Combate"
 task.spawn(TerritoriosCliente.iniciar, gui) -- bairro onde você está e quem domina
+task.spawn(ImoveisCliente.iniciar, gui) -- casas do Bairro Nobre: comprar/alugar, portas, decorar

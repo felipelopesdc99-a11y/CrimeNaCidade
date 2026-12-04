@@ -19,7 +19,9 @@ local TerritoriosCliente = require(script.Parent.TerritoriosCliente)
 
 local player = Players.LocalPlayer
 local M = Config.Mapa
-local L = Dados.limite -- o mapa mostra de -L a +L
+local L = Dados.limite -- o mapa mostra de CX - L a CX + L (x) e de -L a +L (z)
+local CX = (Dados :: any).centroX or 0 -- x do meio do mapa (a cidade + o Bairro Nobre, a leste)
+local BairroNobre = require(ReplicatedStorage:WaitForChild("BairroNobre"))
 local R = (Dados :: any).fimRuas or L -- as ruas grandes vão de -R a +R (o anel de bairro fica em ruasBairro)
 local STUDS_POR_METRO = 3.57
 
@@ -210,7 +212,7 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	})
 	v.mundo = mundo
 	local function px(x: number, z: number): Vector2
-		return Vector2.new((x + L) * escala, (z + L) * escala)
+		return Vector2.new((x - CX + L) * escala, (z + L) * escala)
 	end
 	v.px = px
 	local function retangulo(xmin, xmax, zmin, zmax, cor, z, canto)
@@ -257,6 +259,26 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 		retangulo(mx - 4, mx + 4, pq[3], pq[4], Color3.fromRGB(176, 166, 146), 4)
 		retangulo(pq[1], pq[2], mz - 4, mz + 4, Color3.fromRGB(176, 166, 146), 4)
 	end
+	-- BAIRRO NOBRE (casas e mansões à venda/aluguel, Sistemas/Imoveis.lua): ruas e imóveis
+	for _, r in BairroNobre.ruas do
+		retangulo(r.x0, r.x1, r.z0, r.z1, COR.calcada, 1)
+		if r.eixo == "H" then
+			retangulo(r.x0, r.x1, r.c - BairroNobre.asfalto, r.c + BairroNobre.asfalto, COR.pista, 3)
+		else
+			retangulo(r.c - BairroNobre.asfalto, r.c + BairroNobre.asfalto, r.z0, r.z1, COR.pista, 3)
+		end
+	end
+	for _, l in BairroNobre.lotes do
+		local planta = BairroNobre.planta[l.tipo]
+		for _, parte in { "corpo", "garagem" } do
+			local q = BairroNobre.retMundo(l, planta[parte])
+			retangulo(q[1], q[2], q[3], q[4], if l.tipo == "mansao" then Color3.fromRGB(150, 128, 90) else COR.predios[2], 4, 2)
+		end
+		if planta.piscina then
+			local q = BairroNobre.retMundo(l, planta.piscina)
+			retangulo(q[1], q[2], q[3], q[4], Color3.fromRGB(70, 170, 220), 4, 2)
+		end
+	end
 	-- prédios e casas da cidade, e os prédios do jogo
 	for _, p in Dados.predios do
 		local x, z, w, d = p[1], p[2], p[3], p[4]
@@ -282,7 +304,7 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 		v.bairros = {}
 		for _, b in Config.Territorios.bairros do
 			local a = b.area
-			local x0, x1 = math.max(a[1], -L), math.min(a[2], L)
+			local x0, x1 = math.max(a[1], CX - L), math.min(a[2], CX + L)
 			local z0, z1 = math.max(a[3], -L), math.min(a[4], L)
 			local f = retangulo(x0, x1, z0, z1, Color3.new(1, 1, 1), 5)
 			f.BackgroundTransparency = 1

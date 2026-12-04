@@ -530,6 +530,7 @@ Config.Territorios = {
 		{ id = "BoaVista", nome = "Boa Vista", area = { 240, 460, 160, 460 }, renda = 250 },
 		{ id = "MorroVelho", nome = "Morro Velho", area = { -460, -200, -460, -160 }, renda = 200 },
 		{ id = "BeiraLago", nome = "Beira-Lago", area = { -460, -200, 160, 460 }, renda = 150 },
+		{ id = "BairroNobre", nome = "Bairro Nobre", area = { 460, 720, -330, 330 }, renda = 450 },
 	},
 	pontos = {
 		presenca = 2, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura)
@@ -546,6 +547,50 @@ Config.Territorios = {
 		Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 230), Color3.fromRGB(60, 180, 90), Color3.fromRGB(230, 170, 40),
 		Color3.fromRGB(160, 70, 210), Color3.fromRGB(40, 190, 190), Color3.fromRGB(230, 110, 40), Color3.fromRGB(220, 80, 160),
 		Color3.fromRGB(140, 140, 150), Color3.fromRGB(120, 200, 60),
+	},
+}
+
+-- IMÓVEIS (Sistemas/Imoveis.lua + Cliente/ImoveisCliente.lua; desenho em ReplicatedStorage/BairroNobre.lua).
+-- Pedido do Felipe (04/12/2026): "bairros com mansões, casas que vai poder alugar ou comprar"; a casa serve para
+-- NASCER nela, COFRE de dinheiro sujo (sem ratos), GARAGEM (tirar o veículo) e DECORAR com móveis.
+-- O jogador tem 1 imóvel (um TIPO): em cada servidor ele ganha um lote livre desse tipo no Bairro Nobre.
+-- Compra e aluguel saem do BANCO. Aluguel = 1 dia real (renova pelo app 🏠 Casa, até `maxDiasAluguel` adiantados).
+Config.Imoveis = {
+	tipos = {
+		casa = { nome = "Casa", preco = 250000, aluguel = 2500, cofre = 50000, moveis = 30 },
+		mansao = { nome = "Mansão", preco = 5000000, aluguel = 60000, cofre = 1000000, moveis = 90 },
+	},
+	diaAluguel = 86400, -- segundos de cada aluguel (1 dia real)
+	maxDiasAluguel = 7,
+	venda = 0.5, -- vender devolve isso do preço
+	reembolsoMovel = 0.5, -- tirar um móvel devolve isso do preço dele
+	distanciaCompra = 40, -- precisa estar perto da placa do lote para comprar/alugar
+	-- catálogo de decoração: modelo = ServerStorage.Moveis.<nome>; feito = montado por código (Imoveis.lua)
+	moveis = {
+		{ id = "Sofa", nome = "Sofá", preco = 1500, modelo = "loungeSofa", cat = "Sala" },
+		{ id = "MesaCentro", nome = "Mesa de centro", preco = 600, modelo = "tableCoffeeGlass", cat = "Sala" },
+		{ id = "TV", nome = "TV de tela grande", preco = 3000, feito = "tv", cat = "Sala" },
+		{ id = "Tapete", nome = "Tapete", preco = 500, feito = "tapete", cat = "Sala" },
+		{ id = "Estante", nome = "Estante de livros", preco = 900, feito = "estante", cat = "Sala" },
+		{ id = "CaixaSom", nome = "Caixa de som", preco = 800, modelo = "speaker", cat = "Sala" },
+		{ id = "Luminaria", nome = "Luminária de chão", preco = 400, modelo = "lampSquareFloor", cat = "Sala" },
+		{ id = "Planta", nome = "Vaso de planta", preco = 250, modelo = "pottedPlant", cat = "Sala" },
+		{ id = "CamaCasal", nome = "Cama de casal", preco = 2500, feito = "camaCasal", cat = "Quarto" },
+		{ id = "CamaSolteiro", nome = "Cama de solteiro", preco = 1200, feito = "camaSolteiro", cat = "Quarto" },
+		{ id = "GuardaRoupa", nome = "Guarda-roupa", preco = 1800, feito = "guardaRoupa", cat = "Quarto" },
+		{ id = "Geladeira", nome = "Geladeira", preco = 2000, modelo = "kitchenFridge", cat = "Cozinha" },
+		{ id = "Fogao", nome = "Fogão", preco = 1500, modelo = "kitchenStove", cat = "Cozinha" },
+		{ id = "Balcao", nome = "Balcão", preco = 700, modelo = "kitchenBar", cat = "Cozinha" },
+		{ id = "BalcaoPonta", nome = "Ponta do balcão", preco = 300, modelo = "kitchenBarEnd", cat = "Cozinha" },
+		{ id = "Banqueta", nome = "Banqueta", preco = 200, modelo = "stoolBar", cat = "Cozinha" },
+		{ id = "Mesa", nome = "Mesa", preco = 800, modelo = "table", cat = "Cozinha" },
+		{ id = "MesaVidro", nome = "Mesa de vidro", preco = 1100, modelo = "tableGlass", cat = "Cozinha" },
+		{ id = "Cadeira", nome = "Cadeira", preco = 250, modelo = "chair", cat = "Cozinha" },
+		{ id = "Escrivaninha", nome = "Escrivaninha", preco = 900, modelo = "desk", cat = "Escritório" },
+		{ id = "CadeiraEscritorio", nome = "Cadeira de escritório", preco = 600, modelo = "chairDesk", cat = "Escritório" },
+		{ id = "Monitor", nome = "Computador", preco = 1500, modelo = "computerScreen", cat = "Escritório" },
+		{ id = "Lixeira", nome = "Lixeira", preco = 80, modelo = "trashcan", cat = "Outros" },
+		{ id = "Caixa", nome = "Caixa de papelão", preco = 30, modelo = "cardboardBoxClosed", cat = "Outros" },
 	},
 }
 
@@ -682,6 +727,7 @@ Config.Mapa = {
 	chegou = 18, -- studs: GPS some quando você chega
 	-- alvo = nome do prédio no Workspace (a posição é lida dele); pos = posição reserva (x, z)
 	lugares = {
+		{ id = "BairroNobre", nome = "Bairro Nobre (casas)", emoji = "🏡", cor = Color3.fromRGB(200, 160, 60), alvo = "BairroNobre", pos = Vector2.new(586, 0) },
 		{ id = "Concessionaria", nome = "Concessionária", emoji = "🏎", cor = Color3.fromRGB(150, 70, 200), alvo = "Concessionaria", pos = Vector2.new(309, 232) },
 		{ id = "Esconderijo", nome = "Esconderijo", emoji = "🏚", cor = Color3.fromRGB(120, 90, 60), alvo = "Esconderijo", pos = Vector2.new(329, 302) },
 		{ id = "Posto", nome = "Posto + Conveniência", emoji = "⛽", cor = Color3.fromRGB(40, 160, 80), alvo = "Posto", pos = Vector2.new(120, 82) },

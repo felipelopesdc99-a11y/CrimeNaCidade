@@ -743,3 +743,21 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Candidatos a cada `distancia` atrás da calçada das ruas grandes; só põe onde a caixa (painel + 12 studs atrás) está livre
   (não cola em prédio) e a `distanciaMinima` de outro. Resultado: 10 outdoors. Anúncios inventados + lugares do jogo
   (barbearia, pesqueiro, concessionária, "casas para comprar ou alugar").
+
+## Bairro Nobre: casas e mansões para comprar ou alugar (04/12/2026, testado no Play)
+- Pedido do Felipe: "bairros com mansões, casas que vai poder alugar ou comprar"; casa serve para **nascer nela, cofre e
+  garagem, decorar com móveis**. Desenho em `ReplicatedStorage/BairroNobre.lua` (x 452..720, a LESTE do chão da cidade,
+  Alameda dos Reis z = 0 + Rua das Palmeiras x = 586; 4 mansões M1–M4 ao norte, 12 casas C1–C12 ao sul).
+  `gerar_cidade.py` reserva (399, 460, -32, 32) e o MapaCidade tem `limite = 586`, `centroX = 134` (Mapa.lua usa CX).
+- `Sistemas/Imoveis.lua` monta tudo por código (chão, ruas, palmeiras, postes que acendem de noite, portal, casas com
+  interior, mansão de 2 andares com escada, garagem e piscina). `Config.Imoveis`: casa $250 mil / aluguel $2.500 por dia /
+  cofre $50 mil / 30 móveis; mansão $5 mi / $60 mil / $1 mi / 90 móveis; venda devolve 50%; 24 móveis no catálogo.
+  1 imóvel por jogador (um TIPO): em cada servidor ele ganha um lote livre desse tipo; ao sair o lote volta À VENDA.
+  Salvo em `Dados.registrar("Imovel")`. Remote `Imovel` (info, comprar, alugar, renovar, vender, colocar, remover).
+  Aluguel vencido: perde a casa e o cofre vai para o esconderijo. Nasce em casa (CharacterAdded → PivotTo).
+- Cliente `ImoveisCliente.lua`: janela de compra pela placa (E "Ver imóvel"), porta que só o dono atravessa (CanCollide
+  local), MODO DECORAR (catálogo embaixo, fantasma verde/vermelho no piso, R gira, Tirar, Q sai). App 🏠 Casa no celular.
+- Testado: comprar M1 (longe da placa recusa, 2º imóvel recusa), nasceu dentro da mansão, 7 móveis colocados (fora da casa
+  recusa), app Casa e painel Decorar abrem. NÃO testado: cofre/garagem pelos botões E/F, aluguel vencendo, 2 jogadores.
+  Visto: miniaturas de alguns móveis da Kenney saem vazias no painel; a tela "VOCÊ MORREU" ficou presa depois de matar o
+  boneco pelo servidor com a GUI desligada (pode ser só do teste).

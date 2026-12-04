@@ -27,6 +27,8 @@ local UI = require(script.Parent.UI)
 local Mapa = require(script.Parent.Mapa)
 local Menu = require(script.Parent.Menu)
 local TerritoriosCliente = require(script.Parent.TerritoriosCliente)
+local ImoveisCliente = require(script.Parent.ImoveisCliente)
+local BairroNobre = require(game:GetService("ReplicatedStorage"):WaitForChild("BairroNobre"))
 
 local player = Players.LocalPlayer
 local InventarioUI = {}
@@ -665,6 +667,91 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end
 
 	local abrir, fecharCelular -- definidas mais abaixo (os ícones com "acao" fecham o celular)
+
+	-- CASA (Bairro Nobre: Sistemas/Imoveis.lua + Cliente/ImoveisCliente.lua) ------------------------
+	local function pedirImovel(acao: string, arg)
+		task.spawn(function()
+			remotes:WaitForChild("Imovel"):InvokeServer(acao, arg)
+		end)
+	end
+	local confirmarVenda = 0
+	function APPS.Casa()
+		local II = Config.Imoveis
+		local tipo = II.tipos[player:GetAttribute("ImovelTipo") or ""]
+		if not tipo then
+			local nobre = nil
+			for _, l in Config.Mapa.lugares do
+				if l.id == "BairroNobre" then
+					nobre = l
+				end
+			end
+			secao("🏡 VOCÊ AINDA NÃO TEM CASA")
+			linha("Vá ao Bairro Nobre (leste da cidade)", "Placas vermelhas À VENDA: aperte E para ver", if nobre then {
+				{ rotulo = "GPS", cor = VERDE, acao = function()
+					Mapa.marcar(nobre)
+					desenhar()
+				end },
+			} else nil)
+			secao("💰 PREÇOS")
+			for _, id in { "casa", "mansao" } do
+				local t = II.tipos[id]
+				linha(("%s · compra %s"):format(t.nome, UI.dinheiro(t.preco)), ("Aluguel %s/dia · cofre %s · %d móveis"):format(UI.dinheiro(t.aluguel), UI.dinheiro(t.cofre), t.moveis), nil)
+			end
+			secao("🏠 A CASA SERVE PARA")
+			linha("🛏 Nascer nela", "Toda vez que entrar no jogo ou morrer", nil)
+			linha("🔐 Cofre de dinheiro sujo", "Sem ratos (no esconderijo eles comem 5%)", nil)
+			linha("🚗 Garagem · 🛋 Decorar", "Tire o carro em casa e coloque móveis com o mouse", nil)
+			return
+		end
+		local loteId = player:GetAttribute("ImovelLote") or ""
+		local comprado = player:GetAttribute("ImovelComprado") == true
+		local situacao = "Comprada · é sua para sempre"
+		if not comprado then
+			local resta = math.max(0, (player:GetAttribute("ImovelVence") or 0) - os.time())
+			situacao = ("Alugada · vence em %dh%02dmin"):format(resta // 3600, (resta % 3600) // 60)
+		end
+		secao(("🏠 SUA %s"):format(string.upper(tipo.nome)))
+		linha(tipo.nome .. (if loteId ~= "" then " " .. loteId else ""), situacao, if loteId ~= "" then {
+			{ rotulo = "GPS", cor = VERDE, acao = function()
+				local def = BairroNobre.porId(loteId)
+				if def then
+					Mapa.marcar({ id = "MinhaCasa", nome = "Minha casa", emoji = "🏠", alvo = "", pos = Vector2.new(def.cf.Position.X, def.cf.Position.Z) })
+					desenhar()
+				end
+			end },
+		} else nil)
+		if loteId == "" then
+			linha("⚠ Todas ocupadas neste servidor", "Ela aparece quando você entrar em outro servidor", nil)
+		end
+		local cofre = player:GetAttribute("CofreCasa") or 0
+		linha(("🔐 Cofre: %s / %s"):format(UI.dinheiro(cofre), UI.dinheiro(tipo.cofre)), "Dentro de casa: E guarda · F pega", nil)
+		barra(cofre / tipo.cofre, AMARELO)
+		linha(("🛋 Móveis: %d / %d"):format(player:GetAttribute("ImovelMoveis") or 0, tipo.moveis), "Escolha, aponte o mouse no piso e clique", if loteId ~= "" then {
+			{ rotulo = "Decorar", cor = VERDE, acao = function()
+				fecharCelular()
+				ImoveisCliente.decorar()
+			end },
+		} else nil)
+		secao("📄 CONTRATO")
+		if not comprado then
+			linha(("Renovar +1 dia · %s"):format(UI.dinheiro(tipo.aluguel)), ("Dá para adiantar até %d dias"):format(II.maxDiasAluguel), {
+				{ rotulo = "Renovar", cor = VERDE, acao = function() pedirImovel("renovar") end },
+			})
+		end
+		local confirmando = os.clock() - confirmarVenda < 4
+		linha(if comprado then ("Vender por %s"):format(UI.dinheiro(math.floor(tipo.preco * II.venda))) else "Encerrar o aluguel",
+			if confirmando then "Toque de novo para CONFIRMAR" else "O dinheiro do cofre vai para a sua bolsa", {
+			{ rotulo = if confirmando then "Certeza?" elseif comprado then "Vender" else "Encerrar", cor = VERMELHO, acao = function()
+				if os.clock() - confirmarVenda < 4 then
+					confirmarVenda = 0
+					pedirImovel("vender")
+				else
+					confirmarVenda = os.clock()
+					desenhar()
+				end
+			end },
+		})
+	end
 	local ICONES = {
 		{ id = "Mochila", icone = "mochila", nome = "Mochila", cor = Color3.fromRGB(220, 120, 45) },
 		{ id = "Mapa", icone = "mapa", nome = "Mapa", cor = Color3.fromRGB(40, 170, 120) },
@@ -673,6 +760,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Garagem", icone = "garagem", nome = "Garagem", cor = Color3.fromRGB(150, 70, 210) },
 		{ id = "Faccao", icone = "faccao", nome = "Facção", cor = Color3.fromRGB(205, 55, 60) },
 		{ id = "Ranking", icone = "ranking", nome = "Ranking", cor = Color3.fromRGB(240, 145, 25) },
+		{ id = "Casa", icone = "casa", nome = "Casa", cor = Color3.fromRGB(200, 150, 50) },
 		{ id = "Guia", icone = "guia", nome = "Guia", cor = Color3.fromRGB(80, 90, 120) },
 		-- apps com "acao" não abrem tela no celular: fazem outra coisa (e fecham o celular)
 		{ id = "Estilo", icone = "roupa", nome = "Estilo", cor = Color3.fromRGB(220, 70, 150), acao = function() Menu.personalizar() end },
@@ -851,7 +939,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		desenhar()
 	end)
 	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true, CorNeon = true,
-		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, ConvitesFaccao = true }
+		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, ConvitesFaccao = true,
+		ImovelTipo = true, ImovelLote = true, ImovelComprado = true, ImovelVence = true, CofreCasa = true, ImovelMoveis = true }
 	player.AttributeChanged:Connect(function(nome)
 		if nome == "FaccaoId" or nome == "FaccaoMembros" or nome == "FaccaoLider" then
 			infoFaccao = nil -- a lista de membros mudou: pede de novo
