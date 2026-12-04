@@ -188,6 +188,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 		-- um botão de compra (item = o que o servidor recebe: só a chave importa)
 		local function botaoCompra(compra, rotulo: string?, robux: number, id: number?, tamanho: UDim2, posicao: UDim2, corBase: Color3)
 			local emBreve = (not id or id <= 0) and not (info and info.teste)
+			robux = (info and info.precos and info.precos[compra.chave]) or robux -- preço do Creator Hub, se o item já existe
 			local texto, cor = (if rotulo then rotulo .. " · " else "") .. ROBUX .. " " .. tostring(robux), corBase
 			if tem then
 				texto, cor = "✔ VOCÊ TEM", C.borda

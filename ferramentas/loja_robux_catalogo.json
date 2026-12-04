@@ -1,0 +1,301 @@
+{
+ "itens": [
+  {
+   "tipo": "passe",
+   "chave": "MansaoVIP",
+   "nome": "Mansão VIP",
+   "descricao": "Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela.",
+   "robux": 4999,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "MansaoVIP_7d",
+   "nome": "Mansão VIP (7 dias)",
+   "descricao": "Aluguel de 7 dias: Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela.",
+   "robux": 599,
+   "id": 0,
+   "aluguelDe": "MansaoVIP",
+   "dias": 7
+  },
+  {
+   "tipo": "produto",
+   "chave": "MansaoVIP_30d",
+   "nome": "Mansão VIP (30 dias)",
+   "descricao": "Aluguel de 30 dias: Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela.",
+   "robux": 1499,
+   "id": 0,
+   "aluguelDe": "MansaoVIP",
+   "dias": 30
+  },
+  {
+   "tipo": "passe",
+   "chave": "CarroOuro",
+   "nome": "Hipercarro Dourado",
+   "descricao": "O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux.",
+   "robux": 2499,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "CarroOuro_7d",
+   "nome": "Hipercarro Dourado (7 dias)",
+   "descricao": "Aluguel de 7 dias: O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux.",
+   "robux": 349,
+   "id": 0,
+   "aluguelDe": "CarroOuro",
+   "dias": 7
+  },
+  {
+   "tipo": "produto",
+   "chave": "CarroOuro_30d",
+   "nome": "Hipercarro Dourado (30 dias)",
+   "descricao": "Aluguel de 30 dias: O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux.",
+   "robux": 799,
+   "id": 0,
+   "aluguelDe": "CarroOuro",
+   "dias": 30
+  },
+  {
+   "tipo": "passe",
+   "chave": "AKDourada",
+   "nome": "AK-47 Dourada",
+   "descricao": "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre.",
+   "robux": 1999,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "AKDourada_7d",
+   "nome": "AK-47 Dourada (7 dias)",
+   "descricao": "Aluguel de 7 dias: AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre.",
+   "robux": 299,
+   "id": 0,
+   "aluguelDe": "AKDourada",
+   "dias": 7
+  },
+  {
+   "tipo": "produto",
+   "chave": "AKDourada_30d",
+   "nome": "AK-47 Dourada (30 dias)",
+   "descricao": "Aluguel de 30 dias: AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre.",
+   "robux": 649,
+   "id": 0,
+   "aluguelDe": "AKDourada",
+   "dias": 30
+  },
+  {
+   "tipo": "passe",
+   "chave": "VIP",
+   "nome": "VIP",
+   "descricao": "💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando.",
+   "robux": 999,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "VIP_7d",
+   "nome": "VIP (7 dias)",
+   "descricao": "Aluguel de 7 dias: 💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando.",
+   "robux": 149,
+   "id": 0,
+   "aluguelDe": "VIP",
+   "dias": 7
+  },
+  {
+   "tipo": "produto",
+   "chave": "VIP_30d",
+   "nome": "VIP (30 dias)",
+   "descricao": "Aluguel de 30 dias: 💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando.",
+   "robux": 349,
+   "id": 0,
+   "aluguelDe": "VIP",
+   "dias": 30
+  },
+  {
+   "tipo": "passe",
+   "chave": "XP2",
+   "nome": "XP em dobro",
+   "descricao": "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
+   "robux": 699,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "XP2_7d",
+   "nome": "XP em dobro (7 dias)",
+   "descricao": "Aluguel de 7 dias: Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
+   "robux": 129,
+   "id": 0,
+   "aluguelDe": "XP2",
+   "dias": 7
+  },
+  {
+   "tipo": "produto",
+   "chave": "XP2_30d",
+   "nome": "XP em dobro (30 dias)",
+   "descricao": "Aluguel de 30 dias: Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
+   "robux": 279,
+   "id": 0,
+   "aluguelDe": "XP2",
+   "dias": 30
+  },
+  {
+   "tipo": "passe",
+   "chave": "Bolsa",
+   "nome": "Bolsa grande",
+   "descricao": "Carrega o DOBRO de dinheiro sujo nos assaltos.",
+   "robux": 449,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Bolsa_7d",
+   "nome": "Bolsa grande (7 dias)",
+   "descricao": "Aluguel de 7 dias: Carrega o DOBRO de dinheiro sujo nos assaltos.",
+   "robux": 79,
+   "id": 0,
+   "aluguelDe": "Bolsa",
+   "dias": 7
+  },
+  {
+   "tipo": "produto",
+   "chave": "Bolsa_30d",
+   "nome": "Bolsa grande (30 dias)",
+   "descricao": "Aluguel de 30 dias: Carrega o DOBRO de dinheiro sujo nos assaltos.",
+   "robux": 179,
+   "id": 0,
+   "aluguelDe": "Bolsa",
+   "dias": 30
+  },
+  {
+   "tipo": "passe",
+   "chave": "SemRatos",
+   "nome": "Esconderijo blindado",
+   "descricao": "Os ratos nunca mais comem o dinheiro guardado no esconderijo.",
+   "robux": 349,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Dinheiro25k",
+   "nome": "$25.000",
+   "descricao": "$25.000 direto no seu banco (dinheiro limpo).",
+   "robux": 79,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Dinheiro150k",
+   "nome": "$150.000",
+   "descricao": "$150.000 direto no seu banco (dinheiro limpo).",
+   "robux": 299,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Dinheiro500k",
+   "nome": "$500.000",
+   "descricao": "$500.000 direto no seu banco (dinheiro limpo).",
+   "robux": 799,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Dinheiro2M",
+   "nome": "$2.000.000",
+   "descricao": "$2.000.000 direto no seu banco (dinheiro limpo).",
+   "robux": 2499,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Dinheiro6M",
+   "nome": "$6.000.000",
+   "descricao": "$6.000.000 direto no seu banco (dinheiro limpo).",
+   "robux": 4999,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "XP1h",
+   "nome": "XP 2× por 1 hora",
+   "descricao": "Dobra todo XP por 1 hora (o tempo soma se comprar de novo).",
+   "robux": 79,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "XP6h",
+   "nome": "XP 2× por 6 horas",
+   "descricao": "Dobra todo XP por 6 horas jogando ou não.",
+   "robux": 299,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Protecao1h",
+   "nome": "Inventário protegido 1 hora",
+   "descricao": "Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo).",
+   "robux": 129,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Vaga",
+   "nome": "+1 vaga na facção",
+   "descricao": "Mais um membro na sua facção (só o líder). Passa do limite de 10: até 15.",
+   "robux": 249,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "KitRevanche",
+   "nome": "Kit Revanche",
+   "descricao": "Glock e Cano Serrado RAROS + colete + munição. Volte para a briga!",
+   "robux": 79,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "PacoteIniciante",
+   "nome": "Pacote Iniciante",
+   "descricao": "Glock e Uzi RARAS + 4 pacotes de 9mm.",
+   "robux": 249,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "PacotePesado",
+   "nome": "Pacote Pesado",
+   "descricao": "AK-47, Escopeta 12 e Desert Eagle ÉPICAS + munição.",
+   "robux": 799,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "PacoteSniper",
+   "nome": "Pacote Sniper",
+   "descricao": "AWP LENDÁRIA + 4 pacotes de .338.",
+   "robux": 1299,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Casa",
+   "nome": "Casa no Bairro Nobre",
+   "descricao": "Uma casa comprada (não alugada) para nascer, guardar dinheiro e decorar.",
+   "robux": 799,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Mansao",
+   "nome": "Mansão no Bairro Nobre",
+   "descricao": "Mansão comprada com piscina, garagem para 2 e cofre de $1 milhão.",
+   "robux": 1999,
+   "id": 0
+  }
+ ],
+ "problemas": []
+}

@@ -308,7 +308,8 @@ local function aplicarProduto(player: Player, item): string
 				if Inventario.adicionarArma(player, arma, item.raridade) then
 					Armas.darArma(player, arma) -- vai para a barra na hora (antes só aparecia ao renascer)
 				else
-					Armas.recriarArma(player, arma) -- já tinha: a raridade pode ter melhorado
+					Armas.recriarArma(player, arma) -- já tinha na barra: a raridade pode ter melhorado
+					Armas.darArma(player, arma) -- tinha só na mochila do celular (sem a ferramenta): vai para a barra
 				end
 			end
 		end
@@ -435,6 +436,44 @@ end
 
 local ACOES = {}
 
+-- PREÇO DE VERDADE: com o item criado no Creator Hub (id > 0), o preço mostrado na loja é o de lá
+-- (dá para mudar preço só no Creator Hub). [chave] = robux
+local precoReal = {}
+
+local function conferirIds()
+	local faltam, porId = {}, {}
+	for chaveItem, item in porChave do
+		if not item.id or item.id <= 0 then
+			table.insert(faltam, chaveItem)
+		else
+			local tipoId = (if item.passe then "passe:" else "produto:") .. item.id
+			if porId[tipoId] then
+				warn(("[LojaRobux] id %d repetido em %s e %s"):format(item.id, chaveItem, porId[tipoId]))
+			end
+			porId[tipoId] = chaveItem
+			task.spawn(function()
+				local ok, info = pcall(function()
+					return MarketplaceService:GetProductInfo(item.id, if item.passe then Enum.InfoType.GamePass else Enum.InfoType.Product)
+				end)
+				if ok and info and info.PriceInRobux then
+					precoReal[chaveItem] = info.PriceInRobux
+					if info.PriceInRobux ~= item.robux then
+						warn(("[LojaRobux] %s: Creator Hub cobra %d, Config diz %d (a loja mostra o do Creator Hub)"):format(chaveItem, info.PriceInRobux, item.robux))
+					end
+				elseif ok and info and info.IsForSale == false then
+					warn("[LojaRobux] " .. chaveItem .. " está FORA DE VENDA no Creator Hub")
+				elseif not ok then
+					warn("[LojaRobux] não achei o id " .. item.id .. " de " .. chaveItem .. ": " .. tostring(info))
+				end
+			end)
+		end
+	end
+	if #faltam > 0 and game.GameId ~= 0 then
+		table.sort(faltam)
+		warn(("[LojaRobux] %d itens sem id (aparecem \"EM BREVE\"): %s. Ver CLAUDE.md, \"IDs da loja de Robux\"."):format(#faltam, table.concat(faltam, ", ")))
+	end
+end
+
 function ACOES.info(player: Player)
 	local d = dados[player]
 	if not d then
@@ -447,7 +486,10 @@ function ACOES.info(player: Player)
 		local ate = alugadoAte(player, item)
 		alugados[item.chave] = if ate > 0 then ate else nil
 	end
-	return true, { possui = tem, alugados = alugados, xpAte = d.xpAte, protecaoAte = d.protecaoAte, agora = os.time(), teste = TESTE }
+	return true, {
+		possui = tem, alugados = alugados, xpAte = d.xpAte, protecaoAte = d.protecaoAte, agora = os.time(), teste = TESTE,
+		precos = precoReal,
+	}
 end
 
 function ACOES.comprar(player: Player, chaveItem)
@@ -536,6 +578,7 @@ local function salarioVip()
 end
 
 function LojaRobux.iniciar()
+	task.spawn(conferirIds)
 	MarketplaceService.ProcessReceipt = processarRecibo
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passeId, comprou)
 		local item = passePorId[passeId]

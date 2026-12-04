@@ -947,3 +947,26 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   VIP 999 (149/349) · XP 2× 699 (129/279) · Bolsa 449 (79/179) · Esconderijo blindado 349 · Dinheiro $25 mil 79, $150 mil 299,
   $500 mil 799, $2 mi 2.499, $6 mi 4.999 · XP 1 h 79, 6 h 299 · Inventário protegido 129 · Vaga 249 · Kit Revanche 79 ·
   Pacote Iniciante 249, Pesado 799, Sniper 1.299 · Casa 799 · Mansão 1.999.
+
+## IDs da loja de Robux: tudo pronto para criar ao publicar (04/12/2026, testado no Play)
+- Pedido do Felipe: "todos os itens da loja serem funcionais e criados de verdade com ID individual e tudo mais, para
+  conseguirmos gerenciar no futuro". O jogo NÃO está publicado (PlaceId 0, GameId 0): game passes e developer products só
+  podem ser criados num jogo publicado. Então ficou tudo pronto para o dia da publicação.
+- **34 itens**, cada um com `chave` única: 7 game passes + 27 developer products (15 produtos + 12 aluguéis
+  `<passe>_<dias>d`). Lista com nome, preço e descrição: `entregas/LojaRobux_Itens.md` e `ferramentas/loja_robux_catalogo.json`.
+- `python ferramentas/loja_robux.py catalogo` (lê o Config e regera a lista) · `conferir` (quem está sem id, ids
+  repetidos) · `preencher ids.json` (`{ "chave": id }` → escreve cada id no lugar certo do Config, inclusive nos
+  aluguéis; testado com 34 ids falsos). `ferramentas/studio/loja_robux_catalogo.lua` faz a mesma lista no Studio.
+- **Como criar (depois de publicar)**: pelo `open_cloud_invoke` do MCP do Studio (skill `rbx-open-cloud-usage`; o token
+  é do Studio, não precisa de API key). Escopos `game-pass:write` e `developer-product:write` ligados em Assistente >
+  Configurações > Permissões do MCP. Endpoints (multipart, um campo por propriedade): `POST /game-passes/v1/universes/
+  {universeId}/game-passes` (name, description, price, isForSale) e `POST /developer-products/v2/universes/{universeId}/
+  developer-products` (idem). Resposta: `gamePassId` / `productId`. Limite 3 por segundo. **Passes e produtos NÃO podem
+  ser apagados**: confirmar com o Felipe antes (lista + preços) e criar tudo de uma vez; depois `preencher` e commit.
+- `LojaRobux.lua` ao iniciar (`conferirIds`): com o jogo publicado avisa na Saída quem está sem id; ids repetidos;
+  busca o preço REAL de cada item no Creator Hub (`GetProductInfo`) e a loja mostra esse (dá para mudar preço só
+  no Creator Hub; avisa se for diferente do Config ou se estiver fora de venda).
+- **Teste de todos os efeitos**: `ferramentas/studio/testar_loja_robux.lua` (execute_luau no Client, com o boneco em
+  jogo) compra os 34 em ordem e confere cada efeito. Resultado: 34/34 (a vaga testada como líder: 3 → 4 vagas).
+  Achado e corrigido: arma de pacote que o jogador já tinha só na mochila do celular (sem a ferramenta) não ia para a
+  barra — agora `Armas.darArma` depois do `recriarArma`.
