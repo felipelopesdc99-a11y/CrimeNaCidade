@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -552,7 +553,7 @@ end
 
 -- SOCO: o servidor procura quem está bem à frente de quem socou
 local ultimoSoco = setmetatable({}, { __mode = "k" })
-local function socar(player: Player)
+local function socar(player: Player, maoPedida: any)
 	local personagem = player.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
@@ -575,7 +576,11 @@ local function socar(player: Player)
 	ultimoSoco[player] = agora
 
 	-- animação para todo mundo ver (alterna as mãos; com arma branca é sempre a direita)
-	local mao = if branca then "Direita" elseif personagem:GetAttribute("SocoMao") == "Direita" then "Esquerda" else "Direita"
+	-- (o cliente diz qual mão já mostrou na tela; assim a animação não troca de mão no meio)
+	local mao = if branca then "Direita"
+		elseif maoPedida == "Direita" or maoPedida == "Esquerda" then maoPedida
+		elseif personagem:GetAttribute("SocoMao") == "Direita" then "Esquerda"
+		else "Direita"
 	personagem:SetAttribute("SocoMao", mao)
 	personagem:SetAttribute("SocoEm", workspace:GetServerTimeNow())
 
@@ -598,6 +603,16 @@ local function socar(player: Player)
 				matou = matou or alvo.Health <= 0
 				total += antes - alvo.Health
 				ponto = p.Position
+				if not branca then
+					-- pancada do soco (todo mundo perto ouve)
+					local S = Config.Soco.somPancada
+					local som = Instance.new("Sound")
+					som.SoundId, som.Volume, som.PlaybackSpeed = S.id, S.volume, S.tom * (0.92 + math.random() * 0.16)
+					som.RollOffMaxDistance = 60
+					som.Parent = p
+					som:Play()
+					Debris:AddItem(som, 2)
+				end
 				Estado.encerrarProtecao(player)
 				local raizAlvo = modelo:FindFirstChild("HumanoidRootPart")
 				if raizAlvo and not raizAlvo.Anchored then
@@ -613,6 +628,8 @@ end
 
 function Armas.iniciar()
 	Remotes.Socar.OnServerEvent:Connect(socar)
+	-- mãos vazias = punho cerrado
+	require(script.Parent.Punhos).iniciar()
 
 	-- PUNHOS: guarda levantada (todo mundo vê os punhos na frente do rosto). Só de mãos vazias.
 	Remotes.Guarda.OnServerEvent:Connect(function(player, ligada)

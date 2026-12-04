@@ -399,10 +399,27 @@ Config.Soco = {
 	intervalo = 0.55, -- segundos entre socos
 	custoEnergia = 3,
 	empurrao = 18, -- força do empurrão em quem apanha
-	duracaoAnimacao = 0.22,
-	-- PUNHOS (tecla 1 na barra de armas): guarda levantada, punhos na frente do rosto (graus)
-	guarda = { ombro = 45, fechar = -28, cotovelo = 115, punho = 10 },
-	guarda1p = { ombro = 18, fechar = -14, cotovelo = 100, punho = 10 }, -- só o que você vê em 1ª pessoa
+	duracaoAnimacao = 0.4, -- preparo + estalo + segura + volta (o braço chega esticado em ~0,15 s)
+	-- POSES DOS BRAÇOS (graus, braço direito; o esquerdo é o espelho). ombro = {x, y, z} da junta do ombro,
+	-- cotovelo = dobra, pulso = giro do punho em volta do antebraço, tronco = giro da cintura, inclinar = tronco
+	-- para frente. Medidas no boneco: guarda = punhos na frente do queixo; estendido = braço esticado no meio.
+	-- O braço passa de uma pose para outra girando direto (CFrame:Lerp), sem dar volta.
+	guarda = { ombro = { 60, 15, -56 }, cotovelo = 75, pulso = -95 },
+	guarda1p = { ombro = { 45, 0, -44 }, cotovelo = 65, pulso = -90 }, -- só o que você vê em 1ª pessoa (cantos de baixo)
+	-- SOCO DE VERDADE: o braço recua (preparo), sai rápido girando o tronco e o punho (palma para baixo),
+	-- segura no ponto do impacto e volta para a guarda. Fases em fração da duração.
+	golpe = {
+		fasePreparo = 0.14, faseEstalo = 0.36, faseSegura = 0.5,
+		preparo = { ombro = { 50, 45, -56 }, cotovelo = 110, pulso = -95, tronco = -12 },
+		estendido = { ombro = { 50, 70, 36 }, cotovelo = 0, pulso = -165, tronco = 25, inclinar = -4 },
+		outraMao = 12, -- o outro braço fecha mais a guarda (cotovelo) durante o soco
+	},
+	-- PUNHO CERRADO no lugar da mão (malha "Clenched Fist" da Creator Store, em ServerStorage > Punhos)
+	punhoCerrado = { escala = 1.15, deslocamento = Vector3.new(-0.03, -0.06, 0.03) },
+	-- sons: vento do soco (todo mundo ouve perto) e pancada quando acerta
+	somVento = { id = "rbxassetid://132176641904643", volume = 0.55, tom = 1.05 },
+	somPancada = { id = "rbxassetid://109316755832781", volume = 0.9, tom = 1 },
+	tranco = { cima = 1.1, lado = 0.8, acerto = 2.2 }, -- tranco da câmera em 1ª pessoa (graus)
 }
 
 Config.ArmaInicial = nil -- ninguém começa armado: compre a pistola com o dinheiro do trabalho

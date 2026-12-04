@@ -34,8 +34,33 @@ function Poses.rolando(personagem: Model, agora: number): (boolean, number)
 	return progresso >= 0 and progresso < 1, progresso
 end
 
--- GUARDA (punhos levantados, atributo "Guarda") e SOCO (braço esticado para frente).
--- Com a guarda o soco sai dela e volta para ela; sem guarda sai do braço solto.
+-- GUARDA (punhos levantados, atributo "Guarda") e SOCO de verdade (Config.Soco.golpe):
+-- 1) preparo: o braço recua um pouco e o tronco gira para trás; 2) estalo: o braço sai rápido e estica,
+-- o tronco gira para frente e inclina, o punho gira (palma para baixo); 3) segura no impacto; 4) volta para a guarda.
+-- Sem guarda o soco sai do braço solto e volta para ele. Cada pose vira CFrames das juntas e o meio do caminho
+-- é CFrame:Lerp (o braço gira direto de uma pose para a outra).
+local function suave(x: number): number -- começa e termina devagar
+	return x * x * (3 - 2 * x)
+end
+local function estalo(x: number): number -- sai muito rápido e freia no fim
+	return 1 - (1 - x) ^ 3
+end
+
+local SOLTO = { ombro = { 0, 0, 0 }, cotovelo = 20, pulso = 0 }
+
+-- pose (Config) → CFrames das juntas; s = 1 braço direito, −1 esquerdo (espelho); extraCotovelo em graus
+local function juntas(pose, s: number, extraCotovelo: number?)
+	local o = pose.ombro
+	return {
+		ombro = CFrame.Angles(rad(o[1]), rad(o[2]) * s, rad(o[3]) * s),
+		cotovelo = CFrame.Angles(rad(pose.cotovelo + (extraCotovelo or 0)), 0, 0),
+		pulso = CFrame.Angles(0, rad(pose.pulso) * s, 0),
+	}
+end
+local function misturar(a, b, k: number)
+	return { ombro = a.ombro:Lerp(b.ombro, k), cotovelo = a.cotovelo:Lerp(b.cotovelo, k), pulso = a.pulso:Lerp(b.pulso, k) }
+end
+
 local function aplicarSoco(personagem: Model, agora: number)
 	local guarda = personagem:GetAttribute("Guarda") == true and personagem:FindFirstChildOfClass("Tool") == nil
 	local inicio = personagem:GetAttribute("SocoEm")
@@ -53,26 +78,58 @@ local function aplicarSoco(personagem: Model, agora: number)
 			G = Config.Soco.guarda1p
 		end
 	end
+	local S = Config.Soco.golpe
+	local repouso = if guarda then G else SOLTO
 	local direitaSoca = personagem:GetAttribute("SocoMao") ~= "Esquerda"
+
+	-- tronco (giro e inclinação) do braço que soca, em graus
+	local tronco, inclinar = 0, 0
 	for _, lado in { "Right", "Left" } do
 		local ombro = motor(personagem, lado .. "UpperArm", lado .. "Shoulder")
 		local cotovelo = motor(personagem, lado .. "LowerArm", lado .. "Elbow")
 		local punho = motor(personagem, lado .. "Hand", lado .. "Wrist")
 		local soca = socando and (lado == "Right") == direitaSoca
 		if ombro and (guarda or soca) then
-			local sinal = if lado == "Right" then 1 else -1
-			-- vai rápido e volta: força máxima no meio do movimento
-			local forca = if soca then math.sin(t * math.pi) else 0
-			local base = if guarda then 1 else 0
-			local ergue = rad(G.ombro * base + (95 - G.ombro * base) * forca)
-			local fecha = rad(G.fechar * base * (1 - forca)) * sinal
-			ombro.Transform = CFrame.Angles(ergue, 0, fecha)
+			local s = if lado == "Right" then 1 else -1
+			local J
+			if soca then
+				local base = juntas(repouso, s)
+				if t < S.fasePreparo then
+					local k = suave(t / S.fasePreparo)
+					J = misturar(base, juntas(S.preparo, s), k)
+					tronco, inclinar = (S.preparo.tronco or 0) * k, 0
+				elseif t < S.faseEstalo then
+					local k = estalo((t - S.fasePreparo) / (S.faseEstalo - S.fasePreparo))
+					J = misturar(juntas(S.preparo, s), juntas(S.estendido, s), k)
+					tronco = (S.preparo.tronco or 0) + ((S.estendido.tronco or 0) - (S.preparo.tronco or 0)) * k
+					inclinar = (S.estendido.inclinar or 0) * k
+				elseif t < S.faseSegura then
+					J = juntas(S.estendido, s)
+					tronco, inclinar = S.estendido.tronco or 0, S.estendido.inclinar or 0
+				else
+					local k = suave((t - S.faseSegura) / (1 - S.faseSegura))
+					J = misturar(juntas(S.estendido, s), base, k)
+					tronco, inclinar = (S.estendido.tronco or 0) * (1 - k), (S.estendido.inclinar or 0) * (1 - k)
+				end
+			else
+				-- o outro braço fecha mais a guarda enquanto o soco sai
+				J = juntas(repouso, s, if socando then S.outraMao else 0)
+			end
+			ombro.Transform = J.ombro
 			if cotovelo then
-				cotovelo.Transform = CFrame.Angles(rad(G.cotovelo * base * (1 - forca) + 25 * (1 - base) * (1 - forca)), 0, 0)
+				cotovelo.Transform = J.cotovelo
 			end
-			if punho and guarda then
-				punho.Transform = CFrame.Angles(0, 0, rad(G.punho) * sinal * (1 - forca))
+			if punho then
+				punho.Transform = J.pulso
 			end
+		end
+	end
+	-- tronco: gira junto com o soco (o ombro do braço que soca vai para frente) e inclina um pouco
+	if socando then
+		local cintura = motor(personagem, "UpperTorso", "Waist")
+		if cintura then
+			local lado = if direitaSoca then 1 else -1
+			cintura.Transform = CFrame.Angles(rad(inclinar), rad(tronco) * lado, 0)
 		end
 	end
 end

@@ -392,8 +392,25 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Pedido do Felipe: "libera para ter como bater com as mãos". Barra de armas: **1º espaço = PUNHOS (tecla 1)**, as
   armas foram para 2–9 (máximo 8). Tecla 1 guarda a arma e levanta a guarda; de novo abaixa. Socar também levanta.
   Sentar (carro/cadeira) ou pegar arma abaixa. Atributo `Guarda` no personagem (remote `Guarda`, o servidor repete).
-- `Poses.lua`: guarda = `Config.Soco.guarda` (graus: ombro, fechar, cotovelo, punho); o soco sai da guarda (ombro
-  até 95°, cotovelo reto) e volta. O próprio boneco em 1ª pessoa usa `guarda1p` (punhos nos cantos de baixo da tela).
+- **Soco de verdade e punho cerrado** (pedido do Felipe: "punho muito feio, mais energia, punho cerrado"):
+  - `Poses.lua` + `Config.Soco` (`guarda`, `guarda1p`, `golpe`): cada pose = `ombro {x,y,z}`, `cotovelo`, `pulso`
+    (giro no antebraço), `tronco`, `inclinar` em graus (braço direito; o esquerdo é o espelho: y, z, pulso e tronco
+    trocam de sinal). Entre poses o braço gira direto com `CFrame:Lerp` (ângulos de Euler davam voltas estranhas).
+    Soco = preparo (recua, tronco −12°) → estalo (sai rápido, braço esticado, tronco +25°, punho vira palma para
+    baixo) → segura → volta para a guarda; `duracaoAnimacao = 0.4`. O outro braço fecha a guarda.
+  - Os números foram ACHADOS POR BUSCA no boneco (cadeia LowerTorso → Waist → Shoulder → Elbow → Wrist com os
+    C0/C1 das juntas): guarda = punhos na frente do queixo (~0,4 do centro, 1,3 à frente). A antiga
+    (ombro 45, fechar −28, cotovelo 115) deixava as mãos AO LADO da cabeça ("mãos para cima"). Para mexer, refaça a busca.
+  - CUIDADO ao testar Transform pelo execute_luau: os handlers de PreSimulation não rodam na ordem em que foram
+    ligados; com a guarda ligada o Poses sobrescreve o seu teste.
+  - `Sistemas/Punhos.lua` (iniciado no `Armas.iniciar`): de mãos vazias a mão fica invisível e um MeshPart
+    "PunhoCerrado" vai soldado nela (cor da pele, segue a troca de visual). Com Tool volta a mão normal. Moldes em
+    **ServerStorage > Punhos** (`PunhoDireito`/`PunhoEsquerdo`, malha "Clenched Fist" de mboy789, 2686025446/2686025370).
+    A malha direita tem os nós para −Z; a ESQUERDA vem virada ao contrário (nós para +Z) — por isso o giro a mais
+    de 180° (sem ele o esquerdo ficava "torto").
+  - Sons (`somVento` em todos os socos de mão vazia, tocado pelo cliente quando o `SocoEm` muda; `somPancada` no
+    servidor quando acerta) e tranco da câmera (`tranco`, mais forte no acerto). O cliente manda a mão do soco
+    (`Socar:FireServer(mao)`) para a animação não trocar de mão no meio.
 
 ## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
 - Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,

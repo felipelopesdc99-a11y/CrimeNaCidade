@@ -47,5 +47,9 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
   1327624473 (HS7), 2969571039 (Arrinera Hussarya) — uso permitido pela Creator Store (scripts, sons, bancos e
   juntas removidos). Os carros antigos (rgsdev, Quaternius, Poly Pizza) ficaram em ServerStorage > VeiculosAntigos.
 
+## Punhos e sons de soco (Creator Store da Roblox, desde 04/12/2026)
+- "Clenched Right Fist" / "Left Fist" (mboy789, 2686025446 / 2686025370), som "Punch Swing 1" (132176641904643) e
+  "Punch hit." (x_iifran, 109316755832781) — uso permitido pela Creator Store.
+
 ## Texto curto para o jogo
 Modelos 3D: Kenney, Quaternius, rgsdev (CC0); motos e bicicletas por Corentin Fatus, jeremy e Zsky (CC-BY 3.0, via Poly Pizza).
