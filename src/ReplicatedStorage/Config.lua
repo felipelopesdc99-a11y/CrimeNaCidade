@@ -128,7 +128,8 @@ Config.Armas = {
 		-- como segura (ver "COMO A ARMA É SEGURADA" abaixo)
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.6 }, vistaGiro = { -1, -4 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, chute = 0.7, capsula = 0.6, espalhamentoQuadril = 0.6, tremor = 0.5,
-		som = "rbxassetid://77245791056472", volume = 0.55, tom = 1, somDuracao = 1.2,
+		-- som: tiro de pistola "meia distância" (menos seco). Outras opções: 140323511940486, 92011177452282
+		som = "rbxassetid://73444384934536", volume = 0.45, tom = 1, somDuracao = 1.3,
 	},
 	Escopeta = {
 		nome = "Escopeta 12",
@@ -160,7 +161,8 @@ Config.Armas = {
 		modelo = "AssaultRifle_1", comprimento = 3.0, giroModelo = 180,
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.62, -0.74, -1.5 }, vistaGiro = { -2, -6 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
-		som = "rbxassetid://2404810760", volume = 0.42, tom = 1, somDuracao = 0.7,
+		-- som: tiro de fuzil forte com eco. Outras opções: 76727380063178, 6975483207
+		som = "rbxassetid://844448660", volume = 0.5, tom = 1, somDuracao = 1,
 		recuo = { vertical = 0.6, horizontal = 0.25, crescimento = 0.12, crescimentoMax = 3.0, maximo = 18, recuperacao = 12,
 			padrao = { 0, 0.4, 0.8, 1, 0.6, -0.3, -0.8, -1, -0.7, -0.2, 0.4, 0.8 } }, -- sobe, puxa p/ direita e depois p/ esquerda
 	},
