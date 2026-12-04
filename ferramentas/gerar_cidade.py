@@ -14,24 +14,33 @@ S = 20  # studs por unidade Kenney
 # as ruas simples viraram LARGAS (duas pistas coladas = 4 faixas). Para os quarteirões não encolherem, a grade
 # abriu 20 studs para fora: x -160 -> -170, x 200 -> 210, z -120 -> -130, z 120 -> 130, e LIM 300 -> 320
 # (tudo que ficava nos quarteirões de fora andou 20 studs junto: ver DESLOCA abaixo).
-LIM = 320
-RUAS_H = [-130, 0, 130]   # ruas no eixo X (z fixo)
-RUAS_V = [-170, 0, 210]   # ruas no eixo Z (x fixo)
+# 04/12/2026 (pedido do Felipe: "ruas mais espaçosas no estilo avenidas, ainda estão bem pequenas", com um jogo de
+# cidade do Roblox como referência): TODAS as 6 ruas grandes viraram AVENIDAS de 84 studs (3 faixas por sentido,
+# canteiro de concreto no meio, calçada larga). A grade abriu de novo para os quarteirões não encolherem:
+# x -170 -> -200, 210 -> 240, z -130 -> -160, 130 -> 160, LIM 320 -> 372 (ver DESLOCA2 abaixo).
+LIM = 372
+RUAS_H = [-160, 0, 160]   # ruas no eixo X (z fixo)
+RUAS_V = [-200, 0, 240]   # ruas no eixo Z (x fixo)
+MEIA_AV = 42              # meia largura de toda avenida: canteiro 4 + 3 faixas (31) + calçada 7
 MEIA_RUA = 12
 # AVENIDAS DUPLAS (bulevar): duas pistas a ±PISTA do centro, canteiro gramado no meio com postes duplos
 DUPLAS_H = {0}
 DUPLAS_V = {0}
 PISTA = 20
 # RUAS LARGAS: duas pistas coladas a ±PISTA_LARGA do centro (4 faixas, sem canteiro)
-LARGAS = {-130, 130, -170, 210}
+LARGAS = set()  # (04/12/2026: não há mais ruas "largas" de 4 faixas: todas são avenidas)
 PISTA_LARGA = 10
 def meia_faixa(centro, duplas):  # meia largura ocupada pela rua (até a calçada)
+    if centro in RUAS_H or centro in RUAS_V:
+        return MEIA_AV
     if centro in duplas:
         return PISTA + MEIA_RUA
     if centro in LARGAS:
         return PISTA_LARGA + MEIA_RUA
     return MEIA_RUA
 def pistas(centro, duplas):
+    if centro in RUAS_H or centro in RUAS_V:
+        return [centro - 21, centro + 21]  # (só referência: o asfalto é feito pelo ServerStorage/RuasReais)
     if centro in duplas:
         return [centro - PISTA, centro + PISTA]
     if centro in LARGAS:
@@ -45,6 +54,16 @@ def desloca_z(z):
 def desloca(caixa):
     a, b, c, d = caixa
     dx, dz = desloca_x((a + b) / 2), desloca_z((c + d) / 2)
+    return (a + dx, b + dx, c + dz, d + dz)
+# DESLOCA2 (04/12/2026, avenidas de 84): pela posição de ANTES (ruas em x -170/0/210, z -130/0/130):
+# entre a avenida do meio e a rua de fora anda 10; depois da rua de fora anda 52 (múltiplo de 4: terreno do lago)
+def desloca2_x(x):
+    return 52 if x > 210 else (10 if x > 0 else (0 if x == 0 else (-10 if x > -170 else -52)))
+def desloca2_z(z):
+    return 52 if z > 130 else (10 if z > 0 else (0 if z == 0 else (-10 if z > -130 else -52)))
+def desloca2(caixa):
+    a, b, c, d = caixa
+    dx, dz = desloca2_x((a + b) / 2), desloca2_z((c + d) / 2)
     return (a + dx, b + dx, c + dz, d + dz)
 HZ = sorted(z for rz in RUAS_H for z in pistas(rz, DUPLAS_H))   # z de cada pista horizontal
 VX = sorted(x for rx in RUAS_V for x in pistas(rx, DUPLAS_V))   # x de cada pista vertical
@@ -71,14 +90,14 @@ reservas = [
     (136, 180, -108, -82),   # barbearia (Sistemas/Barbearia.lua monta o prédio; Config.Barbearia)
     (210, 264, 130, 190),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
-reservas = [desloca(r) for r in reservas]  # (as medidas acima são as de antes da grade abrir)
+reservas = [desloca2(desloca(r)) for r in reservas]  # (as medidas acima são as de antes das 2 aberturas da grade)
 AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio do jogo"
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 # PESQUEIRO (lago com deck e peixaria): montado por Sistemas/Pesqueiro.lua; o mapa desenha pelo Config.Pesqueiro
-reservas.append((-420, -192, 232, 420))  # pesqueiro/lago (Config.Pesqueiro.area, até a beira do chão)
+reservas.append(desloca2((-420, -192, 232, 420)))  # pesqueiro/lago (Config.Pesqueiro.area, até a beira do chão)
 # PARQUE (montado por ServerStorage/Parque.lua): um quarteirão inteiro com gramado, caminhos, fonte, bancos,
 # quadra e árvores. Pedido do Felipe (03/12/2026): "cada espaço meio diferente" (casas, árvores, um parque).
-PARQUE = (36, 186, -316, -154)
+PARQUE = desloca2((36, 186, -316, -154))
 reservas.append(PARQUE)
 N_RESERVAS_PREDIOS = len(reservas)  # daqui para baixo são as ruas
 for rz in RUAS_H:
@@ -91,8 +110,8 @@ for rx in RUAS_V:
 ocupado = []
 # ANEL DE BAIRRO (pedido do Felipe, 03/12/2026: "mais casas"): ruazinha em volta da cidade, colada nas pontas das
 # ruas grandes (que agora terminam retas, sem road-end), com casas dos dois lados até quase a beira do chão (±400).
-ANEL = 338          # centro das ruas do anel (asfalto de ±330 a ±346)
-LIM_LOTE = 398      # até onde podem ir os lotes (o chão vai até ±400)
+ANEL = 390          # centro das ruas do anel (asfalto de ±382 a ±398)
+LIM_LOTE = 450      # até onde podem ir os lotes (o chão vai até ±452)
 def livre(r):
     a, b, c, d = r
     if a < -LIM_LOTE or b > LIM_LOTE or c < -LIM_LOTE or d > LIM_LOTE:
@@ -108,7 +127,7 @@ def add(modelo, x, z, rot):
 
 # --- RUAS --- (cada pista é uma fileira de peças de 20 studs; avenidas duplas têm 2 pistas)
 # perto de um cruzamento, a peça vira faixa de pedestre (road-crossing)
-for z in HZ:
+for z in ([] if MEIA_AV else HZ):  # (04/12/2026: sem peças road-* da Kenney; RuasReais faz o asfalto)
     for x in range(-LIM, LIM + 1, 20):
         if x in VX:
             add("road-crossroad", x, z, 0)
@@ -118,7 +137,7 @@ for z in HZ:
             add("road-crossing", x, z, 0)
         else:
             add("road-straight", x, z, 0)
-for x in VX:
+for x in ([] if MEIA_AV else VX):
     for z in range(-LIM, LIM + 1, 20):
         if z in HZ:
             continue  # cruzamento já colocado
@@ -140,12 +159,10 @@ for rz in RUAS_H:
             add("light-square", x, rz + m, 0)      # lado norte, braço para a rua (-Z)
         if not perto_cruz(x + 30, rz - m):
             add("light-square", x + 30, rz - m, 180)  # lado sul
-    if rz in DUPLAS_H:  # canteiro central: poste duplo e árvore alternados
-        for x in range(-LIM + 20, LIM, 40):
+    if True:  # canteiro central (de concreto, como na referência): só poste duplo
+        for x in range(-LIM + 20, LIM, 60):
             if not perto_cruz(x, rz):
                 add("light-square-double", x, rz, 0)
-                if not perto_cruz(x + 20, rz):
-                    add("tree-large", x + 20, rz, random.choice([0, 90, 180, -90]))
 for rx in RUAS_V:
     m = meia_faixa(rx, DUPLAS_V) - 1
     for z in range(-LIM + 30, LIM, 60):
@@ -153,12 +170,10 @@ for rx in RUAS_V:
             add("light-square", rx + m, z, 90)     # lado leste, braço para -X
         if not perto_cruz(rx - m, z + 30):
             add("light-square", rx - m, z + 30, -90)  # lado oeste
-    if rx in DUPLAS_V:
-        for z in range(-LIM + 20, LIM, 40):
+    if True:
+        for z in range(-LIM + 20, LIM, 60):
             if not perto_cruz(rx, z):
                 add("light-square-double", rx, z, 90)
-                if not perto_cruz(rx, z + 20):
-                    add("tree-large", rx, z + 20, random.choice([0, 90, 180, -90]))
 # semáforos nos cruzamentos (nas esquinas de fora)
 for rx in RUAS_V:
     for rz in RUAS_H:
@@ -332,12 +347,12 @@ MEIA_BAIRRO = 8
 # { vertical, centro, de, até, anel } · as do anel não levam remendo (as ruas grandes terminam retas nelas)
 A0, A1 = ANEL - MEIA_BAIRRO, ANEL + MEIA_BAIRRO   # 330 .. 346
 RUAS_BAIRRO = [
-    (False, -236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V), False),  # norte, entre x = -170 e a avenida
-    (False, 236, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V), False),   # sul, idem
+    (False, -236 - 52, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V), False),  # norte, entre x = -170 e a avenida
+    (False, 236 + 52, RUAS_V[0] + meia_faixa(RUAS_V[0], DUPLAS_V), -meia_faixa(0, DUPLAS_V), False),   # sul, idem
     (False, -ANEL, -A1, A1, True),   # anel norte
     (True, ANEL, -A1, A1, True),     # anel leste
-    (False, ANEL, -192, A1, True),   # anel sul (para no lago)
-    (True, -ANEL, -A1, 228, True),   # anel oeste (para no lago)
+    (False, ANEL, -192 - 52, A1, True),   # anel sul (para no lago)
+    (True, -ANEL, -A1, 228 + 52, True),   # anel oeste (para no lago)
 ]
 ruas_bairro_mapa = []
 for (vert, c, a, b, anel) in RUAS_BAIRRO:
@@ -539,9 +554,11 @@ for lado, (fixo, eixo, rot) in enumerate([] if NOVOS else [(345, "z", 180), (-34
 # --- ENFEITES ---
 # (posições de antes da grade abrir: andam junto com o quarteirão)
 for (x, z) in [(232, 214), (287, 238), (-150, -170)]:  # (o do meio: atrás do esconderijo, que cresceu em 03/12/2026)
-    add("dumpster", x + desloca_x(x), z + desloca_z(z), random.choice([0, 90]))
+    x, z = x + desloca_x(x), z + desloca_z(z)
+    add("dumpster", x + desloca2_x(x), z + desloca2_z(z), random.choice([0, 90]))
 for (x, z) in [(212, -40), (216, -40), (220, -40)]:
-    add("construction-cone", x + desloca_x(x), z + desloca_z(z), 0)
+    x, z = x + desloca_x(x), z + desloca_z(z)
+    add("construction-cone", x + desloca2_x(x), z + desloca2_z(z), 0)
 
 usados = sorted(set(p[0] for p in pecas))
 if NOVOS:
@@ -865,7 +882,7 @@ ML = ['''--[[
 	Coordenadas em studs (x, z). Norte do mapa = -Z.
 ]]
 return {''']
-ML.append('\tlimite = %d, -- o mapa mostra de -limite a +limite (o chão inteiro)' % 400)
+ML.append('\tlimite = %d, -- o mapa mostra de -limite a +limite (o chão inteiro)' % 452)
 ML.append('\tfimRuas = %d, -- as ruas grandes vão de -fimRuas a +fimRuas' % (LIM + 10))
 ML.append('\tlarguraPista = %d, -- cada pista tem esta largura' % S)
 ML.append('\truasH = %s, -- centro das ruas leste-oeste (z)' % lista_lua(RUAS_H))
@@ -874,8 +891,8 @@ ML.append('\tmeiaRua = { %s }, -- meia largura com calçada, por centro de rua' 
     '[%d] = %d' % (c, meia_faixa(c, DUPLAS_H if c in RUAS_H else DUPLAS_V)) for c in sorted(set(RUAS_H) | set(RUAS_V))))
 ML.append('\tpistasH = %s, -- z de cada pista' % lista_lua(HZ))
 ML.append('\tpistasV = %s, -- x de cada pista' % lista_lua(VX))
-ML.append('\tcanteirosH = %s, -- avenidas duplas: canteiro no centro' % lista_lua(sorted(DUPLAS_H)))
-ML.append('\tcanteirosV = %s,' % lista_lua(sorted(DUPLAS_V)))
+ML.append('\tcanteirosH = %s, -- avenidas: canteiro no centro (04/12/2026: todas)' % lista_lua(sorted(RUAS_H)))
+ML.append('\tcanteirosV = %s,' % lista_lua(sorted(RUAS_V)))
 ML.append('\t-- { x, z, largura, profundidade, tipo } · tipo 1 comercial, 2 arranha-céu, 3 casa')
 ML.append('\tpredios = {')
 for p in predios_mapa:

@@ -434,6 +434,24 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Corrigido junto: os ícones de Restaurante e Delegacia apareciam no lugar errado (o `WorldPivot` dos modelos ficou no
   quarteirão antigo; `Mapa.posicaoLugar` usa `GetPivot`). Pivôs acertados no Studio para o centro dos prédios.
 
+## Avenidas de 84 studs em todas as ruas grandes (04/12/2026, testado no Play)
+- Pedido do Felipe: "ruas mais espaçosas no estilo avenidas, ainda estão bem pequenas" (referência: jogo de cidade
+  aberto no Roblox dele — avenidas enormes de 3 faixas por sentido, canteiro de concreto, linhas brancas, semáforo
+  em braço por cima da rua, lojas baixas com estacionamento, palmeiras; rua de bairro com faixa amarela e esquina
+  arredondada). SUBSTITUI "Ruas de 4 faixas".
+- `gerar_cidade.py`: ruas em **x = -200/0/240, z = -160/0/160**, `MEIA_AV = 42` (canteiro 4 + 3 faixas de ~10,3 +
+  calçada 7), `LIM = 372`, anel em `ANEL = 390`, lotes até ±450, chão ±452 (`workspace.Chao` 904 × 904).
+  As peças `road-*` da Kenney não são mais colocadas. Canteiro sem árvore, com poste duplo a cada 60.
+- **Regra do deslocamento 2** (pela posição de ANTES, ruas -170/0/210 e -130/0/130): entre a avenida do meio e a rua de
+  fora anda 10; depois da rua de fora anda 52 (`desloca2_x/z`). Aplicada às reservas (por cima da regra 1), parque,
+  lago, ruazinhas, enfeites, Config (Mapa.lugares, Concessionária, Barbearia, Pesqueiro), Bonecos e aos prédios do
+  Studio (Banco, LojaDeArmas, Delegacia, Esconderijo, SpawnLadroes, Prisao, Posto, ReceptadorGalpao, Joalheria,
+  LavaJato, Lavanderia, Clube, Receptador, Placa_RECEPTADOR, Restaurante).
+- `RuasReais`: canteiro de concreto com guia (`Config.Ruas.meioCanteiro`), `faixasPorSentido` linhas brancas
+  tracejadas (`tracejado`), linha amarela junto do canteiro, branca junto da calçada, linha de parada antes da faixa
+  de pedestre (mão direita). `larguraCalcada = 7`. MapaCidade: todas as ruas em `canteirosH/V`, `limite = 452`.
+- Resultado: 103 casas, 9 lojas, 198 postes curvos. LavaJato e Barbearia encostam ~3 studs na calçada (não no asfalto).
+
 ## Bairros americanos: casas em vez de prédios (03/12/2026, testado no Play)
 - Pedido do Felipe: "muitos prédios, prefiro casas também e menos prédios, que pareça uma cidade dos EUA".
   SUBSTITUI a "cidade toda urbana" (fileiras de prédio em todas as ruas) da seção "Cara de cidade".

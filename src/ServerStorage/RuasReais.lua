@@ -210,16 +210,58 @@ local function montarRuas(ruas, pastaAsf: Folder, pastaDet: Folder, sorte: Rando
 			end
 		end
 
-		-- CANTEIRO do meio (avenida dupla): para antes da faixa de pedestre
+		-- CANTEIRO do meio (avenida): de concreto com guia, como no jogo de referência (04/12/2026);
+		-- para antes da faixa de pedestre
+		local mc = K.meioCanteiro or 4
 		if r.ave then
 			for _, t in trechos(cruzadas, function(q)
 				return q.meia + 6
 			end, -L + 2, L - 2) do
-				local p = ret(r, pastaAsf, t[1], t[2], r.c - 11, r.c + 11, Y_ASF - 0.6, yCal, K.corCalcada, MAT.Concrete)
+				local p = ret(r, pastaAsf, t[1], t[2], r.c - mc, r.c + mc, Y_ASF - 0.6, yCal + 0.3, K.corCalcada, MAT.Concrete)
 				if p then
 					p.Name = "Canteiro"
 				end
-				ret(r, pastaAsf, t[1] + 1, t[2] - 1, r.c - 10, r.c + 10, yCal - 0.1, yCal + 0.08, K.corGrama, MAT.Grass)
+				for _, s in { -1, 1 } do
+					ret(r, pastaDet, t[1], t[2], r.c + s * mc, r.c + s * (mc - 0.35), yCal + 0.3, yCal + 0.32, corGuia, MAT.Concrete, false)
+				end
+			end
+		end
+
+		-- FAIXAS PINTADAS: linhas brancas tracejadas entre as faixas, linha contínua na beira e no canteiro,
+		-- e a linha de parada antes da faixa de pedestre (só do lado de quem chega no cruzamento)
+		local nFaixas = K.faixasPorSentido or 3
+		if r.ave and nFaixas > 1 then
+			local corLinha = Color3.fromRGB(222, 222, 214)
+			local tam, vao = K.tracejado[1], K.tracejado[2]
+			local larguraFaixa = (r.asf - mc) / nFaixas
+			for _, t in trechos(cruzadas, function(q)
+				return q.meia + 9
+			end, -L + 2, L - 2) do
+				for _, s in { -1, 1 } do
+					for i = 1, nFaixas - 1 do
+						local b = r.c + s * (mc + i * larguraFaixa)
+						local a = t[1] + 2
+						while a + tam <= t[2] - 2 do
+							ret(r, pastaDet, a, a + tam, b - 0.25, b + 0.25, Y_ASF, Y_ASF + 0.03, corLinha, MAT.SmoothPlastic, false)
+							a += tam + vao
+						end
+					end
+					-- contínua: amarela junto do canteiro, branca junto da calçada
+					local bm = r.c + s * (mc + 0.9)
+					ret(r, pastaDet, t[1], t[2], bm - 0.2, bm + 0.2, Y_ASF, Y_ASF + 0.03, Color3.fromRGB(214, 176, 60), MAT.SmoothPlastic, false)
+					local bc = r.c + s * (r.asf - 1)
+					ret(r, pastaDet, t[1], t[2], bc - 0.2, bc + 0.2, Y_ASF, Y_ASF + 0.03, corLinha, MAT.SmoothPlastic, false)
+				end
+			end
+			-- linha de parada (mão direita: na rua H quem vai para +X anda no lado +Z; na V quem vai para +Z anda no -X)
+			for _, q in cruzadas do
+				for _, t in { -1, 1 } do
+					local a = q.c + t * (q.meia + 7)
+					local s = if r.eixo == "H" then -t else t
+					if math.abs(a) < L - 4 then
+						ret(r, pastaDet, a - 0.6, a + 0.6, r.c + s * mc, r.c + s * r.asf, Y_ASF, Y_ASF + 0.03, corLinha, MAT.SmoothPlastic, false)
+					end
+				end
 			end
 		end
 
