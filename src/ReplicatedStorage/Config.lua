@@ -532,7 +532,9 @@ Config.Ambiente = {
 	especularAmbiente = 0.45, -- EnvironmentSpecularScale
 	sombras = true,
 	maciezSombra = 0.45,
-	atmosfera = { densidade = 0.42, offset = 0.2, cor = Color3.fromRGB(196, 200, 208), decaimento = Color3.fromRGB(104, 110, 122), brilho = 0, neblina = 2.6 },
+	-- névoa de longe (pedido do Felipe, 03/12/2026): perto nítido, ~150 studs pela metade, ~300 some — troca de tiro
+	-- mais de perto, sem virar muro. Tom cinza levemente esverdeado. Mais fechada = densidade/offset maiores.
+	atmosfera = { densidade = 0.5, offset = 0.34, cor = Color3.fromRGB(186, 192, 190), decaimento = Color3.fromRGB(106, 114, 112), brilho = 0, neblina = 2.4 },
 	nuvens = { cobertura = 0.82, densidade = 0.55, cor = Color3.fromRGB(205, 208, 214) },
 	correcao = { saturacao = -0.12, contraste = 0.08, brilho = 0, tom = Color3.fromRGB(236, 240, 250) },
 	bloom = { intensidade = 0.35, tamanho = 22, limite = 1.4 },
