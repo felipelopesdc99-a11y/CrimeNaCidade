@@ -162,6 +162,7 @@ function Inventario.adicionarArma(player: Player, nome: string, raridade: string
 		return false
 	end
 	table.insert(d.armas, nome)
+	raridade = Config.Armas[nome].raridadeFixa or raridade -- exclusiva de Robux já vem com a raridade dela
 	d.raridades[nome] = if raridade and raridade ~= "comum" and Config.Raridades[raridade] then raridade else nil
 	Inventario.enviar(player)
 	return true

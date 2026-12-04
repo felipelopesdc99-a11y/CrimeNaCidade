@@ -307,7 +307,25 @@ function Armas.criarArma(nome: string, player: Player?): Tool
 	tool.ToolTip = info.nome or nome
 	tool:SetAttribute("Arma", nome)
 	-- raridade sorteada na compra (nome colorido na barra; dano × Config.Raridades[x].dano)
-	tool:SetAttribute("Raridade", if player then Inventario.raridade(player, nome) else "comum")
+	tool:SetAttribute("Raridade", info.raridadeFixa or (if player then Inventario.raridade(player, nome) else "comum"))
+	if info.dourada then
+		-- exclusiva de Robux: a arma inteira em ouro polido
+		for _, d in tool:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				d.Color = Color3.fromRGB(222, 178, 52)
+				d.Material = Enum.Material.Foil
+				d.Reflectance = 0.15
+				if d:IsA("MeshPart") then
+					pcall(function()
+						d.TextureID = "" -- a textura de madeira/metal tapava o ouro
+					end)
+				end
+			elseif d:IsA("SurfaceAppearance") or d:IsA("Texture") or d:IsA("Decal") then
+				d:Destroy()
+			end
+		end
+		tool:SetAttribute("Dourada", true)
+	end
 	if info.tipo == "branca" then
 		tool:SetAttribute("Branca", true) -- golpe com clique (sem munição)
 		return tool

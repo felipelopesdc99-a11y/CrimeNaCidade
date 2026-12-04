@@ -829,11 +829,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Atributos `Colete/ColeteMax/ColeteRaridade` e `Capacete/...`. Somem ao morrer ou quando os pontos acabam; salvos ao
   sair (`Dados "Protecao"`, o Times não zera mais o colete ao nascer). Visual no boneco (peças com atributo `Protecao`,
   sem colisão e sem CanQuery; a Camera.lua esconde na 1ª pessoa). HUD: barra nova do capacete, ícone na cor da raridade.
-- **Preços novos** (2ª subida, pedido "está muito barato, tem muito dinheiro espalhado"; fuzil/colete exigem dedicação
-  e munição pesa no bolso): Estilingue $150, Glock 1.000, Beretta 5.000, Revólver 12.000, Cano serrado 20.000, Desert
-  Eagle 40.000, Escopeta 60.000, Uzi 90.000, MP5 150.000, AK-47 300.000, Sniper 450.000, AWP 1 milhão; brancas 120–15.000,
-  Katana 50.000; acessórios 12.000–40.000; colete 60.000, capacete 40.000. Munição por pacote: 9mm $300 (30), 12 $600 (12),
-  5.56 $1.500 (30), .45 $700 (14), 7.62 $2.500 (10), .338 $6.000 (10), pedras $40.
+- **Preços** (3ª versão, 04/12/2026: a 2ª ficou cara demais — "elas podem dropar e isso pode frustrar muito o jogador"):
+  Estilingue $100, Glock 600, Beretta 2.500, Revólver 6.000, Cano serrado 9.000, Desert Eagle 18.000, Escopeta 25.000,
+  Uzi 35.000, MP5 55.000, AK-47 100.000, Sniper 150.000, AWP 350.000; brancas 80–7.500, Katana 20.000; acessórios
+  5.000–15.000; colete 25.000, capacete 15.000. Munição por pacote: 9mm $150 (30), 12 $300 (12), 5.56 $600 (30),
+  .45 $350 (14), 7.62 $1.200 (10), .338 $3.000 (10), pedras $20.
 - `Ranking.crime(player, posicao, tipo)` chamado em Saque ("caixa", "cofre") e Roubos ("vitrine") para a influência dos bairros.
 
 

@@ -159,15 +159,39 @@ function Itens.criarSaque(posicao: Vector3, c)
 	end)
 end
 
+-- INVENTÁRIO PROTEGIDO (produto de Robux, LojaRobux.lua): até o atributo InventarioProtegidoAte (os.time),
+-- morrer não derruba armas, munição, itens, colete nem capacete. O dinheiro SUJO cai do mesmo jeito.
+function Itens.protegido(player: Player): boolean
+	return (player:GetAttribute("InventarioProtegidoAte") or 0) > os.time()
+end
+
 -- Chamado quando o jogador morre: tudo que carregava vira saque no chão
 function Itens.aoMorrer(player: Player, posicao: Vector3?)
 	local sujo = Estado.getBolsa(player)
+	if Itens.protegido(player) then
+		Estado.limpar(player)
+		if posicao and sujo > 0 then
+			Itens.criarSaque(posicao, { sujo = sujo, itens = {}, armas = {} })
+		end
+		Remotes.notificar(player, "🛡 Inventário protegido: você não perdeu armas nem itens" .. (if sujo > 0 then " (o dinheiro sujo caiu)." else "."), Remotes.Cores.Verde)
+		return
+	end
 	local inv = Inventario.esvaziar(player)
 	Estado.limpar(player)
-	if posicao then
-		Itens.criarSaque(posicao, { sujo = sujo, itens = inv.itens, armas = inv.armas, raridades = inv.raridades })
+	-- armas que não caem (exclusivas de Robux) voltam para o dono
+	local caem = {}
+	for _, nome in inv.armas do
+		local info = Config.Armas[nome]
+		if info and info.naoCai then
+			Inventario.adicionarArma(player, nome, inv.raridades and inv.raridades[nome])
+		else
+			table.insert(caem, nome)
+		end
 	end
-	if sujo > 0 or next(inv.itens) or #inv.armas > 0 then
+	if posicao then
+		Itens.criarSaque(posicao, { sujo = sujo, itens = inv.itens, armas = caem, raridades = inv.raridades })
+	end
+	if sujo > 0 or next(inv.itens) or #caem > 0 then
 		Remotes.notificar(player, "Você morreu e deixou tudo que carregava no chão. Só o banco está seguro.", Remotes.Cores.Vermelho)
 	end
 end
@@ -212,6 +236,8 @@ function Itens.iniciar()
 				if n > 0 then
 					Itens.criarSaque(pos, { sujo = 0, itens = { [id] = n }, armas = {}, raridades = { [id] = rar } })
 				end
+			elseif tipo == "arma" and Config.Armas[id] and Config.Armas[id].naoCai then
+				Remotes.notificar(player, "Essa arma é exclusiva: não dá para largar.", Remotes.Cores.Amarelo)
 			elseif tipo == "arma" and Config.Armas[id] and Inventario.temArma(player, id) then
 				local rar = Inventario.raridade(player, id)
 				Inventario.removerArma(player, id)

@@ -218,7 +218,8 @@ local function aoPersonagem(player: Player, personagem: Model)
 		hum.Died:Connect(function()
 			-- morrer = perde colete e capacete (o boneco sendo removido ao sair do jogo também dispara Died)
 			task.delay(0.3, function()
-				if player.Parent ~= nil and hum.Health <= 0 then
+				local protegido = (player:GetAttribute("InventarioProtegidoAte") or 0) > os.time() -- produto de Robux
+				if player.Parent ~= nil and hum.Health <= 0 and not protegido then
 					Protecao.perder(player)
 				end
 			end)
