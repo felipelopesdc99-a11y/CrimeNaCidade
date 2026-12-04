@@ -278,6 +278,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 					local t = player.Backpack:FindFirstChild(nome)
 					if hum and t then
 						hum:EquipTool(t)
+					elseif hum and not (player.Character and player.Character:FindFirstChild(nome)) then
+						acao:FireServer("pegar", "arma", nome) -- sem a ferramenta (ex.: veio da loja de Robux): o servidor cria e põe na mão
 					end
 				end },
 				{ rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "arma", nome) end },

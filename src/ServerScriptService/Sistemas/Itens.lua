@@ -225,6 +225,15 @@ function Itens.iniciar()
 				Remotes.Energia:FireClient(player)
 				Remotes.notificar(player, info.emoji .. " Energia cheia!", Remotes.Cores.Amarelo)
 			end
+		elseif acao == "pegar" and tipo == "arma" then
+			-- botão Pegar do celular quando a arma está na mochila mas sem a ferramenta (ex.: AK Dourada da loja de Robux)
+			if Config.Armas[id] and Inventario.temArma(player, id) then
+				Armas.darArma(player, id)
+				local t = player.Backpack:FindFirstChild(id)
+				if t then
+					hum:EquipTool(t)
+				end
+			end
 		elseif acao == "largar" then
 			local pos = posicaoDe(player)
 			if not pos then

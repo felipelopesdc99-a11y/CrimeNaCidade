@@ -202,6 +202,9 @@ local function aplicarPasse(player: Player, item, avisar: boolean?)
 		if item.arma and Config.Armas[item.arma] and not Inventario.temArma(player, item.arma) then
 			Inventario.adicionarArma(player, item.arma, item.raridade or "lendario")
 		end
+		if item.arma and Inventario.temArma(player, item.arma) then
+			Armas.darArma(player, item.arma) -- vai para a barra na hora (antes só aparecia ao renascer)
+		end
 	end
 	if avisar then
 		Remotes.notificar(player, ("💎 %s ativado! Obrigado pela compra."):format(item.nome), Remotes.Cores.Verde)
