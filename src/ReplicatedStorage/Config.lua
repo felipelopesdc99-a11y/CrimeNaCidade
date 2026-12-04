@@ -500,20 +500,20 @@ Config.Mapa = {
 	chegou = 18, -- studs: GPS some quando você chega
 	-- alvo = nome do prédio no Workspace (a posição é lida dele); pos = posição reserva (x, z)
 	lugares = {
-		{ id = "Concessionaria", nome = "Concessionária", emoji = "🏎", cor = Color3.fromRGB(150, 70, 200), alvo = "Concessionaria", pos = Vector2.new(237, 160) },
-		{ id = "Esconderijo", nome = "Esconderijo", emoji = "🏚", cor = Color3.fromRGB(120, 90, 60), alvo = "Esconderijo", pos = Vector2.new(250, 230) },
+		{ id = "Concessionaria", nome = "Concessionária", emoji = "🏎", cor = Color3.fromRGB(150, 70, 200), alvo = "Concessionaria", pos = Vector2.new(257, 180) },
+		{ id = "Esconderijo", nome = "Esconderijo", emoji = "🏚", cor = Color3.fromRGB(120, 90, 60), alvo = "Esconderijo", pos = Vector2.new(270, 250) },
 		{ id = "Posto", nome = "Posto + Conveniência", emoji = "⛽", cor = Color3.fromRGB(40, 160, 80), alvo = "Posto", pos = Vector2.new(95, 70) },
 		{ id = "Restaurante", nome = "Restaurante", emoji = "🍳", cor = Color3.fromRGB(40, 160, 80), alvo = "Restaurante", pos = Vector2.new(-104, 70) },
 		{ id = "LojaDeArmas", nome = "Loja de armas", emoji = "🔫", cor = Color3.fromRGB(90, 110, 140), alvo = "LojaDeArmas", pos = Vector2.new(68, -70) },
 		{ id = "Banco", nome = "Banco", emoji = "🏦", cor = Color3.fromRGB(200, 60, 60), alvo = "Banco", pos = Vector2.new(-80, -72) },
-		{ id = "Joalheria", nome = "Joalheria", emoji = "💍", cor = Color3.fromRGB(200, 60, 60), alvo = "Joalheria", pos = Vector2.new(-122, -153) },
-		{ id = "Receptador", nome = "Receptador", emoji = "🚐", cor = Color3.fromRGB(220, 150, 40), alvo = "Receptador", pos = Vector2.new(274, -260) },
-		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(236, -70) },
-		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-199, 168) },
-		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(88, 190) },
-		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-280, 304) },
-		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-255, 62) },
-		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-240, -220) },
+		{ id = "Joalheria", nome = "Joalheria", emoji = "💍", cor = Color3.fromRGB(200, 60, 60), alvo = "Joalheria", pos = Vector2.new(-122, -173) },
+		{ id = "Receptador", nome = "Receptador", emoji = "🚐", cor = Color3.fromRGB(220, 150, 40), alvo = "Receptador", pos = Vector2.new(294, -280) },
+		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(256, -70) },
+		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-219, 188) },
+		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(88, 210) },
+		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-300, 324) },
+		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-275, 62) },
+		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-260, -240) },
 	},
 }
 
@@ -581,16 +581,16 @@ Config.Trabalhos = {
 -- Canto sudoeste, passando da última rua até a beira do chão. A área inteira é zona segura (Config.ZonasSeguras).
 -- Pesca com a VARA DE PESCAR (item VaraDePesca, comprada no expositor da peixaria): clique perto da água.
 Config.Pesqueiro = {
-	area = { -380, -176, 212, 396 }, -- xmin, xmax, zmin, zmax de tudo (zona segura)
-	buraco = { -376, -216, 232, 384 }, -- buraco no chão onde fica o lago (múltiplos de 4: blocos do terreno)
-	lago = Vector3.new(-296, 0, 306), -- centro do lago
+	area = { -400, -196, 232, 400 }, -- xmin, xmax, zmin, zmax de tudo (zona segura)
+	buraco = { -396, -236, 252, 400 }, -- buraco no chão onde fica o lago (múltiplos de 4: blocos do terreno)
+	lago = Vector3.new(-316, 0, 326), -- centro do lago
 	circulos = { -- forma do lago: círculos { x, z, raio } relativos ao centro (somados)
 		{ 0, 0, 44 }, { 30, -12, 32 }, { -32, 12, 34 }, { 8, 30, 30 }, { -10, -30, 28 }, { -40, -18, 22 }, { 26, 24, 24 },
 	},
 	-- a água vai até y = 0 (rente à grama) e tem 12 de fundo no meio; o terreno usa blocos de 4 studs
 	praia = 9, -- faixa de areia em volta da água
 	agua = { cor = Color3.fromRGB(38, 96, 104), transparencia = 0.55, reflexo = 0.55, onda = 0.12, velocidade = 6 },
-	entrada = Vector3.new(-176, 0, 300), -- onde o caminho encontra a calçada da rua x = -160
+	entrada = Vector3.new(-196, 0, 320), -- onde o caminho encontra a calçada da rua x = -170
 	piers = { { 0, 40 }, { 95, 34 }, { 250, 36 } }, -- { ângulo a partir do centro (0 = leste, 90 = sul), comprimento }
 	cadeiras = { -40, -25, 25, 40, 55, 120, 135, 150 }, -- ângulos das duplas de cadeiras de praia com guarda-sol
 	precoVara = 250,
@@ -742,9 +742,9 @@ Config.Veiculos = {
 }
 
 -- Concessionária: o prédio é montado pelo servidor (Sistemas/Veiculos.lua) neste ponto do mapa.
--- giro = 90 deixa a frente virada para a avenida x = 200.
+-- giro = 90 deixa a frente virada para a rua x = 210.
 Config.Concessionaria = {
-	posicao = Vector3.new(237, 0, 160),
+	posicao = Vector3.new(257, 0, 180),
 	giro = 90,
 	vitrine = { "Sports", "Moto_jeremy", "Bike_Zsky" }, -- modelos expostos no salão (só enfeite)
 	esperaChamar = 4, -- segundos entre um "Chamar" e outro

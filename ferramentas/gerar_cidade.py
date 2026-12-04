@@ -10,18 +10,42 @@ def prof(nome):
     v = M[nome]; return round(v[5] - v[4], 3)
 
 S = 20  # studs por unidade Kenney
-LIM = 300
-RUAS_H = [-120, 0, 120]   # ruas no eixo X (z fixo)
-RUAS_V = [-160, 0, 200]   # ruas no eixo Z (x fixo)
+# 03/12/2026 (pedido do Felipe: "ruas mais espaçadas, rua quádrupla, precisa passar 2 carros ida e volta"):
+# as ruas simples viraram LARGAS (duas pistas coladas = 4 faixas). Para os quarteirões não encolherem, a grade
+# abriu 20 studs para fora: x -160 -> -170, x 200 -> 210, z -120 -> -130, z 120 -> 130, e LIM 300 -> 320
+# (tudo que ficava nos quarteirões de fora andou 20 studs junto: ver DESLOCA abaixo).
+LIM = 320
+RUAS_H = [-130, 0, 130]   # ruas no eixo X (z fixo)
+RUAS_V = [-170, 0, 210]   # ruas no eixo Z (x fixo)
 MEIA_RUA = 12
 # AVENIDAS DUPLAS (bulevar): duas pistas a ±PISTA do centro, canteiro gramado no meio com postes duplos
 DUPLAS_H = {0}
 DUPLAS_V = {0}
 PISTA = 20
+# RUAS LARGAS: duas pistas coladas a ±PISTA_LARGA do centro (4 faixas, sem canteiro)
+LARGAS = {-130, 130, -170, 210}
+PISTA_LARGA = 10
 def meia_faixa(centro, duplas):  # meia largura ocupada pela rua (até a calçada)
-    return (PISTA + MEIA_RUA) if centro in duplas else MEIA_RUA
+    if centro in duplas:
+        return PISTA + MEIA_RUA
+    if centro in LARGAS:
+        return PISTA_LARGA + MEIA_RUA
+    return MEIA_RUA
 def pistas(centro, duplas):
-    return [centro - PISTA, centro + PISTA] if centro in duplas else [centro]
+    if centro in duplas:
+        return [centro - PISTA, centro + PISTA]
+    if centro in LARGAS:
+        return [centro - PISTA_LARGA, centro + PISTA_LARGA]
+    return [centro]
+# quanto cada coisa andou quando a grade abriu (pela posição ANTIGA: fora das ruas x -160/200, z -120/120)
+def desloca_x(x):
+    return -20 if x < -160 else (20 if x > 200 else 0)
+def desloca_z(z):
+    return -20 if z < -120 else (20 if z > 120 else 0)
+def desloca(caixa):
+    a, b, c, d = caixa
+    dx, dz = desloca_x((a + b) / 2), desloca_z((c + d) / 2)
+    return (a + dx, b + dx, c + dz, d + dz)
 HZ = sorted(z for rz in RUAS_H for z in pistas(rz, DUPLAS_H))   # z de cada pista horizontal
 VX = sorted(x for rx in RUAS_V for x in pistas(rx, DUPLAS_V))   # x de cada pista vertical
 
@@ -45,13 +69,14 @@ reservas = [
     (108, 142, -78, -62),    # bonecos de treino (Bonecos.server.lua)
     (210, 264, 130, 190),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
+reservas = [desloca(r) for r in reservas]  # (as medidas acima são as de antes da grade abrir)
 AREAS_JOGO = list(reservas)  # vão para o mapa (MapaCidade.lua) como "prédio do jogo"
 reservas = [(a - M_, b + M_, c - M_, d + M_) for a, b, c, d in reservas]
 # PESQUEIRO (lago com deck e peixaria): montado por Sistemas/Pesqueiro.lua; o mapa desenha pelo Config.Pesqueiro
-reservas.append((-400, -172, 212, 400))  # pesqueiro/lago (Config.Pesqueiro.area, até a beira do chão)
+reservas.append((-420, -192, 232, 420))  # pesqueiro/lago (Config.Pesqueiro.area, até a beira do chão)
 # PARQUE (montado por ServerStorage/Parque.lua): um quarteirão inteiro com gramado, caminhos, fonte, bancos,
 # quadra e árvores. Pedido do Felipe (03/12/2026): "cada espaço meio diferente" (casas, árvores, um parque).
-PARQUE = (36, 186, -296, -134)
+PARQUE = (36, 186, -316, -154)
 reservas.append(PARQUE)
 N_RESERVAS_PREDIOS = len(reservas)  # daqui para baixo são as ruas
 for rz in RUAS_H:
@@ -267,8 +292,8 @@ def fileira(vertical, c, lado, ini, fim, chance_residencial=0.15):
 
 # BAIRROS DE CASAS (pedido do Felipe, 03/12/2026: "pode ter casas"): quarteirões inteiros sem prédio colado;
 # as casas da Creator Store (ServerStorage > CasasCidade) ficam de frente para as ruas em volta, com quintal atrás.
-BAIRROS = [(-148, -32, 132, 300),    # sudeste do centro-oeste (entre a rua x = -160 e a avenida x = 0, abaixo de z = 120)
-           (-300, -172, -108, -32)]  # oeste, entre a rua z = -120 e a avenida z = 0
+BAIRROS = [(-148, -32, 152, 320),    # entre a rua x = -170 e a avenida x = 0, abaixo da rua z = 130
+           (-320, -192, -108, -32)]  # oeste, entre a rua z = -130 e a avenida z = 0
 def no_bairro(r):
     return any(r[0] < f and r[1] > e and r[2] < h and r[3] > g_ for (e, f, g_, h) in BAIRROS)
 
@@ -409,10 +434,11 @@ for lado, (fixo, eixo, rot) in enumerate([] if NOVOS else [(345, "z", 180), (-34
         t += w + random.uniform(2, 10)
 
 # --- ENFEITES ---
-for (x, z) in [(232, 214), (268, 246), (-150, -170), (40, 92)]:
-    add("dumpster", x, z, random.choice([0, 90]))
+# (posições de antes da grade abrir: andam junto com o quarteirão)
+for (x, z) in [(232, 214), (268, 246), (-150, -170)]:
+    add("dumpster", x + desloca_x(x), z + desloca_z(z), random.choice([0, 90]))
 for (x, z) in [(212, -40), (216, -40), (220, -40)]:
-    add("construction-cone", x, z, 0)
+    add("construction-cone", x + desloca_x(x), z + desloca_z(z), 0)
 
 usados = sorted(set(p[0] for p in pecas))
 if NOVOS:
@@ -475,6 +501,39 @@ L.append('-- calçadas largas na frente das lojas: { x, z, giro, comprimento, la
 L.append('local CALCADAS = {')
 for cc in calcadas:
     L.append('\t{ %s, %s, %s, %s, %s },' % cc)
+L.append('}')
+# --- MEIO DAS RUAS LARGAS: as duas pistas coladas deixavam as calçadas do meio à mostra (faixa clara).
+# Uma tira de asfalto cobre o meio e, fora dos cruzamentos, leva a faixa dupla amarela. { x, z, sx, sz, tipo }
+# tipo 0 = asfalto, 1 = faixa amarela
+LARG_MEIO = 7.6
+meio = []
+def trechos_livres(cortes, ini, fim):
+    cortes = sorted(cortes)
+    out, a = [], ini
+    for (c0, c1) in cortes:
+        if c0 > a:
+            out.append((a, min(c0, fim)))
+        a = max(a, c1)
+    if a < fim:
+        out.append((a, fim))
+    return [(p, q) for p, q in out if q - p > 4]
+ini_l, fim_l = -LIM + 10, LIM - 10
+for rz in sorted(LARGAS & set(RUAS_H)):
+    meio.append((0, rz, fim_l - ini_l, LARG_MEIO, 0))
+    cortes = [(x - 30, x + 30) for x in VX]
+    for (p, q) in trechos_livres(cortes, ini_l, fim_l):
+        for d in (-0.45, 0.45):
+            meio.append((round((p + q) / 2, 2), rz + d, round(q - p, 2), 0.35, 1))
+for rx in sorted(LARGAS & set(RUAS_V)):
+    meio.append((rx, 0, LARG_MEIO, fim_l - ini_l, 0))
+    cortes = [(z - 30, z + 30) for z in HZ]
+    for (p, q) in trechos_livres(cortes, ini_l, fim_l):
+        for d in (-0.45, 0.45):
+            meio.append((rx + d, round((p + q) / 2, 2), 0.35, round(q - p, 2), 1))
+L.append('-- meio das ruas largas (4 faixas): { x, z, tamanhoX, tamanhoZ, tipo } · 0 asfalto, 1 faixa amarela')
+L.append('local MEIO_RUAS = {')
+for mm in meio:
+    L.append('\t{ %s, %s, %s, %s, %d },' % mm)
 L.append('}')
 L.append('-- parque: { xmin, xmax, zmin, zmax, quadraX, quadraZ } (montado por ServerStorage.Parque)')
 L.append('local PARQUE = { %s, %s, %s, %s, %s, %s }' % (PARQUE + (round(QUADRA[0], 1), round(QUADRA[1], 1))))
@@ -624,6 +683,27 @@ function MontarCidade.montar(verAgora: boolean?)
 	for _, m in moldes do
 		m:Destroy()
 	end
+	-- meio das ruas largas: asfalto por cima das calçadas do meio + faixa dupla amarela (só visual, sem colisão)
+	local meio = Instance.new("Model")
+	meio.Name = "MeioDasRuas"
+	for _, f in MEIO_RUAS do
+		local p = Instance.new("Part")
+		p.Name = if f[5] == 1 then "FaixaAmarela" else "AsfaltoMeio"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		local alto = if f[5] == 1 then 0.47 else 0.45
+		p.Size = Vector3.new(f[3], 0.1, f[4])
+		p.CFrame = CFrame.new(f[1], alto - 0.05, f[2])
+		p.Color = if f[5] == 1 then Color3.fromRGB(240, 186, 60) else Color3.fromRGB(56, 56, 59)
+		p.Parent = meio
+	end
+	meio.Parent = pasta
 	local Fachadas = ServerStorage:FindFirstChild("Fachadas")
 	if Fachadas then
 		local ok, erro = pcall(function()

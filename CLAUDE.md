@@ -117,7 +117,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - `entregas/KitCidade.zip`: 58 .glb **com textura embutida** (a Kenney deixa a textura em arquivo externo e o Roblox importava branco).
   O Felipe importou no Studio (Importar 3D). Os modelos devem ficar em **ServerStorage > KitCidade**.
 - `src/ServerStorage/MontarCidade.lua` (gerado por `ferramentas/gerar_cidade.py`): coloca 661 peças (ruas em grade
-  x = -160/0/200 e z = -120/0/120, postes, semáforos, 94 prédios/casas, árvores, horizonte). Roda no Play
+  x = -170/0/210 e z = -130/0/130 desde 03/12/2026 — antes -160/0/200 e -120/0/120 —, postes, semáforos, 94 prédios/casas, árvores, horizonte). Roda no Play
   (chamado no Main) ou no editor: `require(game.ServerStorage.MontarCidade).montar(true)`.
   ESCALA = 20 studs por bloco Kenney. **FRENTE** (giro das fachadas) não confirmado: se os prédios ficarem de costas, use 180.
   As reservas de área (prédios do jogo) estão no topo de `gerar_cidade.py`; `ver_mapa.py` desenha a vista de cima.
@@ -372,6 +372,20 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Foliage Pack 7990107300: salgueiro e arbusto), limpos, pivô na base, folhas sem colisão e um "Tronco" invisível com
   colisão. Atributo "Uso": rua / parque / praia / arbusto. O MontarCidade troca toda árvore da Kenney ("tree-small" →
   rua, "tree-large" → parque). CUIDADO: os moldes já estão escalados; para variar use `ScaleTo(GetScale() * x)`.
+
+## Ruas de 4 faixas (03/12/2026, testado no Play)
+- Pedido do Felipe: "ruas mais espaçadas, rua quádrupla, precisa passar 2 carros ida e volta" (os tiroteios são na rua).
+- `gerar_cidade.py`: as ruas simples viraram **LARGAS** (`LARGAS`, `PISTA_LARGA = 10`): duas pistas Kenney coladas em
+  c ± 10 (40 studs de asfalto, meia faixa 22). As avenidas duplas x = 0 e z = 0 continuam iguais.
+  Para os quarteirões não encolherem a grade abriu 20 studs para fora: ruas em **x = -170/0/210, z = -130/0/130**, `LIM = 320`.
+- **Regra do deslocamento** (pela posição ANTIGA): x < -160 → x − 20; x > 200 → x + 20; z < -120 → z − 20; z > 120 → z + 20
+  (`desloca_x/desloca_z` no gerador). Aplicada às reservas, aos enfeites, ao Config (Pesqueiro, Concessionária,
+  `Config.Mapa.lugares`) e aos modelos do Workspace no Studio (Delegacia, Prisão, Lavanderia, Joalheria, Clube,
+  LavaJato, Esconderijo, SpawnLadroes, Receptador + placa + galpão, Predio antigos). Mexeu em coordenada antiga? Use a regra.
+- O meio das duas pistas mostrava as calçadas (faixa clara): `MEIO_RUAS` (gerado) põe uma tira de asfalto por cima e
+  a **faixa dupla amarela** fora dos cruzamentos (pasta `CidadeGerada.MeioDasRuas`, só visual, sem colisão).
+- Corrigido junto: os ícones de Restaurante e Delegacia apareciam no lugar errado (o `WorldPivot` dos modelos ficou no
+  quarteirão antigo; `Mapa.posicaoLugar` usa `GetPivot`). Pivôs acertados no Studio para o centro dos prédios.
 
 ## Lago, vara de pescar, portas de empurrar (03/12/2026, testado no Play)
 - **Lago** (`Sistemas/Pesqueiro.lua`, `Config.Pesqueiro`): canto sudoeste, passa da última rua até a beira do chão
