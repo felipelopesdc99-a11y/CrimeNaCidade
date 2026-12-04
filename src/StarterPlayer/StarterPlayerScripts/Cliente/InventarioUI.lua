@@ -4,7 +4,7 @@
 	Abrir: I ou M, ou clique no ícone (segure ALT para soltar o mouse). No celular/tablet: toque.
 	Aberto, a câmera continua girando com o mouse; para clicar nos apps, segure ALT.
 	Tela inicial com aplicativos:
-	  🎒 Mochila   — dinheiro, armas, munição, itens roubados, consumíveis (Usar / Largar)
+	  🎒 Mochila   — grade de quadradinhos (GradeItens): sujo em pilhas de $5 mil, armas, munição, itens; tocar mostra as ações
 	  ⭐ Skills    — nível do personagem (bônus automático em tudo) e nível dos trabalhos
 	  📋 Missões   — missão atual com progresso e a lista de missões
 	  🗺 Guia      — onde fica cada coisa e as teclas
@@ -26,6 +26,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local UI = require(script.Parent.UI)
 local Mapa = require(script.Parent.Mapa)
+local GradeItens = require(script.Parent.GradeItens)
 local Menu = require(script.Parent.Menu)
 local TerritoriosCliente = require(script.Parent.TerritoriosCliente)
 local ImoveisCliente = require(script.Parent.ImoveisCliente)
@@ -295,55 +296,113 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	-- APPS ---------------------------------------------------------------
 	local APPS = {}
 
-	function APPS.Mochila()
-		local d = InventarioUI.dados
-		secao("💰 DINHEIRO")
-		local ls = player:FindFirstChild("leaderstats")
-		local banco = ls and ls:FindFirstChild("Banco")
-		linha("🏦 Banco: " .. UI.dinheiro(banco and banco.Value or 0), "Seguro. Não se perde ao morrer.", nil)
-		local sujo = player:GetAttribute("Bolsa") or 0
-		linha("💵 Sujo: " .. UI.dinheiro(sujo), "Cai se morrer. Lave para ir ao banco.",
-			if sujo > 0 then { { rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "sujo", "") end } } else nil)
-		linha("🏚 Esconderijo: " .. UI.dinheiro(player:GetAttribute("SujoGuardado") or 0),
-			("Ratos comem %d%% a cada %d min."):format(math.floor(Config.Esconderijo.perdaRatos * 100 + 0.5), Config.Esconderijo.intervaloRatos // 60), nil)
+	local desenhar -- (definida mais abaixo; os apps chamam quando muda algo ou chega resposta do servidor)
 
-		secao("🔫 ARMAS")
-		local armas = table.clone(d.armas)
-		table.sort(armas, function(a, b)
-			return Config.Armas[a].ordem < Config.Armas[b].ordem
-		end)
-		-- acessórios instalados (o servidor manda em JSON no atributo AcessoriosInstalados)
-		local okJson, instalados = pcall(function()
-			return HttpService:JSONDecode(player:GetAttribute("AcessoriosInstalados") or "{}")
-		end)
-		instalados = if okJson and typeof(instalados) == "table" then instalados else {}
-		local raridades = d.raridades or {}
-		for _, nome in armas do
-			local info = Config.Armas[nome]
-			local r = raridades[nome] or "comum"
-			local R = Config.Raridades[r] or Config.Raridades.comum
-			local dano = math.floor(info.dano * R.dano + 0.5)
-			local detalheArma = if info.tipo == "branca" then ("%s · arma branca · dano %d"):format(R.nome, dano)
-				else ("%s · dano %d · pente %d · %s"):format(R.nome, dano, Config.penteComRaridade(info.pente, r), Config.Itens[info.municao].nome)
-			local falta = faltaTexto(d.vence and d.vence[nome])
-			if falta then
-				detalheArma = ("ALUGADA %s · %s"):format(falta, detalheArma)
-			end
-			local linhaArma = linha(info.nome or nome, detalheArma, {
-				{ rotulo = "Pegar", cor = VERDE, acao = function()
-					-- põe a arma na mão (útil com mais de 9 armas: a barra só mostra 9)
-					local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-					local t = player.Backpack:FindFirstChild(nome)
-					if hum and t then
-						hum:EquipTool(t)
-					elseif hum and not (player.Character and player.Character:FindFirstChild(nome)) then
-						acao:FireServer("pegar", "arma", nome) -- sem a ferramenta (ex.: veio da loja de Robux): o servidor cria e põe na mão
-					end
-				end },
-				{ rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "arma", nome) end },
+	-- MOCHILA em grade de quadradinhos (GradeItens): tocar num quadrado mostra o painel de detalhes embaixo
+	-- da grade, com as ações (Pegar arma, Usar, Largar, acessórios). O sujo vem em pilhas de Config.Mochila.pilhaSujo.
+	local selecionado: string? = nil -- chave do quadrado escolhido (continua escolhido quando a mochila muda)
+	local rolagemGrade = Vector2.zero -- a grade rola sozinha; guarda onde estava ao redesenhar
+	local function detalheSlot(s, d)
+		ordem += 1
+		local painel = UI.painel({
+			Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = FUNDO_LINHA,
+			BackgroundTransparency = 0.05, LayoutOrder = ordem, Parent = lista,
+		})
+		UI.novo("UIPadding", {
+			PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9), PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9), Parent = painel,
+		})
+		UI.novo("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = painel })
+		local topo = UI.novo("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, Parent = painel })
+		UI.novo("UISizeConstraint", { MinSize = Vector2.new(0, 56), Parent = topo })
+		local caixa = UI.novo("Frame", { Size = UDim2.fromOffset(56, 56), BackgroundColor3 = UI.CORES.linha, BorderSizePixel = 0, Parent = topo })
+		UI.cantos(caixa, 9)
+		local corR = GradeItens.corRaridade(s.raridade)
+		UI.borda(caixa, corR or UI.CORES.borda, 0.1, 1.6)
+		GradeItens.icone(s, caixa, 46)
+		local col = UI.novo("Frame", {
+			Size = UDim2.new(1, -64, 0, 0), Position = UDim2.fromOffset(64, 0), AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1, Parent = topo,
+		})
+		UI.novo("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder, Parent = col })
+		local function textoCol(t: string, tam: number, cor: Color3, fonte: Enum.Font, n: number)
+			UI.texto({
+				Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = t, TextScaled = false, TextSize = tam,
+				TextWrapped = true, Font = fonte, TextColor3 = cor, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = n, Parent = col,
 			})
-			pintarRaridade(linhaArma, r)
-			-- embaixo de cada arma: os acessórios que encaixam nela e que você tem (ou já estão instalados)
+		end
+		local raridades = d.raridades or {}
+		local R = Config.Raridades[s.raridade or "comum"] or Config.Raridades.comum
+		local titulo, detalhe, botoes = s.nome, nil, {}
+		local largar = { rotulo = "Largar", cor = VERMELHO }
+		if s.tipo == "sujo" then
+			titulo = ("💵 %s sujo"):format(UI.dinheiro(s.valor))
+			detalhe = ("Pilha %d de %d · total %s. Cai se morrer: lave para ir ao banco."):format(
+				s.indice, s.pilhas, UI.dinheiro(player:GetAttribute("Bolsa") or 0))
+			largar.acao = function() acao:FireServer("largar", "sujo", tostring(s.valor)) end
+		elseif s.tipo == "arma" then
+			local info = Config.Armas[s.id]
+			local dano = math.floor(info.dano * R.dano + 0.5)
+			detalhe = if info.tipo == "branca" then ("%s · arma branca · dano %d"):format(R.nome, dano)
+				else ("%s · dano %d · pente %d · %s"):format(R.nome, dano, Config.penteComRaridade(info.pente, s.raridade), Config.Itens[info.municao].nome)
+			local falta = faltaTexto(s.vence)
+			if falta then
+				detalhe = ("ALUGADA %s · %s"):format(falta, detalhe)
+			end
+			local nome = s.id
+			table.insert(botoes, { rotulo = "Pegar", cor = VERDE, acao = function()
+				-- põe a arma na mão (útil com mais de 8 armas: a barra só mostra 8)
+				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+				local t = player.Backpack:FindFirstChild(nome)
+				if hum and t then
+					hum:EquipTool(t)
+				elseif hum and not (player.Character and player.Character:FindFirstChild(nome)) then
+					acao:FireServer("pegar", "arma", nome) -- sem a ferramenta (ex.: veio da loja de Robux): o servidor cria e põe na mão
+				end
+			end })
+			largar.acao = function() acao:FireServer("largar", "arma", nome) end
+		else
+			local info, id, n = Config.Itens[s.id], s.id, s.qtd
+			titulo = ("%s x%d"):format(info.nome, n)
+			local t = info.tipo
+			if t == "roubado" then
+				detalhe = ("%s · Receptador paga %s (sujo)"):format(R.nome, UI.dinheiro(info.valor * n))
+			elseif t == "peixe" then
+				detalhe = ("Peixaria paga ~%s (limpo, no banco)"):format(UI.dinheiro(info.valor * n))
+			elseif t == "acessorio" then
+				detalhe = R.nome .. " · " .. (info.descricao or "") .. " Instale tocando na arma."
+			elseif t == "ferramenta" then
+				detalhe = if id == "Chave" then "Abre 1 cofre (boate, restaurante, posto)" else "Corta o cofre do BANCO"
+			elseif t == "utilitario" then
+				detalhe = (info.descricao or "") .. " (G granada · T molotov · H bandagem · B blindagem)"
+			elseif t == "consumivel" then
+				detalhe = if info.cura then ("+%d de vida"):format(info.cura) else "Enche a energia"
+				table.insert(botoes, { rotulo = "Usar", cor = VERDE, acao = function() acao:FireServer("usar", "item", id) end })
+			elseif t == "municao" then
+				detalhe = "Munição: entra no pente quando você recarrega (R)."
+			end
+			largar.acao = function() acao:FireServer("largar", "item", id) end
+		end
+		table.insert(botoes, largar)
+		textoCol(titulo, TAM_TITULO, corR or UI.CORES.texto, Enum.Font.GothamBold, 1)
+		if detalhe then
+			textoCol(detalhe, TAM_DETALHE, COR_DETALHE, Enum.Font.GothamMedium, 2)
+		end
+		local fileira = UI.novo("Frame", { Size = UDim2.new(1, 0, 0, ALT_BOTAO), BackgroundTransparency = 1, LayoutOrder = 2, Parent = painel })
+		UI.novo("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = fileira,
+		})
+		for i, b in botoes do
+			novoBotao(b, fileira, i)
+		end
+
+		-- arma escolhida: os acessórios que encaixam nela e que você tem (ou já estão instalados)
+		if s.tipo == "arma" then
+			local nome = s.id
+			local okJson, instalados = pcall(function()
+				return HttpService:JSONDecode(player:GetAttribute("AcessoriosInstalados") or "{}")
+			end)
+			instalados = if okJson and typeof(instalados) == "table" then instalados else {}
 			local ids = {}
 			for id, a in Config.Acessorios do
 				local noEncaixe = instalados[nome] and instalados[nome][a.encaixe] == id
@@ -354,10 +413,13 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			table.sort(ids, function(a, b)
 				return Config.Itens[a].ordem < Config.Itens[b].ordem
 			end)
+			if #ids > 0 then
+				secao("🔧 ACESSÓRIOS DESTA ARMA")
+			end
 			for _, id in ids do
 				local a, item = Config.Acessorios[id], Config.Itens[id]
 				local noEncaixe = instalados[nome] and instalados[nome][a.encaixe] == id
-				local la = linha(("   - %s %s"):format(item.emoji, item.nome), if noEncaixe then "Instalado" else item.descricao, {
+				local la = linha(("%s %s"):format(item.emoji, item.nome), if noEncaixe then "Instalado" else item.descricao, {
 					if noEncaixe
 						then { rotulo = "Tirar", cor = VERMELHO, acao = function() remotes.Acessorio:FireServer("remover", nome, a.encaixe) end }
 						else { rotulo = "Instalar", cor = VERDE, acao = function() remotes.Acessorio:FireServer("instalar", nome, id) end },
@@ -365,47 +427,70 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				pintarRaridade(la, raridades[id])
 			end
 		end
-		if #armas == 0 then
-			nada()
+	end
+
+	function APPS.Mochila()
+		local d = InventarioUI.dados
+		local ls = player:FindFirstChild("leaderstats")
+		local banco = ls and ls:FindFirstChild("Banco")
+		linha(("🏦 %s     🏚 %s guardado"):format(UI.dinheiro(banco and banco.Value or 0), UI.dinheiro(player:GetAttribute("SujoGuardado") or 0)),
+			"Banco é seguro. O sujo fica na mochila e cai se você morrer.", nil)
+
+		-- quais acessórios estão instalados em alguma arma (✔ no quadrado)
+		local okJson, instalados = pcall(function()
+			return HttpService:JSONDecode(player:GetAttribute("AcessoriosInstalados") or "{}")
+		end)
+		local emUso = {}
+		for _, encaixes in (if okJson and typeof(instalados) == "table" then instalados else {}) do
+			if typeof(encaixes) == "table" then
+				for _, id in encaixes do
+					emUso[id] = true
+				end
+			end
+		end
+		local slots = GradeItens.slotsDoInventario(d, player:GetAttribute("Bolsa") or 0)
+		local atual = nil
+		for _, s in slots do
+			s.instalado = s.tipo == "item" and emUso[s.id] or nil
+			if s.chave == selecionado then
+				atual = s
+			end
+		end
+		if not atual then
+			selecionado = nil
 		end
 
-		for _, g in { { tipo = "municao", titulo = "🎯 MUNIÇÃO" }, { tipo = "roubado", titulo = "💎 ITENS ROUBADOS" }, { tipo = "consumivel", titulo = "🍱 CONSUMÍVEIS" }, { tipo = "utilitario", titulo = "💣 UTILITÁRIOS (G granada · T molotov · H bandagem · B blindagem)" }, { tipo = "peixe", titulo = "🐟 PEIXES (venda na peixaria)" }, { tipo = "ferramenta", titulo = "🔑 FERRAMENTAS DE ROUBO" }, { tipo = "acessorio", titulo = "🔧 ACESSÓRIOS DE ARMA (instale embaixo da arma)" } } do
-			secao(g.titulo)
-			local ids = {}
-			for id, n in d.itens do
-				if Config.Itens[id] and Config.Itens[id].tipo == g.tipo and n > 0 then
-					table.insert(ids, id)
-				end
+		-- a grade tem altura fixa (Config.Mochila.fileirasVisiveis) e rola por dentro: o painel de detalhes fica à vista
+		local MC = Config.Mochila
+		local fileiras = math.max(math.ceil(math.max(#slots, MC.minimo) / MC.colunas), 1)
+		local visiveis = math.min(fileiras, MC.fileirasVisiveis)
+		ordem += 1
+		local caixaGrade = UI.novo("ScrollingFrame", {
+			Name = "Mochila", Size = UDim2.new(1, -6, 0, visiveis * (MC.tamanho + MC.espaco) + 2), BackgroundTransparency = 1,
+			BorderSizePixel = 0, ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
+			ScrollingEnabled = fileiras > visiveis, LayoutOrder = ordem, Parent = lista,
+		})
+		GradeItens.criar(caixaGrade, slots, {
+			Size = UDim2.new(1, -6, 0, 0), Position = UDim2.fromOffset(0, 1), selecionado = selecionado,
+			aoTocar = function(s)
+				selecionado = if selecionado == s.chave then nil else s.chave
+				rolagemGrade = caixaGrade.CanvasPosition
+				desenhar()
+			end,
+		})
+		local voltarRolagem = rolagemGrade
+		task.delay(0.05, function() -- depois que a grade calcula o tamanho (antes disso a posição volta para 0)
+			if caixaGrade.Parent then
+				caixaGrade.CanvasPosition = voltarRolagem
 			end
-			table.sort(ids, function(a, b)
-				return Config.Itens[a].ordem < Config.Itens[b].ordem
-			end)
-			for _, id in ids do
-				local info, n = Config.Itens[id], d.itens[id]
-				local detalhe, botoes = nil, {}
-				if g.tipo == "roubado" then
-					local rar = Config.Raridades and Config.Raridades[info.raridade or ""]
-					detalhe = ("%sReceptador paga %s (sujo)"):format(if rar then rar.nome .. " · " else "", UI.dinheiro(info.valor * n))
-				elseif g.tipo == "peixe" then
-					detalhe = ("Peixaria paga ~%s (limpo, no banco)"):format(UI.dinheiro(info.valor * n))
-				elseif g.tipo == "acessorio" then
-					local R = Config.Raridades[raridades[id] or "comum"] or Config.Raridades.comum
-					detalhe = R.nome .. " · " .. (info.descricao or "")
-				elseif g.tipo == "ferramenta" then
-					detalhe = if id == "Chave" then "Abre 1 cofre (boate, restaurante, posto)" else "Corta o cofre do BANCO"
-				elseif g.tipo == "utilitario" then
-					detalhe = info.descricao
-				elseif g.tipo == "consumivel" then
-					detalhe = if info.cura then ("+%d de vida"):format(info.cura) else "Enche a energia"
-					table.insert(botoes, { rotulo = "Usar", cor = VERDE, acao = function() acao:FireServer("usar", "item", id) end })
-				end
-				table.insert(botoes, { rotulo = "Largar", cor = VERMELHO, acao = function() acao:FireServer("largar", "item", id) end })
-				local li = linha(("%s %s x%d"):format(info.emoji, info.nome, n), detalhe, botoes)
-				pintarRaridade(li, raridades[id] or info.raridade)
-			end
-			if #ids == 0 then
-				nada()
-			end
+		end)
+
+		if atual then
+			detalheSlot(atual, d)
+		elseif #slots == 0 then
+			linha("🎒 Mochila vazia", "Compre armas na loja, roube e pegue mochilas do chão.", nil)
+		else
+			linha("👆 Toque num item", "Para ver detalhes, pegar a arma, usar, instalar acessório ou largar.", nil)
 		end
 	end
 
@@ -510,7 +595,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end
 
 	-- FACÇÃO -------------------------------------------------------------
-	local desenhar -- (definida mais abaixo; os apps chamam quando chega resposta do servidor)
+	-- (desenhar é declarada antes do app Mochila)
 	local nomeDigitado = ""
 	local valorCaixa = "" -- valor digitado para sacar/enviar do caixa da facção
 	local infoFaccao = nil -- { nome, membros = { {id, nome, lider, online} } } (vem do servidor)
