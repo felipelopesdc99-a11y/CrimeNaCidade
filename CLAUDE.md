@@ -433,6 +433,30 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - `require` no execute_luau gera cópia dos módulos: para mexer no estado do jogo rodando (dar item etc.) use um
   `Script` temporário em ServerScriptService.
 
+## Prédios flutuando, peças enterradas e lugares apertados (03/12/2026, testado no Play)
+- Pedido do Felipe: "o posto e o restaurante estão flutuando e você não melhorou os ambientes apertados".
+  Tudo feito direto no Studio (o lugar é salvo no .rbxlx; nada disso está em `src/`).
+- **Flutuando**: a loja do posto (`Posto.Visual."Store Small"`) estava 4,3 studs acima do chão (piso interno em 4,4)
+  → desceu 4,3; o `BalcaoConveniencia` foi apoiado no piso. Restaurante: prédio desceu 0,68 e fogão/balcão/mesas
+  (flutuavam 2,5–3,8 acima do piso) foram apoiados nele. As Mesas 1 e 2 ficam do lado de FORA, na calçada da frente.
+- **Enterrados**: `CofreBanco`/`PortaCofre` estavam 3–4 studs dentro do pódio do banco (piso em 4,6) → subiram e
+  recuaram 2,9 (frente do cofre com 5,3 studs livres; antes 2,4). `BalcaoBanco` continua enterrado de propósito (só
+  posição do NPC). Balcões `Lavagem_*` (lavanderia, boate, lava-jato) e `CarroLavando` apoiados no piso.
+- **Entradas que não deixavam entrar** (teste com PathfindingService, boneco de 3–4 studs de largura):
+  - Restaurante NÃO tinha porta (a "porta" era uma vitrine de vidro inteiriça, em cima de mureta): abertura de 6
+    studs na ponta da vitrine diagonal mais perto da rua (8 peças encurtadas).
+  - Banco: 1º degrau da escada com 2 studs → rampa invisível (`Banco.Visual.RampaEscada` + `RampaPatamar`) por cima
+    da escada inteira. Balcão de atendimento + vidro encurtados 6 studs na ponta leste = passagem para o cofre.
+  - Lavanderia: piso 1,55 acima da calçada e soleira sólida de 1,3 nas 2 portas → soleiras sem colisão + rampas
+    invisíveis (`RampaPortaFrente`/`RampaPortaFundos`).
+  - Loja do posto: corredores de 2 studs → tirada a fileira do meio de prateleiras (e os produtos em cima): 45% de
+    piso livre (era 32%), corredor central de 12 studs.
+- Testado no Play andando com `Humanoid:MoveTo` + PathfindingService (portas de empurrar abrem sozinhas): chega no
+  balcão do posto, do restaurante, da lavanderia e na frente do cofre do banco. Edit: todos os 9 pontos de interação
+  alcançáveis da rua com boneco de 4 studs. Para repetir o teste: deixe as peças com a tag "Porta" sem colisão só
+  durante o `ComputeAsync` (o cálculo de caminho acha que porta de empurrar é parede).
+- Há um poste (`light-square`) bem no meio da frente do banco; dá para passar dos lados.
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).
