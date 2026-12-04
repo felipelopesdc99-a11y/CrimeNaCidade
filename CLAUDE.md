@@ -807,3 +807,64 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Concessionaria, Delegacia, Esconderijo. ~45 itens novos em `Config.Itens` (ordem 70–117).
 - Achado de becos: varredura por raio no Play (chão fora do asfalto, paredes dos dois lados, céu aberto).
 
+## Raridade em tudo, colete e capacete, preços das armas (04/12/2026, sessão de armas)
+- Pedidos do Felipe: "armas têm raridade (comum, rara, épica, lendária), cada uma dá mais dano, chance ao comprar",
+  "todos os itens vão ter raridade", "colete e capacete com raridade, caros, na loja de armas", "armas melhores mais caras,
+  a maioria dos noobs vai ficar com pistolinha".
+- **Escala única** `Config.Raridades` = comum / raro / epico / lendario (as chaves antigas "normal"/"raro" dos itens
+  roubados viraram "raro"/"epico"; cores branco/azul/roxo/dourado). Cada uma tem `dano`, `protecao`, `acessorio`.
+- **Sorteio na compra** (`Config.RaridadeCompra`: 95 / 4 / 0,9 / 0,1%): armas, acessórios, colete e capacete. Comprar de
+  novo sorteia outra vez e fica a MELHOR (arma lendária não deixa comprar). As chances aparecem no topo da loja.
+  Itens de pilha (munição, comida, roubados, peixes, ferramentas) têm raridade FIXA em `Config.Itens[x].raridade`.
+- **Inventário**: campo novo `raridades = { [idDaArmaOuAcessorio] = "raro" }` (salvo junto; save antigo = tudo comum).
+  `Inventario.raridade/definirRaridade/sortearRaridade`; `adicionarArma(player, nome, raridade)` e
+  `adicionar(player, id, n, raridade)` (só acessório). Morrer/largar leva a raridade para a mochila no chão
+  (`c.raridades` no Itens.lua); pegar arma repetida de raridade melhor troca a sua.
+- **Arma**: atributo `Raridade` na Tool; `Armas.lua` multiplica o dano (tiro e arma branca) por `Raridades[r].dano`
+  (1 / 1,08 / 1,16 / 1,25). Barra de armas: nome na cor + faixinha. Mochila: nome colorido e "Raro · dano X".
+- **Acessório**: força = `Raridades[r].acessorio` (1 / 1,3 / 1,6 / 2): pente estendido +50% × força, empunhadura
+  (atributos `EmpunhaduraRecuo/EmpunhaduraEspalhamento` na Tool). `Armas.acessorioMudou` remonta as armas.
+- **Colete e capacete** (`Sistemas/Protecao.lua`, `Config.Colete` / `Config.Capacete`): pontos ×
+  `Raridades[r].protecao` (1 / 1,2 / 1,4 / 1,7). Colete protege o corpo, capacete só a CABEÇA (`aplicarDano(..., cabeca)`).
+  Atributos `Colete/ColeteMax/ColeteRaridade` e `Capacete/...`. Somem ao morrer ou quando os pontos acabam; salvos ao
+  sair (`Dados "Protecao"`, o Times não zera mais o colete ao nascer). Visual no boneco (peças com atributo `Protecao`,
+  sem colisão e sem CanQuery; a Camera.lua esconde na 1ª pessoa). HUD: barra nova do capacete, ícone na cor da raridade.
+- **Preços novos** (2ª subida, pedido "está muito barato, tem muito dinheiro espalhado"; fuzil/colete exigem dedicação
+  e munição pesa no bolso): Estilingue $150, Glock 1.000, Beretta 5.000, Revólver 12.000, Cano serrado 20.000, Desert
+  Eagle 40.000, Escopeta 60.000, Uzi 90.000, MP5 150.000, AK-47 300.000, Sniper 450.000, AWP 1 milhão; brancas 120–15.000,
+  Katana 50.000; acessórios 12.000–40.000; colete 60.000, capacete 40.000. Munição por pacote: 9mm $300 (30), 12 $600 (12),
+  5.56 $1.500 (30), .45 $700 (14), 7.62 $2.500 (10), .338 $6.000 (10), pedras $40.
+- `Ranking.crime(player, posicao, tipo)` chamado em Saque ("caixa", "cofre") e Roubos ("vitrine") para a influência dos bairros.
+
+
+## Vagas de facção e disputa de bairro por crimes (04/12/2026, testado no Play)
+- Pedido do Felipe: "Facção começa com 3 vagas e pode até 10 (precisa comprar com dinheiro mais vagas)".
+  `Config.Faccoes.vagasIniciais = 3`, `maxMembros = 10`, `precoVagas` (4ª…10ª vaga, $25 mil → $600 mil). Ação
+  `Faccao("vaga")` (só o líder): paga com o CAIXA da facção e, se não der, com o banco dele. `doc.vagas` no DataStore,
+  atributo `FaccaoVagas`. App 👥 Facção: "membros / vagas" + linha "➕ Vaga N de 10 · $X" com Comprar.
+- Pedido: "influência sobe mais rápido enquanto está lá, ou quando comete crimes na região; para contestar basta
+  estar numa gangue, cometer crimes e ficar na região; a sua cai e a dele sobe; quando passar, o território muda".
+  `Config.Territorios.pontos.presenca = 6`, `pontos.crime = { caixa 20, vitrine 25, cofre 60, banco 120, outro 20 }`.
+  Gancho `Ranking.crime(player, posicao, tipo)` → `Territorios` soma no bairro da posição. Num bairro COM dono, cada
+  ponto que uma rival ganha tira `contestacao` (1) do dono e, passando o dono, o bairro muda NA HORA (aviso geral);
+  sem dono precisa de `minimo` (120). Pílula mostra "⚔ Contestando". O cofre do banco já chama `Ranking.crime`;
+  caixas/cofres (Saque) e vitrines (Roubos) ficaram com a sessão de armas (pedido enviado).
+- Testado: vagas 3 → 10 (banco e depois caixa, "máximo de 10"); banco tomou o Centro; rival com crimes empatou
+  (fica com o dono) e depois tomou. Facção apagada que é dona aparece "?" (detalhe).
+
+## Lugares no meio da rua, esconderijo de verdade e lugares menores (04/12/2026, só no lugar do Studio)
+- Pedido: "Clube noturno tá no meio da estrada, esconderijo também... o esconderijo é um caixote ainda".
+  O lugar tinha voltado a um estado antigo (Chao 800, prédios nas posições de antes da desloca2). Corrigido no Studio:
+  `workspace.Chao` 904×904 e 13 lugares movidos pela regra desloca2 (Banco, LojaDeArmas, Delegacia, Esconderijo,
+  SpawnLadroes, Prisao, Posto, Restaurante, Joalheria, ReceptadorGalpao, LavaJato, Lavanderia, Clube). Conferido: nenhum
+  em cima do asfalto e todos batendo com `Config.Mapa.lugares`. Se algum lugar "voltar para a rua", é save antigo.
+- **Esconderijo** = prédio abandonado de tijolo com janelas tapadas (Creator Store 9040395729, 3 andares com escada e
+  móveis, sem scripts) em `Workspace.Esconderijo.Visual`, porta virada para a avenida x = 240; molde em
+  `ServerStorage.PrediosNovos.Predio_Esconderijo`. Casca antiga invisível/sem colisão; `PontoEsconderijo` (caixote do
+  cofre, E guarda / F pega) em (332, 4.2, 298), no térreo. O lava-jato já tinha modelo (túnel com escovas): ficou.
+- Pedido: "a loja de arma ficou muito grande e estou parecendo uma criança, diminua um pouco os ambientes".
+  O teto estava a ~27 studs (loja de armas, banco) e ~30 (joalheria) para um boneco de ~6. `ferramentas/studio/escalar_lugares.lua`
+  (agora aceita `O = nil` = meio do Visual) rodou com K (x, y, z): LojaDeArmas 0,8/0,58/1 · Banco 0,8/0,65/1 ·
+  Joalheria 0,75/0,58/1 · Restaurante 0,85/0,7/1 · Posto 0,9/0,72/1 · Lavanderia 0,85/0,72/1. Teto agora 15–18.
+  Clube, Delegacia, Lava-jato e Receptador não mudaram. Backup antes: `entregas/JogoCrime_v0.4.5_antes_diminuir.rbxlx`
+  (na pasta do .rbxlx do Studio). Play sobe sem erro; prompts do esconderijo e NPC da loja ok.

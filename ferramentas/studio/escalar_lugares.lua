@@ -10,15 +10,20 @@
 	  · Peças do jogo (balcões, vitrines, cofre, mesas, bombas, carros, máquinas, spawns): só a POSIÇÃO muda
 	    (tamanho igual) e depois voltam a ficar apoiadas no piso com a mesma folga de antes.
 ]]
+--[[ Rodadas feitas (O = nil usa o meio do Visual no chão):
+	03/12/2026 (aumentar): LojaDeArmas (38,0,-33.1) K 1.4/1.25/1 · Banco (-79.6,0,-38.4) 1.4/1.2/1 · Joalheria
+	  (-147,0,-152.6) 1.5 · Restaurante (-144,0,38) 1.35/1.3/1.06 · Posto (35,0,38) 1.25/1.2/1.06 · Lavanderia
+	  (-196.3,0,154) 1.5/1.25/1.07 · LavaJato (234,0,-61.1) 1.6 · Esconderijo (255,0,250) 1.5
+	04/12/2026 (DIMINUIR, pedido "a loja de arma ficou muito grande e estou parecendo uma criança"): o teto estava
+	  a ~27 studs (loja de armas/banco) e ~30 (joalheria) para um boneco de ~5,5. Meta: teto de 15–17 studs.
+]]
 local LUGARES = {
-	{ nome = "LojaDeArmas", O = Vector3.new(38, 0, -33.1), K = Vector3.new(1.4, 1.25, 1.0) },
-	{ nome = "Banco", O = Vector3.new(-79.6, 0, -38.4), K = Vector3.new(1.4, 1.2, 1.0) },
-	{ nome = "Joalheria", O = Vector3.new(-147, 0, -152.6), K = Vector3.new(1.5, 1.5, 1.5) },
-	{ nome = "Restaurante", O = Vector3.new(-144, 0, 38), K = Vector3.new(1.35, 1.3, 1.06) },
-	{ nome = "Posto", O = Vector3.new(35, 0, 38), K = Vector3.new(1.25, 1.2, 1.06) },
-	{ nome = "Lavanderia", O = Vector3.new(-196.3, 0, 154), K = Vector3.new(1.5, 1.25, 1.07) },
-	{ nome = "LavaJato", O = Vector3.new(234, 0, -61.1), K = Vector3.new(1.6, 1.6, 1.6) },
-	{ nome = "Esconderijo", O = Vector3.new(255, 0, 250), K = Vector3.new(1.5, 1.5, 1.5) },
+	{ nome = "LojaDeArmas", K = Vector3.new(0.8, 0.58, 1.0) },
+	{ nome = "Banco", K = Vector3.new(0.8, 0.65, 1.0) },
+	{ nome = "Joalheria", K = Vector3.new(0.75, 0.58, 1.0) },
+	{ nome = "Restaurante", K = Vector3.new(0.85, 0.7, 1.0) },
+	{ nome = "Posto", K = Vector3.new(0.9, 0.72, 1.0) },
+	{ nome = "Lavanderia", K = Vector3.new(0.85, 0.72, 1.0) },
 }
 
 local CASCA = { Piso = true, Teto = true, ParedeFundo = true, ParedeEsq = true, ParedeDir = true, Fachada = true,
@@ -103,6 +108,10 @@ local function escalarLugar(info)
 		return info.nome .. ": não achei"
 	end
 	local O, K = info.O, info.K
+	if not O then
+		local cfV = (m:FindFirstChild("Visual") :: Model):GetBoundingBox()
+		O = Vector3.new(cfV.X, 0, cfV.Z)
+	end
 	local pecasJogo, cascas = {}, {}
 	for _, c in m:GetChildren() do
 		if c.Name == "Visual" or ehCasca(c) then
