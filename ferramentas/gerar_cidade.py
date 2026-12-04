@@ -54,19 +54,20 @@ M_ = 5
 reservas = [
     # medidas dos prédios de verdade (modelos da Creator Store em Workspace.<Lugar>.Visual), conferidas no Studio.
     # 03/12/2026: lugares AUMENTADOS (portas apertadas); Restaurante e Delegacia mudaram de quarteirão.
-    (-112, -47, -106, -38),  # banco
-    (38, 99, -107, -33),     # loja de armas
+    # 03/12/2026 (2ª vez, "ainda com pouco espaço"): mais largos e mais altos (ferramentas/studio/escalar_lugares.lua).
+    (-125, -34, -106, -34),  # banco
+    (38, 124, -107, -33),    # loja de armas
     (-292, -218, 40, 85),    # delegacia
-    (235, 265, 217, 243), (212, 228, 222, 238),  # esconderijo + spawn
+    (235, 280, 210, 250), (212, 228, 222, 238),  # esconderijo + spawn
     (-277, -203, -255, -185),  # prisão
-    (35, 155, 38, 102),      # posto + conveniência
-    (-144, -65, 38, 102),    # restaurante
-    (-147, -98, -173, -133),  # joalheria
+    (35, 185, 38, 106),      # posto + conveniência
+    (-143, -38, 38, 106),    # restaurante
+    (-147, -74, -193, -133),  # joalheria
     (249, 299, -298, -223),  # receptador (galpão; canto nordeste, longe do esconderijo)
-    (214, 259, -78, -61),    # lava-jato
-    (-222, -176, 134, 203),  # lavanderia
+    (214, 286, -88, -61),    # lava-jato
+    (-245, -176, 133, 210),  # lavanderia
     (35, 141, 136, 244),     # clube (Wave Nightclub)
-    (108, 142, -78, -62),    # bonecos de treino (Bonecos.server.lua)
+    (138, 172, -78, -62),    # bonecos de treino (Bonecos.server.lua)
     (210, 264, 130, 190),    # concessionária (Sistemas/Veiculos.lua monta o prédio)
 ]
 reservas = [desloca(r) for r in reservas]  # (as medidas acima são as de antes da grade abrir)
@@ -536,7 +537,7 @@ for lado, (fixo, eixo, rot) in enumerate([] if NOVOS else [(345, "z", 180), (-34
 
 # --- ENFEITES ---
 # (posições de antes da grade abrir: andam junto com o quarteirão)
-for (x, z) in [(232, 214), (268, 246), (-150, -170)]:
+for (x, z) in [(232, 214), (287, 238), (-150, -170)]:  # (o do meio: atrás do esconderijo, que cresceu em 03/12/2026)
     add("dumpster", x + desloca_x(x), z + desloca_z(z), random.choice([0, 90]))
 for (x, z) in [(212, -40), (216, -40), (220, -40)]:
     add("construction-cone", x + desloca_x(x), z + desloca_z(z), 0)

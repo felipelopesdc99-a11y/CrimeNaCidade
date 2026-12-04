@@ -376,7 +376,7 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Pedido do Felipe: lugares onde mal passava 1 pessoa na porta. Os 10 prédios do jogo foram ESCALADOS no Studio
   (Visual com ScaleTo; casca invisível e peças do jogo reposicionadas): Posto ×1,5, LavaJato ×1,5, Lavanderia ×1,45,
   Receptador ×1,4, Restaurante ×1,35, Banco ×1,3, Clube/Joalheria ×1,25, Loja de armas/Delegacia ×1,2. As reservas no
-  topo do `gerar_cidade.py` e `Config.Mapa.lugares` têm as caixas novas. Bonecos de treino em x 115–135, z −70.
+  topo do `gerar_cidade.py` e `Config.Mapa.lugares` têm as caixas novas. Bonecos de treino em x 145–165, z −70 (desde o 2º aumento).
 - Interiores (03/12): Lavanderia só com as máquinas das paredes (12 de 24) e 2 bancos; Restaurante com 7 das 13 mesas;
   loja do posto sem as caixas de papelão do corredor (apagados no Studio, dentro de `<Lugar>.Visual`).
 - **Parque da cidade** (`ServerStorage/Parque.lua`, tabela PARQUE gerada): quarteirão x 36..186, z −296..−134 com
@@ -590,3 +590,19 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   faixas off-white) = `entregas/PaletaRuaEscura.png` → rbxassetid://119707905118280; o MontarCidade troca o TextureID
   dos moldes `road-*` (TEXTURA_RUA). Neblina um pouco mais densa (Config.Ambiente.atmosfera).
 - Não abri o jogo de referência para olhar (exigiria controlar o app do Roblox com a conta do Felipe); usei os prints.
+
+## Lugares ainda maiores — 2º aumento (03/12/2026, testado no Play)
+- Pedido do Felipe: "ainda está com pouco espaço nos lugares que dá pra entrar, precisa ter um espaço legal".
+  Quase todo prédio já ocupa o quarteirão de fundo a fundo, então eles cresceram para os LADOS e para CIMA
+  (pé-direito), e só um pouco para trás. Script usado (rodar no execute_luau, Edição): `ferramentas/studio/escalar_lugares.lua`
+  (O = ponto parado na frente, K = fator por eixo do mundo; casca/Visual escalam, peças do jogo só mudam de posição e
+  voltam a ficar apoiadas no piso). Fatores (x, y, z): Loja de armas 1,4/1,25/1 · Banco 1,4/1,2/1 · Joalheria 1,5 ·
+  Restaurante 1,35/1,3/1,06 · Posto 1,25/1,2/1,06 · Lavanderia 1,5/1,25/1,07 · Lava-jato 1,6 · Esconderijo 1,5.
+- Reservas novas no topo do `gerar_cidade.py` (cidade regerada: 764 peças, 13 lojas, 95 casas) e `pos` novos em
+  `Config.Mapa.lugares`; o WorldPivot de cada lugar foi para o centro do prédio novo. Bonecos de treino foram para x 145–165.
+- `Saque.lua`: caixas/baús/cofres só nascem em ponto COBERTO pelo prédio (raio para cima acerta o `Visual`) e a área de
+  busca é a caixa do `Visual` (a casca antiga do posto fica atrás da loja: o cofre nascia na rua).
+- Teste (Play, PathfindingService com boneco de raio 1,6 e portas sem colisão durante o cálculo): da rua dá para chegar
+  em TODOS os pontos de interação — joalheria 9/9, restaurante 11/11, banco 4/4, posto 9/9, lavanderia 3/3,
+  lava-jato 4/4, esconderijo 2/2, clube 6/6, NPC da loja de armas.
+- Backup do lugar antes do aumento: `entregas/JogoCrime_v0.4.5_antes_lugares_maiores.rbxlx` (na pasta do .rbxlx do Studio).

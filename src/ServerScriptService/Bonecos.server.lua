@@ -2,10 +2,10 @@
 local Players = game:GetService("Players")
 
 local POSICOES = {
-	-- atrás da loja de armas (o posto cresceu e ocupou o lugar antigo, 03/12/2026)
-	Vector3.new(115, 0, -70),
-	Vector3.new(125, 0, -70),
-	Vector3.new(135, 0, -70),
+	-- ao lado da loja de armas (ela cresceu para o leste em 03/12/2026)
+	Vector3.new(145, 0, -70),
+	Vector3.new(155, 0, -70),
+	Vector3.new(165, 0, -70),
 }
 
 local function criarBoneco(pos: Vector3)

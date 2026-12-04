@@ -82,16 +82,43 @@ local function chaoEm(predio: Model, chao: BasePart, pos: Vector3): number
 	return if hit then hit.Position.Y else topo
 end
 
+-- onde procurar: a caixa do prédio de verdade (Visual). O "Piso" antigo invisível nem sempre fica embaixo
+-- dele (no posto ficava atrás da loja e o cofre ia parar na rua) — corrigido em 03/12/2026.
+local function areaBusca(predio: Model, chao: BasePart): (CFrame, number, number)
+	local v = predio:FindFirstChild("Visual")
+	if v and v:IsA("Model") then
+		local cf, s = v:GetBoundingBox()
+		return CFrame.new(cf.Position.X, chao.Position.Y, cf.Position.Z) * cf.Rotation, s.X / 2 - 3, s.Z / 2 - 3
+	end
+	return chao.CFrame, chao.Size.X / 2 - 3, chao.Size.Z / 2 - 3
+end
+
+-- tem teto do próprio prédio em cima = está DENTRO dele (não na calçada nem na rua)
+local function coberto(predio: Model, pos: Vector3): boolean
+	local v = predio:FindFirstChild("Visual")
+	if not v then
+		return true
+	end
+	local p = RaycastParams.new()
+	p.FilterType = Enum.RaycastFilterType.Include
+	p.FilterDescendantsInstances = { v }
+	return workspace:Raycast(pos + Vector3.new(0, 1, 0), Vector3.new(0, 40, 0), p) ~= nil
+end
+
 -- altura do chão do prédio: a que mais aparece em vários pontos (mesas e balcões aparecem menos)
 local function alturaDoChao(predio: Model, chao: BasePart): number
 	if alturaChao[predio] then
 		return alturaChao[predio]
 	end
-	local mx, mz = chao.Size.X / 2 - 3, chao.Size.Z / 2 - 3
+	local area, mx, mz = areaBusca(predio, chao)
 	local contagem, melhor, vezes = {}, chao.Position.Y + chao.Size.Y / 2, 0
-	for _ = 1, 30 do
-		local p = (chao.CFrame * CFrame.new(rng:NextNumber(-mx, mx), 0, rng:NextNumber(-mz, mz))).Position
-		local y = math.round(chaoEm(predio, chao, p) * 4) / 4
+	for _ = 1, 40 do
+		local p = (area * CFrame.new(rng:NextNumber(-mx, mx), 0, rng:NextNumber(-mz, mz))).Position
+		local yp = chaoEm(predio, chao, p)
+		if not coberto(predio, Vector3.new(p.X, yp, p.Z)) then
+			continue
+		end
+		local y = math.round(yp * 4) / 4
 		contagem[y] = (contagem[y] or 0) + 1
 		if contagem[y] > vezes then
 			melhor, vezes = y, contagem[y]
@@ -106,15 +133,17 @@ local function lugarLivre(predio: Model, chao: BasePart, tamanho: Vector3): CFra
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { chao }
-	local topo = chao.Position.Y + chao.Size.Y / 2
-	local mx, mz = chao.Size.X / 2 - 3, chao.Size.Z / 2 - 3
+	local area, mx, mz = areaBusca(predio, chao)
 	local chaoY = alturaDoChao(predio, chao)
-	for _ = 1, 80 do
+	for _ = 1, 120 do
 		local x, z = rng:NextNumber(-mx, mx), rng:NextNumber(-mz, mz)
-		local base = chao.CFrame * CFrame.new(x, 0, z)
+		local base = area * CFrame.new(x, 0, z)
 		local y = chaoEm(predio, chao, base.Position)
 		if math.abs(y - chaoY) > 0.5 then
 			continue -- caiu em cima de mesa, balcão, móvel ou fora do piso
+		end
+		if not coberto(predio, Vector3.new(base.Position.X, y, base.Position.Z)) then
+			continue -- fora do prédio
 		end
 		local cf = CFrame.new(base.Position.X, y + tamanho.Y / 2 + 0.05, base.Position.Z)
 			* CFrame.Angles(0, math.rad(rng:NextInteger(0, 3) * 90 + rng:NextNumber(-12, 12)), 0)
@@ -259,11 +288,15 @@ local function montarCofre(predio: Model, chao: BasePart)
 		local params = OverlapParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude
 		params.FilterDescendantsInstances = { chao, fundo }
+		local livre = coberto(predio, cf.Position - Vector3.new(0, tam.Y / 2, 0))
 		for _, b in workspace:GetPartBoundsInBox(cf * CFrame.new(0, 0.2, 0), tam - Vector3.new(0.2, 0.3, 0.2), params) do
 			if b.CanCollide and b.Transparency < 1 then
-				cf = lugarLivre(predio, chao, tam)
+				livre = false
 				break
 			end
+		end
+		if not livre then
+			cf = lugarLivre(predio, chao, tam)
 		end
 	else
 		cf = lugarLivre(predio, chao, tam)
