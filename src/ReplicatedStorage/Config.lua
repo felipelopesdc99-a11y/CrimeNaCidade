@@ -412,6 +412,38 @@ Config.Armas = {
 	nome      = nome que aparece para o jogador (a chave, ex. "Pistola", continua igual por causa do salvamento)
 ]]
 --[[
+	QUEDA DE DANO COM A DISTÂNCIA (Felipe, 04/12/2026: "as armas acertam de longe, só vão dando menos dano").
+	Por arma (chave de Config.Armas): dano cheio até `inicio` studs, cai em linha reta até `minimo` (fração do dano)
+	em `fim` studs e fica nisso até o alcance. A distância conta de quem atira até onde a bala acertou.
+	Sniper e AWP quase não caem. Arma sem linha aqui usa `padrao`.
+]]
+Config.QuedaDano = {
+	padrao = { inicio = 40, fim = 160, minimo = 0.4 },
+	Pistola = { inicio = 35, fim = 150, minimo = 0.4 }, -- Glock
+	Beretta = { inicio = 40, fim = 160, minimo = 0.4 },
+	Revolver = { inicio = 50, fim = 200, minimo = 0.5 },
+	DesertEagle = { inicio = 55, fim = 220, minimo = 0.5 },
+	Escopeta = { inicio = 15, fim = 70, minimo = 0.15 }, -- chumbo espalha: de longe quase não machuca
+	CanoSerrado = { inicio = 10, fim = 50, minimo = 0.1 },
+	Submetralhadora = { inicio = 30, fim = 140, minimo = 0.35 }, -- Uzi
+	MP5 = { inicio = 40, fim = 170, minimo = 0.4 },
+	Fuzil = { inicio = 70, fim = 280, minimo = 0.55 }, -- AK-47
+	AKDourada = { inicio = 70, fim = 280, minimo = 0.55 },
+	Sniper = { inicio = 200, fim = 900, minimo = 0.85 },
+	AWP = { inicio = 250, fim = 1100, minimo = 0.9 },
+	Estilingue = { inicio = 20, fim = 90, minimo = 0.4 },
+}
+
+-- fração do dano que chega a `dist` studs (1 = dano cheio)
+function Config.quedaDano(arma: string, dist: number): number
+	local q = Config.QuedaDano[arma] or Config.QuedaDano.padrao
+	if dist <= q.inicio then
+		return 1
+	end
+	local t = math.clamp((dist - q.inicio) / math.max(1, q.fim - q.inicio), 0, 1)
+	return 1 - (1 - q.minimo) * t
+end
+--[[
 	ACESSÓRIOS DE ARMA (Sistemas/Acessorios.lua): 1 por encaixe (mira, cano, pente, empunhadura).
 	Cada acessório é um item da mochila: comprado na loja de armas, instalado/tirado pelo app Mochila.
 	Cai no chão junto com tudo quando o jogador morre (o que está instalado também).
@@ -1064,6 +1096,17 @@ Config.Visual = {
 	padrao = { genero = "Homem", pele = 3, cabelo = 2, rosto = 1, camisa = 2, calca = 2, casaco = 1, chapeu = 1, face = 1, pescoco = 1, avatar = false },
 }
 
+-- MOCHILA DO CELULAR em grade de quadradinhos (Cliente/GradeItens.lua + app Mochila do InventarioUI).
+-- O dinheiro sujo aparece como item, em pilhas de `pilhaSujo` (Felipe: "stackado de 5 em 5 mil").
+Config.Mochila = {
+	pilhaSujo = 5000,
+	colunas = 4, -- quadrados por fileira
+	tamanho = 62, -- lado de cada quadrado (px, antes da escala do celular)
+	espaco = 6,
+	minimo = 16, -- quadrados mostrados mesmo com a mochila vazia (os que sobram ficam vazios)
+	fileirasVisiveis = 4, -- altura da grade; mais que isso rola dentro dela
+}
+
 -- DICAS para quem está começando (Sistemas/Dicas.lua + Cliente/DicaMira.lua).
 -- "mira": atirando SEM mirar (sem o botão direito), aparece um aviso meio transparente dizendo que mirando o tiro
 -- é mais preciso. Só no PRIMEIRO DIA desde a 1ª vez que o jogador entrou, no máximo `maxVezes` vezes, e o
@@ -1433,7 +1476,16 @@ end
 Config.RaridadeCompra = { { id = "comum", chance = 95 }, { id = "raro", chance = 4 }, { id = "epico", chance = 0.9 }, { id = "lendario", chance = 0.1 } }
 
 -- Saque que cai no chão quando alguém morre (ou larga itens)
-Config.Saque = { duracao = 180 } -- segundos até sumir
+-- Saque no chão (Itens.lua): uma mochila 3D; o que cai a até `raioJuntar` studs de outra mochila entra nela
+Config.Saque = {
+	duracao = 180, -- segundos até sumir (volta a contar quando entra saque novo)
+	raioJuntar = 12,
+	distanciaMarca = 60, -- até onde aparece o ícone 🎒 em cima dela
+	cor = Color3.fromRGB(62, 74, 52), -- verde militar
+	corEscura = Color3.fromRGB(38, 44, 34),
+	corDetalhe = Color3.fromRGB(150, 130, 90),
+	corLuz = Color3.fromRGB(255, 210, 120),
+}
 
 --[[
 	VEÍCULOS (compra na concessionária, chama pelo app Garagem do celular)

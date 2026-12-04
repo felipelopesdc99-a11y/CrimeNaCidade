@@ -55,6 +55,10 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - Modelo "AWP" (2420641880, Skytophil123; scripts, sons e efeitos removidos), som "Sniper Rifle Single Shot 1"
   (CBE_Simon, 98063753863205) e "Bullet Load Bolt Action" (99473608044731) — uso permitido pela Creator Store.
 
+## Mochila do saque no chão (Creator Store da Roblox, desde 04/12/2026)
+- Modelo "backpack" (17711808729, arpygame; 1 MeshPart, sem scripts) = `ServerStorage > MochilaSaque`, escalado para
+  2,7 studs — uso permitido pela Creator Store.
+
 ## Roupas, acessórios e corpos do personagem (catálogo grátis da Roblox, desde 04/12/2026)
 - Corpos (pacotes 126 John, 608 Kenneth, 605 Dennis, 130 Lin, 607 Lindsey), camisas de tatuagem, moletons/jaquetas
   (roupa em camadas), bonés, gorros, durags, bandanas, capuzes, máscaras, óculos e correntes do catálogo grátis da

@@ -1,12 +1,15 @@
 --[[
 	ITENS NO MUNDO
-	- Morreu: tudo que carregava (dinheiro sujo, armas, munição, itens) cai no chão numa mochila.
-	  Qualquer um pode pegar com E. Some depois de Config.Saque.duracao segundos.
+	- Morreu: tudo que carregava (dinheiro sujo, armas, munição, itens) cai no chão numa MOCHILA 3D (montada por
+	  peças, montarMochila). Qualquer um pode pegar com E. Some depois de Config.Saque.duracao segundos.
+	- Saque que cai perto (Config.Saque.raioJuntar) de uma mochila que já está no chão ENTRA nela (Felipe,
+	  04/12/2026: "para não ficar acumulando"); o tempo para sumir volta a contar.
 	- Inventário (tecla I): "Usar" (comida, energético) e "Largar" (cai no chão do seu lado).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -16,7 +19,7 @@ local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Armas = require(ServerScriptService.Sistemas.Armas)
 
 local Itens = {}
-local conteudos = {} -- [peça da mochila] = { sujo, itens, armas, raridades = { [id] = "raro" } }
+local conteudos = {} -- [modelo da mochila] = { sujo, itens, armas, raridades = { [id] = "raro" } }
 
 -- " [Raro]" depois do nome (comum não mostra)
 local function etiquetaRaridade(r: string?): string
@@ -43,10 +46,148 @@ local function descrever(c): string
 	return table.concat(partes, ", ")
 end
 
+-- texto do botão E: o conteúdo, cortado se for comprido demais
+local function resumo(c): string
+	local t = descrever(c)
+	return if utf8.len(t) and utf8.len(t) > 70 then t:sub(1, utf8.offset(t, 68) - 1) .. "…" else t
+end
+
+-- ordem das raridades (para ficar com a melhor quando duas mochilas se juntam)
+local function nivelRaridade(r: string?): number
+	local info = r and Config.Raridades[r]
+	return if info then (info.pentePassos or 0) else 0
+end
+
+-- junta o conteúdo `c` dentro de `destino` (mesma arma duas vezes: fica a de raridade melhor)
+local function juntar(destino, c)
+	destino.sujo += c.sujo
+	destino.raridades = destino.raridades or {}
+	local rars = c.raridades or {}
+	for id, n in c.itens do
+		destino.itens[id] = (destino.itens[id] or 0) + n
+		if rars[id] and nivelRaridade(rars[id]) > nivelRaridade(destino.raridades[id]) then
+			destino.raridades[id] = rars[id]
+		end
+	end
+	for _, nome in c.armas do
+		if table.find(destino.armas, nome) then
+			if nivelRaridade(rars[nome]) > nivelRaridade(destino.raridades[nome]) then
+				destino.raridades[nome] = rars[nome]
+			end
+		else
+			table.insert(destino.armas, nome)
+			destino.raridades[nome] = rars[nome]
+		end
+	end
+end
+
+-- luz fraquinha para achar a mochila de noite
+local function luzMochila(corpo: BasePart)
+	local luz = Instance.new("PointLight")
+	luz.Color = Config.Saque.corLuz
+	luz.Brightness = 0.6
+	luz.Range = 7
+	luz.Parent = corpo
+end
+
+-- MOCHILA 3D em pé no chão (cf = ponto no chão). Usa o molde ServerStorage > MochilaSaque (mochila de trilha da
+-- Creator Store, ver CREDITOS.md); sem ele, monta uma por peças (corpo, bolso, tampa, alças, fivelas).
+local function montarMochila(cf: CFrame): (Model, BasePart)
+	local M = Config.Saque
+	local modelo = Instance.new("Model")
+	modelo.Name = "Saque"
+	local molde = ServerStorage:FindFirstChild("MochilaSaque")
+	if molde and molde:IsA("BasePart") then
+		local corpo = molde:Clone()
+		corpo.Name = "Corpo"
+		corpo.Anchored, corpo.CanCollide, corpo.CanTouch, corpo.CanQuery = true, false, false, false
+		-- o molde guarda no próprio CFrame o giro que deixa a mochila EM PÉ (a malha vem deitada)
+		local giro = molde.CFrame.Rotation
+		local s = corpo.Size
+		local meia = (math.abs(giro.RightVector.Y) * s.X + math.abs(giro.UpVector.Y) * s.Y + math.abs(giro.LookVector.Y) * s.Z) / 2
+		corpo.CFrame = cf * CFrame.new(0, meia, 0) * giro
+		corpo.Parent = modelo
+		modelo.PrimaryPart = corpo
+		luzMochila(corpo)
+		return modelo, corpo
+	end
+	local function peca(nome, tam, rel, cor, material, forma)
+		local p = Instance.new("Part")
+		p.Name = nome
+		p.Shape = forma or Enum.PartType.Block
+		p.Size = tam
+		p.CFrame = cf * rel
+		p.Color = cor
+		p.Material = material or Enum.Material.Fabric
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false -- bala e câmera passam
+		p.CastShadow = true
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Parent = modelo
+		return p
+	end
+	local cor, escura, clara = M.cor, M.corEscura, M.corDetalhe
+	local metal = Color3.fromRGB(190, 190, 195)
+	-- centro do modelo no chão: o corpo vai de y 0 a 2,3
+	local corpo = peca("Corpo", Vector3.new(2, 2, 1.1), CFrame.new(0, 1, 0), cor)
+	peca("Topo", Vector3.new(2, 1.1, 1.1), CFrame.new(0, 2, 0) * CFrame.Angles(0, 0, 0), cor, nil, Enum.PartType.Cylinder)
+	peca("Fundo", Vector3.new(2.1, 0.25, 1.2), CFrame.new(0, 0.12, 0), escura)
+	peca("Bolso", Vector3.new(1.5, 0.95, 0.4), CFrame.new(0, 0.7, -0.7), escura)
+	peca("Ziper", Vector3.new(1.35, 0.06, 0.06), CFrame.new(0, 1.12, -0.91), clara, Enum.Material.Metal)
+	peca("Puxador", Vector3.new(0.08, 0.22, 0.06), CFrame.new(0.5, 1.02, -0.93), metal, Enum.Material.Metal)
+	-- tampa caindo na frente, com duas fivelas
+	peca("Tampa", Vector3.new(1.9, 0.12, 0.9), CFrame.new(0, 2.5, -0.2) * CFrame.Angles(math.rad(-25), 0, 0), escura)
+	peca("TampaFrente", Vector3.new(1.9, 0.7, 0.12), CFrame.new(0, 2.05, -0.6), escura)
+	for _, x in { -0.55, 0.55 } do
+		peca("Tira", Vector3.new(0.22, 1.1, 0.05), CFrame.new(x, 1.55, -0.68), clara)
+		peca("Fivela", Vector3.new(0.3, 0.2, 0.08), CFrame.new(x, 1.3, -0.71), metal, Enum.Material.Metal)
+		-- alças nas costas
+		peca("Alca", Vector3.new(0.3, 2, 0.15), CFrame.new(x, 1.25, 0.62), escura)
+	end
+	peca("AlcaMao", Vector3.new(0.7, 0.14, 0.2), CFrame.new(0, 2.62, 0.15), escura)
+	-- laterais (bolsos de garrafa)
+	for _, x in { -1.08, 1.08 } do
+		peca("BolsoLado", Vector3.new(0.2, 0.9, 0.8), CFrame.new(x, 0.6, 0), escura)
+	end
+	modelo.PrimaryPart = corpo
+	luzMochila(corpo)
+	return modelo, corpo
+end
+
+-- mochila mais perto de `pos` dentro do raio de juntar (ou nil)
+local function mochilaPerto(pos: Vector3): Model?
+	local melhor, dist = nil, Config.Saque.raioJuntar
+	for modelo in conteudos do
+		if modelo.Parent then
+			local d = (modelo:GetPivot().Position - pos) * Vector3.new(1, 0.5, 1)
+			if d.Magnitude <= dist then
+				melhor, dist = modelo, d.Magnitude
+			end
+		end
+	end
+	return melhor
+end
+
 function Itens.criarSaque(posicao: Vector3, c)
 	if vazio(c) then
 		return
 	end
+	c.raridades = c.raridades or {}
+	-- já tem mochila perto? o saque novo entra nela (não fica empilhando mochila)
+	local perto = mochilaPerto(posicao)
+	if perto then
+		local cont = conteudos[perto]
+		juntar(cont, c)
+		cont.expira = os.clock() + Config.Saque.duracao -- volta a contar
+		local prompt = perto:FindFirstChild("Pegar", true)
+		if prompt then
+			prompt.ObjectText = resumo(cont)
+		end
+		return
+	end
+
 	-- procura o chão embaixo de onde a pessoa estava
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -60,40 +201,43 @@ function Itens.criarSaque(posicao: Vector3, c)
 	local chao = workspace:Raycast(posicao + Vector3.new(0, 2, 0), Vector3.new(0, -50, 0), params)
 	local y = if chao then chao.Position.Y else posicao.Y - 3
 
-	local mochila = Instance.new("Part")
-	mochila.Name = "Saque"
-	mochila.Size = Vector3.new(2, 1.6, 1.4)
-	mochila.Position = Vector3.new(posicao.X, y + 0.8, posicao.Z)
-	mochila.Anchored = true
-	mochila.CanCollide = false
-	mochila.Color = Color3.fromRGB(120, 80, 40)
-	mochila.Material = Enum.Material.Fabric
+	local giro = CFrame.Angles(0, math.rad(math.random(0, 359)), 0)
+	local mochila, corpo = montarMochila(CFrame.new(posicao.X, y, posicao.Z) * giro)
 	mochila.Parent = workspace
 
 	local marca = Instance.new("BillboardGui")
-	marca.Size = UDim2.fromOffset(120, 30)
-	marca.StudsOffset = Vector3.new(0, 2.2, 0)
+	marca.Name = "Marca"
+	marca.Size = UDim2.fromOffset(34, 34)
+	marca.StudsOffsetWorldSpace = Vector3.new(0, 2.8, 0) -- acima da mochila (o corpo pode estar girado)
 	marca.AlwaysOnTop = true
-	marca.MaxDistance = 80
-	marca.Parent = mochila
+	marca.MaxDistance = Config.Saque.distanciaMarca
+	marca.Parent = corpo
 	local texto = Instance.new("TextLabel")
 	texto.Size = UDim2.fromScale(1, 1)
-	texto.BackgroundTransparency = 1
-	texto.Text = "🎒 SAQUE"
+	texto.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+	texto.BackgroundTransparency = 0.25
+	texto.Text = "🎒"
 	texto.TextScaled = true
 	texto.Font = Enum.Font.GothamBlack
-	texto.TextColor3 = Color3.fromRGB(255, 210, 80)
-	texto.TextStrokeTransparency = 0.3
 	texto.Parent = marca
+	local canto = Instance.new("UICorner")
+	canto.CornerRadius = UDim.new(1, 0)
+	canto.Parent = texto
+	local borda = Instance.new("UIStroke")
+	borda.Color = Color3.fromRGB(255, 210, 80)
+	borda.Thickness = 2
+	borda.Parent = texto
 
 	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "Pegar"
 	prompt.ActionText = "Pegar saque"
-	prompt.ObjectText = "Mochila no chão"
+	prompt.ObjectText = resumo(c)
 	prompt.HoldDuration = 0.8
 	prompt.MaxActivationDistance = 8
 	prompt.RequiresLineOfSight = false
-	prompt.Parent = mochila
+	prompt.Parent = corpo
 
+	c.expira = os.clock() + Config.Saque.duracao
 	conteudos[mochila] = c
 
 	prompt.Triggered:Connect(function(player)
@@ -147,11 +291,15 @@ function Itens.criarSaque(posicao: Vector3, c)
 			conteudos[mochila] = nil
 			mochila:Destroy()
 		else
-			prompt.ObjectText = "Ainda tem: " .. descrever(cont)
+			prompt.ObjectText = "Ainda tem: " .. resumo(cont)
 		end
 	end)
 
-	task.delay(Config.Saque.duracao, function()
+	-- some depois de Config.Saque.duracao (cada saque que entra nela volta a contar)
+	task.spawn(function()
+		while conteudos[mochila] and os.clock() < conteudos[mochila].expira do
+			task.wait(math.max(1, conteudos[mochila].expira - os.clock()))
+		end
 		conteudos[mochila] = nil
 		if mochila.Parent then
 			mochila:Destroy()

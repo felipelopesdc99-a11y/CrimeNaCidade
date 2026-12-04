@@ -764,12 +764,8 @@ function Armas.iniciar()
 					local hum = modelo and modelo:FindFirstChildOfClass("Humanoid")
 					if hum then
 						local dano = info.dano * multRaridade(tool)
-						-- queda de dano: depois de metade do alcance, cai até 50%
-						local dist = (ponto - origem).Magnitude
-						local meio = info.alcance * 0.5
-						if dist > meio then
-							dano *= 1 - 0.5 * ((dist - meio) / meio)
-						end
+						-- queda de dano com a distância, por arma (Config.QuedaDano)
+						dano *= Config.quedaDano(tool:GetAttribute("Arma") or "", (ponto - origem).Magnitude)
 						local cabecaAtingida = parte.Name == "Head"
 						if cabecaAtingida then
 							dano *= info.multCabeca

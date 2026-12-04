@@ -112,6 +112,13 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   **Lavagem** (Lavagem.lua) é o único jeito de sujo virar banco: Lava-jato 30%/rápido, Lavanderia 20%, Clube noturno 10%/lento;
   precisa ficar perto do balcão. **Esconderijo** = cofre de sujo (E guarda, F pega); **ratos comem 5% a cada 10 min** (só online).
 - **Morte**: tudo que carrega (sujo, armas, munição, itens) cai numa mochila no chão (Itens.lua), qualquer um pega com E.
+  Desde 04/12/2026 ("saque no chão muito feio, não ficar acumulando"): a mochila é o modelo 3D `ServerStorage >
+  MochilaSaque` (mochila de trilha marrom da Creator Store, MeshPart; o CFrame do molde guarda o giro "em pé") com
+  ícone 🎒 redondo em cima; sem o molde, monta uma por peças. Saque que cai a até `Config.Saque.raioJuntar` (12) de
+  outra mochila ENTRA nela (arma repetida fica com a raridade melhor) e o tempo de sumir volta a contar.
+- **Queda de dano com a distância** (`Config.QuedaDano` + `Config.quedaDano(arma, dist)`, usado em Armas.lua): por arma,
+  dano cheio até `inicio`, cai em linha até `minimo` em `fim`. Glock 35→150 studs até 40%, escopeta 15→70 até 15%,
+  AK 70→280 até 55%, Sniper/AWP quase nada (85%/90% só depois de 900/1100). Antes: só depois da metade do alcance.
 - **Lugares**: Banco (cofre, exige arma na mão), Joalheria (6 vitrines, exige arma na mão), Posto (trabalho: abastecer carro),
   Restaurante (trabalho: cozinhar e servir), Loja de armas, Conveniência, Lava-jato, Lavanderia, Clube, Esconderijo, Receptador.
   Delegacia e Prisão existem no mapa mas estão desativadas.
