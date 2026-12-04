@@ -5,7 +5,9 @@
 	- Líder convida jogadores do mesmo servidor; o convidado aceita pelo app 👥 Facção do celular.
 	- Sair (se o líder sai, outro membro vira líder; se era o último, a facção acaba). Líder pode expulsar.
 	- Atributos publicados no jogador para a tela: Faccao (nome), FaccaoId, FaccaoLider, FaccaoMembros,
-	  ConvitesFaccao ("id|nome;id|nome").
+	  ConvitesFaccao ("id|nome;id|nome"), FaccaoCaixa.
+	- CAIXA da facção (doc.caixa): recebe a renda dos bairros dominados (Territorios → Faccoes.depositar).
+	  Só o líder mexe: "sacar" (vai para o banco dele) e "enviar" (para o banco de um membro neste servidor).
 	- Sem DataStore (lugar não publicado), funciona só na memória do servidor (bom para testar no Studio).
 ]]
 local Players = game:GetService("Players")
@@ -103,6 +105,7 @@ local function publicar(player: Player)
 	player:SetAttribute("FaccaoId", if doc then id else "")
 	player:SetAttribute("FaccaoLider", doc ~= nil and doc.lider == player.UserId)
 	player:SetAttribute("FaccaoMembros", if doc then contar(doc) else 0)
+	player:SetAttribute("FaccaoCaixa", if doc then math.floor(doc.caixa or 0) else 0)
 	local lista = {}
 	for cid in convites[player] or {} do
 		local c = docs[cid]
@@ -178,6 +181,53 @@ end
 function Faccoes.membros(id: string): number
 	local doc = ler(id)
 	return if doc then contar(doc) else 0
+end
+
+-- põe dinheiro no caixa da facção (renda dos bairros)
+function Faccoes.depositar(id: string, valor: number)
+	if valor <= 0 then
+		return
+	end
+	local ok = alterar(id, function(atual)
+		if not atual then
+			return nil
+		end
+		atual.caixa = math.floor((atual.caixa or 0) + valor)
+		return atual
+	end)
+	if ok then
+		publicarMembros(id)
+	end
+end
+
+-- tira do caixa (só se tiver o bastante); devolve true se conseguiu
+local function tirarDoCaixa(id: string, valor: number): boolean
+	local tirou = false
+	local ok = alterar(id, function(atual)
+		if not atual then
+			return nil
+		end
+		if (atual.caixa or 0) >= valor then
+			atual.caixa = atual.caixa - valor
+			tirou = true
+		end
+		return atual
+	end)
+	if ok then
+		publicarMembros(id)
+	end
+	return ok and tirou
+end
+
+local function valorValido(valor): number?
+	if typeof(valor) ~= "number" or valor ~= valor then
+		return nil
+	end
+	valor = math.floor(valor)
+	if valor < 1 or valor > 1e9 then
+		return nil
+	end
+	return valor
 end
 
 -- chamado ao entrar no jogo, com o id salvo
@@ -370,6 +420,51 @@ function ACOES.expulsar(player: Player, userId)
 	return true, nomeDe(userId) .. " foi expulso."
 end
 
+-- líder tira do caixa para o próprio banco
+function ACOES.sacar(player: Player, valor)
+	local id = doJogador[player]
+	local doc = id and docs[id]
+	if not doc or doc.lider ~= player.UserId then
+		return false, "Só o líder mexe no caixa."
+	end
+	valor = valorValido(valor)
+	if not valor then
+		return false, "Digite um valor válido."
+	end
+	if not tirarDoCaixa(id, valor) then
+		return false, "O caixa não tem esse dinheiro."
+	end
+	Dados.addDinheiro(player, valor)
+	task.spawn(Dados.salvar, player)
+	return true, ("Você sacou %s do caixa."):format("$" .. valor)
+end
+
+-- líder manda dinheiro do caixa para o banco de um membro (que esteja neste servidor)
+function ACOES.enviar(player: Player, arg)
+	local id = doJogador[player]
+	local doc = id and docs[id]
+	if not doc or doc.lider ~= player.UserId then
+		return false, "Só o líder mexe no caixa."
+	end
+	local valor = typeof(arg) == "table" and valorValido(arg.valor)
+	if not valor then
+		return false, "Digite um valor válido."
+	end
+	local alvo = typeof(arg.alvo) == "number" and Players:GetPlayerByUserId(arg.alvo)
+	if not alvo or doJogador[alvo] ~= id then
+		return false, "Esse membro não está neste servidor."
+	end
+	if not tirarDoCaixa(id, valor) then
+		return false, "O caixa não tem esse dinheiro."
+	end
+	Dados.addDinheiro(alvo, valor)
+	task.spawn(Dados.salvar, alvo)
+	if alvo ~= player then
+		Remotes.notificar(alvo, ("👥 O líder te mandou %s do caixa da facção."):format("$" .. valor), Remotes.Cores.Verde)
+	end
+	return true, ("%s enviado para %s."):format("$" .. valor, alvo.DisplayName)
+end
+
 -- dados para a tela da facção: nome, líder e lista de membros
 function ACOES.info(player: Player)
 	local id = doJogador[player]
@@ -388,7 +483,7 @@ function ACOES.info(player: Player)
 		end
 		return a.nome < b.nome
 	end)
-	return true, { nome = doc.nome, membros = membros }
+	return true, { nome = doc.nome, membros = membros, caixa = math.floor(doc.caixa or 0) }
 end
 
 function Faccoes.iniciar()

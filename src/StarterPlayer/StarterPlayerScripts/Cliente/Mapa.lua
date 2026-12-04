@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Dados = require(ReplicatedStorage:WaitForChild("MapaCidade"))
 local UI = require(script.Parent.UI)
+local TerritoriosCliente = require(script.Parent.TerritoriosCliente)
 
 local player = Players.LocalPlayer
 local M = Config.Mapa
@@ -274,6 +275,50 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 				retangulo(x - r, x + r, z - r, z + r, if camada == 1 then Color3.fromRGB(214, 196, 150) else Color3.fromRGB(50, 130, 200), 3 + camada, 9999)
 			end
 		end
+	end
+
+	-- BAIRROS (só no mapa grande): pintados com a cor da facção que domina (Territorios)
+	if aoTocarLugar then
+		v.bairros = {}
+		for _, b in Config.Territorios.bairros do
+			local a = b.area
+			local x0, x1 = math.max(a[1], -L), math.min(a[2], L)
+			local z0, z1 = math.max(a[3], -L), math.min(a[4], L)
+			local f = retangulo(x0, x1, z0, z1, Color3.new(1, 1, 1), 5)
+			f.BackgroundTransparency = 1
+			local contorno = UI.novo("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1, Transparency = 0.6, Parent = f })
+			local nome = UI.texto({
+				Size = UDim2.new(0.92, 0, 0, 14), Position = UDim2.new(0.04, 0, 0, 3), TextScaled = true,
+				Font = Enum.Font.GothamBlack, Text = string.upper(b.nome), TextTransparency = 0.15, TextStrokeTransparency = 0.4, ZIndex = 8, Parent = f,
+			})
+			UI.novo("UITextSizeConstraint", { MaxTextSize = 11, Parent = nome })
+			local dono = UI.texto({
+				Size = UDim2.new(0.92, 0, 0, 12), Position = UDim2.new(0.04, 0, 0, 16), TextScaled = true,
+				Font = Enum.Font.GothamBold, Text = "", TextStrokeTransparency = 0.4, ZIndex = 8, Parent = f,
+			})
+			UI.novo("UITextSizeConstraint", { MaxTextSize = 10, Parent = dono })
+			v.bairros[b.id] = { quadro = f, contorno = contorno, nome = nome, dono = dono }
+		end
+		local function pintar(estado)
+			for id, q in v.bairros do
+				local e = estado[id]
+				if e and e.dono then
+					local cor = TerritoriosCliente.corFaccao(e.cor)
+					q.quadro.BackgroundColor3 = cor
+					q.quadro.BackgroundTransparency = 0.72
+					q.contorno.Color = cor
+					q.contorno.Transparency = 0.1
+					q.dono.Text = "🚩 " .. (e.nome or "?")
+				else
+					q.quadro.BackgroundTransparency = 1
+					q.contorno.Color = Color3.new(1, 1, 1)
+					q.contorno.Transparency = 0.6
+					q.dono.Text = ""
+				end
+			end
+		end
+		TerritoriosCliente.aoMudar(pintar)
+		pintar(TerritoriosCliente.estado())
 	end
 
 	-- lugares (ícone redondo colorido)

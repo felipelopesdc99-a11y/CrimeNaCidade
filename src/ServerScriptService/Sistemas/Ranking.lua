@@ -81,8 +81,12 @@ local function somarFaccao(player: Player, campo: string, valor: number)
 	memoriaFac[id][campo] += valor
 end
 
--- chamado quando o jogador abate outro
-function Ranking.abate(player: Player)
+-- ganchos ligados por outros sistemas (Territorios): aoAbate(assassino, vitima) e aoGanhar(player, valor)
+Ranking.aoAbate = nil :: ((Player, Player?) -> ())?
+Ranking.aoGanhar = nil :: ((Player, number) -> ())?
+
+-- chamado quando o jogador abate outro (vitima = quem morreu)
+function Ranking.abate(player: Player, vitima: Player?)
 	local s = stats[player]
 	if not s then
 		return
@@ -90,6 +94,9 @@ function Ranking.abate(player: Player)
 	s.abates += 1
 	player:SetAttribute("TotalAbates", s.abates)
 	somarFaccao(player, "abates", 1)
+	if Ranking.aoAbate then
+		Ranking.aoAbate(player, vitima)
+	end
 end
 
 -- chamado quando o jogador GANHA dinheiro (trabalho, missão, cofre, receptador)
@@ -100,6 +107,9 @@ function Ranking.ganho(player: Player, valor: number)
 	end
 	s.ganho += math.floor(valor)
 	somarFaccao(player, "dinheiro", math.floor(valor))
+	if Ranking.aoGanhar then
+		Ranking.aoGanhar(player, valor)
+	end
 end
 
 -- envia as pontuações de um jogador para o ranking mundial

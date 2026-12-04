@@ -16,8 +16,16 @@ local Lighting = game:GetService("Lighting")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local LocalizationService = game:GetService("LocalizationService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+-- nome do jogo no idioma do jogador (Config.NomeJogo)
+local NOME_JOGO = Config.NomeJogo.en
+pcall(function()
+	if string.sub(string.lower(LocalizationService.RobloxLocaleId), 1, 2) == "pt" then
+		NOME_JOGO = Config.NomeJogo.pt
+	end
+end)
 local UI = require(script.Parent.UI)
 
 local player = Players.LocalPlayer
@@ -71,7 +79,7 @@ function Menu.iniciar(gui: ScreenGui)
 	-- CARTÃO DA ESQUERDA -----------------------------------------------------
 	local cartao = UI.painel({ Size = UDim2.fromOffset(460, ALT), BackgroundColor3 = C.fundo, BackgroundTransparency = 0.05, Parent = area })
 	local titulo = UI.texto({
-		Size = UDim2.new(1, -40, 0, 40), Position = UDim2.fromOffset(20, 16), Text = "CRIME NA CIDADE",
+		Size = UDim2.new(1, -40, 0, 40), Position = UDim2.fromOffset(20, 16), Text = NOME_JOGO,
 		Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Parent = cartao,
 	})
 	local subtitulo = UI.texto({
@@ -445,7 +453,7 @@ function Menu.iniciar(gui: ScreenGui)
 		fundo.Visible = true
 		desfoque.Enabled = true
 		UI.janelaAberta("Menu", true)
-		titulo.Text = if barbeiro then "BARBEARIA" else "CRIME NA CIDADE"
+		titulo.Text = if barbeiro then "BARBEARIA" else NOME_JOGO
 		textoPrincipal.Text = textoBotao()
 		principal.BackgroundColor3 = if barbeiro then C.verde else C.vermelho
 		principal.Size = if modo == "entrar" then UDim2.new(1, -32, 0, 50) else UDim2.new(1, -158, 0, 50)

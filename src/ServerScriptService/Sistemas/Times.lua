@@ -84,7 +84,7 @@ local function aoPersonagem(player: Player, personagem: Model)
 			if assassino and assassino ~= player then
 				Personagem.ganhar(assassino, Config.Personagem.xp.abate)
 				Missoes.registrar(assassino, "abate", 1)
-				Ranking.abate(assassino)
+				Ranking.abate(assassino, player)
 				Remotes.notificar(assassino, ("Abateu %s! +%d XP"):format(player.DisplayName, Config.Personagem.xp.abate), Remotes.Cores.Amarelo)
 			end
 		end

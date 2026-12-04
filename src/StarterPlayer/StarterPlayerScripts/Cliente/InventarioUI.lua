@@ -26,6 +26,7 @@ local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local UI = require(script.Parent.UI)
 local Mapa = require(script.Parent.Mapa)
 local Menu = require(script.Parent.Menu)
+local TerritoriosCliente = require(script.Parent.TerritoriosCliente)
 
 local player = Players.LocalPlayer
 local InventarioUI = {}
@@ -417,6 +418,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	-- FACÇÃO -------------------------------------------------------------
 	local desenhar -- (definida mais abaixo; os apps chamam quando chega resposta do servidor)
 	local nomeDigitado = ""
+	local valorCaixa = "" -- valor digitado para sacar/enviar do caixa da facção
 	local infoFaccao = nil -- { nome, membros = { {id, nome, lider, online} } } (vem do servidor)
 	local buscandoInfo = false
 	local function pedirFaccao(acao: string, arg)
@@ -484,13 +486,42 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				desenhar()
 			end)
 		end
+		-- CAIXA (renda dos bairros dominados). Só o líder saca ou manda para um membro.
+		secao("💰 CAIXA DA FACÇÃO")
+		linha(UI.dinheiro(player:GetAttribute("FaccaoCaixa") or 0), "Renda dos bairros que a facção domina", nil)
+		local function valorDigitado(): number?
+			local n = tonumber((string.gsub(valorCaixa, "[^%d]", "")))
+			return if n and n > 0 then n else nil
+		end
+		if lider then
+			campoTexto("Valor (ex.: 500)", valorCaixa, function(t)
+				valorCaixa = t
+			end)
+			linha("Sacar para o seu banco", "Ou use Enviar ao lado de um membro", {
+				{ rotulo = "Sacar", cor = VERDE, acao = function()
+					local n = valorDigitado()
+					if n then
+						pedirFaccao("sacar", n)
+					end
+				end },
+			})
+		end
 		secao("MEMBROS")
 		if infoFaccao then
 			for _, m in infoFaccao.membros do
 				local detalhe = (if m.lider then "👑 líder · " else "") .. (if m.online then "🟢 neste servidor" else "⚪ fora")
-				local botoes = if lider and not m.lider then {
-					{ rotulo = "Expulsar", cor = VERMELHO, acao = function() pedirFaccao("expulsar", m.id); infoFaccao = nil end },
-				} else nil
+				local botoes = {}
+				if lider and m.online then
+					table.insert(botoes, { rotulo = "Enviar", cor = VERDE, acao = function()
+						local n = valorDigitado()
+						if n then
+							pedirFaccao("enviar", { alvo = m.id, valor = n })
+						end
+					end })
+				end
+				if lider and not m.lider then
+					table.insert(botoes, { rotulo = "Expulsar", cor = VERMELHO, acao = function() pedirFaccao("expulsar", m.id); infoFaccao = nil end })
+				end
 				linha(m.nome, detalhe, botoes)
 			end
 		else
@@ -511,6 +542,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				linha("Ninguém sem facção aqui agora", nil, nil)
 			end
 		end
+		-- BAIRROS: quem domina cada um neste servidor
+		secao("🚩 BAIRROS (neste servidor)")
+		local estado = TerritoriosCliente.estado()
+		for _, b in Config.Territorios.bairros do
+			local e = estado[b.id]
+			local dono = if e and e.dono then (if e.dono == id then "✅ sua facção" else "🚩 " .. (e.nome or "?")) else "sem dono"
+			linha(("%s · $%d/min"):format(b.nome, b.renda), ("%s · sua influência %d"):format(dono, TerritoriosCliente.meusPontos(b.id)), nil)
+		end
+		linha("Como dominar", ("Fique no bairro, ganhe dinheiro e abata rivais lá. Precisa de %d de influência e mais que as outras."):format(Config.Territorios.minimo), nil)
 	end
 
 	-- RANKING -------------------------------------------------------------
@@ -813,6 +853,10 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		if RELEVANTES[nome] or nome:sub(1, 3) == "XP_" or nome:sub(1, 6) == "Nivel_" then
 			desenhar()
 		end
+	end)
+
+	player:GetAttributeChangedSignal("FaccaoCaixa"):Connect(function()
+		desenhar()
 	end)
 
 	-- TECLAS I e M. Escutamos de dois jeitos (UserInputService e ContextActionService com prioridade

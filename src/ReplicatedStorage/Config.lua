@@ -503,6 +503,42 @@ Config.Faccoes = {
 	versao = "v1", -- trocar zera todas as facções (nome dos DataStores)
 }
 
+-- TERRITÓRIOS (Sistemas/Territorios.lua, pedido do Felipe 04/12/2026: "gangues brigarem pelos bairros e ganharem
+-- dinheiro passivo, direto pro caixa da gangue"; estilo escolhido: INFLUÊNCIA). A cidade tem 9 bairros (divididos
+-- pelo meio das avenidas). Membros de uma facção ganham influência para ela no bairro onde estão: ficando lá,
+-- abatendo gente e ganhando dinheiro (crimes, trabalhos). A facção com mais influência (acima do mínimo) domina o
+-- bairro e recebe `renda` por minuto no CAIXA da facção (o líder saca ou manda para membros no app 👥 Facção).
+-- Vale por servidor (cada servidor tem a sua disputa); o caixa é da facção (vale em todos).
+Config.Territorios = {
+	bairros = { -- id, nome, caixa {xmin, xmax, zmin, zmax}, renda por minuto para o caixa do dono
+		{ id = "Centro", nome = "Centro", area = { -200, 240, -160, 160 }, renda = 600 },
+		{ id = "JardimNorte", nome = "Jardim Norte", area = { -200, 240, -460, -160 }, renda = 300 },
+		{ id = "VilaSul", nome = "Vila Sul", area = { -200, 240, 160, 460 }, renda = 300 },
+		{ id = "PortoLeste", nome = "Porto Leste", area = { 240, 460, -160, 160 }, renda = 250 },
+		{ id = "VilaOeste", nome = "Vila Oeste", area = { -460, -200, -160, 160 }, renda = 200 },
+		{ id = "AltoDaSerra", nome = "Alto da Serra", area = { 240, 460, -460, -160 }, renda = 250 },
+		{ id = "BoaVista", nome = "Boa Vista", area = { 240, 460, 160, 460 }, renda = 250 },
+		{ id = "MorroVelho", nome = "Morro Velho", area = { -460, -200, -460, -160 }, renda = 200 },
+		{ id = "BeiraLago", nome = "Beira-Lago", area = { -460, -200, 160, 460 }, renda = 150 },
+	},
+	pontos = {
+		presenca = 2, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura)
+		porDolar = 1 / 25, -- dinheiro ganho no bairro (crime, trabalho): 1 ponto a cada $25
+		abate = 40, -- abater alguém no bairro
+		perdaMorte = 25, -- a facção de quem morreu perde isso no bairro
+	},
+	intervaloPresenca = 10,
+	minuto = 60, -- a cada quantos segundos: perde influência, decide os donos e paga a renda
+	decaimento = 0.97, -- influência multiplicada por isso a cada minuto (parou de agir, perde o bairro aos poucos)
+	minimo = 120, -- influência mínima para dominar
+	rendaSoComMembro = true, -- só paga se tiver alguém da facção dona neste servidor
+	cores = { -- cor de cada facção no mapa (escolhida pelo id)
+		Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 230), Color3.fromRGB(60, 180, 90), Color3.fromRGB(230, 170, 40),
+		Color3.fromRGB(160, 70, 210), Color3.fromRGB(40, 190, 190), Color3.fromRGB(230, 110, 40), Color3.fromRGB(220, 80, 160),
+		Color3.fromRGB(140, 140, 150), Color3.fromRGB(120, 200, 60),
+	},
+}
+
 -- RANKING MUNDIAL (app 🏆 Ranking): vale para todos os servidores (precisa do jogo publicado
 -- e de "Enable Studio Access to API Services" ligado para funcionar no Studio).
 Config.Ranking = {
@@ -957,6 +993,9 @@ do
 	end)
 	Config.Lojas.BalcaoConcessionaria = { titulo = "🏎 CONCESSIONÁRIA", produtos = produtos }
 end
+
+-- NOME DO JOGO (pedido do Felipe, 04/12/2026): quem joga com o Roblox em português vê "pt", o resto vê "en".
+Config.NomeJogo = { pt = "REIS DA CIDADE", en = "KINGS OF THE CITY" }
 
 -- MÚSICA DA TELA INICIAL (toca só na tela de entrada, para ao clicar JOGAR)
 -- Batidas de rap grátis da loja da Roblox (DistrokidOfficial). Para trocar: ponha outro id de "alternativas".

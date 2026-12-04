@@ -1,5 +1,9 @@
 # Crime na Cidade — jogo de Roblox do Felipe
 
+**Nome do jogo (04/12/2026): "Reis da Cidade" (pt-BR) / "Kings of the City" (inglês)** — `Config.NomeJogo`; a tela de
+entrada mostra o nome em pt para quem tem o Roblox em português (`LocalizationService.RobloxLocaleId`), senão em inglês.
+A pasta/projeto continuam com o nome antigo (CrimeNaCidade).
+
 Leia este arquivo inteiro antes de mexer em qualquer coisa. Ele resume tudo que foi decidido e construído
 numa conversa longa no app do Claude (claude.ai), de onde o projeto veio.
 
@@ -670,3 +674,25 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Mapa: `Config.Mapa.lugares` (💈 Barbearia) e ícone de tesoura nos Marcadores (célula 14 da folha).
 - Testado: sem dinheiro recusa ("Você precisa de $250 no banco"); com $1000 clicando na tela → careca, banco 750, tela
   fecha; cortar de novo sem falar com o barbeiro recusa; 👕 Estilo trocando cabelo manteve o do barbeiro.
+
+## Bairros das facções — disputa por influência (04/12/2026, testado no Play)
+- Pedido do Felipe: "gangues brigarem pelos bairros e ganharem dinheiro passivo, direto pro caixa da gangue".
+  Escolhas dele: estilo **Influência**; o dinheiro vai para o **caixa** e o **líder decide** (saca ou manda para membros).
+- `Config.Territorios`: 9 bairros (caixas x/z divididas pelas avenidas x = -200/240 e z = -160/160): Centro ($600/min),
+  Jardim Norte, Vila Sul ($300), Porto Leste, Alto da Serra, Boa Vista ($250), Vila Oeste, Morro Velho ($200), Beira-Lago ($150).
+- `Sistemas/Territorios.lua` (servidor, iniciado no Main depois do Ranking): influência[bairro][facção] só na memória
+  (cada servidor tem a sua disputa). Ganha: presença (+2 a cada 10 s por membro vivo fora de zona segura), dinheiro ganho
+  no bairro (1 ponto a cada $25, gancho `Ranking.aoGanhar`), abate no bairro onde a vítima caiu (+40; a facção da vítima
+  perde 25; gancho `Ranking.aoAbate(assassino, vitima)` — Times passa a vítima). A cada 60 s: ×0,97, dono = maior acima de
+  120 (empate fica com o atual), aviso para o servidor todo e a renda vai para o caixa (só se houver membro online).
+  Estado publicado em `ReplicatedStorage.Territorios` atributo "Estado" (JSON: dono, nome, cor, top 3).
+- **Caixa da facção** (`Faccoes.lua`): `doc.caixa` no DataStore (UpdateAsync), `Faccoes.depositar`, ações `sacar` (líder →
+  banco dele) e `enviar` ({alvo, valor} → banco de membro no mesmo servidor); atributo `FaccaoCaixa`; `info` devolve caixa.
+- Cliente: `Cliente/TerritoriosCliente.lua` = pílula no alto da tela (bairro, dono, sua influência / quanto falta) e
+  aviso grande ao entrar num bairro; desce para y = 52 quando o aviso de zona segura está na tela. App 🗺 Mapa pinta os
+  bairros com a cor do dono (`Mapa.lua`, só no mapa grande). App 👥 Facção: seção 💰 CAIXA (campo de valor, Sacar, Enviar
+  ao lado de cada membro online) e 🚩 BAIRROS. **O emoji 🏴 não existe na fonte do Roblox** (aparece "|"): use 🚩.
+- Testado: criou facção, +$5.000 ganhos na Vila Sul → 204 de influência → dominou no fechamento do minuto, caixa $300,
+  sacar acima do caixa recusa, sacar $100 e enviar $50 foram para o banco, valor negativo recusado; pílula e mapa conferidos.
+  Não testado: abate entre 2 jogadores de facções diferentes, DataStore de verdade (jogo publicado).
+- Achado no teste: o módulo `Sistemas.Barbearia` NÃO estava no Studio (Main parava na linha 48). Recolocado a partir de src.
