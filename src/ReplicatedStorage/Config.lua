@@ -334,6 +334,9 @@ Config.Armas = {
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.62, -0.72, -1.5 }, vistaGiro = { 1, 3, -4 }, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 2, espalhamentoQuadril = 7, tremor = 2,
 		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 12, -- já vem com luneta (zoom bem forte)
+		-- coice de verdade (pedido do Felipe, 04/12/2026: "fica com a mira aberta" = dava para atirar sem sair do alvo):
+		-- cada tiro joga a mira ~2,5° para cima na luneta (vertical × Config.Mira.recuo) e ela desce devagar (~0,6 s)
+		recuo = { vertical = 5, horizontal = 0.8, maximo = 12, recuperacao = 4 },
 		som = "rbxassetid://844448660", volume = 0.6, tom = 0.8, somDuracao = 1.6,
 	},
 	-- AWP (04/12/2026, pedido do Felipe): sniper de FERROLHO. Depois de cada tiro sai da luneta, puxa o ferrolho

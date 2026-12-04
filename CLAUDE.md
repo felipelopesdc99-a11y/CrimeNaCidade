@@ -1076,6 +1076,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - "Recoil da AWP tá subindo muito": AWP e Sniper não têm `recuo`, o que subia era a tremida (`tremor`), que com o zoom
   da luneta (FOV 10–12) parecia enorme. `Config.Mira.tremorLuneta = 0.15` multiplica a tremida mirando de luneta
   (atributo `MiraTipo` = "luneta"): AWP 0,91° → 0,14° por tiro. Medido no Play: sobe ~0,04–0,08° e volta.
+  "A AWP puxa pra cima pós tiro": medido em 1ª e 3ª pessoa (3 tiros, com a tremida antiga e a nova), a câmera
+  volta EXATAMENTE ao ponto de antes depois do ferrolho; o que se via era a tremida antiga (já reduzida).
+- Sniper .308 "fica com a mira aberta" (quase sem coice, dava para atirar sem sair do alvo): ganhou `recuo`
+  (vertical 5, recuperacao 4): mirando cada tiro sobe 2,5° na luneta (~1/5 da tela) e desce sozinho em ~0,7 s.
 
 ## Zona segura em combate, lista de abates colorida e pente por raridade (04/12/2026, sessão de armas, testado no Play)
 - "Jogador em combate não pode entrar em área protegida, aparece um aviso": `ZonasSeguras.lua` cria
