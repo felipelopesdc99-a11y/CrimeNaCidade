@@ -490,6 +490,11 @@ Config.Mira = {
 	-- dentro da LUNETA (AWP, Sniper, luneta instalada) a tela está com zoom de 10–12°: a mesma tremida parecia
 	-- a mira "subindo muito" (pedido do Felipe, 04/12/2026). Multiplica por cima do tremorMirando.
 	tremorLuneta = 0.15,
+	-- SENSIBILIDADE MIRANDO (Felipe, 04/12/2026: "difícil de controlar a sensibilidade da AWP"): mirando, o giro do
+	-- mouse cai junto com o zoom (tan(FOV/2) ÷ tan(fovNormal/2), como nos jogos de tiro): luneta 12 → ~15%,
+	-- mira normal (FOV 45–60) → 60–85%. × `sensibilidadeMirando`; nunca abaixo de `sensibilidadeMinima`.
+	sensibilidadeMirando = 1,
+	sensibilidadeMinima = 0.1,
 	-- energia por tiro (pedido do Felipe): atirando a energia não volta (Config.Movimento.atrasoRecarga depois do último tiro).
 	-- Sem energia a arma continua atirando. Uma arma pode ter o próprio valor com `energia = X` em Config.Armas.
 	-- 3ª pessoa "meio de lado": graus que o tronco gira para a direita e ajuste do cabo {direita, cima, frente negativa}
@@ -1480,6 +1485,7 @@ Config.RaridadeCompra = { { id = "comum", chance = 95 }, { id = "raro", chance =
 Config.Saque = {
 	duracao = 180, -- segundos até sumir (volta a contar quando entra saque novo)
 	raioJuntar = 12,
+	distanciaMexer = 11, -- até onde dá para abrir a janela / pegar (studs do centro da mochila)
 	distanciaMarca = 60, -- até onde aparece o ícone 🎒 em cima dela
 	cor = Color3.fromRGB(62, 74, 52), -- verde militar
 	corEscura = Color3.fromRGB(38, 44, 34),

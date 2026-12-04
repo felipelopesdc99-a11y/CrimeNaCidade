@@ -116,6 +116,14 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   MochilaSaque` (mochila de trilha marrom da Creator Store, MeshPart; o CFrame do molde guarda o giro "em pé") com
   ícone 🎒 redondo em cima; sem o molde, monta uma por peças. Saque que cai a até `Config.Saque.raioJuntar` (12) de
   outra mochila ENTRA nela (arma repetida fica com a raridade melhor) e o tempo de sumir volta a contar.
+  **Toque no E abre / segurar pega tudo** (Felipe, 04/12/2026): `Cliente/SaqueChaoUI.lua` detecta o toque
+  (ProximityPromptService HoldBegan → HoldEnded antes do HoldDuration, sem Triggered) e abre a janela (UI.janela) com
+  uma linha por coisa (sujo, armas com raridade, itens) e botão PEGAR + PEGAR TUDO; RemoteFunction `SaqueChao`
+  ("ver" | "pegar", tipo, id | "tudo") em Itens.lua, com as mesmas regras do pegar tudo (bolsa cheia, arma repetida)
+  e `Config.Saque.distanciaMexer`. `InventarioAcao("largar", "sujo", valor)` larga só esse valor (pilhas do celular).
+- **Sensibilidade mirando** (Camera.lua, a cada quadro): `UserInputService.MouseDeltaSensitivity` = tan(FOV/2) ÷
+  tan(fovNormal/2) × `Config.Mira.sensibilidadeMirando` (mínimo `sensibilidadeMinima`); vale para a câmera do Roblox
+  (1ª pessoa) e o GetMouseDelta (3ª). AWP na luneta (FOV 10) = 12,5% do giro; sem mirar = 1.
 - **Queda de dano com a distância** (`Config.QuedaDano` + `Config.quedaDano(arma, dist)`, usado em Armas.lua): por arma,
   dano cheio até `inicio`, cai em linha até `minimo` em `fim`. Glock 35→150 studs até 40%, escopeta 15→70 até 15%,
   AK 70→280 até 55%, Sniper/AWP quase nada (85%/90% só depois de 900/1100). Antes: só depois da metade do alcance.

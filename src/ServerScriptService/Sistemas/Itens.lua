@@ -55,7 +55,7 @@ end
 -- ordem das raridades (para ficar com a melhor quando duas mochilas se juntam)
 local function nivelRaridade(r: string?): number
 	local info = r and Config.Raridades[r]
-	return if info then (info.pentePassos or 0) else 0
+	return if info then (info.ordem or 0) else 0
 end
 
 -- junta o conteúdo `c` dentro de `destino` (mesma arma duas vezes: fica a de raridade melhor)
@@ -170,6 +170,127 @@ local function mochilaPerto(pos: Vector3): Model?
 	return melhor
 end
 
+-- PEGAR DA MOCHILA (o tudo e um por um usam as mesmas regras) ----------------------------------------
+-- dinheiro sujo: até encher a bolsa. Devolve o texto do que pegou ou nil
+local function pegarSujo(player: Player, cont, quanto: number?): string?
+	local espaco = Personagem.maxBolsa(player) - Estado.getBolsa(player)
+	local dinheiro = math.min(espaco, cont.sujo, quanto or math.huge)
+	if dinheiro <= 0 then
+		return nil
+	end
+	Estado.setBolsa(player, Estado.getBolsa(player) + dinheiro)
+	cont.sujo -= dinheiro
+	return ("$%d"):format(dinheiro)
+end
+
+-- item de pilha (munição, comida, roubados...): pega a pilha inteira
+local function pegarItem(player: Player, cont, id: string): string?
+	local n = cont.itens[id]
+	if not n or n <= 0 or not Config.Itens[id] then
+		return nil
+	end
+	local rar = cont.raridades and cont.raridades[id]
+	Inventario.adicionar(player, id, n, rar)
+	cont.itens[id] = nil
+	return ("%s x%d%s"):format(Config.Itens[id].nome, n, etiquetaRaridade(rar))
+end
+
+-- arma: só se ainda não tem; repetida só se for de raridade MELHOR (fica com a melhor)
+local function pegarArma(player: Player, cont, nome: string): string?
+	local i = table.find(cont.armas, nome)
+	if not i then
+		return nil
+	end
+	local rar = cont.raridades and cont.raridades[nome]
+	local nomeArma = (Config.Armas[nome] and Config.Armas[nome].nome or nome) .. etiquetaRaridade(rar)
+	if Inventario.temArma(player, nome) then
+		local _, melhorou = Inventario.definirRaridade(player, nome, rar)
+		if not melhorou then
+			return nil
+		end
+		Armas.recriarArma(player, nome) -- a ferramenta na mão passa a ter a raridade nova
+	elseif Inventario.adicionarArma(player, nome, rar) then
+		Armas.darArma(player, nome)
+	else
+		return nil
+	end
+	table.remove(cont.armas, i)
+	return nomeArma
+end
+
+-- depois de pegar: some se esvaziou, senão atualiza o texto do E
+local function depoisDePegar(mochila: Model, cont)
+	if vazio(cont) then
+		conteudos[mochila] = nil
+		mochila:Destroy()
+	else
+		local prompt = mochila:FindFirstChild("Pegar", true)
+		if prompt then
+			prompt.ObjectText = "Ainda tem: " .. resumo(cont)
+		end
+	end
+end
+
+-- a pessoa pode mexer nessa mochila? (viva, ladrão, perto)
+local function podeMexer(player: Player, mochila: any)
+	if typeof(mochila) ~= "Instance" or not conteudos[mochila] or Estado.time(player) ~= "Ladroes" then
+		return nil
+	end
+	local raiz = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not raiz or not hum or hum.Health <= 0 then
+		return nil
+	end
+	if (raiz.Position - mochila:GetPivot().Position).Magnitude > Config.Saque.distanciaMexer then
+		return nil
+	end
+	return conteudos[mochila]
+end
+
+local function pegarTudo(player: Player, mochila: Model)
+	local cont = podeMexer(player, mochila)
+	if not cont then
+		return
+	end
+	local pegou = {}
+	local function anotar(texto: string?)
+		if texto then
+			table.insert(pegou, texto)
+		end
+	end
+	anotar(pegarSujo(player, cont))
+	for id in table.clone(cont.itens) do
+		anotar(pegarItem(player, cont, id))
+	end
+	for _, nome in table.clone(cont.armas) do
+		anotar(pegarArma(player, cont, nome))
+	end
+	if #pegou > 0 then
+		Remotes.notificar(player, "🎒 Pegou: " .. table.concat(pegou, ", "), Remotes.Cores.Amarelo)
+	else
+		Remotes.notificar(player, "Nada aqui cabe em você (bolsa cheia ou armas repetidas).", Remotes.Cores.Vermelho)
+	end
+	depoisDePegar(mochila, cont)
+end
+
+-- o que tem na mochila, para a janela do cliente (cada linha = 1 botão)
+local function listar(cont)
+	local lista = {}
+	if cont.sujo > 0 then
+		table.insert(lista, { tipo = "sujo", id = "sujo", nome = "Dinheiro sujo", qtd = cont.sujo })
+	end
+	local rars = cont.raridades or {}
+	for _, nome in cont.armas do
+		local info = Config.Armas[nome]
+		table.insert(lista, { tipo = "arma", id = nome, nome = info and info.nome or nome, raridade = rars[nome] or "comum" })
+	end
+	for id, n in cont.itens do
+		local info = Config.Itens[id]
+		table.insert(lista, { tipo = "item", id = id, nome = info.nome, emoji = info.emoji, qtd = n, raridade = rars[id] or info.raridade })
+	end
+	return lista
+end
+
 function Itens.criarSaque(posicao: Vector3, c)
 	if vazio(c) then
 		return
@@ -241,58 +362,7 @@ function Itens.criarSaque(posicao: Vector3, c)
 	conteudos[mochila] = c
 
 	prompt.Triggered:Connect(function(player)
-		local cont = conteudos[mochila]
-		if not cont or Estado.time(player) ~= "Ladroes" then
-			return
-		end
-		local pegou = {}
-		-- dinheiro sujo: até encher a bolsa
-		local espaco = Personagem.maxBolsa(player) - Estado.getBolsa(player)
-		local dinheiro = math.min(espaco, cont.sujo)
-		if dinheiro > 0 then
-			Estado.setBolsa(player, Estado.getBolsa(player) + dinheiro)
-			cont.sujo -= dinheiro
-			table.insert(pegou, ("$%d"):format(dinheiro))
-		end
-		-- itens: tudo
-		local rars = cont.raridades or {}
-		for id, n in cont.itens do
-			Inventario.adicionar(player, id, n, rars[id])
-			table.insert(pegou, ("%s x%d%s"):format(Config.Itens[id].nome, n, etiquetaRaridade(rars[id])))
-		end
-		cont.itens = {}
-		-- armas: as que ainda não tem; repetida só se for de raridade MELHOR (fica com a melhor)
-		local sobrou = {}
-		for _, nome in cont.armas do
-			local nomeArma = (Config.Armas[nome] and Config.Armas[nome].nome or nome) .. etiquetaRaridade(rars[nome])
-			if Inventario.temArma(player, nome) then
-				local _, melhorou = Inventario.definirRaridade(player, nome, rars[nome])
-				if melhorou then
-					Armas.recriarArma(player, nome) -- a ferramenta na mão passa a ter a raridade nova
-					table.insert(pegou, nomeArma)
-				else
-					table.insert(sobrou, nome)
-				end
-			elseif Inventario.adicionarArma(player, nome, rars[nome]) then
-				Armas.darArma(player, nome)
-				table.insert(pegou, nomeArma)
-			else
-				table.insert(sobrou, nome)
-			end
-		end
-		cont.armas = sobrou
-
-		if #pegou > 0 then
-			Remotes.notificar(player, "🎒 Pegou: " .. table.concat(pegou, ", "), Remotes.Cores.Amarelo)
-		else
-			Remotes.notificar(player, "Nada aqui cabe em você (bolsa cheia ou armas repetidas).", Remotes.Cores.Vermelho)
-		end
-		if vazio(cont) then
-			conteudos[mochila] = nil
-			mochila:Destroy()
-		else
-			prompt.ObjectText = "Ainda tem: " .. resumo(cont)
-		end
+		pegarTudo(player, mochila) -- SEGURAR o E pega tudo; um toque abre a janela (Cliente/SaqueChaoUI)
 	end)
 
 	-- some depois de Config.Saque.duracao (cada saque que entra nela volta a contar)
@@ -350,7 +420,44 @@ local function posicaoDe(player: Player): Vector3?
 end
 
 function Itens.iniciar()
+	-- JANELA DA MOCHILA DO CHÃO (toque no E): "ver" | "pegar" (tipo, id) | "tudo" → (ok, lista ou mensagem)
+	Remotes.SaqueChao.OnServerInvoke = function(player, acao, mochila, tipo, id)
+		local cont = podeMexer(player, mochila)
+		if not cont then
+			return false, "Chegue mais perto da mochila."
+		end
+		if acao == "tudo" then
+			pegarTudo(player, mochila)
+			cont = conteudos[mochila]
+			return true, if cont then listar(cont) else {}
+		elseif acao == "pegar" then
+			local pegou
+			if tipo == "sujo" then
+				pegou = pegarSujo(player, cont)
+				if not pegou then
+					return false, "Sua bolsa de dinheiro sujo está cheia."
+				end
+			elseif tipo == "item" and typeof(id) == "string" then
+				pegou = pegarItem(player, cont, id)
+			elseif tipo == "arma" and typeof(id) == "string" then
+				pegou = pegarArma(player, cont, id)
+				if not pegou then
+					return false, "Você já tem essa arma (igual ou melhor)."
+				end
+			end
+			if pegou then
+				Remotes.notificar(player, "🎒 Pegou: " .. pegou, Remotes.Cores.Amarelo)
+			end
+			depoisDePegar(mochila, cont)
+			cont = conteudos[mochila]
+			return true, if cont then listar(cont) else {}
+		end
+		return true, listar(cont)
+	end
 	Remotes.InventarioAcao.OnServerEvent:Connect(function(player, acao, tipo, id)
+		if typeof(id) == "number" and tipo == "sujo" then
+			id = tostring(id) -- largar só uma pilha de sujo: o valor pode vir como número
+		end
 		if typeof(acao) ~= "string" or typeof(tipo) ~= "string" or typeof(id) ~= "string" then
 			return
 		end
@@ -401,10 +508,12 @@ function Itens.iniciar()
 				Armas.tirarFerramenta(player, id)
 				Itens.criarSaque(pos, { sujo = 0, itens = {}, armas = { id }, raridades = { [id] = rar } })
 			elseif tipo == "sujo" then
+				-- id = quanto largar (pilha de $5 mil do celular); sem número = tudo
 				local sujo = Estado.getBolsa(player)
-				if sujo > 0 then
-					Estado.setBolsa(player, 0)
-					Itens.criarSaque(pos, { sujo = sujo, itens = {}, armas = {} })
+				local valor = math.floor(math.clamp(tonumber(id) or sujo, 0, sujo))
+				if valor > 0 then
+					Estado.setBolsa(player, sujo - valor)
+					Itens.criarSaque(pos, { sujo = valor, itens = {}, armas = {} })
 				end
 			end
 		end

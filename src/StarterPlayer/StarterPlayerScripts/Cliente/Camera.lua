@@ -230,6 +230,18 @@ function Camera.iniciar(gui: ScreenGui)
 		local personagem, raiz, hum = componentes()
 		local jogando = raiz ~= nil and hum ~= nil and hum.Health > 0
 
+		-- mirando, o mouse gira menos (proporcional ao zoom). MouseDeltaSensitivity vale para a câmera do Roblox
+		-- (1ª pessoa) e para o GetMouseDelta da 3ª pessoa
+		local sens = 1
+		if jogando and player:GetAttribute("Mirando") == true then
+			local M = Config.Mira
+			local razao = math.tan(math.rad(camera.FieldOfView / 2)) / math.tan(math.rad(Config.Movimento.fovNormal / 2))
+			sens = math.clamp(razao * (M.sensibilidadeMirando or 1), M.sensibilidadeMinima or 0.1, 1)
+		end
+		if math.abs(UserInputService.MouseDeltaSensitivity - sens) > 0.001 then
+			UserInputService.MouseDeltaSensitivity = sens
+		end
+
 		-- câmera desce ao agachar e ao rolar
 		local abaixar = player:GetAttribute("Agachado") == true or player:GetAttribute("Rolando") == true
 		local alvoAltura = if abaixar then Config.Movimento.alturaCameraAgachado else 0
