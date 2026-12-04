@@ -457,6 +457,22 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   durante o `ComputeAsync` (o cálculo de caminho acha que porta de empurrar é parede).
 - Há um poste (`light-square`) bem no meio da frente do banco; dá para passar dos lados.
 
+## Estudo do visual do jogo de referência (03/12/2026, jogado pelo Claude no Roblox Player com a conta do Felipe)
+- Não citar o nome do jogo no projeto. O que faz ele "parecer cidade" e o nosso não:
+  1. **Mapa pequeno e DENSO** (poucos quarteirões, detalhe em todo canto); a névoa esconde a borda do mapa.
+  2. **Texturas realistas** (asfalto rachado com remendos e sem faixa pintada, concreto, tijolo com relevo, grama alta)
+     × o nosso visual low-poly de cores chapadas (Kenney).
+  3. **Postes de madeira com fios em todo lugar**, postes de rua curvos ("cobra"), lixeiras pretas em fila, grade de ferro,
+     alambrado, cerca de madeira, guard-rail, mato e papel/lixo no chão, caminhão baú parado, carros realistas.
+  4. **Prédios de tijolo de 2–3 andares colados na calçada**, lojas no térreo com cartazes na vitrine e portas de aço;
+     casas térreas de madeira branca; **becos atrás das casas com fileira de garagens**; terrenos baldios; estacionamentos
+     com faixa amarela e canteiro.
+  5. **Muitas árvores grandes e realistas** (copas por cima da rua).
+  6. Luz: nublado, cores dessaturadas, **névoa forte** (perto nítido, ~100–150 studs some), **ciclo dia/noite** rápido com
+     entardecer laranja e luz de poste amarela (sódio).
+  7. HUD mostra o **endereço da rua** onde você está (ex.: "7916 S Maryland Ave").
+- Feito: névoa mais fechada e esverdeada (`Config.Ambiente.atmosfera`). O resto é proposta, esperando o Felipe escolher.
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).
