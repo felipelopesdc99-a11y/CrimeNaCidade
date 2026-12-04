@@ -250,6 +250,9 @@ local function disparar()
 	Movimento.cansar(info.energia or (if info.automatica then Config.Mira.energiaTiroAutomatica else Config.Mira.energiaTiro))
 	bloomTiros = math.min(bloomTiros + Config.Mira.bloom.porTiro, Config.Mira.bloom.maximo)
 	local t = math.rad(info.tremor or 0.5) * (if VistaArma.mirando() then (Config.Mira.tremorMirando or 0.5) else 1)
+	if VistaArma.mirando() and tool:GetAttribute("MiraTipo") == "luneta" then
+		t *= Config.Mira.tremorLuneta or 1 -- com o zoom da luneta a tremida parece muito maior
+	end
 	tremorV += t
 	tremorH += t * (math.random() * 2 - 1) * 0.6
 	VistaArma.disparou(tool, info) -- clarão, som, cápsula e coice da arma

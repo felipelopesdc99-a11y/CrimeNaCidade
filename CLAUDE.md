@@ -1073,6 +1073,9 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `recuoQuadril` 1,35, `tremorMirando` 0,35; `bloom.mirando` 0,05, `bloom.quadrilMinimo` 1,2° (do quadril nem o 1º tiro
   parado vai no centro) e `bloom.quadril` ×1,3. A cruz da mira abre mostrando isso.
 - Teste pelo MCP: com o Studio sem foco o mouse não trava (MouseBehavior Default) e a cruz se esconde — é do teste.
+- "Recoil da AWP tá subindo muito": AWP e Sniper não têm `recuo`, o que subia era a tremida (`tremor`), que com o zoom
+  da luneta (FOV 10–12) parecia enorme. `Config.Mira.tremorLuneta = 0.15` multiplica a tremida mirando de luneta
+  (atributo `MiraTipo` = "luneta"): AWP 0,91° → 0,14° por tiro. Medido no Play: sobe ~0,04–0,08° e volta.
 
 ## Zona segura em combate, lista de abates colorida e pente por raridade (04/12/2026, sessão de armas, testado no Play)
 - "Jogador em combate não pode entrar em área protegida, aparece um aviso": `ZonasSeguras.lua` cria

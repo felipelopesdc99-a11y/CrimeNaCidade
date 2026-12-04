@@ -452,6 +452,9 @@ Config.Mira = {
 	recuo = 0.5, -- mirando, o recuo é 50% do normal (era 65%)
 	recuoQuadril = 1.35, -- sem mirar (do quadril), o recuo é 135% do normal
 	tremorMirando = 0.35, -- tremida da câmera a cada tiro mirando (×; do quadril = 1)
+	-- dentro da LUNETA (AWP, Sniper, luneta instalada) a tela está com zoom de 10–12°: a mesma tremida parecia
+	-- a mira "subindo muito" (pedido do Felipe, 04/12/2026). Multiplica por cima do tremorMirando.
+	tremorLuneta = 0.15,
 	-- energia por tiro (pedido do Felipe): atirando a energia não volta (Config.Movimento.atrasoRecarga depois do último tiro).
 	-- Sem energia a arma continua atirando. Uma arma pode ter o próprio valor com `energia = X` em Config.Armas.
 	-- 3ª pessoa "meio de lado": graus que o tronco gira para a direita e ajuste do cabo {direita, cima, frente negativa}
