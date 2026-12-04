@@ -249,7 +249,7 @@ Config.Armas = {
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 100000, cor = "Black", ordem = 4, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, apoioVista = { -0.02, 0.42, -1.55 }, miraDist = 0.75, zoom = 45,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, apoioVista = { -0.045, 0.37, -1.1 }, apoioRaio = { 0.07, 0.055 }, giroMaoVista = { -121, 23, 147 }, pegaVista = { -0.045, 0.072, -0.124 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
 		-- som: tiro de AK de verdade. Outras opções: 76727380063178, 113450029049580, 844448660 (o anterior)
 		som = "rbxassetid://134752009268778", volume = 0.5, tom = 1, somDuracao = 0.9,
@@ -265,7 +265,7 @@ Config.Armas = {
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 0, cor = "Bright yellow", ordem = 4.5, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, apoioVista = { -0.02, 0.42, -1.55 }, miraDist = 0.75, zoom = 45,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, apoioVista = { -0.045, 0.37, -1.1 }, apoioRaio = { 0.07, 0.055 }, giroMaoVista = { -121, 23, 147 }, pegaVista = { -0.045, 0.072, -0.124 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
 		-- som: tiro de AK de verdade. Outras opções: 76727380063178, 113450029049580, 844448660 (o anterior)
 		som = "rbxassetid://134752009268778", volume = 0.5, tom = 1, somDuracao = 0.9,
@@ -397,6 +397,8 @@ Config.Armas = {
 	zoom      = campo de visão (FOV) mirando: menor = mais zoom
 	apoio     = onde a mão esquerda segura, em fração do comprimento à frente do cabo (apoioLado = para o lado)
 	apoioVista = {x, y, z} no Handle: mão esquerda na 1ª pessoa (ex. guarda-mão da AK); sem ele usa o `apoio`
+	pegaVista = {x, y, z} no Handle: centro do cabo do modelo (a luva da 1ª pessoa fecha os dedos em volta dele)
+	pegaRaio / apoioRaio = {meia grossura, meia profundidade} do que a mão direita / esquerda segura na 1ª pessoa
 	tamanhoVista = comprimento da arma inteira na 1ª pessoa (studs); sem ele usa Config.Mira.tamanhoVista (longa/pistola)
 	chute     = força do coice visual da arma a cada tiro; capsula = tamanho da cápsula que voa
 	som/volume/tom = som do tiro (id do Roblox), volume e tom (maior = mais agudo)
@@ -427,9 +429,12 @@ Config.Mira = {
 	tamanhoVista = { longa = 2.4, pistola = 0.95 },
 	escalaVista = 0.9, -- tamanho da arma na 1ª pessoa (1 = tamanho real; menor = ocupa menos a tela). Era 0,7; 0,9 desde o estilo tático
 	-- luvas táticas na 1ª pessoa (VistaArma): cor, material e tamanho da mão copiada (nil = mão do boneco)
-	luvas = { cor = Color3.fromRGB(32, 32, 34), material = Enum.Material.SmoothPlastic, escala = 0.85 },
+	luvas = { cor = Color3.fromRGB(46, 46, 50), material = Enum.Material.SmoothPlastic, escala = 0.85 }, -- era 32: preto demais, os dedos sumiam
+	-- luva com dedos na 1ª pessoa (VistaArma, no lugar do bloco da mão): dedos fechados em volta do que a mão segura.
+	-- raio = {meia grossura, meia profundidade} do cabo (cada arma pode ter `pegaRaio` / `apoioRaio` para a outra mão)
+	luva = { dedo = 0.04, espacoDedos = 0.08, grossuraPalma = 0.1, raio = { 0.045, 0.085 } },
 	-- braço "de jogo de tiro" na 1ª pessoa (VistaArma): manga redonda (grossura do braço e do antebraço); nil = blocos do boneco
-	bracoEstilizado = { braco = 0.5, antebraco = 0.42 },
+	bracoEstilizado = { braco = 0.4, antebraco = 0.32 }, -- era 0,5 / 0,42: com a luva de dedos o braço grosso cobria a mão
 	grossuraBracos = 0.6, -- braços copiados na 1ª pessoa (1 = igual ao boneco)
 	mangas = { cor = Color3.fromRGB(58, 62, 52), material = Enum.Material.SmoothPlastic }, -- nil = camisa do boneco
 	-- ombroD/ombroE = ponto na câmera (direita, cima, trás) para onde o braço aponta saindo do pulso (o antebraço

@@ -123,10 +123,94 @@ local function enfeitarBracos(modelo: Model)
 		nova("Cotovelo", Enum.PartType.Ball, Vector3.one * gB * 0.98, mangas.cor, braco, CFrame.new(0, -L1 / 2, 0))
 		nova("Antebraco", Enum.PartType.Cylinder, Vector3.new(L2 * 0.92, gA, gA), mangas.cor, ante, CFrame.new(0, L2 * 0.04, 0) * deitado)
 	end
-	-- as mãos continuam as cópias do boneco (com a cor da luva): a luva montada com blocos parecia um bloco solto
-	for nome, c in partes do
-		if not nome:find("Hand") then
+	-- LUVA COM DEDOS (Config.Mira.luva, 04/12/2026, pedido "mãos parecendo de boneco"): no lugar do bloco da mão,
+	-- costas da mão + 4 dedos dobrados (3 falanges) + polegar, todos FECHADOS em volta do que a mão segura.
+	-- Espaço da mão (direita; a esquerda é o espelho em X): centro = GripAttachment (o ponto que segura),
+	-- +X = lado de fora (costas da mão), −Y = para a frente da arma (dedos), +Z = para baixo (indicador em −Z, mínimo em +Z).
+	-- `rx`/`ry` = meia grossura / meia profundidade do que é segurado (cabo, carregador, guarda-mão).
+	local L = Config.Mira.luva
+	local luvas = Config.Mira.luvas
+	local corLuva = if luvas then luvas.cor else Color3.fromRGB(38, 38, 40)
+	local matLuva = if luvas then (luvas.material or Enum.Material.SmoothPlastic) else Enum.Material.SmoothPlastic
+	local function segmento(mao: BasePart, a: Vector3, b: Vector3, r: number, ponta: boolean?)
+		local d = b - a
+		if d.Magnitude < 0.005 then
+			return
+		end
+		-- cilindro do Roblox é deitado no eixo X: põe o X ao longo do osso
+		local eixo = d.Unit
+		local cima = if math.abs(eixo.Y) < 0.95 then Vector3.yAxis else Vector3.xAxis
+		local z = eixo:Cross(cima).Unit
+		local y = z:Cross(eixo).Unit
+		nova("Dedo", Enum.PartType.Cylinder, Vector3.new(d.Magnitude, r * 2, r * 2), corLuva, mao, CFrame.fromMatrix((a + b) / 2, eixo, y, z))
+			.Material = matLuva
+		nova("Junta", Enum.PartType.Ball, Vector3.one * r * (if ponta then 1.6 else 1.95), corLuva, mao, CFrame.new(b)).Material = matLuva
+	end
+	local function luva(lado: string, g, raio)
+		local mao = partes[lado .. "Hand"]
+		if not (mao and g) then
+			return
+		end
+		local sx = if lado == "Left" then -1 else 1
+		local c0 = g.cG.Position
+		local function V(x: number, y: number, z: number): Vector3
+			return c0 + Vector3.new(x * sx, y, z)
+		end
+		local rx, ry = raio[1], raio[2]
+		local esp, r = L.espacoDedos, L.dedo
+		-- costas da mão: dos nós dos dedos até o pulso (o pulso de verdade fica atrás do cabo, onde o antebraço encosta)
+		local punho = g.cW - c0 -- pulso em relação ao centro (vem da mão copiada; a esquerda já é espelhada)
+		local K0 = V(rx + r * 1.1, -0.02, 0)
+		local W = c0 + Vector3.new(punho.X * 0.4 + sx * 0.03, punho.Y, punho.Z * 0.6)
+		local eixo = (W - K0).Unit
+		local zz = Vector3.zAxis - eixo * eixo:Dot(Vector3.zAxis)
+		zz = zz.Unit
+		local xx = eixo:Cross(zz)
+		local largura = esp * 4 + 0.01
+		-- miolo da mão (mais fino) + um "osso" redondo por dedo, do pulso até o nó: dá o relevo das costas da mão
+		nova("Palma", Enum.PartType.Block, Vector3.new(L.grossuraPalma * 0.7, (W - K0).Magnitude, largura - 0.04), corLuva, mao,
+			CFrame.fromMatrix((K0 + W) / 2, xx, eixo, zz)).Material = matLuva
+		for i = 0, 3 do
+			local z = (i - 1.5) * esp
+			local rr = r * (if i == 3 then 0.88 else 1)
+			segmento(mao, W + zz * z * 0.55, V(rx + rr, -0.03, z), L.grossuraPalma * 0.5)
+		end
+		-- punho da luva (dobra no pulso)
+		nova("Punho", Enum.PartType.Cylinder, Vector3.new(0.12, largura * 0.95, largura * 0.95), corLuva, mao,
+			CFrame.fromMatrix(W, eixo, xx, zz)).Material = matLuva
+		-- dedos: indicador (i = 0, em cima) até o mínimo (i = 3, menor e mais fino)
+		for i = 0, 3 do
+			local z = (i - 1.5) * esp
+			local k = if i == 3 then 0.82 elseif i == 0 then 0.95 else 1
+			local rr = r * (if i == 3 then 0.88 else 1)
+			local K = V(rx + rr, -0.03, z)
+			local P1 = V(rx * 0.85 + rr * 0.6, -ry - rr * 0.9 * k, z)
+			local P2 = V(-rx * 0.3, -ry * 0.8 * k - rr * 0.15, z)
+			local T = V(-rx - rr * 0.15, -ry * 0.3 * k, z) -- a ponta encosta no lado do cabo (não sobra para fora)
+			segmento(mao, K, P1, rr)
+			segmento(mao, P1, P2, rr * 0.96)
+			segmento(mao, P2, T, rr * 0.9, true)
+		end
+		-- polegar: sai da base da mão (lado do indicador), dá a volta por trás do cabo e deita do outro lado
+		local zt = -esp * 1.5 - r * 0.6
+		local A = V(rx * 0.6 + 0.04, 0.17, zt + 0.06)
+		local B = V(-rx * 0.4, ry * 0.45 + 0.04, zt - 0.01)
+		local T = V(-rx - r * 0.9, -ry * 0.35, zt)
+		segmento(mao, A, B, r * 1.15)
+		segmento(mao, B, T, r * 1.05, true)
+	end
+	if L then
+		luva("Right", geoD, info.pegaRaio or L.raio)
+		luva("Left", geoE, info.apoioRaio or L.raio)
+		for _, c in partes do
 			c.Transparency = 1
+		end
+	else
+		-- as mãos continuam as cópias do boneco (com a cor da luva)
+		for nome, c in partes do
+			if not nome:find("Hand") then
+				c.Transparency = 1
+			end
 		end
 	end
 end
@@ -865,6 +949,12 @@ local function atualizar(dt: number)
 
 	-- mão direita no cabo (mão * pega = cabo * Grip), mão esquerda no Apoio
 	local pega = cabo * gripLocal
+	-- `pegaVista` = {x, y, z} no Handle: centro do cabo de verdade do modelo (a luva fecha os dedos em volta dele);
+	-- sem ele a mão fica no Grip da Tool, como na 3ª pessoa
+	local pv = info.pegaVista
+	if pv then
+		pega = CFrame.new((cabo * (Vector3.new(pv[1], pv[2], pv[3]) * kVista))) * pega.Rotation
+	end
 	local bv = Config.Mira.bracosVista or {}
 	bracoVista("Right", geoD, pega * geoD.cG:Inverse(), cam, bv.ombroD or Vector3.new(0.9, -1.8, 0.6), bv.poloD or Vector3.new(1, -1, 0.3))
 	-- mão esquerda: `apoioVista` = {x, y, z} no Handle (só na 1ª pessoa; ex. no guarda-mão da AK em vez do pente)
@@ -872,8 +962,10 @@ local function atualizar(dt: number)
 	local av, gm = info.apoioVista, info.giroMaoVista
 	local apoioAgora = if av then CFrame.new(Vector3.new(av[1], av[2], av[3]) * kVista) else apoioLocal
 	local giroE = if gm then CFrame.Angles(math.rad(gm[1]), math.rad(gm[2]), math.rad(gm[3])) else CFrame.Angles(0, 0, math.rad(info.giroMaoEsquerda or 0))
-	local alvoE = CFrame.new((cabo * apoioAgora).Position) * pega.Rotation * giroE
-	bracoVista("Left", geoE, alvoE * geoE.cG:Inverse(), cam, bv.ombroE or Vector3.new(-0.9, -1.8, 0.4), bv.poloE or Vector3.new(-1, -1, 0.2))
+	-- o giro é no espaço da MÃO (X = costas da mão, Y = pulso, Z = eixo do que segura), depois da pegada padrão
+	local rotE = pega.Rotation * geoE.cG.Rotation:Inverse() * giroE
+	local maoE = CFrame.new((cabo * apoioAgora).Position - rotE * geoE.cG.Position) * rotE
+	bracoVista("Left", geoE, maoE, cam, bv.ombroE or Vector3.new(-0.9, -1.8, 0.4), bv.poloE or Vector3.new(-1, -1, 0.2))
 	moverEnfeites()
 end
 

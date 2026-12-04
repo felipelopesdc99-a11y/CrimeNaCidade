@@ -1041,3 +1041,19 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Tradução automática (pergunta do Felipe): só funciona com o jogo publicado, idioma de origem pt-BR e "tradução
   automática" ligada no Creator Hub; texto montado por partes (`("%s ..."):format`) traduz mal.
 
+## Luva com dedos e pegada da AK na 1ª pessoa (04/12/2026, sessão de armas, testado no Play)
+- Pedido do Felipe: "mãos parecendo de boneco" e, para a AK, "na vida real segura embaixo, na frente do carregador".
+- `VistaArma.lua` (`enfeitarBracos` → `luva`) + `Config.Mira.luva` (dedo, espacoDedos, grossuraPalma, raio): no lugar
+  do bloco da mão, luva montada com peças: miolo + 1 "osso" por dedo até os nós, 4 dedos com 3 falanges FECHADOS em
+  volta do que a mão segura (o mínimo menor), polegar dando a volta e punho da luva. Espaço da mão: centro = GripAttachment,
+  +X = costas da mão, −Y = frente (dedos), +Z = eixo do que segura (a esquerda é o espelho em X). Cor = `Config.Mira.luvas.cor`.
+- Por arma: `pegaVista` = centro do cabo de verdade no Handle (a mão direita vai para lá; AK = cabo do modelo), `pegaRaio` /
+  `apoioRaio` = {meia grossura, meia profundidade} do que cada mão segura, `apoioVista` + `giroMaoVista` = mão esquerda.
+  O `giroMaoVista` agora é no espaço da MÃO, aplicado depois da pegada padrão (antes era no espaço da arma).
+- AK e AK Dourada: mão esquerda embaixo do guarda-mão logo à frente do carregador (`apoioVista {−0,045, 0,37, −1,1}`),
+  na diagonal: pulso para baixo/esquerda/trás (`giroMaoVista {−121, 23, 147}`), polegar do lado esquerdo e as pontas
+  dos dedos por cima. Medido por raycast no modelo: guarda-mão x −0,11..0,02, y 0,30..0,53 entre z −1,0 e −1,3.
+- Mangas mais finas (`bracoEstilizado` 0,4 / 0,32; eram 0,5 / 0,42 e cobriam a mão). Glock e escopeta conferidas por print.
+- Testar ajustes sem reiniciar o Play: LocalScript temporário que dá `require` no Config de verdade e muda os campos
+  (o `require` do execute_luau é outra cópia); a VistaArma lê apoioVista/giro a cada quadro e o resto ao equipar.
+
