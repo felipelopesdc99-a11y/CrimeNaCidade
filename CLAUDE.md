@@ -122,7 +122,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   cada nível melhora tudo sozinho até `Config.Personagem.bonusNoMaximo` (vida, energia, fôlego e carga dobram no 100;
   velocidade só +25%, pedido do Felipe). Testado: nível 100 = vida 200, energia 200, bolsa $3.000, andar 20, correr 32,5.
 - **Energia** (02/12/2026): correr gasta 12/s (~8 s), rolar 20, soco 8 (era 3; 04/12 o Felipe pediu para gastar mais),
-  tiro 2 (semi) / 0,8 (automáticas) e atirando a energia NÃO recarrega (`Config.Mira.energiaTiro*`, `Movimento.cansar`).
+  tiro 6 (semi) / 2,5 por bala (automáticas; ×3 desde 04/12, pedido do Felipe); recarga 9/s depois de 1,5 s sem gastar (era 16/s e 1 s) e atirando a energia NÃO recarrega (`Config.Mira.energiaTiro*`, `Movimento.cansar`).
 - **Menu de dev** (Sistemas/Dev.lua + Cliente/DevUI.lua): botão 🛠 DEV ou F2; só para `Config.Dev.ids` e só no Studio
   (servidor confere). Dinheiro, infinito, bolsa cheia, armas+munição, itens, todos os veículos, nível, curar.
 - **Missões** (Missoes.lua): 7 missões em cadeia (Config.Missoes), mostradas no celular e no painel.
@@ -1004,3 +1004,34 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   - `aplicarPasse` do imóvel agora também age quando já mora na Mansão VIP alugada e ela vira para sempre (ou o prazo cresce).
 - Catálogo: 35 itens (6 passes + 29 produtos). `loja_robux.py` só reconhece `passes = {` / `produtos = {` como seção
   quando a linha é SÓ isso (a lista `passes = {...}` dos kits confundia).
+
+## Utilitários, sons, carros por dentro e 1ª pessoa (04/12/2026, sessão de armas, testado no Play)
+- **Utilitários** (`Sistemas/Utilitarios.lua` + `Cliente/UtilitariosCliente.lua` + `Config.Utilitarios`; itens tipo
+  "utilitario" na loja de armas, `max` = quanto dá para carregar, a Loja recusa passar): **G granada** ($4.000, pavio 2,8 s,
+  raio 18, até 90 de dano caindo com a distância, parede no meio protege) · **T molotov** ($2.000, quebra ao bater, chão
+  pega fogo 8 s, 6 de dano a cada 0,5 s) · **H bandagem** ($600, +35 de vida em 2,5 s) · **B blindagem** ($5.000, +40%
+  do colete em 2 s, precisa estar de colete). Remotes `Utilitario` ("usar", id, direção / "cancelar") e `Explosao`
+  (tremor de câmera + empurrão no cliente). O dano passa por `Armas.aplicarDano` (exportado): zona segura, proteção,
+  colete, lista de abates ("Granada"/"Molotov"). Bandagem/blindagem = atributos `UsandoUtil`/`UsandoAte` (barra no meio
+  da tela, anda devagar via Movimento.lua, apertar a tecla de novo cancela sem gastar). Quadradinhos G/T/H/B no canto
+  de baixo à direita (só os que tem; clicar também usa). Mochila: seção 💣 UTILITÁRIOS.
+  Testado: granada tirou 33/19/18 dos 3 bonecos, molotov 48 em 4 s, bandagem +35, blindagem 10 → 30, limite de 5 bandagens.
+- **Sons** (todos conferidos carregando): `Cliente/SonsJogo.lua` + `Config.SonsJogo` = levar dano (HealthChanged, ≥3 de
+  vida, 0,25 s de espera), morrer, comprar (LojaUI chama `SonsJogo.tocar("compra")`). Explosão, vidro, fogo, pino,
+  bandagem e velcro da blindagem em `Config.Utilitarios`. Tiro já tinha (conferido tocando na Glock).
+- **Mouse nos menus em 1ª pessoa**: Camera.lua solta o mouse e mostra o cursor (e esconde a mira) quando
+  `UI.janelaAberta()`; o celular marca a janela "Celular" e tem um botão Modal invisível.
+- **Braços da 1ª pessoa**: mangas/antebraço em cilindro + mãos de verdade na cor da luva; o ombro é posto na direção
+  do pulso para um ponto fixo da câmera (`Config.Mira.bracosVista.ombroD/ombroE`).
+- **Carros por dentro** (Veiculos.lua): a altura do banco sai do teto do modelo em cima do motorista
+  (`teto − CABECA_SENTADO 4,55`, mínimo `BANCO_MINIMO −0,3`); quem está sentado vai para o grupo de colisão "Sentado"
+  (não bate no carro). Conferido em 9 carros: cabeça e cabelo abaixo do teto, nada sai por baixo (no Hipercarro o
+  motorista fica escondido atrás do vidro escuro). **Sobe meio-fio** (VeiculosCliente.lua): roda encostando num degrau
+  baixo dá um pulinho do tamanho do degrau (Sedã Velho subiu/desceu 8 de 8 calçadas).
+  **Pose de quem dirige** (`Config.PosePilotar` + `Poses.aplicarPilotando`, atributo "Pose" no banco = tipo do
+  veículo): moto inclinada com pés na pedaleira, bike, carro só os braços no volante. Neon de moto/bike = faixa fina.
+- **Árvores dos quintais** (gerar_cidade.py): sempre a pequena, na esquina do lote junto da calçada (a grande tampava a
+  porta). O sorteio do resto da cidade continua igual (só 70 linhas de árvore mudaram no MontarCidade).
+- Tradução automática (pergunta do Felipe): só funciona com o jogo publicado, idioma de origem pt-BR e "tradução
+  automática" ligada no Creator Hub; texto montado por partes (`("%s ..."):format`) traduz mal.
+

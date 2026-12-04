@@ -131,6 +131,9 @@ function Loja.iniciar()
 			return true, ("%s %s comprada! Não esqueça a munição."):format(nome, nomeRaridade(sorteio))
 		elseif tipo == "item" then
 			local info = Config.Itens[id]
+			if info.max and Inventario.qtd(player, id) + (info.pacote or 1) > info.max then
+				return false, ("Você só pode carregar %d de %s."):format(info.max, info.nome)
+			end
 			if not cobrar(player, info.preco) then
 				return false, "Dinheiro insuficiente no banco."
 			end

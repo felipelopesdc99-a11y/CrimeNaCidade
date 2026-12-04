@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
+local SonsJogo = require(script.Parent.SonsJogo)
 local InventarioUI = require(script.Parent.InventarioUI)
 
 local player = Players.LocalPlayer
@@ -207,6 +208,7 @@ function LojaUI.iniciar(gui: ScreenGui)
 				status.TextColor3 = if ok then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 85)
 				atualizarSaldo()
 				if ok then
+					SonsJogo.tocar("compra")
 					task.wait(0.2)
 					if janela.Visible and lojaAtual == lojaId then
 						montar(lojaId)

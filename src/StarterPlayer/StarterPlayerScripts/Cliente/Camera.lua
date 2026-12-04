@@ -285,6 +285,11 @@ function Camera.iniciar(gui: ScreenGui)
 			aplicarModo()
 		elseif jogando and primeiraPessoa then
 			hum.CameraOffset = Vector3.new(0, alturaExtra, 0)
+			-- menu aberto (loja, celular, concessionária...): solta o mouse também em 1ª pessoa.
+			-- O Roblox trava o mouse no centro (LockFirstPerson) a cada quadro; isto roda depois e solta.
+			if janelaAberta() then
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			end
 		elseif jogando then
 			hum.CameraOffset = Vector3.zero
 			if camera.CameraType ~= Enum.CameraType.Scriptable then
@@ -382,8 +387,11 @@ function Camera.iniciar(gui: ScreenGui)
 		local toolNaMao = personagem and personagem:FindFirstChildOfClass("Tool")
 		local temOtica = toolNaMao ~= nil and toolNaMao:GetAttribute("MiraTipo") ~= nil
 		local mirandoArma = primeiraPessoa and player:GetAttribute("Mirando") == true and temOtica
-		mira.Visible = jogando and travado and not dirigindo and not mirandoArma
-		UserInputService.MouseIconEnabled = not (jogando and travado)
+		-- com menu aberto o cursor SEMPRE aparece (a propriedade MouseBehavior pode continuar dizendo LockCenter
+		-- enquanto o botão Modal solta o mouse de verdade: antes isso escondia o cursor nos menus em 1ª pessoa)
+		local menu = janelaAberta()
+		mira.Visible = jogando and travado and not dirigindo and not mirandoArma and not menu
+		UserInputService.MouseIconEnabled = menu or not (jogando and travado)
 		-- mouse solto com arma na mão (3ª pessoa): o cursor vira uma mira
 		local cursorArma = jogando and not travado and not primeiraPessoa and not dirigindo and toolNaMao ~= nil and not janelaAberta()
 		UserInputService.MouseIcon = if cursorArma then CURSOR_ARMA else ""

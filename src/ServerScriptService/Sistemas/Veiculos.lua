@@ -19,6 +19,7 @@
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local RunService = game:GetService("RunService")
+local PhysicsService = game:GetService("PhysicsService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -40,6 +41,14 @@ local pastaRua: Folder? = nil -- Workspace > Veiculos
 -- sentido do motor e da direção (se o carro andar de ré com W ou virar ao contrário, troque o sinal)
 local SINAL_MOTOR = -1
 local SINAL_DIRECAO = -1
+-- boneco R15 sentado: do meio do banco até o alto da cabeça (3,8) + cabelo/chapéu (~0,6) + folga até o teto;
+-- o banco não desce abaixo de BANCO_MINIMO. Com 4,05 o cabelo ainda furava o teto do Muscle 67 (04/12).
+local CABECA_SENTADO = 4.55
+local BANCO_MINIMO = -0.3 -- pode descer (hipercarro): quem está sentado fica sem colisão (ver corpoSemColisao)
+local GRUPO_SENTADO = "Sentado"
+PhysicsService:RegisterCollisionGroup(GRUPO_SENTADO)
+PhysicsService:CollisionGroupSetCollidable(GRUPO_SENTADO, "Default", false)
+PhysicsService:CollisionGroupSetCollidable(GRUPO_SENTADO, GRUPO_SENTADO, false)
 
 ---------------------------------------------------------------------------
 -- DONOS (compras)
@@ -318,6 +327,22 @@ local function montar(player: Player, id: string)
 	local xBanco = if duasRodas then 0 else -tam.X * 0.18
 	local zBanco = if duasRodas then tam.Z * 0.08 else tam.Z * 0.02
 	local yBanco = if duasRodas then tam.Y * 0.42 else base + 0.4
+	if not duasRodas then
+		-- carro baixo: desce o banco até a cabeça ficar embaixo do teto (a cabeça saía pelo teto dos esportivos).
+		-- teto = ponto mais alto das peças do modelo que ficam em cima do lugar do motorista
+		local teto = 0
+		for _, p in visual:GetDescendants() do
+			if p:IsA("BasePart") and p.Size.Magnitude > 0.3 then
+				local a, b = caixa(p)
+				if xBanco >= a.X and xBanco <= b.X and zBanco >= a.Z and zBanco <= b.Z then
+					teto = math.max(teto, b.Y)
+				end
+			end
+		end
+		if teto > 0 then
+			yBanco = math.clamp(teto - CABECA_SENTADO, BANCO_MINIMO, yBanco)
+		end
+	end
 	local banco = Instance.new("VehicleSeat")
 	banco.Name = "Banco"
 	banco.Size = Vector3.new(1.6, 0.4, 1.6)
@@ -330,6 +355,7 @@ local function montar(player: Player, id: string)
 	banco.Torque = 0
 	banco.HeadsUpDisplay = false
 	banco:SetAttribute("DistanciaCamera", math.max(14, tam.Z * 1.15))
+	banco:SetAttribute("Pose", info.tipo) -- pose de quem dirige (Poses.lua / Config.PosePilotar)
 	banco.Parent = modelo
 	local soldaBanco = Instance.new("WeldConstraint")
 	soldaBanco.Part0 = chassi
@@ -388,7 +414,9 @@ local function montar(player: Player, id: string)
 	if info.neon then
 		local folga = math.min(0.9, raio * 0.5)
 		local faixa = novaParte({
-			Name = "Neon", Size = Vector3.new(math.max(tam.X * 0.8, 1.5), 0.15, tam.Z * 0.82),
+			-- moto/bike: faixa fina embaixo do quadro (a placa larga do carro aparecia de lado como um tapete)
+			Name = "Neon", Size = if info.tipo == "carro" then Vector3.new(math.max(tam.X * 0.8, 1.5), 0.15, tam.Z * 0.82)
+				else Vector3.new(0.35, 0.12, tam.Z * 0.5),
 			CFrame = CFrame.new(0, folga, 0), Material = Enum.Material.Neon, Transparency = 0.15,
 			CanCollide = false, CanTouch = false, CanQuery = false, Massless = true, CastShadow = false, Parent = modelo,
 		})
@@ -641,8 +669,31 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 			v.banco:Sit(h)
 		end
 	end)
+	-- quem está sentado fica sem colisão (o banco dos esportivos é baixo: o tronco raspava no chão e travava o carro).
+	-- Grupo de colisão "Sentado" (o Humanoid volta o CanCollide do tronco para true sozinho; o grupo ele não mexe)
+	local semColisao = {} -- [parte] = grupo de antes
+	local function corpoSemColisao(ocupante: Humanoid?)
+		for parte, grupo in semColisao do
+			if parte.Parent then
+				parte.CollisionGroup = grupo
+			end
+		end
+		table.clear(semColisao)
+		if ocupante and ocupante.Parent then
+			for _, d in ocupante.Parent:GetDescendants() do
+				if d:IsA("BasePart") then
+					semColisao[d] = d.CollisionGroup
+					d.CollisionGroup = GRUPO_SENTADO
+				end
+			end
+		end
+	end
+	v.modelo.Destroying:Connect(function()
+		corpoSemColisao(nil) -- guardou o veículo com alguém dentro: devolve a colisão do corpo
+	end)
 	v.banco:GetPropertyChangedSignal("Occupant"):Connect(function()
 		local ocupante = v.banco.Occupant
+		corpoSemColisao(ocupante)
 		v.prompt.Enabled = ocupante == nil
 		local quem = ocupante and Players:GetPlayerFromCharacter(ocupante.Parent)
 		if ocupante and quem ~= player and v.trancado then

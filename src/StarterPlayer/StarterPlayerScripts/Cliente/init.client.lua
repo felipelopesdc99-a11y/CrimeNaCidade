@@ -3,6 +3,8 @@ local StarterGui = game:GetService("StarterGui")
 
 pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) -- usamos nossa barra de vida
+	-- lista de jogadores do Roblox (time "Criminosos" + coluna "Banco") escondida: pedido do Felipe, 04/12/2026
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 end)
 
 local UI = require(script.UI)
@@ -26,6 +28,8 @@ local Combate = require(script.Combate)
 local TerritoriosCliente = require(script.TerritoriosCliente)
 local ImoveisCliente = require(script.ImoveisCliente)
 local LojaRobuxUI = require(script.LojaRobuxUI)
+local UtilitariosCliente = require(script.UtilitariosCliente)
+local SonsJogo = require(script.SonsJogo)
 
 local gui = UI.criarTela()
 task.spawn(HUD.iniciar, gui)
@@ -48,3 +52,5 @@ task.spawn(Combate.iniciar, gui) -- tela de morte, seta de dano, "Em Combate"
 task.spawn(TerritoriosCliente.iniciar, gui) -- bairro onde você está e quem domina
 task.spawn(ImoveisCliente.iniciar, gui) -- casas do Bairro Nobre: comprar/alugar, portas, decorar
 task.spawn(LojaRobuxUI.iniciar, gui) -- loja de Robux (botão 💎 LOJA)
+task.spawn(UtilitariosCliente.iniciar, gui) -- granada, molotov, bandagem, blindagem (G/T/H/B)
+task.spawn(SonsJogo.iniciar) -- sons de levar dano, morrer e comprar

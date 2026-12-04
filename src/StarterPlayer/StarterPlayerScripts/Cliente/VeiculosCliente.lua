@@ -38,6 +38,70 @@ function VeiculosCliente.iniciar(gui: ScreenGui)
 		evento:FireServer(acao)
 	end)
 
+	-- SOBE MEIO-FIO: entre o chão dos terrenos (0), o asfalto (0,4) e a calçada (0,6) há degraus que a roda física não
+	-- sobe sozinha (o carro travava). Quem dirige simula a física (dono da rede), então é aqui: se a roda da frente
+	-- (no sentido em que o carro anda) encosta num degrau baixo, o carro dá um pulinho do tamanho do degrau.
+	-- Testado (04/12): Sedã Velho (o de menos força) subiu/desceu a calçada em 8 de 8 trechos; antes travava.
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local ultimoPulo = 0
+	RunService.PreSimulation:Connect(function()
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local assento = hum and hum.SeatPart
+		if not (assento and assento:IsA("VehicleSeat")) or os.clock() - ultimoPulo < 0.3 then
+			return
+		end
+		local modelo = assento.Parent
+		local chassi = modelo and modelo:FindFirstChild("Chassi")
+		-- sentido em que o motor está empurrando (o servidor escreve no motor das rodas; SINAL_MOTOR = −1 no Veiculos.lua)
+		local roda1 = modelo and modelo:FindFirstChild("Roda1")
+		local motor = roda1 and roda1:FindFirstChildOfClass("HingeConstraint")
+		local acel = if motor and math.abs(motor.AngularVelocity) > 0.5 then -math.sign(motor.AngularVelocity) else 0
+		if not chassi or acel == 0 then
+			return
+		end
+		local frente = chassi.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if frente.Magnitude < 0.5 then
+			return
+		end
+		local dir = frente.Unit * (if acel > 0 then 1 else -1)
+		local filtro = { modelo }
+		for _, p in Players:GetPlayers() do
+			if p.Character then
+				table.insert(filtro, p.Character)
+			end
+		end
+		params.FilterDescendantsInstances = filtro
+		-- todas as rodas: depois que a da frente sobe, a de trás encosta no mesmo degrau
+		for i = 1, 4 do
+			local roda = modelo:FindFirstChild("Roda" .. i)
+			if roda then
+				local raio = roda.Size.Y / 2
+				local baixo = roda.Position.Y - raio -- onde a roda encosta no chão
+				local origem = Vector3.new(roda.Position.X, baixo + 0.12, roda.Position.Z)
+				local bate = workspace:Raycast(origem, dir * (raio + 0.7), params)
+				if bate and bate.Normal.Y < 0.6 then
+					-- altura do degrau: raio de cima, um pouco depois da borda
+					local cima = Vector3.new(bate.Position.X, baixo + raio * 2, bate.Position.Z) + dir * 0.3
+					local topo = workspace:Raycast(cima, Vector3.new(0, -raio * 2, 0), params)
+					local h = if topo then topo.Position.Y - baixo else math.huge
+					if h > 0.08 and h < math.min(1.4, raio * 1.1) then
+						local v = chassi.AssemblyLinearVelocity
+						local vy = math.sqrt(2 * workspace.Gravity * (h + 0.2))
+						local horizontal = Vector3.new(v.X, 0, v.Z)
+						if horizontal:Dot(dir) < 10 then
+							horizontal += dir * (10 - horizontal:Dot(dir))
+						end
+						chassi.AssemblyLinearVelocity = horizontal + Vector3.new(0, math.max(v.Y, vy), 0)
+						ultimoPulo = os.clock()
+						break
+					end
+				end
+			end
+		end
+	end)
+
 	RunService.RenderStepped:Connect(function()
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		local assento = hum and hum.SeatPart

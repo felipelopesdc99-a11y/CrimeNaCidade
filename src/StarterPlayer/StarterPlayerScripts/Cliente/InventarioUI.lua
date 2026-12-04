@@ -369,7 +369,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			nada()
 		end
 
-		for _, g in { { tipo = "municao", titulo = "🎯 MUNIÇÃO" }, { tipo = "roubado", titulo = "💎 ITENS ROUBADOS" }, { tipo = "consumivel", titulo = "🍱 CONSUMÍVEIS" }, { tipo = "peixe", titulo = "🐟 PEIXES (venda na peixaria)" }, { tipo = "ferramenta", titulo = "🔑 FERRAMENTAS DE ROUBO" }, { tipo = "acessorio", titulo = "🔧 ACESSÓRIOS DE ARMA (instale embaixo da arma)" } } do
+		for _, g in { { tipo = "municao", titulo = "🎯 MUNIÇÃO" }, { tipo = "roubado", titulo = "💎 ITENS ROUBADOS" }, { tipo = "consumivel", titulo = "🍱 CONSUMÍVEIS" }, { tipo = "utilitario", titulo = "💣 UTILITÁRIOS (G granada · T molotov · H bandagem · B blindagem)" }, { tipo = "peixe", titulo = "🐟 PEIXES (venda na peixaria)" }, { tipo = "ferramenta", titulo = "🔑 FERRAMENTAS DE ROUBO" }, { tipo = "acessorio", titulo = "🔧 ACESSÓRIOS DE ARMA (instale embaixo da arma)" } } do
 			secao(g.titulo)
 			local ids = {}
 			for id, n in d.itens do
@@ -393,6 +393,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 					detalhe = R.nome .. " · " .. (info.descricao or "")
 				elseif g.tipo == "ferramenta" then
 					detalhe = if id == "Chave" then "Abre 1 cofre (boate, restaurante, posto)" else "Corta o cofre do BANCO"
+				elseif g.tipo == "utilitario" then
+					detalhe = info.descricao
 				elseif g.tipo == "consumivel" then
 					detalhe = if info.cura then ("+%d de vida"):format(info.cura) else "Enche a energia"
 					table.insert(botoes, { rotulo = "Usar", cor = VERDE, acao = function() acao:FireServer("usar", "item", id) end })
@@ -1066,11 +1068,19 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		contornoIcone.Color = Color3.fromRGB(150, 110, 230)
 	end)
 
+	-- celular aberto = mouse solto (Felipe, 04/12/2026: "quando abre o menu libera o mouse, só com menu aberto"):
+	-- botão Modal invisível destrava o mouse até na 1ª pessoa; UIAberta impede tiro/soco ao clicar fora do celular
+	local modalCelular = UI.novo("TextButton", {
+		Name = "SoltaMouseCelular", Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1, Text = "", Modal = true,
+		Visible = false, Parent = gui,
+	})
 	function fecharCelular()
 		abrir(false)
 	end
 	function abrir(valor: boolean)
 		aberto = valor
+		modalCelular.Visible = valor
+		UI.janelaAberta("Celular", valor)
 		aba.Visible = not valor and player.Character ~= nil
 		player:SetAttribute("CelularAberto", valor)
 		TweenService:Create(corpo, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = posicao(valor) }):Play()

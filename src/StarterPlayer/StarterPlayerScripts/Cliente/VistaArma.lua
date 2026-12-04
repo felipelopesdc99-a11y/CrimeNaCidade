@@ -24,7 +24,8 @@ local Camera = require(script.Parent.Camera)
 local player = Players.LocalPlayer
 local VistaArma = {}
 
-local FINO = 0.55 -- grossura dos braços copiados (1 = igual ao boneco)
+local kVista = 1 -- escala da arma copiada (montar): normaliza o tamanho de cada modelo
+local FINO_PADRAO = 0.75 -- grossura dos braços copiados (1 = igual ao boneco). Era 0,55; mais grosso no estilo tático
 local BRACOS = { "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand" }
 
 local remotes
@@ -84,6 +85,58 @@ local function ferrolhando(): boolean
 	return ferrolho ~= nil and os.clock() - ferrolhoInicio < ferrolho.atraso + ferrolho.tempo
 end
 
+-- BRAÇO "DE JOGO DE TIRO" (Config.Mira.bracoEstilizado): no lugar dos blocos do braço, manga redonda (cilindro)
+-- com cotovelo. As peças do braço copiadas continuam fazendo a conta (IK) mas ficam invisíveis; cada enfeite segue o
+-- seu segmento a cada quadro. A mão continua a cópia do boneco, com a cor da luva.
+local enfeites = {} -- { parte, segmento, rel }
+local function enfeitarBracos(modelo: Model)
+	table.clear(enfeites)
+	local E = Config.Mira.bracoEstilizado
+	if not E then
+		return
+	end
+	local mangas = Config.Mira.mangas or { cor = Color3.fromRGB(58, 62, 52) }
+	local function nova(nome: string, forma: Enum.PartType, tam: Vector3, cor: Color3, segmento: BasePart, rel: CFrame): Part
+		local p = Instance.new("Part")
+		p.Name = nome
+		p.Shape = forma
+		p.Size = tam
+		p.Color = cor
+		p.Material = Enum.Material.SmoothPlastic
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = modelo
+		table.insert(enfeites, { p, segmento, rel })
+		return p
+	end
+	local deitado = CFrame.Angles(0, 0, math.rad(90)) -- o cilindro do Roblox é deitado (eixo X): fica ao longo do Y do segmento
+	for _, lado in { "Right", "Left" } do
+		local braco, ante = partes[lado .. "UpperArm"], partes[lado .. "LowerArm"]
+		local gB, gA = E.braco or 0.5, E.antebraco or 0.42
+		local L1, L2 = braco.Size.Y, ante.Size.Y
+		nova("Manga", Enum.PartType.Cylinder, Vector3.new(L1 * 1.05, gB, gB), mangas.cor, braco, deitado)
+		nova("Cotovelo", Enum.PartType.Ball, Vector3.one * gB * 0.98, mangas.cor, braco, CFrame.new(0, -L1 / 2, 0))
+		nova("Antebraco", Enum.PartType.Cylinder, Vector3.new(L2 * 0.92, gA, gA), mangas.cor, ante, CFrame.new(0, L2 * 0.04, 0) * deitado)
+	end
+	-- as mãos continuam as cópias do boneco (com a cor da luva): a luva montada com blocos parecia um bloco solto
+	for nome, c in partes do
+		if not nome:find("Hand") then
+			c.Transparency = 1
+		end
+	end
+end
+
+local function moverEnfeites()
+	for _, e in enfeites do
+		e[1].CFrame = e[2].CFrame * e[3]
+	end
+end
+
 -- CÓPIA DOS BRAÇOS E DA ARMA ---------------------------------------------------------------
 local function limpar()
 	if vista then
@@ -95,6 +148,7 @@ local function limpar()
 		luneta.Visible = false
 	end
 	table.clear(partes)
+	table.clear(enfeites)
 	PoseArma.ocultarLocal = false
 	player:SetAttribute("VistaArma", false)
 end
@@ -149,7 +203,34 @@ local function montar(): boolean
 			return false -- boneco R6: fica com o corpo normal
 		end
 		local c = copiar(p)
+		if nome == "RightHand" or nome == "LeftHand" then
+			c.Transparency = 0 -- de mãos vazias o Punhos.lua deixa a mão invisível (punho cerrado no lugar): a cópia sempre aparece
+			-- LUVAS táticas (Config.Mira.luvas): a mão de bloco do boneco fica feia de perto; luva escura e um pouco menor
+			local luvas = Config.Mira.luvas
+			if luvas then
+				for _, d in c:GetChildren() do
+					if d:IsA("SurfaceAppearance") then
+						d:Destroy()
+					end
+				end
+				if c:IsA("MeshPart") then
+					pcall(function()
+						(c :: any).TextureID = ""
+					end)
+				end
+				c.Color = luvas.cor
+				c.Material = luvas.material or Enum.Material.Fabric
+				local k = luvas.escala or 1
+				c.Size *= k
+				for _, at in c:GetChildren() do
+					if at:IsA("Attachment") then
+						at.Position *= k
+					end
+				end
+			end
+		end
 		-- braços mais finos na visão em 1ª pessoa (o braço do boneco é grosso e taparia a tela)
+		local FINO = Config.Mira.grossuraBracos or FINO_PADRAO
 		c.Size = Vector3.new(c.Size.X * FINO, c.Size.Y, c.Size.Z * FINO)
 		for _, a in c:GetChildren() do
 			if a:IsA("Attachment") then
@@ -164,8 +245,27 @@ local function montar(): boolean
 		table.clear(partes)
 		return false
 	end
-	-- a camisa aparece nos braços copiados (o Roblox veste peças com esses nomes se houver um Humanoid)
-	local camisa = personagem:FindFirstChildOfClass("Shirt")
+	-- MANGAS (Config.Mira.mangas): braços copiados numa cor só, como jaqueta tática (fica bonito com as luvas);
+	-- sem `mangas`, a camisa do boneco aparece nos braços (o Roblox veste peças com esses nomes se houver um Humanoid)
+	local mangas = Config.Mira.mangas
+	if mangas then
+		for _, nome in { "RightUpperArm", "RightLowerArm", "LeftUpperArm", "LeftLowerArm" } do
+			local c = partes[nome]
+			for _, d in c:GetChildren() do
+				if d:IsA("SurfaceAppearance") then
+					d:Destroy()
+				end
+			end
+			if c:IsA("MeshPart") then
+				pcall(function()
+					(c :: any).TextureID = ""
+				end)
+			end
+			c.Color = mangas.cor
+			c.Material = mangas.material or Enum.Material.Fabric
+		end
+	end
+	local camisa = if mangas then nil else personagem:FindFirstChildOfClass("Shirt")
 	if camisa then
 		local h = Instance.new("Humanoid")
 		h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -180,8 +280,33 @@ local function montar(): boolean
 	if not (fonte and fonte:IsA("BasePart")) then
 		fonte = handle
 	end
-	-- a arma da visão é uma cópia MENOR (só você vê): ocupa menos a tela, como nos jogos de tiro
-	local k = Config.Mira.escalaVista or 1
+	-- a arma da visão é uma cópia em ESCALA PRÓPRIA (só você vê). Cada modelo veio de um tamanho (a sniper e a Desert
+	-- Eagle são enormes), então a escala sai do comprimento da arma inteira (coronha até a ponta) para todas do mesmo
+	-- tipo ficarem do mesmo tamanho na tela: Config.Mira.tamanhoVista (longa / pistola, em studs) ou `tamanhoVista` na arma.
+	local zMin, zMax = math.huge, -math.huge
+	local function medir(p: BasePart)
+		local rel = handle.CFrame:ToObjectSpace(p.CFrame)
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					local z = (rel * (p.Size * Vector3.new(sx, sy, sz) / 2)).Z
+					zMin, zMax = math.min(zMin, z), math.max(zMax, z)
+				end
+			end
+		end
+	end
+	medir(fonte :: BasePart)
+	for _, pasta in { ferramenta:FindFirstChild("PecasModelo") } do
+		for _, p in pasta:GetChildren() do
+			if p:IsA("BasePart") then
+				medir(p)
+			end
+		end
+	end
+	local tamanhos = Config.Mira.tamanhoVista
+	local alvo = info.tamanhoVista or (tamanhos and (if (info.apoio or 0) > 0.1 then tamanhos.longa else tamanhos.pistola))
+	local k = if alvo and zMax > zMin then math.clamp(alvo / (zMax - zMin), 0.3, 1.5) else (Config.Mira.escalaVista or 1)
+	kVista = k
 	local function encolher(cf: CFrame): CFrame
 		return CFrame.new(cf.Position * k) * cf.Rotation
 	end
@@ -220,6 +345,7 @@ local function montar(): boolean
 	apoioLocal = encolher(PoseArma.apoio(ferramenta, info))
 	gripLocal = encolher((ferramenta :: Tool).Grip)
 
+	enfeitarBracos(modelo)
 	modelo.Parent = workspace.CurrentCamera
 	vista = modelo
 	PoseArma.ocultarLocal = true
@@ -228,9 +354,13 @@ local function montar(): boolean
 end
 
 -- posiciona um braço copiado: mão no lugar "mao", ombro atrás/abaixo da câmera
-local function bracoVista(lado: string, g, mao: CFrame, cam: CFrame, dirOmbro: Vector3, polo: Vector3)
+-- `ancora` = ponto da câmera (embaixo/atrás da tela) para onde o braço aponta saindo do pulso: o ombro fica
+-- nessa direção, a 86% do alcance. Assim o antebraço sempre "vem do canto de baixo da tela", como em jogo de tiro
+-- (antes a direção era fixa e, com a mão esquerda lá na frente do guarda-mão, o cotovelo ficava no meio da tela).
+local function bracoVista(lado: string, g, mao: CFrame, cam: CFrame, ancora: Vector3, polo: Vector3)
 	local W = mao * g.cW
-	local S = W + cam:VectorToWorldSpace(dirOmbro.Unit) * g.alcance * 0.86
+	local dir = cam:PointToWorldSpace(ancora) - W -- W = posição do pulso (Vector3)
+	local S = W + (if dir.Magnitude > 0.01 then dir.Unit else cam:VectorToWorldSpace(Vector3.new(0, -1, 0.3).Unit)) * g.alcance * 0.86
 	local braco, antebraco = PoseArma.braco(S, W, g, cam:VectorToWorldSpace(polo), cam.Rotation)
 	partes[lado .. "UpperArm"].CFrame = braco
 	partes[lado .. "LowerArm"].CFrame = antebraco
@@ -667,7 +797,7 @@ local function atualizar(dt: number)
 
 	-- PAREDE: se o cano entraria na parede, a arma recua e abaixa
 	paramsParede.FilterDescendantsInstances = { personagem :: Model, camera }
-	local alcanceArma = (info.comprimento or 2) * Config.Mira.escalaVista + 0.9
+	local alcanceArma = (info.comprimento or 2) * kVista + 0.9
 	local bate = workspace:Raycast(cam.Position, cam.LookVector * alcanceArma, paramsParede)
 	tParede = suave(tParede, if bate then math.clamp((alcanceArma - bate.Distance) / alcanceArma * 1.6, 0, 1) else 0, 12, dt)
 
@@ -735,9 +865,16 @@ local function atualizar(dt: number)
 
 	-- mão direita no cabo (mão * pega = cabo * Grip), mão esquerda no Apoio
 	local pega = cabo * gripLocal
-	bracoVista("Right", geoD, pega * geoD.cG:Inverse(), cam, Vector3.new(0.3, -0.75, 0.55), Vector3.new(1, -1, 0.3))
-	local alvoE = CFrame.new((cabo * apoioLocal).Position) * pega.Rotation * CFrame.Angles(0, 0, math.rad(info.giroMaoEsquerda or 0))
-	bracoVista("Left", geoE, alvoE * geoE.cG:Inverse(), cam, Vector3.new(-0.35, -0.8, 0.45), Vector3.new(-1, -1, 0.2))
+	local bv = Config.Mira.bracosVista or {}
+	bracoVista("Right", geoD, pega * geoD.cG:Inverse(), cam, bv.ombroD or Vector3.new(0.9, -1.8, 0.6), bv.poloD or Vector3.new(1, -1, 0.3))
+	-- mão esquerda: `apoioVista` = {x, y, z} no Handle (só na 1ª pessoa; ex. no guarda-mão da AK em vez do pente)
+	-- e `giroMaoVista` = {x, y, z} graus (palma para cima segurando por baixo)
+	local av, gm = info.apoioVista, info.giroMaoVista
+	local apoioAgora = if av then CFrame.new(Vector3.new(av[1], av[2], av[3]) * kVista) else apoioLocal
+	local giroE = if gm then CFrame.Angles(math.rad(gm[1]), math.rad(gm[2]), math.rad(gm[3])) else CFrame.Angles(0, 0, math.rad(info.giroMaoEsquerda or 0))
+	local alvoE = CFrame.new((cabo * apoioAgora).Position) * pega.Rotation * giroE
+	bracoVista("Left", geoE, alvoE * geoE.cG:Inverse(), cam, bv.ombroE or Vector3.new(-0.9, -1.8, 0.4), bv.poloE or Vector3.new(-1, -1, 0.2))
+	moverEnfeites()
 end
 
 function VistaArma.iniciar(gui: ScreenGui)

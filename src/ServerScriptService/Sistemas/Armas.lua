@@ -519,6 +519,7 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 	end
 	return humanoid.Health < antes
 end
+Armas.aplicarDano = aplicarDano -- granada e molotov (Utilitarios.lua) usam o mesmo caminho do tiro
 
 --[[
 	REGISTRO DE ACERTO: o cliente manda { parte, pos } do que acertou. O servidor aceita se:

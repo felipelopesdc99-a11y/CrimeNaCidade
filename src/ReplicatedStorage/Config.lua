@@ -61,8 +61,8 @@ Config.Movimento = {
 	velocidadeCorrida = 26,
 	energiaMax = 100,
 	gastoPorSegundo = 12, -- ~8 s de corrida com a barra cheia
-	recargaPorSegundo = 16,
-	atrasoRecarga = 1, -- segundos parado de correr antes de começar a recarregar
+	recargaPorSegundo = 9, -- era 16 (Felipe 04/12: "energia tem que demorar um pouco mais pra subir"): 0 → 100 em ~11 s
+	atrasoRecarga = 1.5, -- segundos sem gastar (correr, atirar, pular) antes de começar a recarregar (era 1)
 	energiaMinima = 20, -- se zerar, só volta a correr depois de recarregar até aqui
 	fovNormal = 70,
 	fovCorrida = 82,
@@ -142,6 +142,38 @@ Config.Colete = {
 	protecao = 50, -- pontos de colete (comum)
 	absorcao = 0.6, -- colete absorve 60% de cada tiro no corpo enquanto durar
 }
+--[[
+	UTILITÁRIOS (Sistemas/Utilitarios.lua + Cliente/UtilitariosCliente.lua, 04/12/2026)
+	Pedido do Felipe: "guerra de gangues dentro de uma cidade" — granada, molotov, bandagem e blindagem.
+	Granada e molotov são jogados para onde a mira aponta (física de verdade, quicam). Bandagem e blindagem
+	levam um tempo usando ("canal"): andar devagar continua, mas atirar/levar o golpe não cancela.
+]]
+Config.Utilitarios = {
+	ordem = { "Granada", "Molotov", "Bandagem", "Blindagem" },
+	teclas = { Granada = "G", Molotov = "T", Bandagem = "H", Blindagem = "B" },
+	espera = 1.2, -- s entre um arremesso e outro
+	arremesso = { velocidade = 70, subida = 14 }, -- studs/s para a frente da mira e para cima
+	Granada = {
+		pavio = 2.8, raio = 18, dano = 90, danoMin = 12, -- dano cai com a distância até danoMin na borda
+		tremor = 70, -- até quantos studs a câmera treme
+		somExplosao = "rbxassetid://107446906998691", volumeExplosao = 1.6,
+		somPino = "rbxassetid://9114659833",
+	},
+	Molotov = {
+		raio = 11, duracao = 8, intervalo = 0.5, dano = 6, quebraEm = 4, -- quebra ao bater ou depois de quebraEm s
+		somVidro = "rbxassetid://113127656562744", somFogo = "rbxassetid://111280053910468",
+	},
+	Bandagem = { cura = 35, tempo = 2.5, lento = 0.55, som = "rbxassetid://9113836270" },
+	Blindagem = { porcento = 0.4, tempo = 2, lento = 0.55, som = "rbxassetid://130090184642358" },
+}
+
+-- SONS DE RETORNO (Cliente/SonsJogo.lua): levar dano, morrer, comprar
+Config.SonsJogo = {
+	dano = { id = "rbxassetid://9113568338", volume = 0.55, espera = 0.25, minimo = 3 }, -- só se perdeu >= minimo de vida
+	morte = { id = "rbxassetid://9113473788", volume = 0.8 },
+	compra = { id = "rbxassetid://134810204798705", volume = 0.6 },
+}
+
 Config.Capacete = {
 	preco = 15000,
 	protecao = 35, -- pontos de capacete (comum)
@@ -184,7 +216,7 @@ Config.Armas = {
 		preco = 600, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
 		modelo = "Pistol_1", comprimento = 1.2, giroModelo = 180,
 		-- como segura (ver "COMO A ARMA É SEGURADA" abaixo)
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.5 }, vistaGiro = { 3, 4, 0 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, chute = 0.7, capsula = 0.6, espalhamentoQuadril = 0.6, tremor = 0.5,
 		-- som: tiro de pistola "meia distância" (menos seco). Outras opções: 140323511940486, 92011177452282
 		som = "rbxassetid://73444384934536", volume = 0.45, tom = 1, somDuracao = 1.3,
@@ -195,7 +227,7 @@ Config.Armas = {
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
 		preco = 25000, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
 		modelo = "Shotgun_1", comprimento = 3.3, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 60,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, miraDist = 0.8, zoom = 60,
 		apoio = 0.36, chute = 1.6, capsula = 1.4, espalhamentoQuadril = 0, tremor = 1.6,
 		som = "rbxassetid://82651111765871", volume = 0.6, tom = 1, somDuracao = 1.5,
 	},
@@ -205,7 +237,7 @@ Config.Armas = {
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 35000, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
 		modelo = "SubmachineGun_1", comprimento = 2.1, giroModelo = 180,
-		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.76, -0.68, -1.55 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.9, zoom = 55,
+		mundo = { 0.3, 0.3, -0.85 }, vista = { 0.52, -0.62, -1.4 }, vistaGiro = { 1, 3, -4 }, tamanhoVista = 1.15, miraDist = 0.9, zoom = 55,
 		apoio = 0.3, chute = 0.45, capsula = 0.6, espalhamentoQuadril = 1.4, tremor = 0.35,
 		som = "rbxassetid://136659495852659", volume = 0.42, tom = 1, somDuracao = 0.4,
 		recuo = { vertical = 0.35, horizontal = 0.4, crescimento = 0.10, crescimentoMax = 3.0, maximo = 14, recuperacao = 16,
@@ -217,7 +249,7 @@ Config.Armas = {
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 100000, cor = "Black", ordem = 4, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.75, zoom = 45,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, apoioVista = { -0.02, 0.42, -1.55 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
 		-- som: tiro de AK de verdade. Outras opções: 76727380063178, 113450029049580, 844448660 (o anterior)
 		som = "rbxassetid://134752009268778", volume = 0.5, tom = 1, somDuracao = 0.9,
@@ -233,7 +265,7 @@ Config.Armas = {
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 0, cor = "Bright yellow", ordem = 4.5, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.75, zoom = 45,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, apoioVista = { -0.02, 0.42, -1.55 }, miraDist = 0.75, zoom = 45,
 		apoio = 0.3, chute = 0.6, capsula = 1, espalhamentoQuadril = 1, tremor = 0.5,
 		-- som: tiro de AK de verdade. Outras opções: 76727380063178, 113450029049580, 844448660 (o anterior)
 		som = "rbxassetid://134752009268778", volume = 0.5, tom = 1, somDuracao = 0.9,
@@ -247,7 +279,7 @@ Config.Armas = {
 		alcance = 280, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 2500, cor = "Dark stone grey", ordem = 5, municao = "Municao9mm",
 		modelo = "Pistol_2", comprimento = 1.2, giroModelo = 180,
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.5 }, vistaGiro = { 3, 4, 0 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 0.6, espalhamentoQuadril = 0.7, tremor = 0.4,
 		som = "rbxassetid://73444384934536", volume = 0.42, tom = 1.12, somDuracao = 1.1,
 	},
@@ -257,7 +289,7 @@ Config.Armas = {
 		alcance = 320, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 6000, cor = "Dark stone grey", ordem = 6, municao = "Municao45",
 		modelo = "Revolver_1", comprimento = 1.35, giroModelo = 180,
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.5 }, vistaGiro = { 3, 4, 0 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.2, espalhamentoQuadril = 0.9, tremor = 0.9,
 		som = "rbxassetid://3102797479", volume = 0.42, tom = 1.1, somDuracao = 1.4,
 	},
@@ -267,7 +299,7 @@ Config.Armas = {
 		alcance = 340, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 18000, cor = "Medium stone grey", ordem = 7, municao = "Municao45",
 		modelo = "Pistol_1", comprimento = 1.6, giroModelo = 180,
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.5 }, vistaGiro = { 3, 4, 0 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.6, espalhamentoQuadril = 1.2, tremor = 1.2,
 		som = "rbxassetid://3102797479", volume = 0.3, tom = 0.95, somDuracao = 1.6,
 	},
@@ -277,7 +309,7 @@ Config.Armas = {
 		alcance = 70, espalhamento = 9, projeteis = 8, multCabeca = 1.5,
 		preco = 9000, cor = "Reddish brown", ordem = 8, municao = "Cartucho12",
 		modelo = "Shotgun_SawedOff", comprimento = 2.2, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, tamanhoVista = 1.6, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 1.8, espalhamentoQuadril = 0, tremor = 1.8,
 		som = "rbxassetid://82651111765871", volume = 0.6, tom = 0.92, somDuracao = 1.5,
 	},
@@ -287,7 +319,7 @@ Config.Armas = {
 		alcance = 230, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 55000, cor = "Dark grey", ordem = 9, municao = "Municao9mm",
 		modelo = "SubmachineGun_2", comprimento = 2.6, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.55, -0.6, -1.3 }, vistaGiro = { 1, 3, -4 }, tamanhoVista = 1.6, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 0.4, espalhamentoQuadril = 1.2, tremor = 0.3,
 		som = "rbxassetid://136659495852659", volume = 0.42, tom = 0.9, somDuracao = 0.4,
 		recuo = { vertical = 0.3, horizontal = 0.3, crescimento = 0.08, crescimentoMax = 2.5, maximo = 12, recuperacao = 16,
@@ -299,7 +331,7 @@ Config.Armas = {
 		alcance = 1000, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
 		preco = 150000, cor = "Black", ordem = 10, municao = "Municao762",
 		modelo = "AssaultRifle2_1", comprimento = 3.8, giroModelo = 180,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.62, -0.72, -1.5 }, vistaGiro = { 1, 3, -4 }, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 2, espalhamentoQuadril = 7, tremor = 2,
 		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 12, -- já vem com luneta (zoom bem forte)
 		som = "rbxassetid://844448660", volume = 0.6, tom = 0.8, somDuracao = 1.6,
@@ -312,7 +344,7 @@ Config.Armas = {
 		alcance = 1200, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
 		preco = 350000, cor = "Olive", ordem = 10.5, municao = "Municao338",
 		modelo = "AWP", comprimento = 4.0, giroModelo = 0,
-		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.78, -0.72, -1.4 }, vistaGiro = { -1, 8, -3 }, miraDist = 0.8, zoom = 50,
+		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.68, -1.45 }, vistaGiro = { 1, 3, -4 }, tamanhoVista = 3.0, miraDist = 0.8, zoom = 50,
 		apoio = 0.32, capsula = 1.1, chute = 2.4, espalhamentoQuadril = 10, tremor = 2.6,
 		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 10, lunetaPropria = true, -- o modelo já tem luneta
 		ferrolho = { atraso = 0.25, tempo = 0.95, som = "rbxassetid://99473608044731", volume = 0.7, tom = 1 },
@@ -324,7 +356,7 @@ Config.Armas = {
 		alcance = 120, espalhamento = 0, projeteis = 1, multCabeca = 1.5,
 		preco = 100, cor = "Brown", ordem = 11, municao = "Pedras",
 		construir = "estilingue", comprimento = 1.0, -- montado por código (forquilha + elástico)
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.56, -0.58, -1.5 }, vistaGiro = { 0, 6, -2 }, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.42, -0.6, -1.35 }, vistaGiro = { 4, 3, 0 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 0.3, espalhamentoQuadril = 2.5, tremor = 0.2, semClarao = true, semCapsula = true,
 		som = "rbxasset://sounds/swordslash.wav", volume = 0.35, tom = 1.6, somDuracao = 0.5,
 	},
@@ -357,11 +389,15 @@ Config.Armas = {
 	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
 	mundo     = posição do cabo em relação ao peito (direita, cima, frente negativa) - o que os OUTROS veem e a 3ª pessoa
 	vista     = posição do cabo em relação à câmera na 1ª pessoa (direita, baixo, frente negativa)
-	vistaGiro = graus {cima/baixo, cano para o centro (+), inclinada de lado} da arma na 1ª pessoa sem mirar:
-	            estilo "arma de lado" — fica no canto direito virada um pouco para o meio, mostrando o lado da arma
+	vistaGiro = graus {cima (+)/baixo, cano para o centro (+), inclinada de lado} da arma na 1ª pessoa sem mirar.
+	            ESTILO TÁTICO (Felipe, 04/12/2026: "em primeira pessoa queria que a arma ficasse parecida com jogo de tiro
+	            tático"): arma grande no canto de baixo à direita, cano quase reto para a frente apontando para perto da
+	            mira (fuzis: cabo em ~70% x 87% da tela, cano em ~56% x 63%; pistolas mais no meio, com as duas mãos)
 	miraDist  = distância da massa de mira até o olho quando mira com o botão direito
 	zoom      = campo de visão (FOV) mirando: menor = mais zoom
 	apoio     = onde a mão esquerda segura, em fração do comprimento à frente do cabo (apoioLado = para o lado)
+	apoioVista = {x, y, z} no Handle: mão esquerda na 1ª pessoa (ex. guarda-mão da AK); sem ele usa o `apoio`
+	tamanhoVista = comprimento da arma inteira na 1ª pessoa (studs); sem ele usa Config.Mira.tamanhoVista (longa/pistola)
 	chute     = força do coice visual da arma a cada tiro; capsula = tamanho da cápsula que voa
 	som/volume/tom = som do tiro (id do Roblox), volume e tom (maior = mais agudo)
 	espalhamentoQuadril = graus de imprecisão atirando SEM mirar (cresce andando/pulando/atirando: Config.Mira.bloom)
@@ -386,7 +422,22 @@ Config.Acessorios = {
 
 Config.Mira = {
 	tempo = 0.16, -- segundos para levantar a arma até o olho (botão direito)
-	escalaVista = 0.7, -- tamanho da arma na 1ª pessoa (1 = tamanho real; menor = ocupa menos a tela)
+	-- comprimento da arma INTEIRA na 1ª pessoa (studs, coronha até a ponta); a escala de cada modelo sai disso
+	-- (longa = duas mãos: fuzis, escopetas, SMGs, snipers). `tamanhoVista` na arma passa por cima.
+	tamanhoVista = { longa = 2.4, pistola = 0.95 },
+	escalaVista = 0.9, -- tamanho da arma na 1ª pessoa (1 = tamanho real; menor = ocupa menos a tela). Era 0,7; 0,9 desde o estilo tático
+	-- luvas táticas na 1ª pessoa (VistaArma): cor, material e tamanho da mão copiada (nil = mão do boneco)
+	luvas = { cor = Color3.fromRGB(32, 32, 34), material = Enum.Material.SmoothPlastic, escala = 0.85 },
+	-- braço "de jogo de tiro" na 1ª pessoa (VistaArma): manga redonda (grossura do braço e do antebraço); nil = blocos do boneco
+	bracoEstilizado = { braco = 0.5, antebraco = 0.42 },
+	grossuraBracos = 0.6, -- braços copiados na 1ª pessoa (1 = igual ao boneco)
+	mangas = { cor = Color3.fromRGB(58, 62, 52), material = Enum.Material.SmoothPlastic }, -- nil = camisa do boneco
+	-- ombroD/ombroE = ponto na câmera (direita, cima, trás) para onde o braço aponta saindo do pulso (o antebraço
+	-- vem do canto de baixo da tela); poloD/poloE = para onde o cotovelo dobra
+	bracosVista = {
+		ombroD = Vector3.new(0.9, -1.8, 0.6), poloD = Vector3.new(1, -1, 0.3),
+		ombroE = Vector3.new(-0.9, -1.8, 0.4), poloE = Vector3.new(-1, -1, 0.2),
+	},
 	distanciaSemOtica = 1.4, -- mirando SEM mira holográfica/luneta: distância da coronha até o olho (maior = arma menor)
 	velocidade = 0.6, -- andar mirando: 60% da velocidade (e não corre)
 	recuo = 0.65, -- mirando, o recuo é 65% do normal
@@ -397,8 +448,8 @@ Config.Mira = {
 		fuzil = { giro = 38, cabo = { -0.12, 0.05, 0.1 } }, -- armas de duas mãos (apoio longe do cabo)
 		pistola = { giro = 18, cabo = { -0.05, 0, 0 } },
 	},
-	energiaTiro = 2, -- semiautomáticas (pistolas, escopetas, sniper)
-	energiaTiroAutomatica = 0.8, -- automáticas (AK/Uzi/MP5: ~7 de energia por segundo atirando)
+	energiaTiro = 6, -- semiautomáticas (pistolas, escopetas, sniper). Era 2; ×3 (Felipe 04/12: "atirar tem que gastar bem mais energia")
+	energiaTiroAutomatica = 2.5, -- automáticas (era 0,8): um pente da AK (30) gasta 75 de 100; ~23 de energia por segundo atirando
 	espalhamento = 0.6, -- escopeta mirando espalha 60%
 	somAcerto = "rbxassetid://138148057831879", -- "tic" do marcador de acerto (hitmarker)
 	somRecarga = "rbxassetid://139048584127232",
@@ -551,6 +602,12 @@ Config.Itens = {
 	RelogioCravejado = { nome = "Relógio cravejado", emoji = "⌚", tipo = "roubado", raridade = "lendario", valor = 1400, ordem = 15 },
 	Marmita = { nome = "Marmita", emoji = "🍱", tipo = "consumivel", cura = 40, preco = 40, pacote = 1, ordem = 20 },
 	Energetico = { nome = "Energético", emoji = "🥤", tipo = "consumivel", energia = true, preco = 30, pacote = 1, ordem = 21 },
+	-- UTILITÁRIOS (loja de armas): G granada · T molotov · H bandagem · B blindagem (números em Config.Utilitarios)
+	-- max = quantos dá para carregar (a loja recusa passar disso). Caem ao morrer, como os outros itens.
+	Granada = { nome = "Granada", emoji = "💣", tipo = "utilitario", preco = 4000, pacote = 1, max = 3, ordem = 22, descricao = "Tecla G: joga e explode em 2,8 s (até 90 de dano)" },
+	Molotov = { nome = "Coquetel molotov", emoji = "🔥", tipo = "utilitario", preco = 2000, pacote = 1, max = 3, ordem = 23, descricao = "Tecla T: quebra e deixa o chão pegando fogo por 8 s" },
+	Bandagem = { nome = "Bandagem", emoji = "🩹", tipo = "utilitario", preco = 600, pacote = 1, max = 5, ordem = 24, descricao = "Tecla H: +35 de vida em 2,5 s (anda devagar enquanto usa)" },
+	Blindagem = { nome = "Placa de blindagem", emoji = "🛡", tipo = "utilitario", preco = 5000, pacote = 1, max = 3, ordem = 25, descricao = "Tecla B: recupera 40% do colete (precisa estar de colete)" },
 	-- peixes (pesqueiro): vendidos na peixaria, dinheiro limpo
 	Lambari = { nome = "Lambari", emoji = "🐟", tipo = "peixe", valor = 25, ordem = 30 },
 	Tilapia = { nome = "Tilápia", emoji = "🐟", tipo = "peixe", valor = 45, ordem = 31 },
@@ -642,6 +699,7 @@ Config.Lojas = {
 			{ tipo = "arma", id = "Beretta" }, { tipo = "arma", id = "Revolver" }, { tipo = "arma", id = "DesertEagle" }, { tipo = "arma", id = "CanoSerrado" }, { tipo = "arma", id = "MP5" }, { tipo = "arma", id = "Sniper" }, { tipo = "arma", id = "AWP" }, { tipo = "arma", id = "Estilingue" }, { tipo = "arma", id = "FacaCozinha" }, { tipo = "arma", id = "Adaga" }, { tipo = "arma", id = "Kunai" }, { tipo = "arma", id = "FacaCombate" }, { tipo = "arma", id = "CanoEnferrujado" }, { tipo = "arma", id = "Martelo" }, { tipo = "arma", id = "ChaveDeRoda" }, { tipo = "arma", id = "Pa" }, { tipo = "arma", id = "PeDeCabra" }, { tipo = "arma", id = "Cassetete" }, { tipo = "arma", id = "Machadinha" }, { tipo = "arma", id = "MachadinhaTatica" }, { tipo = "arma", id = "TacoPregos" }, { tipo = "arma", id = "Machete" }, { tipo = "arma", id = "Lanca" }, { tipo = "arma", id = "Maca" }, { tipo = "arma", id = "MachadoBombeiro" }, { tipo = "arma", id = "Marreta" }, { tipo = "arma", id = "MarteloGuerra" }, { tipo = "arma", id = "MachadoGrande" }, { tipo = "arma", id = "Katana" },
 			{ tipo = "item", id = "MiraHolo" }, { tipo = "item", id = "Luneta" }, { tipo = "item", id = "Silenciador" },
 			{ tipo = "item", id = "PenteEstendido" }, { tipo = "item", id = "Empunhadura" },
+			{ tipo = "item", id = "Granada" }, { tipo = "item", id = "Molotov" }, { tipo = "item", id = "Bandagem" }, { tipo = "item", id = "Blindagem" },
 		},
 	},
 	BalcaoConveniencia = {
@@ -1205,11 +1263,12 @@ Config.Joalheria = {
 --   dano      = multiplica o dano da arma (de fogo e branca)
 --   protecao  = multiplica os pontos do colete/capacete
 --   acessorio = "força" do acessório (empunhadura tira mais recuo, pente estendido cabe mais bala)
+-- cores (Felipe, 04/12/2026): comum VERDE, raro AZUL, épico ROXO, lendário LARANJA
 Config.Raridades = {
-	comum = { nome = "Comum", cor = Color3.fromRGB(205, 207, 215), ordem = 1, dano = 1, protecao = 1, acessorio = 1 },
-	raro = { nome = "Raro", cor = Color3.fromRGB(70, 150, 255), ordem = 2, dano = 1.08, protecao = 1.2, acessorio = 1.3 },
-	epico = { nome = "Épico", cor = Color3.fromRGB(175, 85, 255), ordem = 3, dano = 1.16, protecao = 1.4, acessorio = 1.6 },
-	lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 185, 40), ordem = 4, dano = 1.25, protecao = 1.7, acessorio = 2 },
+	comum = { nome = "Comum", cor = Color3.fromRGB(85, 200, 95), ordem = 1, dano = 1, protecao = 1, acessorio = 1 },
+	raro = { nome = "Raro", cor = Color3.fromRGB(60, 140, 255), ordem = 2, dano = 1.08, protecao = 1.2, acessorio = 1.3 },
+	epico = { nome = "Épico", cor = Color3.fromRGB(170, 80, 255), ordem = 3, dano = 1.16, protecao = 1.4, acessorio = 1.6 },
+	lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 140, 30), ordem = 4, dano = 1.25, protecao = 1.7, acessorio = 2 },
 }
 -- chance (%) de cada raridade ao COMPRAR arma, acessório, colete ou capacete (aparece na loja).
 -- Comprar de novo o que já tem sorteia outra vez e fica com a MELHOR.
@@ -1230,6 +1289,25 @@ Config.Saque = { duracao = 180 } -- segundos até sumir
 	giro         graus extras se o modelo aparecer de costas (180) ou de lado (90)
 	direcao      ângulo máximo das rodas da frente ao virar (graus)
 ]]
+-- POSE DE QUEM DIRIGE (Poses.lua; 04/12/2026, pedido do Felipe: "posição para parecer que está na moto da vida real").
+-- Juntas em graus {x, y, z} (lado direito; o esquerdo é o espelho). cintura x negativo = deita para frente;
+-- ombro x = braço para a frente; quadril x = coxa para a frente; joelho x negativo = dobra a perna para trás.
+Config.PosePilotar = {
+	moto = {
+		cintura = { -32, 0, 0 }, pescoco = { 20, 0, 0 },
+		ombro = { 72, 0, 6 }, cotovelo = { 20, 0, 0 },
+		quadril = { 62, 0, 10 }, joelho = { -125, 0, 0 }, tornozelo = { 35, 0, 0 },
+	},
+	bike = {
+		cintura = { -22, 0, 0 }, pescoco = { 14, 0, 0 },
+		ombro = { 62, 0, 6 }, cotovelo = { 18, 0, 0 },
+		quadril = { 60, 0, 6 }, joelho = { -95, 0, 0 }, tornozelo = { 20, 0, 0 },
+	},
+	carro = { -- só os braços: mãos no volante (as pernas ficam na pose sentada do Roblox)
+		ombro = { 55, 0, -12 }, cotovelo = { 35, 0, 0 }, -- z negativo = braço para dentro (a mão saía pela porta)
+	},
+}
+
 Config.Veiculos = {
 	-- (04/12/2026) modelos realistas da Creator Store em ServerStorage > VeiculosCompraveis, limpos.
 	-- modelo = nome do modelo na pasta; neon = luz colorida embaixo (cor em Config.Neon, tecla N)

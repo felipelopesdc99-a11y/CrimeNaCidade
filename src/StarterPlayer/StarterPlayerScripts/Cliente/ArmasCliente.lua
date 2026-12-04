@@ -191,6 +191,9 @@ local function disparar()
 	if tool:GetAttribute("Recarregando") then
 		return
 	end
+	if player:GetAttribute("UIAberta") then
+		return -- celular/loja aberto (mouse solto): clicar fora da janela não atira
+	end
 	local agora = os.clock()
 	if (tool:GetAttribute("Municao") or 0) <= 0 then
 		if agora - ultimoTiro >= info.cadencia then

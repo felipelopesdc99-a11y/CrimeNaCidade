@@ -1,7 +1,7 @@
 --[[
 	BARRA DE ARMAS (embaixo, no meio da tela) — substitui a barra padrão do Roblox.
 	- 1º espaço = PUNHOS (tecla 1): guarda a arma e levanta a guarda para socar (Socos.alternarPunhos).
-	- Depois, um espaço por arma, na ordem de Config.Armas (ordem): número, nome e munição (pente | reserva).
+	- Depois, um espaço por arma, na ordem de Config.Armas (ordem): número, nome, FOTO da arma e munição (pente | reserva).
 	- Teclas 2 a 9 equipam; apertar o número da arma que está na mão guarda. Clicar no espaço também funciona.
 	- A arma na mão (ou os punhos com a guarda levantada) fica destacada em amarelo.
 ]]
@@ -72,6 +72,87 @@ local function ferramentas(): { Tool }
 	return lista
 end
 
+-- FOTO DA ARMA no espaço (ViewportFrame com a cópia do modelo, de lado, cano para a direita).
+-- O molde de cada arma é guardado na 1ª vez que ela aparece e refeito quando ela vai para a mão: na mochila o Roblox
+-- não atualiza as peças soldadas, então uma arma que já foi sacada pode estar "desmontada" ali (por isso o cache).
+local moldes: { [string]: Model } = {}
+local function montarMolde(tool: Tool): Model?
+	local handle = tool:FindFirstChild("Handle")
+	if not (handle and handle:IsA("BasePart")) then
+		return nil
+	end
+	local m = Instance.new("Model")
+	local function por(p: BasePart)
+		if p.Transparency >= 1 then
+			return
+		end
+		local c = p:Clone()
+		for _, d in c:GetDescendants() do
+			if not (d:IsA("SpecialMesh") or d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture")) then
+				d:Destroy()
+			end
+		end
+		c.Anchored = true
+		c.CFrame = handle.CFrame:ToObjectSpace(p.CFrame)
+		c.Parent = m
+	end
+	local modelo = tool:FindFirstChild("Modelo")
+	if modelo and modelo:IsA("BasePart") then
+		por(modelo)
+	else
+		por(handle)
+	end
+	for _, nome in { "PecasModelo", "Acessorios" } do
+		local pasta = tool:FindFirstChild(nome)
+		for _, p in (if pasta then pasta:GetChildren() else {}) do
+			if p:IsA("BasePart") then
+				por(p)
+			end
+		end
+	end
+	return if #m:GetChildren() > 0 then m else nil
+end
+local function molde(tool: Tool): Model?
+	local id = tool:GetAttribute("Arma") or tool.Name
+	local naMao = player.Character ~= nil and tool.Parent == player.Character
+	if naMao or not moldes[id] then
+		local novo = montarMolde(tool)
+		if novo then
+			moldes[id] = novo
+		end
+	end
+	return moldes[id]
+end
+local function fotoArma(tool: Tool, largura: number, altura: number, props): ViewportFrame?
+	local m = molde(tool)
+	if not m then
+		return nil
+	end
+	local vp = Instance.new("ViewportFrame")
+	vp.BackgroundTransparency = 1
+	vp.Ambient = Color3.fromRGB(175, 178, 190)
+	vp.LightColor = Color3.fromRGB(255, 255, 255)
+	vp.LightDirection = Vector3.new(-0.4, -1, -0.3)
+	vp.Size = UDim2.fromOffset(largura, altura)
+	for k, v in props do
+		(vp :: any)[k] = v
+	end
+	local copia = m:Clone()
+	copia.Parent = vp
+	local cf, tam = copia:GetBoundingBox()
+	-- de lado: câmera no +X olhando para −X (o −Z do Handle, onde fica o cano, aparece à direita)
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 20
+	local tv = math.tan(math.rad(cam.FieldOfView / 2))
+	local caixa = cf:VectorToWorldSpace(tam)
+	local L, H = math.max(math.abs(caixa.Z), 0.1), math.max(math.abs(caixa.Y), 0.1)
+	local dist = math.max((L / 2) / (tv * largura / altura), (H / 2) / tv) * 1.12 + math.abs(caixa.X) / 2
+	cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(dist, 0, 0), cf.Position)
+	cam.Parent = vp
+	vp.CurrentCamera = cam
+	return vp
+end
+
 local function equiparOuGuardar(tool: Tool?)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 or not tool then
@@ -91,11 +172,11 @@ function BarraArmas.iniciar(gui: ScreenGui)
 	end)
 
 	local barra = UI.novo("Frame", {
-		Name = "BarraArmas", Size = UDim2.fromOffset(0, 62), Position = UDim2.new(0.5, 0, 1, -14),
+		Name = "BarraArmas", Size = UDim2.fromOffset(0, 76), Position = UDim2.new(0.5, 0, 1, -14),
 		AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Parent = gui,
 	})
 	UI.novo("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6),
+		FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5),
 		HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = barra,
 	})
 
@@ -130,7 +211,7 @@ function BarraArmas.iniciar(gui: ScreenGui)
 		-- PUNHOS (tecla 1)
 		local punhos = Socos.guarda() and not (player.Character and player.Character:FindFirstChildOfClass("Tool"))
 		local slotPunhos = UI.novo("TextButton", {
-			Size = UDim2.fromOffset(84, 60), BackgroundColor3 = if punhos then Color3.fromRGB(64, 54, 18) else UI.CORES.painel,
+			Size = UDim2.fromOffset(70, 74), BackgroundColor3 = if punhos then Color3.fromRGB(64, 54, 18) else UI.CORES.painel,
 			BackgroundTransparency = if punhos then 0.05 else 0.15, Text = "", AutoButtonColor = true, LayoutOrder = 0, Parent = barra,
 		})
 		UI.cantos(slotPunhos, 12)
@@ -148,26 +229,38 @@ function BarraArmas.iniciar(gui: ScreenGui)
 			TextColor3 = if punhos then Color3.fromRGB(50, 36, 0) else UI.CORES.cinza, Parent = seloPunhos,
 		})
 		UI.texto({
-			Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = "PUNHOS", TextScaled = false,
-			TextSize = 12, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left,
+			Size = UDim2.new(1, -8, 0, 14), Position = UDim2.fromOffset(4, 56), Text = "PUNHOS", TextScaled = false,
+			TextSize = 11, Font = Enum.Font.GothamBlack,
 			TextColor3 = if punhos then AMARELO else UI.CORES.texto, Parent = slotPunhos,
 		})
 		UI.texto({
-			Size = UDim2.new(1, -12, 0, 26), Position = UDim2.fromOffset(6, 30), Text = "👊", TextScaled = false, TextSize = 22,
+			Size = UDim2.new(1, -12, 0, 30), Position = UDim2.fromOffset(6, 24), Text = "👊", TextScaled = false, TextSize = 26,
 			Font = Enum.Font.GothamBold, Parent = slotPunhos,
 		})
 		slotPunhos.MouseButton1Click:Connect(Socos.alternarPunhos)
 
 		for i, tool in atuais do
 			local naMao = tool.Parent == player.Character
-			local r = tool:GetAttribute("Raridade")
-			local rar = if r and r ~= "comum" then Config.Raridades[r] else nil
+			-- COR DA RARIDADE no espaço inteiro (comum verde, raro azul, épico roxo, lendário laranja): fundo puxado para a
+			-- cor, borda e brilho atrás da foto. Na mão: borda amarela grossa.
+			local rar = Config.Raridades[tool:GetAttribute("Raridade") or "comum"] or Config.Raridades.comum
 			local slot = UI.novo("TextButton", {
-				Size = UDim2.fromOffset(104, 60), BackgroundColor3 = if naMao then Color3.fromRGB(64, 54, 18) else UI.CORES.painel,
-				BackgroundTransparency = if naMao then 0.05 else 0.15, Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = barra,
+				Size = UDim2.fromOffset(100, 74), BackgroundColor3 = UI.CORES.painel:Lerp(rar.cor, if naMao then 0.42 else 0.28),
+				BackgroundTransparency = if naMao then 0.02 else 0.12, Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = barra,
 			})
 			UI.cantos(slot, 12)
-			UI.borda(slot, if naMao then AMARELO else UI.CORES.borda, if naMao then 0 else 0.45, if naMao then 2 else 1)
+			UI.borda(slot, if naMao then AMARELO else rar.cor, if naMao then 0 else 0.25, if naMao then 3 else 1.5)
+			local fundoFoto = UI.novo("Frame", {
+				Size = UDim2.new(1, -8, 0, 40), Position = UDim2.fromOffset(4, 24), BackgroundColor3 = rar.cor,
+				BackgroundTransparency = 0.55, BorderSizePixel = 0, Parent = slot,
+			})
+			UI.cantos(fundoFoto, 8)
+			UI.novo("UIGradient", {
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 1),
+				}),
+				Parent = fundoFoto,
+			})
 			if naMao then
 				UI.brilho(slot, 0.6)
 			end
@@ -184,15 +277,8 @@ function BarraArmas.iniciar(gui: ScreenGui)
 			UI.texto({
 				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(30, 8), Text = maiusculas((Config.Armas[tool:GetAttribute("Arma") or ""] or {}).nome or tool.Name), TextScaled = false,
 				TextSize = 12, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-				TextColor3 = if naMao then AMARELO elseif rar then rar.cor else UI.CORES.texto, Parent = slot,
+				TextColor3 = if naMao then AMARELO else UI.CORES.texto, Parent = slot,
 			})
-			if rar then
-				-- faixinha da raridade embaixo do espaço (raro azul, épico roxo, lendário dourado)
-				local faixa = UI.novo("Frame", {
-					Size = UDim2.new(1, -24, 0, 3), Position = UDim2.new(0, 12, 1, -5), BackgroundColor3 = rar.cor, BorderSizePixel = 0, Parent = slot,
-				})
-				UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = faixa })
-			end
 			-- arma ALUGADA (loja de Robux): quanto falta, pelo fim que o servidor gravou na arma (atributo VenceEm)
 			local fim = tool:GetAttribute("VenceEm")
 			if typeof(fim) == "number" then
@@ -201,15 +287,17 @@ function BarraArmas.iniciar(gui: ScreenGui)
 					elseif resta >= 3600 then ("⏳%dh"):format(resta // 3600)
 					else ("⏳%dm"):format(math.max(1, resta // 60))
 				UI.texto({
-					Size = UDim2.fromOffset(44, 14), Position = UDim2.new(1, -48, 0, 37), Text = curto, TextScaled = false, TextSize = 11,
+					Size = UDim2.fromOffset(44, 14), Position = UDim2.new(1, -48, 0, 57), Text = curto, TextScaled = false, TextSize = 11,
 					Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = AMARELO, Parent = slot,
 				})
 			end
+			-- foto da arma no meio do espaço
+			fotoArma(tool, 92, 32, { Position = UDim2.fromOffset(4, 25), ZIndex = 2, Parent = slot })
 			local municao = textoMunicao(tool)
 			if municao then
-				UI.icone("fogo", { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(8, 36), ImageColor3 = UI.CORES.cinza, Parent = slot })
+				UI.icone("fogo", { Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(8, 58), ImageColor3 = UI.CORES.cinza, Parent = slot })
 				rotulosMunicao[tool] = UI.texto({
-					Size = UDim2.new(1, -30, 0, 16), Position = UDim2.fromOffset(26, 35), Text = municao, TextScaled = false, TextSize = 14,
+					Size = UDim2.new(1, -30, 0, 14), Position = UDim2.fromOffset(24, 57), Text = municao, TextScaled = false, TextSize = 12,
 					Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(200, 204, 220), Parent = slot,
 				})
 			end

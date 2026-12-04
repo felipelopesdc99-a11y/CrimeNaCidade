@@ -476,13 +476,16 @@ def bairro(vertical, c, lado, ini=-LIM + 4, fim_rua=LIM - 4, mf=None):
             # caixa de correio do lado de fora da entrada de carro, na beira do gramado
             x, z = para_mundo(vertical, c, lado, t_gar + sinal_t * gar * 6, mf + CAL_RES + 1.2)
             extras_bairro.append((4, round(x, 2), round(z, 2), giro, 0, 0))
-            lado_arvore = meio - sinal_t * gar * (W / 2 - 5)
+            lado_arvore = meio - sinal_t * gar * (W / 2 - 1)
         if grande:
-            lado_arvore = meio + random.choice([-1, 1]) * (W / 2 - 6)
-        # árvore no gramado da frente (do lado sem garagem), em parte dos lotes
+            lado_arvore = meio + random.choice([-1, 1]) * (W / 2 - 2)
+        # árvore no gramado da frente (do lado sem garagem), em parte dos lotes.
+        # 04/12/2026: sempre a pequena e na beira do lote/perto da calçada — a grande (copa de parque) tampava a porta.
+        # (o random.choice continua sendo chamado para o resto da cidade sair igual)
         if random.random() < 0.6:
-            x, z = para_mundo(vertical, c, lado, lado_arvore, mf + CAL_RES + 5)
-            add(random.choice(["tree-small", "tree-large"]), round(x, 2), round(z, 2), random.choice([0, 90, 180, -90]))
+            x, z = para_mundo(vertical, c, lado, lado_arvore, mf + CAL_RES + 1.5)
+            random.choice(["tree-small", "tree-large"])
+            add("tree-small", round(x, 2), round(z, 2), random.choice([0, 90, 180, -90]))
         t += L
     fecha_calcada(t)
 

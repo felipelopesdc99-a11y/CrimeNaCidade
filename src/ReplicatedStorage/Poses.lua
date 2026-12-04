@@ -2,6 +2,7 @@
 	POSES feitas por código (sem precisar publicar animação):
 	- Agachado: pernas dobradas, tronco levemente inclinado; andando agachado as pernas alternam.
 	- Rolagem: cambalhota para frente com as pernas encolhidas.
+	- Pilotando: moto/bicicleta (deitado para frente, mãos no guidão) e carro (mãos no volante).
 	Usado pelo servidor (para o tiro acertar o corpo agachado) e por todos os jogadores (para ver a pose).
 	Funciona com bonecos R15 (o padrão do Roblox). Quando você fizer animações no Animation Editor,
 	elas podem substituir isto.
@@ -134,7 +135,40 @@ local function aplicarSoco(personagem: Model, agora: number)
 	end
 end
 
+-- PILOTANDO (Config.PosePilotar): na moto e na bicicleta o boneco deita para frente, mãos no guidão e pés para
+-- trás; no carro as mãos vão para o volante. O banco diz o tipo (atributo "Pose" do VehicleSeat, Veiculos.lua).
+-- Cada junta = {x, y, z} graus; o braço/perna esquerdo é o espelho (y e z trocam de sinal). Junta sem número = a do Roblox.
+local function aplicarPilotando(personagem: Model): boolean
+	local hum = personagem:FindFirstChildOfClass("Humanoid")
+	local banco = hum and hum.SeatPart
+	local tipo = banco and banco:GetAttribute("Pose")
+	local P = tipo and Config.PosePilotar and Config.PosePilotar[tipo]
+	if not P then
+		return false
+	end
+	local function por(m, a, s: number)
+		if m and a then
+			m.Transform = CFrame.Angles(rad(a[1]), rad(a[2]) * s, rad(a[3]) * s)
+		end
+	end
+	por(motor(personagem, "UpperTorso", "Waist"), P.cintura, 1)
+	por(motor(personagem, "Head", "Neck"), P.pescoco, 1)
+	for _, lado in { "Right", "Left" } do
+		local s = if lado == "Right" then 1 else -1
+		por(motor(personagem, lado .. "UpperArm", lado .. "Shoulder"), P.ombro, s)
+		por(motor(personagem, lado .. "LowerArm", lado .. "Elbow"), P.cotovelo, s)
+		por(motor(personagem, lado .. "Hand", lado .. "Wrist"), P.pulso, s)
+		por(motor(personagem, lado .. "UpperLeg", lado .. "Hip"), P.quadril, s)
+		por(motor(personagem, lado .. "LowerLeg", lado .. "Knee"), P.joelho, s)
+		por(motor(personagem, lado .. "Foot", lado .. "Ankle"), P.tornozelo, s)
+	end
+	return true
+end
+
 function Poses.aplicar(personagem: Model, agora: number)
+	if aplicarPilotando(personagem) then
+		return -- dirigindo: nada de soco, agachar ou segurar arma
+	end
 	aplicarSoco(personagem, agora)
 	local rolando, progresso = Poses.rolando(personagem, agora)
 	aplicarPernas(personagem, agora, rolando, progresso)

@@ -339,7 +339,10 @@ function Movimento.iniciar(gui: ScreenGui)
 		local raiz = personagem:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local local_ = if raiz and andando then raiz.CFrame:VectorToObjectSpace(hum.MoveDirection) else Vector3.zero
 		local frente = -local_.Z
-		local correr = quer and andando and frente > 0.5 and not cansado and energia > 0 and not rolando and not mirando and not deslizando
+		-- usando bandagem/blindagem (Utilitarios): anda devagar e não corre
+		local usando = player:GetAttribute("UsandoUtil")
+		local infoUso = usando and Config.Utilitarios and Config.Utilitarios[usando]
+		local correr = quer and andando and frente > 0.5 and not cansado and energia > 0 and not rolando and not mirando and not deslizando and not infoUso
 
 		if correr and agachado then
 			setAgachado(false) -- correr levanta o personagem
@@ -378,6 +381,9 @@ function Movimento.iniciar(gui: ScreenGui)
 		end
 		if os.clock() < lentoAte then
 			alvo *= M.aterrissagem.lenta -- acabou de cair no chão
+		end
+		if infoUso and infoUso.lento then
+			alvo *= infoUso.lento
 		end
 		-- ACELERAÇÃO: parado, recomeça devagar; andando, sobe até o alvo (e desce na hora se o alvo cair)
 		if not andando then
