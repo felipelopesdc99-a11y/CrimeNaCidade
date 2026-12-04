@@ -903,12 +903,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 
 ## Aluguel dos exclusivos e ranking 👑 Reis da Cidade (04/12/2026, testado no Play)
 - Pedidos do Felipe (passados pela sessão de armas): "precisa aumentar o preço em ROBUX, esses itens permanentes devem
-  ser caros e exclusivos" e depois a METADE desse aumento "para ter interesse de compra". Hoje: Mansão VIP 2499, carro
-  1249, AK 999, VIP 499, XP 399, Bolsa 249, ratos 199, vaga 129, Casa 399, Mansão 999. E "o que pode é comprar por 1 dia,
-  1 mês por um valor menor... 7 dias mínimo".
+  ser caros e exclusivos" (os preços mudaram várias vezes: os ATUAIS estão só em `Config.LojaRobux`; 3ª versão no
+  commit a19e4df, comparada com jogos grandes de cidade). E "o que pode é comprar por 1 dia, 1 mês por um valor
+  menor... 7 dias mínimo".
 - **Aluguel**: cada passe exclusivo pode ter `aluguel = { {dias = 7, robux, id}, {dias = 30, robux, id} }` em
-  `Config.LojaRobux.passes` (7/30 dias: Mansão VIP 399/749, Hipercarro 199/399, AK Dourada 149/299, VIP 79/149,
-  XP 79/129, Bolsa 49/79). Cada opção é um DEVELOPER PRODUCT próprio, chave `<passe>_<dias>d` (criar no Creator Hub e pôr o `id`).
+  `Config.LojaRobux.passes` (Mansão VIP, Hipercarro, AK Dourada, VIP, XP, Bolsa). Cada opção é um DEVELOPER PRODUCT próprio, chave `<passe>_<dias>d` (criar no Creator Hub e pôr o `id`).
   `LojaRobux.lua`: `d.alugados[passe] = os.time()` do fim (salvo no DataStore `LojaRobux_v1`, soma se alugar de novo,
   conta offline, no máximo ~90 dias adiantados). Ativo = passe OU aluguel no prazo. Ao acabar (laço de 30 s e ao entrar)
   o efeito sai: atributo, carro (`Veiculos.remover`, guarda se estiver na rua), AK (`Armas.tirarFerramenta` +
