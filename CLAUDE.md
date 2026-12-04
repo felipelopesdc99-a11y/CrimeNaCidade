@@ -924,7 +924,7 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 
 ## Oferta ao morrer: Kit Revanche (04/12/2026, testado no Play)
 - Pedido do Felipe: "pop-up quando morre apresentando um kit de armas barato para quem quiser comprar e ter chances no jogo".
-- Produto `KitRevanche` em `Config.LojaRobux.produtos` (39 Robux, aba Pacotes): Glock + Cano Serrado RAROS, colete comum
+- Produto `KitRevanche` em `Config.LojaRobux.produtos` (79 Robux, aba Pacotes): Glock + Cano Serrado RAROS, colete comum
   (`protecao = { Colete = "comum" }`, novo no efeito "pacote") e 5 pacotes de munição.
 - `Cliente/OfertaMorte.lua` (iniciado no fim do `Combate.iniciar`) + `Config.OfertaMorte`: cartão "OFERTA" embaixo da tela
   de morte (acima da barra de armas), só quando morre POR OUTRO JOGADOR (chegou o remote `Morte`), no máximo 1 vez a cada
@@ -934,3 +934,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   (`Armas.darArma`, ou `recriarArma` se já tinha e a raridade melhorou).
 - Testado: morrer sem matador não mostra; abatido mostra e continua depois de renascer; comprar deu Glock/Cano raros na barra,
   colete 50 e munição. Depois de publicar: criar o developer product e pôr o número em `id`.
+
+## Preços em Robux — 3ª versão (04/12/2026)
+- Pedido do Felipe: "aumenta mais o preço das coisas em robux" (antes: 1º aumento, depois metade). Comparado com jogos de cidade
+  grandes (pacotes de 1.250–2.500, passes pequenos de 19–199). SUBSTITUI os números das seções da Loja de Robux e do aluguel:
+  Mansão VIP 4.999 (7 dias 599 / 30 dias 1.499) · Hipercarro Dourado 2.499 (349/799) · AK Dourada 1.999 (299/649) ·
+  VIP 999 (149/349) · XP 2× 699 (129/279) · Bolsa 449 (79/179) · Esconderijo blindado 349 · Dinheiro $25 mil 79, $150 mil 299,
+  $500 mil 799, $2 mi 2.499, $6 mi 4.999 · XP 1 h 79, 6 h 299 · Inventário protegido 129 · Vaga 249 · Kit Revanche 79 ·
+  Pacote Iniciante 249, Pesado 799, Sniper 1.299 · Casa 799 · Mansão 1.999.
