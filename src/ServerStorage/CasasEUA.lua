@@ -8,7 +8,8 @@
 	beiral, garagem de um andar com portão, porta com moldura, varanda (às vezes com telhadinho e colunas),
 	janelas com moldura branca e persianas, cerca-viva embaixo das janelas e, às vezes, chaminé.
 	A FRENTE da casa é o -Z local (LookVector) e aponta para a rua; a garagem fica no lado `garagem` (-1/1 em X local).
-	As casas são sólidas (não dá para entrar) e as balas acertam as paredes.
+	As casas são sólidas (não dá para entrar) e as balas acertam as paredes — menos as poucas que viram lugares
+	abertos com saque (ServerStorage.LugaresAbertos, escolhidas por Config.LugaresAbertos).
 
 	Bairro (EXTRAS_BAIRRO): 1 calçada de concreto na beira da rua, 2 entrada de carro, 3 caminho até a porta,
 	4 caixa de correio.
@@ -213,8 +214,22 @@ function CasasEUA.montar(casas: { { number } }, extras: { { number } }, pastaPai
 	end
 	ruas.Parent = pasta
 	pasta.Parent = pastaPai
+	-- algumas casas viram LUGARES QUE DÁ PARA ENTRAR com caixas e baús (ServerStorage.LugaresAbertos,
+	-- Config.LugaresAbertos): casa abandonada, depósito, oficina e trailer no mesmo lote
+	local modulo = script.Parent:FindFirstChild("LugaresAbertos")
+	local abertos = if modulo then require(modulo :: ModuleScript) :: any else nil
+	local escolhidas = if abertos then abertos.escolher(casas) else {}
 	for i, d in casas do
-		casa(pasta, d)
+		local tipo = escolhidas[i]
+		if tipo then
+			local ok, erro = pcall(abertos.montar, d, tipo, i)
+			if not ok then
+				warn("[LugaresAbertos] " .. tostring(erro))
+				casa(pasta, d)
+			end
+		else
+			casa(pasta, d)
+		end
 		if not verAgora and i % 6 == 0 then
 			task.wait()
 		end

@@ -8,7 +8,11 @@
 	  (pode passar do limite) e dispara o alarme do servidor inteiro. Enche de novo depois de um tempo.
 	- O cofre do BANCO fica no Assalto.lua (precisa de esmerilhadeira).
 	Tudo é montado por código dentro do prédio (no "Piso"), sem precisar colocar nada à mão no mapa.
+	- LUGARES ABERTOS (casas abandonadas, depósitos, oficinas, trailers: ServerStorage.LugaresAbertos) chegam pela
+	  tag "LugarSaque" + atributo "TipoSaque" e usam Config.Caixas.tipos[tipo].
+	- A CHAVE DE COFRE (Config.Caixas.chanceChave = 1%) vale para TODA caixa e baú, de qualquer lugar (revirar).
 ]]
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -307,7 +311,8 @@ local function ciclo(predio: Model, chao: BasePart, ehBau: boolean, lugar)
 			end
 			m:PivotTo(cf)
 			m.Parent = pasta
-			local nome = if ehBau then "Baú" else "Caixa"
+			-- o cartão do E já mostra a chance da chave (vale para toda caixa e baú)
+			local nome = (if ehBau then "Baú" else "Caixa") .. (" · 🔑 %d%%"):format(math.round(S.chanceChave * 100))
 			local prompt = criarPrompt(corpo, if ehBau then "Arrombar baú" else "Revirar caixa", nome, regra.tempo)
 			local aberta = false
 			prompt.Triggered:Connect(function(player)
@@ -416,7 +421,32 @@ local function montarCofre(predio: Model, chao: BasePart)
 	end)
 end
 
+-- lugar aberto (casa abandonada, depósito...): caixas e baús do tipo dele (Config.Caixas.tipos)
+local ligados = setmetatable({}, { __mode = "k" })
+local function ligarLugarAberto(predio: Instance)
+	if ligados[predio] or not predio:IsA("Model") then
+		return
+	end
+	local regra = S.tipos[predio:GetAttribute("TipoSaque") or ""]
+	local chao = piso(predio)
+	if not regra or not chao then
+		warn(("[Saque] Lugar aberto %s sem tipo/Piso: sem caixas lá"):format(predio:GetFullName()))
+		return
+	end
+	ligados[predio] = true
+	for _ = 1, regra.caixas or 0 do
+		ciclo(predio, chao, false, regra)
+	end
+	for _ = 1, regra.baus or 0 do
+		ciclo(predio, chao, true, regra)
+	end
+end
+
 function Saque.iniciar()
+	CollectionService:GetInstanceAddedSignal("LugarSaque"):Connect(ligarLugarAberto)
+	for _, predio in CollectionService:GetTagged("LugarSaque") do
+		ligarLugarAberto(predio)
+	end
 	for nome, regra in S.lugares do
 		local predio = workspace:FindFirstChild(nome)
 		local chao = predio and piso(predio)

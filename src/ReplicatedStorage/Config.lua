@@ -577,6 +577,18 @@ Config.Caixas = {
 		Esconderijo = { caixas = 1, dinheiro = { 10, 40 },
 			itens = { "Cigarros", "Fone", "Celular", "Notebook" } },
 	},
+	-- LUGARES ABERTOS (ServerStorage.LugaresAbertos, Config.LugaresAbertos): casas abandonadas, depósitos, oficinas
+	-- e trailers no lote de algumas casas do bairro. Mesmas regras de cima, por TIPO (vale para todos daquele tipo).
+	tipos = {
+		CasaAbandonada = { caixas = 2, baus = 1, dinheiro = { 20, 80 },
+			itens = { "RadioVelho", "FerroPassar", "Celular", "Videogame", "JoiasVovo", "QuadroRaro" } },
+		Deposito = { caixas = 2, baus = 1, dinheiro = { 20, 70 },
+			itens = { "FiosCobre", "CaixaFerramentas", "Furadeira", { id = "Municao556", raridade = "raro", qtd = 10 }, "Gerador", "CargaEletronicos" } },
+		Oficina = { caixas = 2, baus = 1, dinheiro = { 30, 90 },
+			itens = { "OleoMotor", "Pneu", "BateriaCarro", "Catalisador", "KitTurbo", "RodasCromadas" } },
+		Trailer = { caixas = 1, baus = 1, dinheiro = { 40, 150 }, -- pequeno, mas o dono escondia dinheiro no colchão
+			itens = { "Latinhas", "Cigarros", { id = "Municao9mm", qtd = 10 }, "RadioAmador", "ColecaoMoedas", "PepitaOuro" } },
+	},
 	-- chance de cada raridade (%): comum = 95% de tudo que sai; o resto dividido entre as outras.
 	-- Se o lugar não tiver item daquela raridade, cai para a de baixo.
 	raridades = { comum = 95, raro = 3.5, epico = 1.2, lendario = 0.3 },
@@ -605,6 +617,19 @@ Config.Caixas = {
 	},
 	xpCaixa = 5,
 	xpCofre = 150,
+}
+
+--[[
+	LUGARES ABERTOS (ServerStorage.LugaresAbertos, pedido do Felipe 04/12/2026: "casas ou lugares que dê pra entrar
+	e tenha baús ou coisas para lootear"). Algumas casas do bairro viram lugares que dá para entrar, com caixas e
+	baús (Config.Caixas.tipos; chave de cofre 1% como em toda caixa). Escolhidas bem espalhadas pela cidade e sempre
+	as mesmas. Tipos na ordem da lista (repete se quantidade for maior).
+]]
+Config.LugaresAbertos = {
+	quantidade = 12,
+	ordem = { "CasaAbandonada", "Deposito", "Oficina", "Trailer", "CasaAbandonada", "CasaAbandonada",
+		"Deposito", "Trailer", "Oficina", "CasaAbandonada", "Trailer", "CasaAbandonada" },
+	nomes = { CasaAbandonada = "Casa abandonada", Deposito = "Depósito", Oficina = "Oficina", Trailer = "Trailer" },
 }
 
 -- SOCO (mãos vazias): clique esquerdo sem nenhuma arma na mão
@@ -732,6 +757,25 @@ Config.Itens = {
 	Algemas = { nome = "Algemas", emoji = "⛓", tipo = "roubado", raridade = "raro", valor = 250, ordem = 115 },
 	RadioPolicia = { nome = "Rádio da polícia", emoji = "📻", tipo = "roubado", raridade = "epico", valor = 1000, ordem = 116 },
 	DistintivoOuro = { nome = "Distintivo de ouro", emoji = "🎖", tipo = "roubado", raridade = "lendario", valor = 4000, ordem = 117 },
+	-- achados dos LUGARES ABERTOS (Config.Caixas.tipos), 04/12/2026
+	RadioVelho = { nome = "Rádio velho", emoji = "📻", tipo = "roubado", raridade = "comum", valor = 30, ordem = 118 },
+	FerroPassar = { nome = "Ferro de passar", emoji = "🔌", tipo = "roubado", raridade = "comum", valor = 25, ordem = 119 },
+	Videogame = { nome = "Videogame", emoji = "🎮", tipo = "roubado", raridade = "raro", valor = 300, ordem = 120 },
+	JoiasVovo = { nome = "Joias da vovó", emoji = "💍", tipo = "roubado", raridade = "epico", valor = 850, ordem = 121 },
+	QuadroRaro = { nome = "Quadro raro", emoji = "🖼", tipo = "roubado", raridade = "lendario", valor = 3800, ordem = 122 },
+	FiosCobre = { nome = "Fios de cobre", emoji = "🔌", tipo = "roubado", raridade = "comum", valor = 40, ordem = 123 },
+	CaixaFerramentas = { nome = "Caixa de ferramentas", emoji = "🧰", tipo = "roubado", raridade = "comum", valor = 50, ordem = 124 },
+	Furadeira = { nome = "Furadeira", emoji = "🔧", tipo = "roubado", raridade = "raro", valor = 280, ordem = 125 },
+	Gerador = { nome = "Gerador a diesel", emoji = "⚡", tipo = "roubado", raridade = "epico", valor = 950, ordem = 126 },
+	CargaEletronicos = { nome = "Carga de eletrônicos", emoji = "📦", tipo = "roubado", raridade = "lendario", valor = 4200, ordem = 127 },
+	Pneu = { nome = "Pneu", emoji = "⚫", tipo = "roubado", raridade = "comum", valor = 45, ordem = 128 },
+	Catalisador = { nome = "Catalisador", emoji = "🔩", tipo = "roubado", raridade = "raro", valor = 320, ordem = 129 },
+	KitTurbo = { nome = "Kit turbo", emoji = "🏁", tipo = "roubado", raridade = "epico", valor = 950, ordem = 130 },
+	RodasCromadas = { nome = "Rodas cromadas", emoji = "💿", tipo = "roubado", raridade = "lendario", valor = 4000, ordem = 131 },
+	Latinhas = { nome = "Saco de latinhas", emoji = "🥫", tipo = "roubado", raridade = "comum", valor = 10, ordem = 132 },
+	RadioAmador = { nome = "Rádio amador", emoji = "📡", tipo = "roubado", raridade = "raro", valor = 260, ordem = 133 },
+	ColecaoMoedas = { nome = "Coleção de moedas", emoji = "🏅", tipo = "roubado", raridade = "epico", valor = 900, ordem = 134 },
+	PepitaOuro = { nome = "Pepita de ouro", emoji = "💰", tipo = "roubado", raridade = "lendario", valor = 3600, ordem = 135 },
 	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", raridade = "epico", ordem = 60 },
 	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", raridade = "lendario", ordem = 61 },
 	VaraDePesca = { nome = "Vara de pescar", emoji = "🎣", tipo = "ferramenta", ordem = 62 },
