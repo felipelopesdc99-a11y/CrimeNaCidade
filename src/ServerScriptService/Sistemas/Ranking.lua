@@ -81,9 +81,19 @@ local function somarFaccao(player: Player, campo: string, valor: number)
 	memoriaFac[id][campo] += valor
 end
 
--- ganchos ligados por outros sistemas (Territorios): aoAbate(assassino, vitima) e aoGanhar(player, valor)
+-- ganchos ligados por outros sistemas (Territorios): aoAbate(assassino, vitima), aoGanhar(player, valor)
+-- e aoCrime(player, posicao, tipo)
 Ranking.aoAbate = nil :: ((Player, Player?) -> ())?
 Ranking.aoGanhar = nil :: ((Player, number) -> ())?
+Ranking.aoCrime = nil :: ((Player, Vector3?, string) -> ())?
+
+-- chamado quando o jogador comete um crime (tipo = chave de Config.Territorios.pontos.crime: "caixa",
+-- "vitrine", "cofre", "banco"...). Conta influência para a facção dele no bairro do crime.
+function Ranking.crime(player: Player, posicao: Vector3?, tipo: string)
+	if Ranking.aoCrime then
+		Ranking.aoCrime(player, posicao, tipo)
+	end
+end
 
 -- chamado quando o jogador abate outro (vitima = quem morreu)
 function Ranking.abate(player: Player, vitima: Player?)

@@ -1,12 +1,13 @@
 --[[
 	TERRITÓRIOS (Config.Territorios): facções disputam os 9 bairros da cidade por INFLUÊNCIA.
 	- Membro de facção ganha influência para ela no bairro onde está:
-	  ficando lá (a cada intervaloPresenca s, vivo e fora de zona segura), ganhando dinheiro lá
-	  (Ranking.ganho → aoGanhar) e abatendo gente lá (Times → Ranking.abate → aoAbate).
-	  Quem morre faz a própria facção perder influência no bairro onde caiu.
-	- A cada `minuto` s: a influência diminui (decaimento), a facção com mais influência (acima do mínimo)
-	  vira a DONA do bairro e recebe a `renda` no CAIXA da facção (Faccoes.depositar). O líder saca ou manda
-	  para os membros no app 👥 Facção.
+	  ficando lá (a cada intervaloPresenca s, vivo e fora de zona segura), cometendo crimes lá
+	  (Ranking.crime → aoCrime: caixas, vitrines, cofres, banco), ganhando dinheiro lá (Ranking.ganho → aoGanhar)
+	  e abatendo gente lá (Times → Ranking.abate → aoAbate). Quem morre faz a própria facção perder influência.
+	- CONTESTAR (pedido do Felipe, 04/12/2026): num bairro que já tem dono, tudo que uma facção RIVAL ganha lá
+	  também sai da influência do dono (× `contestacao`). Quando a rival passa o dono, o bairro muda NA HORA.
+	- A cada `minuto` s: a influência diminui (decaimento) e a facção dona recebe a `renda` no CAIXA da facção
+	  (Faccoes.depositar). O líder saca ou manda para os membros no app 👥 Facção.
 	- Cada servidor tem a sua disputa (fica só na memória). O caixa é da facção (DataStore, vale em todos).
 	- Estado publicado para os clientes no atributo "Estado" (JSON) da pasta ReplicatedStorage.Territorios:
 	  { [bairroId] = { dono = faccaoId?, nome = nome?, cor = índice?, top = { {id, nome, pontos, cor} } } }
@@ -62,6 +63,8 @@ local function bairroDe(player: Player): string?
 	return r and Territorios.bairroEm(r.Position)
 end
 
+local decidirDono -- (definida mais abaixo)
+
 local function somar(bairro: string?, faccaoId: string?, pontos: number)
 	if not bairro or not faccaoId or pontos == 0 then
 		return
@@ -71,6 +74,13 @@ local function somar(bairro: string?, faccaoId: string?, pontos: number)
 	if tabela[faccaoId] < 0.5 then
 		tabela[faccaoId] = nil
 	end
+	-- rival agindo no bairro de outra facção: a influência do dono cai junto
+	local dono = donos[bairro]
+	if pontos > 0 and dono and dono ~= faccaoId and tabela[dono] then
+		local novo = tabela[dono] - pontos * T.contestacao
+		tabela[dono] = if novo < 0.5 then nil else novo
+	end
+	decidirDono(bairro)
 end
 
 local function publicar()
@@ -123,7 +133,36 @@ local function temMembroOnline(faccaoId: string): boolean
 	return false
 end
 
--- a cada `minuto`: decaimento, decide os donos e paga a renda
+-- Muda NA HORA. Bairro sem dono: a facção com mais influência domina quando chega no `minimo`.
+-- Bairro com dono: a rival que PASSAR a influência do dono toma o bairro (empate fica com o dono);
+-- se a influência do dono zerar, o bairro volta a ficar sem dono (até alguém chegar no mínimo).
+function decidirDono(bairro: string)
+	local tabela = influencia[bairro]
+	local atual = donos[bairro]
+	if atual and not tabela[atual] then
+		atual = nil
+	end
+	local melhor, melhorPts = nil, -1
+	for fid, pts in tabela do
+		if pts > melhorPts or (pts == melhorPts and fid == atual) then
+			melhor, melhorPts = fid, pts
+		end
+	end
+	if not atual and melhorPts < T.minimo then
+		melhor = nil
+	end
+	atual = donos[bairro]
+	if melhor ~= atual then
+		donos[bairro] = melhor
+		if melhor then
+			avisarTodos(("🚩 A facção %s dominou o bairro %s!"):format(Faccoes.nome(melhor) or "?", nomeBairro(bairro)), Remotes.Cores.Amarelo)
+		elseif atual then
+			avisarTodos(("🚩 A facção %s perdeu o bairro %s."):format(Faccoes.nome(atual) or "?", nomeBairro(bairro)), Remotes.Cores.Vermelho)
+		end
+	end
+end
+
+-- a cada `minuto`: decaimento, confere os donos e paga a renda
 local function fecharMinuto()
 	local pagar = {} -- [faccaoId] = total
 	for _, b in T.bairros do
@@ -132,22 +171,8 @@ local function fecharMinuto()
 			local novo = pts * T.decaimento
 			tabela[fid] = if novo < 1 then nil else novo
 		end
-		-- quem tem mais (acima do mínimo) domina; empate fica com o dono atual
-		local atual = donos[b.id]
-		local melhor, melhorPts = nil, T.minimo - 0.001
-		for fid, pts in tabela do
-			if pts > melhorPts or (pts == melhorPts and fid == atual) then
-				melhor, melhorPts = fid, pts
-			end
-		end
-		if melhor ~= atual then
-			donos[b.id] = melhor
-			if melhor then
-				avisarTodos(("🚩 A facção %s dominou o bairro %s!"):format(Faccoes.nome(melhor) or "?", b.nome), Remotes.Cores.Amarelo)
-			elseif atual then
-				avisarTodos(("🚩 A facção %s perdeu o bairro %s."):format(Faccoes.nome(atual) or "?", b.nome), Remotes.Cores.Vermelho)
-			end
-		end
+		decidirDono(b.id)
+		local melhor = donos[b.id]
 		if melhor and (not T.rendaSoComMembro or temMembroOnline(melhor)) then
 			pagar[melhor] = (pagar[melhor] or 0) + b.renda
 		end
@@ -185,6 +210,12 @@ function Territorios.iniciar()
 	Ranking.aoGanhar = function(player: Player, valor: number)
 		somar(bairroDe(player), Faccoes.de(player), valor * T.pontos.porDolar)
 	end
+	-- crime (caixa, vitrine, cofre, banco...): conta no bairro onde aconteceu
+	Ranking.aoCrime = function(player: Player, posicao: Vector3?, tipo: string)
+		local bairro = if posicao then Territorios.bairroEm(posicao) else bairroDe(player)
+		somar(bairro, Faccoes.de(player), T.pontos.crime[tipo] or T.pontos.crime.outro)
+		publicar()
+	end
 	-- abate: quem matou ganha no bairro onde a vítima caiu; a facção da vítima perde lá
 	Ranking.aoAbate = function(assassino: Player, vitima: Player?)
 		local r = vitima and raiz(vitima)
@@ -196,6 +227,7 @@ function Territorios.iniciar()
 		end
 		somar(bairro, fidA, T.pontos.abate)
 		somar(bairro, fidV, -T.pontos.perdaMorte)
+		publicar()
 	end
 
 	task.spawn(function()

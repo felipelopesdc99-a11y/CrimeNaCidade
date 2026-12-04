@@ -131,9 +131,20 @@ function TerritoriosCliente.iniciar(gui: ScreenGui)
 		elseif e and e.dono == meu then
 			detalhe.Text = ("Sua facção domina! +$%d/min no caixa · influência %d"):format(b.renda, TerritoriosCliente.meusPontos(b.id))
 		else
-			local lider = e and e.top[1]
-			local alvo = math.max(T.minimo, if lider then lider.pontos + 1 else T.minimo)
-			detalhe.Text = ("Sua influência %d / %d para dominar · $%d/min"):format(TerritoriosCliente.meusPontos(b.id), alvo, b.renda)
+			-- com dono: é só passar a influência dele (contestar); sem dono: chegar no mínimo e passar as outras
+			local dono = nil
+			for _, f in (e and e.top) or {} do
+				if e.dono and f.id == e.dono then
+					dono = f
+				end
+			end
+			if dono then
+				detalhe.Text = ("⚔ Contestando: sua influência %d / %d do dono · cometa crimes aqui"):format(TerritoriosCliente.meusPontos(b.id), dono.pontos + 1)
+			else
+				local lider = e and e.top[1]
+				local alvo = math.max(T.minimo, if lider then lider.pontos + 1 else T.minimo)
+				detalhe.Text = ("Sua influência %d / %d para dominar · $%d/min"):format(TerritoriosCliente.meusPontos(b.id), alvo, b.renda)
+			end
 		end
 		if b.id ~= atualId then
 			atualId = b.id

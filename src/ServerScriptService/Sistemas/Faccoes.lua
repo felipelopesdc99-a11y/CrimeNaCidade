@@ -8,6 +8,8 @@
 	  ConvitesFaccao ("id|nome;id|nome"), FaccaoCaixa.
 	- CAIXA da facção (doc.caixa): recebe a renda dos bairros dominados (Territorios → Faccoes.depositar).
 	  Só o líder mexe: "sacar" (vai para o banco dele) e "enviar" (para o banco de um membro neste servidor).
+	- VAGAS (doc.vagas): começa com F.vagasIniciais (3); o líder compra mais até F.maxMembros (10) com "vaga"
+	  (paga com o caixa; se não tiver, com o banco dele). Atributo FaccaoVagas.
 	- Sem DataStore (lugar não publicado), funciona só na memória do servidor (bom para testar no Studio).
 ]]
 local Players = game:GetService("Players")
@@ -95,6 +97,11 @@ local function alterar(id: string, mudar): (boolean, any)
 	return false, nil
 end
 
+-- quantas vagas a facção tem (facções antigas, sem `vagas`, começam com as iniciais)
+local function vagas(doc): number
+	return math.clamp(doc.vagas or F.vagasIniciais, F.vagasIniciais, F.maxMembros)
+end
+
 local function publicar(player: Player)
 	if not player.Parent then
 		return
@@ -105,6 +112,7 @@ local function publicar(player: Player)
 	player:SetAttribute("FaccaoId", if doc then id else "")
 	player:SetAttribute("FaccaoLider", doc ~= nil and doc.lider == player.UserId)
 	player:SetAttribute("FaccaoMembros", if doc then contar(doc) else 0)
+	player:SetAttribute("FaccaoVagas", if doc then vagas(doc) else 0)
 	player:SetAttribute("FaccaoCaixa", if doc then math.floor(doc.caixa or 0) else 0)
 	local lista = {}
 	for cid in convites[player] or {} do
@@ -303,8 +311,8 @@ function ACOES.convidar(player: Player, userId)
 	if doJogador[alvo] then
 		return false, alvo.DisplayName .. " já está numa facção."
 	end
-	if contar(doc) >= F.maxMembros then
-		return false, "A facção está cheia."
+	if contar(doc) >= vagas(doc) then
+		return false, ("A facção está cheia (%d vagas). Compre mais vagas no app 👥 Facção."):format(vagas(doc))
 	end
 	convites[alvo] = convites[alvo] or {}
 	convites[alvo][id] = true
@@ -325,7 +333,7 @@ function ACOES.aceitar(player: Player, id)
 		if not atual then
 			return nil
 		end
-		if contar(atual) >= F.maxMembros then
+		if contar(atual) >= vagas(atual) then
 			cheia = true
 			return atual
 		end
@@ -465,6 +473,48 @@ function ACOES.enviar(player: Player, arg)
 	return true, ("%s enviado para %s."):format("$" .. valor, alvo.DisplayName)
 end
 
+-- líder compra mais uma vaga (até F.maxMembros): paga com o caixa da facção; se não der, com o banco dele
+function ACOES.vaga(player: Player)
+	local id = doJogador[player]
+	local doc = id and docs[id]
+	if not doc or doc.lider ~= player.UserId then
+		return false, "Só o líder compra vagas."
+	end
+	local atual = vagas(doc)
+	if atual >= F.maxMembros then
+		return false, ("A facção já tem o máximo de %d vagas."):format(F.maxMembros)
+	end
+	local preco = F.precoVagas[atual - F.vagasIniciais + 1] or F.precoVagas[#F.precoVagas]
+	local doCaixa = false
+	if tirarDoCaixa(id, preco) then
+		doCaixa = true
+	elseif Dados.getDinheiro(player) >= preco then
+		Dados.addDinheiro(player, -preco)
+	else
+		return false, ("A vaga custa $%d: não tem no caixa da facção nem no seu banco."):format(preco)
+	end
+	local ok, novo = alterar(id, function(a)
+		if not a then
+			return nil
+		end
+		a.vagas = math.min(vagas(a) + 1, F.maxMembros)
+		return a
+	end)
+	if not ok or not novo then -- não salvou: devolve o dinheiro
+		if doCaixa then
+			Faccoes.depositar(id, preco)
+		else
+			Dados.addDinheiro(player, preco)
+		end
+		return false, "Não deu para salvar agora. Tente de novo."
+	end
+	publicarMembros(id)
+	if not doCaixa then
+		task.spawn(Dados.salvar, player)
+	end
+	return true, ("Vaga comprada por $%d (%s)! A facção agora tem %d vagas."):format(preco, if doCaixa then "do caixa" else "do seu banco", novo.vagas)
+end
+
 -- dados para a tela da facção: nome, líder e lista de membros
 function ACOES.info(player: Player)
 	local id = doJogador[player]
@@ -483,7 +533,7 @@ function ACOES.info(player: Player)
 		end
 		return a.nome < b.nome
 	end)
-	return true, { nome = doc.nome, membros = membros, caixa = math.floor(doc.caixa or 0) }
+	return true, { nome = doc.nome, membros = membros, caixa = math.floor(doc.caixa or 0), vagas = vagas(doc) }
 end
 
 function Faccoes.iniciar()

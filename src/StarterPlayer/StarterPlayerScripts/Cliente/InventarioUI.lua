@@ -481,9 +481,19 @@ function InventarioUI.iniciar(gui: ScreenGui)
 
 		local lider = player:GetAttribute("FaccaoLider") == true
 		secao(("👥 %s"):format(player:GetAttribute("Faccao") or ""))
-		linha(("%d / %d membros"):format(player:GetAttribute("FaccaoMembros") or 1, F.maxMembros), if lider then "Você é o líder" else "Você é membro", {
+		local vagas = player:GetAttribute("FaccaoVagas") or F.vagasIniciais
+		linha(("%d / %d membros"):format(player:GetAttribute("FaccaoMembros") or 1, vagas), if lider then "Você é o líder" else "Você é membro", {
 			{ rotulo = "Sair", cor = VERMELHO, acao = function() pedirFaccao("sair") end },
 		})
+		-- VAGAS: começa com F.vagasIniciais; o líder compra mais até F.maxMembros (caixa da facção ou banco dele)
+		if lider and vagas < F.maxMembros then
+			local preco = F.precoVagas[vagas - F.vagasIniciais + 1] or F.precoVagas[#F.precoVagas]
+			linha(("➕ Vaga %d de %d · %s"):format(vagas + 1, F.maxMembros, UI.dinheiro(preco)), "Paga com o caixa da facção (ou o seu banco)", {
+				{ rotulo = "Comprar", cor = VERDE, acao = function() pedirFaccao("vaga") end },
+			})
+		elseif lider then
+			linha("Vagas no máximo", ("A facção já tem as %d vagas"):format(F.maxMembros), nil)
+		end
 		-- lista de membros vem do servidor (pede uma vez ao abrir)
 		if not infoFaccao and not buscandoInfo then
 			buscandoInfo = true
@@ -976,7 +986,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		desenhar()
 	end)
 	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true, CorNeon = true,
-		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, ConvitesFaccao = true,
+		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, FaccaoVagas = true, ConvitesFaccao = true,
 		ImovelTipo = true, ImovelLote = true, ImovelComprado = true, ImovelVence = true, CofreCasa = true, ImovelMoveis = true }
 	player.AttributeChanged:Connect(function(nome)
 		if nome == "FaccaoId" or nome == "FaccaoMembros" or nome == "FaccaoLider" then

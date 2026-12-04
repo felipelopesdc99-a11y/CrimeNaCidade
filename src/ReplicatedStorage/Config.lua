@@ -645,7 +645,11 @@ Config.NPCs = {
 -- FACÇÕES (criadas pelos jogadores, app 👥 Facção do celular). Valem para todos os servidores.
 Config.Faccoes = {
 	preco = 5000, -- custo para criar (dinheiro do banco)
-	maxMembros = 20,
+	-- VAGAS (pedido do Felipe, 04/12/2026: "começa com 3 vagas e pode até 10, precisa comprar mais vagas"):
+	-- o líder compra cada vaga a mais no app 👥 Facção; paga com o CAIXA da facção e, se não der, com o banco dele.
+	vagasIniciais = 3,
+	maxMembros = 10,
+	precoVagas = { 25000, 50000, 100000, 175000, 275000, 400000, 600000 }, -- 4ª, 5ª, ... 10ª vaga
 	minNome = 3,
 	maxNome = 20,
 	versao = "v1", -- trocar zera todas as facções (nome dos DataStores)
@@ -680,7 +684,8 @@ Config.Territorios = {
 	intervaloPresenca = 10,
 	minuto = 60, -- a cada quantos segundos: perde influência, decide os donos e paga a renda
 	decaimento = 0.97, -- influência multiplicada por isso a cada minuto (parou de agir, perde o bairro aos poucos)
-	minimo = 120, -- influência mínima para dominar
+	minimo = 120, -- influência mínima para dominar um bairro SEM dono
+	contestacao = 1, -- num bairro COM dono, cada ponto que uma rival ganha lá tira isso do dono; passou o dono, toma na hora
 	rendaSoComMembro = true, -- só paga se tiver alguém da facção dona neste servidor
 	cores = { -- cor de cada facção no mapa (escolhida pelo id)
 		Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 230), Color3.fromRGB(60, 180, 90), Color3.fromRGB(230, 170, 40),
