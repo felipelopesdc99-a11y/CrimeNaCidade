@@ -6,7 +6,10 @@
 	    (motor nas 4 rodas; as da frente viram girando o encaixe) + o modelo 3D por cima, sem colisão.
 	  Nos carros que têm as rodas separadas no modelo, as rodas do modelo giram junto.
 	  Motos e bicicletas usam 4 rodas invisíveis (mais estável) e uma força que as mantém em pé.
-	- Só o dono dirige (E perto do veículo). Um veículo por jogador: some ao chamar outro,
+	- CADEADO: o veículo chega TRANCADO (só o dono dirige; quem sentar é tirado). Destrancado, qualquer um
+	  pode dirigir (emprestar para um amigo). Trancar/destrancar: tecla L (VeiculosCliente) ou botão no app
+	  Garagem → remote Veiculo("trancar"). Trancar com outra pessoa dirigindo tira ela do banco.
+	- E perto do veículo para entrar. Um veículo por jogador: some ao chamar outro,
 	  ao guardar pelo celular ou ao sair do jogo.
 	- Compras ficam salvas (Dados.registrar "Veiculos").
 ]]
@@ -297,8 +300,55 @@ local function montar(player: Player, id: string)
 end
 
 ---------------------------------------------------------------------------
--- RUA: chamar / guardar
+-- RUA: chamar / guardar / trancar
 ---------------------------------------------------------------------------
+-- tira alguém do banco: só Sit = false no mesmo instante em que sentou não funciona (a solda ainda
+-- está sendo criada), então espera um quadro, desliga o Sit e apaga a solda do banco
+local function tirarDoBanco(banco: VehicleSeat, ocupante: Humanoid)
+	task.defer(function()
+		if banco.Occupant ~= ocupante then
+			return
+		end
+		ocupante.Sit = false
+		ocupante.Jump = true
+		local solda = banco:FindFirstChild("SeatWeld")
+		if solda then
+			solda:Destroy()
+		end
+	end)
+end
+
+local function mostrarCadeado(player: Player, v)
+	v.prompt.ObjectText = (if v.trancado then "🔒 " else "🔓 ") .. v.info.nome
+	v.modelo:SetAttribute("Trancado", v.trancado)
+	player:SetAttribute("VeiculoTrancado", v.trancado)
+end
+
+-- trancar = true/false; nil inverte
+function Veiculos.trancar(player: Player, trancar: boolean?): (boolean, string)
+	local v = ativos[player]
+	if not v then
+		return false, "Você não tem veículo na rua."
+	end
+	if trancar == nil then
+		trancar = not v.trancado
+	end
+	v.trancado = trancar
+	mostrarCadeado(player, v)
+	if trancar then
+		local ocupante = v.banco.Occupant
+		local quem = ocupante and Players:GetPlayerFromCharacter(ocupante.Parent)
+		if ocupante and quem ~= player then
+			tirarDoBanco(v.banco, ocupante)
+			if quem then
+				Remotes.notificar(quem, "🔒 O dono trancou o veículo.", Remotes.Cores.Vermelho)
+			end
+		end
+		return true, "🔒 " .. v.info.nome .. " trancado: só você dirige."
+	end
+	return true, "🔓 " .. v.info.nome .. " destrancado: qualquer um pode dirigir."
+end
+
 function Veiculos.guardar(player: Player)
 	local v = ativos[player]
 	ativos[player] = nil
@@ -394,11 +444,20 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 		end)
 	end
 
-	-- só o dono senta
+	-- trancado (padrão): só o dono senta
+	v.trancado = true
+	mostrarCadeado(player, v)
+	local function definirDonoRede(alvo: Player)
+		for _, p in v.partes do
+			pcall(function()
+				p:SetNetworkOwner(alvo)
+			end)
+		end
+	end
 	v.prompt.Triggered:Connect(function(quem)
 		local h = quem.Character and quem.Character:FindFirstChildOfClass("Humanoid")
-		if quem ~= player then
-			Remotes.notificar(quem, "Esse veículo é de " .. player.DisplayName .. ".", Remotes.Cores.Vermelho)
+		if quem ~= player and v.trancado then
+			Remotes.notificar(quem, "🔒 Trancado: esse veículo é de " .. player.DisplayName .. ".", Remotes.Cores.Vermelho)
 			return
 		end
 		if h and h.Health > 0 and not h.SeatPart and not v.banco.Occupant then
@@ -408,11 +467,17 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 	v.banco:GetPropertyChangedSignal("Occupant"):Connect(function()
 		local ocupante = v.banco.Occupant
 		v.prompt.Enabled = ocupante == nil
-		if ocupante then
-			local quem = Players:GetPlayerFromCharacter(ocupante.Parent)
-			if quem ~= player then
-				ocupante.Sit = false -- encostou e sentou sem ser o dono: tira
+		local quem = ocupante and Players:GetPlayerFromCharacter(ocupante.Parent)
+		if ocupante and quem ~= player and v.trancado then
+			tirarDoBanco(v.banco, ocupante) -- trancado: encostou e sentou sem ser o dono, tira
+			if quem then
+				Remotes.notificar(quem, "🔒 Trancado: esse veículo é de " .. player.DisplayName .. ".", Remotes.Cores.Vermelho)
 			end
+			return
+		end
+		-- quem dirige simula a física (sem atraso na direção); vazio volta para o dono
+		if player.Parent then
+			definirDonoRede(if quem and quem.Parent then quem else player)
 		end
 	end)
 
@@ -598,6 +663,9 @@ function Veiculos.iniciar()
 		if acao == "chamar" and typeof(id) == "string" then
 			local ok, msg = Veiculos.chamar(player, id)
 			Remotes.notificar(player, msg, if ok then Remotes.Cores.Verde else Remotes.Cores.Vermelho)
+		elseif acao == "trancar" then
+			local ok, msg = Veiculos.trancar(player, if typeof(id) == "boolean" then id else nil)
+			Remotes.notificar(player, msg, if ok then Remotes.Cores.Azul else Remotes.Cores.Vermelho)
 		elseif acao == "guardar" then
 			if ativos[player] then
 				Veiculos.guardar(player)

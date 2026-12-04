@@ -177,6 +177,12 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `SINAL_MOTOR = -1` e `SINAL_DIRECAO = -1` conferidos no teste (W anda para frente, A vira à esquerda).
 - Câmera: `Camera.lua` tem modo de direção (atrás do veículo, mouse olha em volta). `VeiculosCliente.lua` = velocímetro.
 - Testado: compra ($ certo, recusa repetida), Chamar, Esportivo 127 studs reto a 71 km/h, curva A/D, moto em pé.
+- **Cadeado** (04/12/2026, pedido "ninguém consegue roubar, evita rage quit"): o veículo chega TRANCADO (só o dono
+  senta; quem sentar é tirado com `tirarDoBanco` = task.defer + Sit false + apaga a SeatWeld — Sit = false no mesmo
+  instante não funciona). Destrancado, qualquer um dirige (dono da rede = quem dirige). Tecla **L** (VeiculosCliente)
+  ou botão Abrir/Trancar no app Garagem → `Veiculo("trancar")`. Trancar com alguém dentro tira a pessoa. Atributos
+  `Trancado` no modelo e `VeiculoTrancado` no jogador; o prompt mostra 🔒/🔓. Testado no Play com um boneco.
+  Obs.: `Veiculos.chamar` falha com "Espere um pouco" nos primeiros segundos do servidor (os.clock baixo).
   NÃO testado ainda: o visual na tela (o Studio não desenhava o 3D enquanto estava atrás de outra janela), bicicletas,
   limusine e monster truck. Só o dono dirige; roubar carro de outro jogador pode virar mecânica no futuro.
 - Testar pelo MCP: `require` no execute_luau gera cópia separada dos módulos; para mexer no estado do jogo rodando,

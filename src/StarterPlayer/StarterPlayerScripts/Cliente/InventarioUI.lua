@@ -33,6 +33,7 @@ InventarioUI.dados = { itens = {}, armas = {} } -- última versão do inventári
 
 local VERDE = Color3.fromRGB(40, 160, 80)
 local VERMELHO = Color3.fromRGB(170, 55, 55)
+local AZUL_CADEADO = Color3.fromRGB(60, 110, 200)
 local AMARELO = Color3.fromRGB(255, 205, 70)
 local CINZA = Color3.fromRGB(165, 165, 180)
 local FUNDO_LINHA = Color3.fromRGB(40, 42, 56)
@@ -394,7 +395,9 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			local v = Config.Veiculos[id]
 			local emoji = if v.tipo == "moto" then "🏍" elseif v.tipo == "bike" then "🚲" else "🚗"
 			if id == ativo then
-				linha(("%s %s"):format(emoji, v.nome), "Na rua agora · E perto dele para dirigir", {
+				local trancado = player:GetAttribute("VeiculoTrancado") ~= false
+				linha(("%s %s"):format(emoji, v.nome), if trancado then "Na rua · 🔒 trancado (só você) · L" else "Na rua · 🔓 aberto (qualquer um) · L", {
+					{ rotulo = if trancado then "Abrir" else "Trancar", cor = if trancado then AZUL_CADEADO else VERDE, acao = function() evento:FireServer("trancar") end },
 					{ rotulo = "Guardar", cor = VERMELHO, acao = function() evento:FireServer("guardar") end },
 				})
 			else
@@ -408,7 +411,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		end
 		secao("🎮 COMO DIRIGIR")
 		linha("E perto do veículo: entrar", "W/S acelera e freia · A/D vira · Espaço sai", nil)
-		linha("Chamar de novo troca o veículo", "Só você dirige os seus veículos", nil)
+		linha("Chamar de novo troca o veículo", "Chega trancado 🔒: só você dirige. L tranca/abre", nil)
 	end
 
 	-- FACÇÃO -------------------------------------------------------------
@@ -801,7 +804,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		InventarioUI.dados = dados
 		desenhar()
 	end)
-	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true,
+	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true,
 		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, ConvitesFaccao = true }
 	player.AttributeChanged:Connect(function(nome)
 		if nome == "FaccaoId" or nome == "FaccaoMembros" or nome == "FaccaoLider" then

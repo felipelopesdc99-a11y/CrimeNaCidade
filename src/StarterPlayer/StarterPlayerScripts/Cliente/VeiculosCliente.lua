@@ -1,6 +1,8 @@
 -- VELOCÍMETRO: aparece embaixo, no meio da tela, enquanto você dirige
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UI = require(script.Parent.UI)
 
@@ -20,6 +22,20 @@ function VeiculosCliente.iniciar(gui: ScreenGui)
 		Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 42), Text = "W/S acelera · A/D vira · Espaço sai",
 		TextScaled = false, TextSize = 11, Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(170, 170, 185), Parent = painel,
 	})
+
+	-- L = tranca/destranca o seu veículo que está na rua (cadeado)
+	local evento = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Veiculo")
+	local ultimoL = 0
+	UserInputService.InputBegan:Connect(function(input, processado)
+		if processado or input.KeyCode ~= Enum.KeyCode.L then
+			return
+		end
+		if (player:GetAttribute("VeiculoAtivo") or "") == "" or os.clock() - ultimoL < 0.4 then
+			return
+		end
+		ultimoL = os.clock()
+		evento:FireServer("trancar")
+	end)
 
 	RunService.RenderStepped:Connect(function()
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
