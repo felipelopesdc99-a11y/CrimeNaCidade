@@ -99,6 +99,7 @@ local function salvar(player: Player)
 				protecaoAte = d.protecaoAte,
 				vagasPendentes = d.vagasPendentes,
 				alugados = d.alugados,
+				permanentes = d.permanentes,
 			}
 		end)
 	end)
@@ -122,6 +123,8 @@ local function carregar(player: Player)
 		protecaoAte = tonumber(salvo.protecaoAte) or 0,
 		vagasPendentes = tonumber(salvo.vagasPendentes) or 0,
 		alugados = if typeof(salvo.alugados) == "table" then salvo.alugados else {},
+		-- passes ganhos PARA SEMPRE por um kit (developer product não dá posse de game pass: fica guardado aqui)
+		permanentes = if typeof(salvo.permanentes) == "table" then salvo.permanentes else {},
 		possui = {},
 		vipUltimo = os.clock(),
 	}
@@ -133,7 +136,7 @@ local function possui(player: Player, item): boolean
 	if not d then
 		return false
 	end
-	if d.possui[item.chave] or d.passesTeste[item.chave] then
+	if d.possui[item.chave] or d.passesTeste[item.chave] or d.permanentes[item.chave] then
 		return true
 	end
 	if item.id and item.id > 0 then
@@ -201,11 +204,18 @@ local function aplicarPasse(player: Player, item, avisar: boolean?)
 			task.spawn(Dados.salvar, player)
 		end
 	elseif efeito == "imovel" then
-		if esperarCarregar(player) and player:GetAttribute("ImovelTipo") ~= item.imovel then
-			local ate = if possui(player, item) then nil else alugadoAte(player, item)
-			if ate == 0 then
-				return
-			end
+		if not esperarCarregar(player) then
+			return
+		end
+		local ate = if possui(player, item) then nil else alugadoAte(player, item)
+		if ate == 0 then
+			return
+		end
+		-- muda se ainda não mora nela, se virou PARA SEMPRE (era alugada) ou se o aluguel ficou mais longo
+		local mudar = player:GetAttribute("ImovelTipo") ~= item.imovel
+			or (ate == nil and player:GetAttribute("ImovelComprado") ~= true)
+			or (ate ~= nil and player:GetAttribute("ImovelComprado") ~= true and (player:GetAttribute("ImovelVence") or 0) < ate)
+		if mudar then
 			local ok, msg = Imoveis.darPorRobux(player, item.imovel, ate)
 			if ok and avisar then
 				Remotes.notificar(player, msg, Remotes.Cores.Verde)
@@ -332,6 +342,23 @@ local function tentarVagasPendentes(player: Player)
 	end
 end
 
+-- aluga um passe por `dias` (soma no prazo que já tiver); devolve o fim. O prazo vai para o item (aplicarPasse).
+local function alugar(player: Player, passe, dias: number): number
+	local d = dados[player]
+	local ate = math.max(tonumber(d.alugados[passe.chave]) or 0, os.time()) + dias * DIA
+	if passe.efeito == "imovel" then
+		local ok, msg = Imoveis.darPorRobux(player, passe.imovel, ate)
+		if not ok then
+			error("imóvel: " .. tostring(msg)) -- não entrega: a Roblox tenta de novo depois
+		end
+	end
+	d.alugados[passe.chave] = ate
+	if passe.efeito ~= "imovel" then
+		task.spawn(aplicarPasse, player, passe, false)
+	end
+	return ate
+end
+
 -- entrega um produto; devolve uma mensagem para o jogador
 local function aplicarProduto(player: Player, item): string
 	local d = dados[player]
@@ -380,18 +407,35 @@ local function aplicarProduto(player: Player, item): string
 		return ("🔫 %s entregue na sua mochila!"):format(item.nome)
 	elseif efeito == "aluguel" then
 		local passe = item.de
-		local ate = math.max(tonumber(d.alugados[passe.chave]) or 0, os.time()) + item.dias * DIA
-		if passe.efeito == "imovel" then
-			local ok, msg = Imoveis.darPorRobux(player, passe.imovel, ate)
-			if not ok then
-				error("imóvel: " .. tostring(msg)) -- não entrega: a Roblox tenta de novo depois
+		local ate = alugar(player, passe, item.dias)
+		return ("💎 Aluguel de %s ativo! Faltam %d dias."):format(passe.nome, math.ceil((ate - os.time()) / DIA))
+	elseif efeito == "kit" then
+		-- a mansão primeiro: se ela não der, nada é entregue (a Roblox tenta o recibo de novo depois)
+		local lista = table.clone(item.passes or {})
+		table.sort(lista, function(a, b)
+			return (porChave[a] and porChave[a].efeito == "imovel" and 0 or 1) < (porChave[b] and porChave[b].efeito == "imovel" and 0 or 1)
+		end)
+		for _, chaveP in lista do
+			local passe = porChave[chaveP]
+			if passe and passe.passe and not possui(player, passe) then
+				if item.dias then
+					alugar(player, passe, item.dias)
+				else
+					if passe.efeito == "imovel" then
+						local ok, msg = Imoveis.darPorRobux(player, passe.imovel, nil)
+						if not ok then
+							error("imóvel: " .. tostring(msg))
+						end
+					end
+					d.permanentes[passe.chave] = true
+					d.possui[passe.chave] = true
+					d.alugados[passe.chave] = nil
+					task.spawn(aplicarPasse, player, passe, false)
+				end
 			end
 		end
-		d.alugados[passe.chave] = ate
-		if passe.efeito ~= "imovel" then
-			task.spawn(aplicarPasse, player, passe, false)
-		end
-		return ("💎 Aluguel de %s ativo! Faltam %d dias."):format(passe.nome, math.ceil((ate - os.time()) / DIA))
+		return if item.dias then ("👑 %s ativo! Tudo seu por %d dias."):format(item.nome, item.dias)
+			else ("👑 %s: tudo seu PARA SEMPRE!"):format(item.nome)
 	elseif efeito == "imovel" then
 		local ok, msg = Imoveis.darPorRobux(player, item.imovel)
 		if ok then
@@ -483,6 +527,28 @@ local function podeComprar(player: Player, item): (boolean, string?)
 	end
 	if item.efeito == "arma" and not (item.arma and Config.Armas[item.arma]) then
 		return false, "Em breve."
+	end
+	if item.efeito == "kit" then
+		local d = dados[player]
+		local falta = 0
+		for _, chaveP in item.passes or {} do
+			local passe = porChave[chaveP]
+			if passe and not possui(player, passe) then
+				falta += 1
+				if item.dias and (tonumber(d.alugados[chaveP]) or 0) - os.time() > 60 * DIA then
+					return false, "Dá para alugar no máximo uns 90 dias adiantados (" .. passe.nome .. ")."
+				end
+				if passe.efeito == "imovel" then
+					local ok, motivo = Imoveis.podeRobux(player, passe.imovel)
+					if not ok then
+						return false, motivo
+					end
+				end
+			end
+		end
+		if falta == 0 then
+			return false, "Você já tem tudo deste kit para sempre."
+		end
 	end
 	return true, nil
 end
@@ -606,7 +672,7 @@ end
 -- dono com certeza? true / false / nil (não deu para saber: a Roblox não respondeu)
 local function donoCerteza(player: Player, item): boolean?
 	local d = dados[player]
-	if d and (d.possui[item.chave] or d.passesTeste[item.chave]) then
+	if d and (d.possui[item.chave] or d.passesTeste[item.chave] or d.permanentes[item.chave]) then
 		return true
 	end
 	if not item.id or item.id <= 0 then

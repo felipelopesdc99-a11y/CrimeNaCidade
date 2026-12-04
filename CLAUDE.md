@@ -988,3 +988,19 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   - Contagem na tela (o fim vem do servidor; o cliente usa `workspace:GetServerTimeNow()`): barra de armas "⏳6d"
     (atributo `VenceEm` na Tool), Mochila "ALUGADA ⏳ 6d 23h", Garagem "ALUGADO ⏳ ..." (atributo JSON
     `VeiculosVence`), app Casa "vence em ⏳ ..." e loja 💎 "⏳ ALUGADO: faltam Xd Yh".
+
+## Kits, pacotes de 1 arma e VIP fora da loja de Robux (04/12/2026)
+- "tira esse VIP, depois vejo outra coisa": o passe VIP (e os aluguéis VIP_7d/30d) saiu do `Config.LojaRobux`. O código
+  do efeito "vip" (💎 na etiqueta, salário) ficou no LojaRobux/Etiquetas caso ele volte.
+- "pacote iniciante é alguma pistola, pacote médio é alguma smg, e pacote pesado vira ak", com colete + munição:
+  Iniciante = Glock rara (249) · **Médio (novo) = Uzi rara (499)** · Pesado = AK épica (799), todos com colete comum.
+  Arma, colete e munição caem ao morrer como qualquer outro. O Pacote Sniper (AWP) continua.
+- Aba **👑 Kits** ("pacote 7 dias com tudo... coloca um desconto, cria 30 dias e permanente"): `efeito = "kit"`,
+  `passes = { MansaoVIP, CarroOuro, AKDourada, XP2, Bolsa }`. Kit7 1.099 (soma avulsa 1.455) · Kit30 2.499 (3.405) ·
+  KitPermanente 7.999 (10.645). A tela calcula a soma avulsa pelo Config e mostra riscada + "-X%".
+  - Kit de dias = o mesmo `alugar()` de cada passe (soma no prazo que já tiver; o prazo vai para o item).
+  - Kit para sempre é developer product (não dá posse de game pass): grava `d.permanentes[passe] = true` no DataStore
+    `LojaRobux_v1` e `possui()`/`donoCerteza()` olham isso. Passe que o jogador já tem para sempre é pulado.
+  - `aplicarPasse` do imóvel agora também age quando já mora na Mansão VIP alugada e ela vira para sempre (ou o prazo cresce).
+- Catálogo: 35 itens (6 passes + 29 produtos). `loja_robux.py` só reconhece `passes = {` / `produtos = {` como seção
+  quando a linha é SÓ isso (a lista `passes = {...}` dos kits confundia).

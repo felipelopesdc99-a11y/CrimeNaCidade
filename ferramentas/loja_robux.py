@@ -81,9 +81,9 @@ def catalogo_do_config() -> dict:
             })
 
     for l in linhas[ini:fim]:
-        if l.strip().startswith("passes = {"):
+        if l.strip() == "passes = {":
             secao = "passe"
-        elif l.strip().startswith("produtos = {"):
+        elif l.strip() == "produtos = {":
             secao = "produto"
         m = RE_CAB.search(l)
         if m and secao:

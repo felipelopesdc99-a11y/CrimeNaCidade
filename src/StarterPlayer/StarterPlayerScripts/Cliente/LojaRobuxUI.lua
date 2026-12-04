@@ -21,6 +21,7 @@ local ROBUX = utf8.char(0xE002) -- ícone do Robux nas fontes do Roblox
 local OURO = Color3.fromRGB(255, 196, 40)
 local ABAS = {
 	{ id = "exclusivos", nome = "💎 Exclusivos" },
+	{ id = "kits", nome = "👑 Kits" },
 	{ id = "dinheiro", nome = "💵 Dinheiro" },
 	{ id = "boosts", nome = "⚡ Boosts" },
 	{ id = "pacotes", nome = "🔫 Pacotes" },
@@ -28,8 +29,33 @@ local ABAS = {
 
 local abrirFn = nil
 local EH_PASSE = {} -- [chave] = true para os game passes (compra única)
+local PASSE = {} -- [chave] = passe
 for _, p in L.passes do
 	EH_PASSE[p.chave] = true
+	PASSE[p.chave] = p
+end
+
+-- KIT: quanto custaria comprar cada coisa separada (aluguel de `dias` ou para sempre)
+local function somaAvulsa(kit): number
+	local total = 0
+	for _, chave in kit.passes or {} do
+		local p = PASSE[chave]
+		if p and kit.dias then
+			for _, op in p.aluguel or {} do
+				if op.dias == kit.dias then
+					total += op.robux
+				end
+			end
+		elseif p then
+			total += p.robux
+		end
+	end
+	return total
+end
+
+local function milhar(n: number): string
+	local s = tostring(math.floor(n))
+	return (s:reverse():gsub("(%d%d%d)", "%1."):reverse():gsub("^%.", ""))
 end
 
 function LojaRobuxUI.abrir()
@@ -151,16 +177,36 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 
 	local function cartao(item, ordem: number)
 		local tem = EH_PASSE[item.chave] and info and info.possui and info.possui[item.chave]
+		local ehKit = item.efeito == "kit"
+		if ehKit and not item.dias and info and info.possui then
+			-- kit PARA SEMPRE: "você tem" quando já é dono de tudo que vem nele
+			tem = true
+			for _, chave in item.passes or {} do
+				if not info.possui[chave] then
+					tem = false
+				end
+			end
+		end
 		local f = UI.novo("Frame", { BackgroundColor3 = C.linha, BorderSizePixel = 0, LayoutOrder = ordem, Parent = lista })
 		UI.cantos(f, 12)
-		UI.borda(f, if item.aba == "exclusivos" then OURO else C.borda, if item.aba == "exclusivos" then 0.3 else 0.5, 1.5)
+		local dourado = item.aba == "exclusivos" or ehKit
+		UI.borda(f, if dourado then OURO else C.borda, if dourado then 0.3 else 0.5, 1.5)
 		UI.texto({ Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(10, 10), Text = item.emoji or "💎", Parent = f })
 		UI.texto({
 			Size = UDim2.new(1, -70, 0, 22), Position = UDim2.fromOffset(62, 10), Text = item.nome, TextScaled = false, TextSize = 17,
 			Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-			TextColor3 = if item.aba == "exclusivos" then OURO else C.texto, Parent = f,
+			TextColor3 = if dourado then OURO else C.texto, Parent = f,
 		})
 		local desc = item.desc or ""
+		if ehKit then
+			-- preço riscado (tudo separado) e o desconto
+			local avulso = somaAvulsa(item)
+			local preco = (info and info.precos and info.precos[item.chave]) or item.robux
+			if avulso > preco then
+				desc = ('<font color="#ff6b6b"><s>%s %s</s></font>  <b>-%d%%</b>  ·  %s'):format(
+					ROBUX, milhar(avulso), math.floor((1 - preco / avulso) * 100 + 0.5), desc)
+			end
+		end
 		local alugadoAte = info and info.alugados and info.alugados[item.chave]
 		local temAluguel = EH_PASSE[item.chave] and item.aluguel ~= nil and #item.aluguel > 0 and not tem
 		if alugadoAte and not tem then
@@ -174,7 +220,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 			desc = "Vai direto para o seu BANCO (dinheiro limpo)."
 		end
 		UI.texto({
-			Size = UDim2.new(1, -72, 0, 56), Position = UDim2.fromOffset(62, 34), Text = desc, TextScaled = false, TextSize = 13,
+			Size = UDim2.new(1, -72, 0, 56), Position = UDim2.fromOffset(62, 34), Text = desc, TextScaled = false, TextSize = 13, RichText = ehKit,
 			Font = Enum.Font.GothamMedium, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.cinza, Parent = f,
 		})
@@ -235,7 +281,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 			b.BackgroundColor3 = if id == abaAtual then OURO else C.linha
 			b.TextColor3 = if id == abaAtual then Color3.fromRGB(50, 30, 0) else C.texto
 		end
-		grade.CellSize = UDim2.new(0.5, -6, 0, if abaAtual == "exclusivos" then 172 else 132)
+		grade.CellSize = UDim2.new(0.5, -6, 0, if abaAtual == "exclusivos" or abaAtual == "kits" then 172 else 132)
 		for i, item in itensDaAba(abaAtual) do
 			cartao(item, i)
 		end
@@ -251,7 +297,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 
 	for i, a in ABAS do
 		local b = UI.botao({
-			Size = UDim2.new(0.25, -6, 1, 0), BackgroundColor3 = C.linha, Text = a.nome, LayoutOrder = i, Parent = barra,
+			Size = UDim2.new(1 / #ABAS, -6, 1, 0), BackgroundColor3 = C.linha, Text = a.nome, LayoutOrder = i, Parent = barra,
 		})
 		botoesAba[a.id] = b
 		b.MouseButton1Click:Connect(function()

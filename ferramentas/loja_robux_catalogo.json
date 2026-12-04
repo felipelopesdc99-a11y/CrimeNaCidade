@@ -86,34 +86,6 @@
   },
   {
    "tipo": "passe",
-   "chave": "VIP",
-   "nome": "VIP",
-   "descricao": "💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando.",
-   "robux": 999,
-   "id": 0
-  },
-  {
-   "tipo": "produto",
-   "chave": "VIP_7d",
-   "nome": "VIP (7 dias)",
-   "descricao": "Aluguel de 7 dias: 💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando.",
-   "robux": 149,
-   "id": 0,
-   "aluguelDe": "VIP",
-   "dias": 7
-  },
-  {
-   "tipo": "produto",
-   "chave": "VIP_30d",
-   "nome": "VIP (30 dias)",
-   "descricao": "Aluguel de 30 dias: 💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando.",
-   "robux": 349,
-   "id": 0,
-   "aluguelDe": "VIP",
-   "dias": 30
-  },
-  {
-   "tipo": "passe",
    "chave": "XP2",
    "nome": "XP em dobro",
    "descricao": "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
@@ -260,15 +232,23 @@
    "tipo": "produto",
    "chave": "PacoteIniciante",
    "nome": "Pacote Iniciante",
-   "descricao": "Glock e Uzi RARAS + 4 pacotes de 9mm.",
+   "descricao": "Glock RARA + colete + 4 pacotes de 9mm.",
    "robux": 249,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "PacoteMedio",
+   "nome": "Pacote Médio",
+   "descricao": "Uzi RARA + colete + 6 pacotes de 9mm.",
+   "robux": 499,
    "id": 0
   },
   {
    "tipo": "produto",
    "chave": "PacotePesado",
    "nome": "Pacote Pesado",
-   "descricao": "AK-47, Escopeta 12 e Desert Eagle ÉPICAS + munição.",
+   "descricao": "AK-47 ÉPICA + colete + 5 pacotes de 5.56.",
    "robux": 799,
    "id": 0
   },
@@ -278,6 +258,30 @@
    "nome": "Pacote Sniper",
    "descricao": "AWP LENDÁRIA + 4 pacotes de .338.",
    "robux": 1299,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Kit7",
+   "nome": "Kit Rei da Cidade · 7 dias",
+   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 7 dias.",
+   "robux": 1099,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "Kit30",
+   "nome": "Kit Rei da Cidade · 30 dias",
+   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 30 dias.",
+   "robux": 2499,
+   "id": 0
+  },
+  {
+   "tipo": "produto",
+   "chave": "KitPermanente",
+   "nome": "Kit Rei da Cidade · Para sempre",
+   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande PARA SEMPRE.",
+   "robux": 7999,
    "id": 0
   },
   {

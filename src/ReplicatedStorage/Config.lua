@@ -1322,9 +1322,7 @@ Config.LojaRobux = {
 		{ chave = "AKDourada", nome = "AK-47 Dourada", robux = 1999, id = 0, aba = "exclusivos", emoji = "🔫", efeito = "arma", arma = "AKDourada", raridade = "lendario",
 			aluguel = { { dias = 7, robux = 299, id = 0 }, { dias = 30, robux = 649, id = 0 } },
 			desc = "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre." },
-		{ chave = "VIP", nome = "VIP", robux = 999, id = 0, aba = "exclusivos", emoji = "💎", efeito = "vip",
-			aluguel = { { dias = 7, robux = 149, id = 0 }, { dias = 30, robux = 349, id = 0 } },
-			desc = "💎 e nome dourado acima da cabeça + $15.000 no banco a cada 20 minutos jogando." },
+		-- VIP saiu da loja (Felipe, 04/12/2026: "tira esse VIP, depois vejo outra coisa"); o código do efeito "vip" ficou.
 		-- Felipe (04/12/2026): "coloca um boost de xp permanente mais caro" e depois "xp 2x permanente, 3x não":
 		-- o XP em dobro PARA SEMPRE ficou mais caro (era 699); os aluguéis de 7 e 30 dias continuam baratos.
 		{ chave = "XP2", nome = "XP em dobro", robux = 1499, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
@@ -1355,13 +1353,32 @@ Config.LojaRobux = {
 		{ chave = "KitRevanche", nome = "Kit Revanche", robux = 79, id = 0, aba = "pacotes", emoji = "🎒", efeito = "pacote", raridade = "raro",
 			armas = { "Pistola", "CanoSerrado" }, itens = { Municao9mm = 3, Cartucho12 = 2 }, protecao = { Colete = "comum" },
 			desc = "Glock e Cano Serrado RAROS + colete + munição. Volte para a briga!" },
+		-- Felipe (04/12/2026): "pacote iniciante é alguma pistola, pacote médio é alguma smg, e pacote pesado vira ak",
+		-- cada um com colete + munição (arma, colete e munição caem ao morrer, como qualquer outro).
 		{ chave = "PacoteIniciante", nome = "Pacote Iniciante", robux = 249, id = 0, aba = "pacotes", emoji = "🔫", efeito = "pacote", raridade = "raro",
-			armas = { "Pistola", "Submetralhadora" }, itens = { Municao9mm = 4 }, desc = "Glock e Uzi RARAS + 4 pacotes de 9mm." },
+			armas = { "Pistola" }, itens = { Municao9mm = 4 }, protecao = { Colete = "comum" },
+			desc = "Glock RARA + colete + 4 pacotes de 9mm." },
+		{ chave = "PacoteMedio", nome = "Pacote Médio", robux = 499, id = 0, aba = "pacotes", emoji = "🔥", efeito = "pacote", raridade = "raro",
+			armas = { "Submetralhadora" }, itens = { Municao9mm = 6 }, protecao = { Colete = "comum" },
+			desc = "Uzi RARA + colete + 6 pacotes de 9mm." },
 		{ chave = "PacotePesado", nome = "Pacote Pesado", robux = 799, id = 0, aba = "pacotes", emoji = "💥", efeito = "pacote", raridade = "epico",
-			armas = { "Fuzil", "Escopeta", "DesertEagle" }, itens = { Municao556 = 4, Cartucho12 = 3, Municao45 = 3 },
-			desc = "AK-47, Escopeta 12 e Desert Eagle ÉPICAS + munição." },
+			armas = { "Fuzil" }, itens = { Municao556 = 5 }, protecao = { Colete = "comum" },
+			desc = "AK-47 ÉPICA + colete + 5 pacotes de 5.56." },
 		{ chave = "PacoteSniper", nome = "Pacote Sniper", robux = 1299, id = 0, aba = "pacotes", emoji = "🎯", efeito = "pacote", raridade = "lendario",
 			armas = { "AWP" }, itens = { Municao338 = 4 }, desc = "AWP LENDÁRIA + 4 pacotes de .338." },
+		-- KITS (Felipe, 04/12/2026: "pacote 7 dias com tudo... mansão + hipercarro + ak dourada + xp + bolsa, coloca um
+		-- desconto, cria pacote 30 dias e permanente, aba KITS"). `passes` = chaves dos passes de cima; `dias` = aluguel de
+		-- cada um (soma no prazo que já tiver); sem `dias` = PARA SEMPRE (fica salvo no DataStore da loja, conta como dono).
+		-- A tela mostra a soma avulsa riscada e o % de desconto.
+		{ chave = "Kit7", nome = "Kit Rei da Cidade · 7 dias", robux = 1099, id = 0, aba = "kits", emoji = "👑", efeito = "kit", dias = 7,
+			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "XP2", "Bolsa" },
+			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 7 dias." },
+		{ chave = "Kit30", nome = "Kit Rei da Cidade · 30 dias", robux = 2499, id = 0, aba = "kits", emoji = "👑", efeito = "kit", dias = 30,
+			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "XP2", "Bolsa" },
+			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 30 dias." },
+		{ chave = "KitPermanente", nome = "Kit Rei da Cidade · Para sempre", robux = 7999, id = 0, aba = "kits", emoji = "👑", efeito = "kit",
+			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "XP2", "Bolsa" }, selo = "MELHOR VALOR",
+			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande PARA SEMPRE." },
 		{ chave = "Casa", nome = "Casa no Bairro Nobre", robux = 799, id = 0, aba = "pacotes", emoji = "🏡", efeito = "imovel", imovel = "casa",
 			desc = "Uma casa comprada (não alugada) para nascer, guardar dinheiro e decorar." },
 		{ chave = "Mansao", nome = "Mansão no Bairro Nobre", robux = 1999, id = 0, aba = "pacotes", emoji = "🏛", efeito = "imovel", imovel = "mansao",

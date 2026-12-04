@@ -30,6 +30,11 @@ local function temVeiculo(id: string): boolean
 	return table.find(string.split(p:GetAttribute("VeiculosComprados") or "", ","), id) ~= nil
 end
 
+local porChave = {}
+for _, ps in L.passes do
+	porChave[ps.chave] = ps
+end
+
 -- o que conferir depois de cada efeito
 local function conferir(item, antes): (boolean, string)
 	local e = if item.aluguelDe then item.de.efeito else item.efeito
@@ -63,14 +68,23 @@ local function conferir(item, antes): (boolean, string)
 		return p:GetAttribute("PassSemRatos") == true, "PassSemRatos"
 	elseif e == "vaga" then
 		return true, "vaga"
+	elseif e == "kit" then
+		for _, chave in item.passes or {} do
+			local bom, detalhe = conferir(porChave[chave], antes)
+			if not bom then
+				return false, "kit sem " .. chave .. " (" .. detalhe .. ")"
+			end
+		end
+		return true, "kit completo"
 	end
 	return false, "efeito sem checagem: " .. tostring(e)
 end
 
--- ordem: produtos comuns → Casa → Mansão → aluguéis → passes
+-- ordem: produtos comuns → Casa → Mansão → aluguéis → kits → passes (depois do kit para sempre, os passes do kit
+-- são recusados com "já tem": isso é o esperado)
 local fila = {}
 for _, it in L.produtos do
-	if it.efeito ~= "imovel" then
+	if it.efeito ~= "imovel" and it.efeito ~= "kit" then
 		table.insert(fila, it)
 	end
 end
@@ -84,6 +98,11 @@ for _, ps in L.passes do
 		table.insert(fila, { chave = ("%s_%dd"):format(ps.chave, op.dias), nome = ("%s (%d dias)"):format(ps.nome, op.dias), aluguelDe = ps.chave, de = ps })
 	end
 end
+for _, it in L.produtos do
+	if it.efeito == "kit" then
+		table.insert(fila, it)
+	end
+end
 for _, ps in L.passes do
 	table.insert(fila, ps)
 end
@@ -94,7 +113,7 @@ for _, item in fila do
 	local ok, msg = remote:InvokeServer("comprar", item.chave)
 	task.wait(if item.efeito == "imovel" or (item.de and item.de.efeito == "imovel") then 2 else 0.8)
 	if not ok then
-		local esperado = item.efeito == "vaga"
+		local esperado = item.efeito == "vaga" or (item.passe ~= nil and string.find(tostring(msg), "já tem") ~= nil)
 		table.insert(linhas, ("%s %s: recusado%s — %s"):format(if esperado then "·" else "✗", item.chave, if esperado then " (esperado)" else "", tostring(msg)))
 		if not esperado then
 			falhaN += 1
