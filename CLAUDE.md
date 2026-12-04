@@ -86,7 +86,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   setas também giram. Com arma e mouse solto: cursor `GunCursor.png`, o boneco vira para o cursor e
   `ArmasCliente.pontoDaMira` usa o raio do cursor (ViewportPointToRay). 1ª pessoa continua travada. Corpo visível em 1ª pessoa (só cabeça/acessórios escondidos).
   Mira desenhada numa ScreenGui com IgnoreGuiInset (centro exato).
-- **Movimento** (Movimento.lua): Shift corre (gasta energia), **Ctrl desliza** (desde 04/12/2026, sem cambalhota; levanta no fim),
+- **Movimento** (Movimento.lua): Shift corre (gasta energia), **Ctrl = cambalhota** (04/12/2026: "da mesma distância" do deslize = ~18 studs: `rolagemVelocidade` 33 × `rolagemDuracao` 0,55; o deslize ficou no correndo + C),
   **C agacha** (mais lento, recuo ×0,6). Poses de agachar/rolar/soco feitas por código em `Poses.lua`
   (Motor6D.Transform no Stepped, aplicadas no servidor também para o hitbox). Faltam animações de verdade (Animation Editor).
   Shift Lock padrão desligado (`DevEnableMouseLock = false`).
@@ -438,6 +438,7 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
     (`Socar:FireServer(mao)`) para a animação não trocar de mão no meio.
 
 ## Caixas, baús e cofres (02/12/2026, `Sistemas/Saque.lua` + `Config.Caixas`)
+- Revirada, a caixa some e volta em outro canto depois de `Config.Caixas.caixa.reposicao` = 10 min (baú 15 min; pedido do Felipe 04/12).
 - Caixas/baús montados por código no chão de cada lugar (`Config.Caixas.lugares`): dão itens roubados novos (Fone,
   Perfume, Celular, Tênis, Notebook, Bolsa de grife, Barra de ouro → receptador), **Chave 1%** e **Esmerilhadeira 0,1%**
   (tipo "ferramenta", seção nova na Mochila). Somem e voltam em outro canto.
@@ -872,6 +873,9 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   ponto que uma rival ganha tira `contestacao` (1) do dono e, passando o dono, o bairro muda NA HORA (aviso geral);
   sem dono precisa de `minimo` (120). Pílula mostra "⚔ Contestando". O cofre do banco já chama `Ranking.crime`;
   caixas/cofres (Saque) e vitrines (Roubos) ficaram com a sessão de armas (pedido enviado).
+- **Pontos maiores** (Felipe 04/12: "revirar caixas, matar jogadores, ficar no bairro, roubar lojas... faz a influência aumentar
+  relevantemente"): presença 10 a cada 10 s, caixa/baú 60, vitrine 60, cofre 150, banco 300, abate 100 (vítima perde 60).
+  Quem ganha com crime ou abate vê "🚩 +60 de influência · Centro" (`Config.Territorios.avisoGanho`). Testado no Play.
 - Testado: vagas 3 → 10 (banco e depois caixa, "máximo de 10"); banco tomou o Centro; rival com crimes empatou
   (fica com o dono) e depois tomou. Facção apagada que é dona aparece "?" (detalhe).
 

@@ -67,11 +67,11 @@ Config.Movimento = {
 	fovNormal = 70,
 	fovCorrida = 82,
 
-	-- Rolagem (cambalhota antiga, DESLIGADA: o Ctrl agora desliza com os números de `deslizar` abaixo)
+	-- Rolagem = CAMBALHOTA no Ctrl (Felipe 04/12/2026: "ctrl dá uma cambalhota da mesma distância da rolagem")
 	rolagemCusto = 35, -- pontos de energia por rolagem (barra cheia = 2 rolagens seguidas; era 20)
-	rolagemVelocidade = 34, -- 34 x 0,35 s = uns 12 studs (antes 17: rolava longe demais)
-	rolagemDuracao = 0.35, -- segundos
-	rolagemEspera = 0.5, -- segundos entre uma rolagem e outra
+	rolagemVelocidade = 33, -- 33 x 0,55 s = uns 18 studs, o mesmo que o deslize (34 freando até 10 em 0,7 s)
+	rolagemDuracao = 0.55, -- segundos (a pose da cambalhota, Poses.lua, gira nesse tempo)
+	rolagemEspera = 0.5, -- segundos depois que uma rolagem acaba até poder rolar de novo
 
 	-- Agachar (C): mais lento, mira mais firme
 	velocidadeAgachado = 8,
@@ -594,13 +594,13 @@ Config.Caixas = {
 	raridades = { comum = 95, raro = 3.5, epico = 1.2, lendario = 0.3 },
 	caixa = {
 		tempo = 2.5, -- segundos segurando E
-		reposicao = 300, -- segundos para aparecer outra
+		reposicao = 600, -- segundos para aparecer outra (10 min, pedido do Felipe 04/12/2026; era 5)
 		sorteios = 1, -- quantos itens dá
 		premios = { { id = "Fone", peso = 30 }, { id = "Perfume", peso = 25 }, { id = "Celular", peso = 30 }, { id = "Tenis", peso = 15 } },
 	},
 	bau = {
 		tempo = 4,
-		reposicao = 600,
+		reposicao = 900, -- 15 min: o baú dá 2 achados, volta mais devagar que a caixa (era 10)
 		sorteios = 2,
 		premios = { { id = "Celular", peso = 20 }, { id = "Tenis", peso = 25 }, { id = "Notebook", peso = 30 }, { id = "BolsaGrife", peso = 20 }, { id = "BarraOuro", peso = 5 } },
 	},
@@ -869,13 +869,16 @@ Config.Territorios = {
 		{ id = "BeiraLago", nome = "Beira-Lago", area = { -460, -200, 160, 460 }, renda = 150 },
 		{ id = "BairroNobre", nome = "Bairro Nobre", area = { 460, 720, -330, 330 }, renda = 450 },
 	},
+	-- Felipe 04/12/2026: "revirar caixas, matar jogadores naquele bairro, ficar no bairro, roubar lojas no bairro,
+	-- tudo isso faz a influência aumentar relevantemente" → valores ~2,5× maiores e aviso "+X de influência" na tela.
 	pontos = {
-		presenca = 6, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura); era 2 (04/12: "sobe mais rápido")
-		crime = { caixa = 20, vitrine = 25, cofre = 60, banco = 120, outro = 20 }, -- crime cometido no bairro (Ranking.crime)
+		presenca = 10, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura) = 60 por minuto; era 6
+		crime = { caixa = 60, vitrine = 60, cofre = 150, banco = 300, outro = 50 }, -- crime no bairro (Ranking.crime); caixa/baú = "caixa"
 		porDolar = 1 / 25, -- dinheiro ganho no bairro (crime, trabalho): 1 ponto a cada $25
-		abate = 40, -- abater alguém no bairro
-		perdaMorte = 25, -- a facção de quem morreu perde isso no bairro
+		abate = 100, -- abater alguém no bairro (era 40)
+		perdaMorte = 60, -- a facção de quem morreu perde isso no bairro (era 25)
 	},
+	avisoGanho = true, -- mostra "🚩 +60 de influência · Centro" para quem ganhou com crime ou abate
 	intervaloPresenca = 10,
 	minuto = 60, -- a cada quantos segundos: perde influência, decide os donos e paga a renda
 	decaimento = 0.97, -- influência multiplicada por isso a cada minuto (parou de agir, perde o bairro aos poucos)

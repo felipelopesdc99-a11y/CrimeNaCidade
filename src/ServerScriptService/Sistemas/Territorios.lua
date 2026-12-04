@@ -212,10 +212,18 @@ function Territorios.iniciar()
 	Ranking.aoGanhar = function(player: Player, valor: number)
 		somar(bairroDe(player), Faccoes.de(player), valor * T.pontos.porDolar)
 	end
+	-- aviso para quem ganhou influência com crime ou abate (a presença não avisa: seria a cada 10 s)
+	local function avisarGanho(player: Player, bairro: string?, pontos: number)
+		if T.avisoGanho and bairro and pontos > 0 and Faccoes.de(player) then
+			Remotes.notificar(player, ("🚩 +%d de influência · %s"):format(pontos, nomeBairro(bairro)), Color3.fromRGB(120, 220, 140))
+		end
+	end
 	-- crime (caixa, vitrine, cofre, banco...): conta no bairro onde aconteceu
 	Ranking.aoCrime = function(player: Player, posicao: Vector3?, tipo: string)
 		local bairro = if posicao then Territorios.bairroEm(posicao) else bairroDe(player)
-		somar(bairro, Faccoes.de(player), T.pontos.crime[tipo] or T.pontos.crime.outro)
+		local pontos = T.pontos.crime[tipo] or T.pontos.crime.outro
+		somar(bairro, Faccoes.de(player), pontos)
+		avisarGanho(player, bairro, pontos)
 		publicar()
 	end
 	-- abate: quem matou ganha no bairro onde a vítima caiu; a facção da vítima perde lá
@@ -229,6 +237,7 @@ function Territorios.iniciar()
 		end
 		somar(bairro, fidA, T.pontos.abate)
 		somar(bairro, fidV, -T.pontos.perdaMorte)
+		avisarGanho(assassino, bairro, T.pontos.abate)
 		publicar()
 	end
 

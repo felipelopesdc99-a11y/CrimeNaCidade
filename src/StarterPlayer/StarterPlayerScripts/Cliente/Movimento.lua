@@ -1,8 +1,9 @@
 --[[
 	MOVIMENTO (todos os números ficam em Config.Movimento)
 	- SHIFT segurado andando: corre e gasta energia (celular: botão 🏃).
-	- CTRL: DESLIZA um pouco para onde está andando (sem cambalhota; pedido do Felipe 04/12) e levanta no fim.
-	  (Movimento.rolar, a cambalhota antiga, ficou guardada mas não está ligada em nenhuma tecla.)
+	- CTRL: CAMBALHOTA para onde está andando (parado: para a frente), da mesma distância do deslize (~18 studs).
+	  Pedido do Felipe 04/12: primeiro "sem cambalhota" (Ctrl deslizava), depois "ctrl dá uma cambalhota da mesma
+	  distância da rolagem". O deslize continua no correndo + C.
 	- C: agacha / levanta. Agachado anda devagar e o recuo das armas diminui.
 	- A energia recarrega depois de 1 segundo sem correr. Se zerar, fica cansado até recarregar um pouco.
 	ESTILO PVP (04/12/2026):
@@ -85,7 +86,7 @@ function Movimento.rolar()
 	if not hum or not raiz or hum.Health <= 0 then
 		return
 	end
-	if rolando or os.clock() - ultimaRolagem < M.rolagemEspera then
+	if rolando or os.clock() - ultimaRolagem < M.rolagemDuracao + M.rolagemEspera then
 		return
 	end
 	if hum.FloorMaterial == Enum.Material.Air then
@@ -242,7 +243,7 @@ function Movimento.iniciar(gui: ScreenGui)
 		elseif sentado then
 			return
 		elseif ehCtrl(k) then
-			Movimento.deslizar(true)
+			Movimento.rolar()
 		elseif k == Enum.KeyCode.C then
 			Movimento.alternarAgachar()
 		end
@@ -264,7 +265,7 @@ function Movimento.iniciar(gui: ScreenGui)
 			correr.BackgroundColor3 = if correrCelular then corOn else corOff
 		end)
 		rolar.MouseButton1Click:Connect(function()
-			Movimento.deslizar(true)
+			Movimento.rolar()
 		end)
 		agachar.MouseButton1Click:Connect(Movimento.alternarAgachar)
 		player:GetAttributeChangedSignal("Agachado"):Connect(function()
