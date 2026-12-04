@@ -534,6 +534,9 @@ Config.Ambiente = {
 	maciezSombra = 0.45,
 	-- névoa de longe (pedido do Felipe, 03/12/2026): perto nítido, ~150 studs pela metade, ~300 some — troca de tiro
 	-- mais de perto, sem virar muro. Tom cinza levemente esverdeado. Mais fechada = densidade/offset maiores.
+	-- névoa clássica (usada quando existe): perto nítido, ~150 studs meio apagado, some em `fim`. Menos densa = `fim` maior.
+	nevoa = { inicio = 30, fim = 420, cor = Color3.fromRGB(168, 174, 172) },
+	-- (a Atmosphere abaixo só vale se `nevoa` for apagada)
 	atmosfera = { densidade = 0.5, offset = 0.34, cor = Color3.fromRGB(186, 192, 190), decaimento = Color3.fromRGB(106, 114, 112), brilho = 0, neblina = 2.4 },
 	nuvens = { cobertura = 0.82, densidade = 0.55, cor = Color3.fromRGB(205, 208, 214) },
 	correcao = { saturacao = -0.12, contraste = 0.08, brilho = 0, tom = Color3.fromRGB(236, 240, 250) },

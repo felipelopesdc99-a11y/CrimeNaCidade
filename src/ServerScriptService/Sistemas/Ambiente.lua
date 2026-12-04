@@ -32,15 +32,28 @@ function Ambiente.iniciar()
 	Lighting.EnvironmentSpecularScale = K.especularAmbiente
 	Lighting.GlobalShadows = K.sombras
 	Lighting.ShadowSoftness = K.maciezSombra
-	Lighting.FogEnd = 100000 -- quem faz a neblina é a Atmosphere
-
-	local a = pegar("Atmosphere", "AtmosferaCidade", Lighting)
-	a.Density = K.atmosfera.densidade
-	a.Offset = K.atmosfera.offset
-	a.Color = K.atmosfera.cor
-	a.Decay = K.atmosfera.decaimento
-	a.Glare = K.atmosfera.brilho
-	a.Haze = K.atmosfera.neblina
+	if K.nevoa then
+		-- NÉVOA CLÁSSICA (começa e termina numa distância exata; o céu continua visível). O Roblox ignora
+		-- Fog* quando existe uma Atmosphere no Lighting, então ela é tirada. Mesmo a Atmosphere no máximo
+		-- (densidade 1) não deixava a 150 studs tão apagado quanto o Felipe queria (testado no Play, 03/12/2026).
+		for _, d in Lighting:GetChildren() do
+			if d:IsA("Atmosphere") then
+				d:Destroy()
+			end
+		end
+		Lighting.FogStart = K.nevoa.inicio
+		Lighting.FogEnd = K.nevoa.fim
+		Lighting.FogColor = K.nevoa.cor
+	else
+		Lighting.FogEnd = 100000 -- quem faz a neblina é a Atmosphere
+		local a = pegar("Atmosphere", "AtmosferaCidade", Lighting)
+		a.Density = K.atmosfera.densidade
+		a.Offset = K.atmosfera.offset
+		a.Color = K.atmosfera.cor
+		a.Decay = K.atmosfera.decaimento
+		a.Glare = K.atmosfera.brilho
+		a.Haze = K.atmosfera.neblina
+	end
 
 	local terreno = workspace:FindFirstChildOfClass("Terrain")
 	if terreno then
