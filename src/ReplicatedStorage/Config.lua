@@ -1531,7 +1531,8 @@ Config.Trabalhos = {
 		-- chance de cada peixe (somam 1); o valor de venda está em Config.Itens
 		mordida = 1.6, -- segundos para clicar de novo quando a boia afunda (senão o peixe escapa)
 		alcance = { 6, 16 }, -- a boia cai na água entre essas distâncias na frente do jogador
-		peixes = { { id = "Lambari", chance = 0.45 }, { id = "Tilapia", chance = 0.32 }, { id = "Tucunare", chance = 0.17 }, { id = "Dourado", chance = 0.06 } },
+		-- raro = true: a chance aumenta com o bônus "raro" do Pescador (Config.Habilidades.marcos.Pesca)
+		peixes = { { id = "Lambari", chance = 0.45 }, { id = "Tilapia", chance = 0.32 }, { id = "Tucunare", chance = 0.17, raro = true }, { id = "Dourado", chance = 0.06, raro = true } },
 	},
 }
 
@@ -1586,17 +1587,83 @@ Config.ZonasSeguras = {
 	},
 }
 
--- HABILIDADES: cada trabalho tem nível próprio (1 a maxNivel).
--- Cada tarefa feita dá XP; subir de nível paga mais e deixa o trabalho mais rápido.
+-- PROFISSÕES (Servicos/Habilidades.lua guarda o XP; contas em ReplicatedStorage/Niveis.lua).
+-- Cada trabalho é uma profissão com nível próprio (1 a maxNivel). Cada tarefa feita dá XP; cada nível paga um pouco
+-- mais e deixa o serviço mais rápido; nos MARCOS (abaixo) a profissão ganha um bônus temático novo.
+-- O save guarda só o XP TOTAL de cada profissão: mudar a curva aqui recalcula o nível de todo mundo sozinho.
 Config.Habilidades = {
-	maxNivel = 10,
-	xpPorTarefa = 10,
-	xpBase = 40, -- XP para ir do nível 1 ao 2
-	xpCrescimento = 20, -- cada nível pede +20 XP a mais que o anterior
-	bonusPagamentoPorNivel = 0.12, -- +12% de pagamento por nível acima do 1
-	reducaoTempoPorNivel = 0.07, -- -7% no tempo de segurar E por nível acima do 1
+	maxNivel = 50,
+	xpPorTarefa = 10, -- por carro abastecido / prato servido / peixe pescado
+	xpBase = 50, -- XP para ir do nível 1 ao 2
+	xpCrescimento = 15, -- cada nível pede +15 XP a mais que o anterior (nível 50 = ~2.000 tarefas)
+	bonusPagamentoPorNivel = 0.03, -- +3% de pagamento por nível acima do 1 (nível 50 = +147%)
+	reducaoTempoPorNivel = 0.012, -- -1,2% no tempo de segurar E por nível acima do 1
 	tempoMinimo = 0.4, -- nunca fica mais rápido que 40% do tempo original
 	nomes = { Posto = "⛽ Frentista", Restaurante = "🍳 Cozinheiro", Pesca = "🎣 Pescador" },
+	ordem = { "Restaurante", "Posto", "Pesca" }, -- ordem na tela do celular
+	onde = { Posto = "Posto de gasolina", Restaurante = "Restaurante", Pesca = "Lago do pesqueiro" },
+	-- título por faixa de nível (o último cujo nível já foi alcançado)
+	titulos = {
+		{ nivel = 1, nome = "Aprendiz" },
+		{ nivel = 10, nome = "Ajudante" },
+		{ nivel = 20, nome = "Profissional" },
+		{ nivel = 30, nome = "Experiente" },
+		{ nivel = 40, nome = "Especialista" },
+		{ nivel = 50, nome = "Mestre" },
+	},
+	gorjetaValor = 0.5, -- gorjeta = +50% do pagamento daquela tarefa
+	ricoMultiplicador = 3, -- cliente rico do posto paga 3x
+	avisoDuracao = 4.5, -- segundos do aviso grande "SUBIU DE NÍVEL" (TrabalhoCliente)
+	-- como cada bônus aparece na tela; "%d" recebe o valor (x100 se porcento = true)
+	tipos = {
+		gorjeta = { emoji = "💵", texto = "%d%% de chance de gorjeta (+50%%)", porcento = true },
+		rico = { emoji = "🏎", texto = "%d%% de chance de cliente rico (paga 3x)", porcento = true },
+		brinde = { emoji = "🥤", texto = "%d%% de chance de ganhar um Energético", porcento = true },
+		pratoExtra = { emoji = "🍱", texto = "%d%% de chance de levar uma Marmita", porcento = true },
+		comidaCura = { emoji = "❤", texto = "Comida cura +%d%% para você", porcento = true },
+		raro = { emoji = "🐠", texto = "+%d%% de chance de peixe raro", porcento = true },
+		dobro = { emoji = "🐟", texto = "%d%% de chance de pegar 2 peixes", porcento = true },
+		mordida = { emoji = "⏱", texto = "+%.1f s para puxar o peixe", porcento = false },
+	},
+	-- MARCOS: no nível indicado o bônus passa a valer esse valor (o do mesmo tipo de antes é trocado, não soma)
+	marcos = {
+		Restaurante = {
+			{ nivel = 5, tipo = "gorjeta", valor = 0.10 },
+			{ nivel = 10, tipo = "pratoExtra", valor = 0.10 },
+			{ nivel = 15, tipo = "gorjeta", valor = 0.20 },
+			{ nivel = 20, tipo = "comidaCura", valor = 0.25 },
+			{ nivel = 25, tipo = "pratoExtra", valor = 0.20 },
+			{ nivel = 30, tipo = "gorjeta", valor = 0.30 },
+			{ nivel = 35, tipo = "comidaCura", valor = 0.50 },
+			{ nivel = 40, tipo = "pratoExtra", valor = 0.30 },
+			{ nivel = 45, tipo = "gorjeta", valor = 0.40 },
+			{ nivel = 50, tipo = "comidaCura", valor = 1.00 },
+		},
+		Posto = {
+			{ nivel = 5, tipo = "gorjeta", valor = 0.10 },
+			{ nivel = 10, tipo = "rico", valor = 0.05 },
+			{ nivel = 15, tipo = "gorjeta", valor = 0.20 },
+			{ nivel = 20, tipo = "brinde", valor = 0.10 },
+			{ nivel = 25, tipo = "rico", valor = 0.10 },
+			{ nivel = 30, tipo = "gorjeta", valor = 0.30 },
+			{ nivel = 35, tipo = "brinde", valor = 0.20 },
+			{ nivel = 40, tipo = "rico", valor = 0.15 },
+			{ nivel = 45, tipo = "gorjeta", valor = 0.40 },
+			{ nivel = 50, tipo = "brinde", valor = 0.30 },
+		},
+		Pesca = {
+			{ nivel = 5, tipo = "raro", valor = 0.25 },
+			{ nivel = 10, tipo = "dobro", valor = 0.10 },
+			{ nivel = 15, tipo = "raro", valor = 0.50 },
+			{ nivel = 20, tipo = "mordida", valor = 0.4 },
+			{ nivel = 25, tipo = "dobro", valor = 0.20 },
+			{ nivel = 30, tipo = "raro", valor = 1.00 },
+			{ nivel = 35, tipo = "mordida", valor = 0.8 },
+			{ nivel = 40, tipo = "dobro", valor = 0.30 },
+			{ nivel = 45, tipo = "raro", valor = 1.50 },
+			{ nivel = 50, tipo = "mordida", valor = 1.2 },
+		},
+	},
 }
 
 -- NÍVEL DO PERSONAGEM: qualquer atividade dá XP. Cada nível melhora um pouco TODOS os atributos

@@ -17,6 +17,8 @@ local Estado = require(ServerScriptService.Servicos.Estado)
 local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Armas = require(ServerScriptService.Sistemas.Armas)
+local Habilidades = require(ServerScriptService.Servicos.Habilidades)
+local Niveis = require(ReplicatedStorage.Niveis)
 
 local Itens = {}
 local conteudos = {} -- [modelo da mochila] = { sujo, itens, armas, raridades = { [id] = "raro" } }
@@ -460,8 +462,11 @@ function Itens.iniciar()
 				return
 			end
 			if info.cura then
-				hum.Health = math.min(hum.MaxHealth, hum.Health + info.cura)
-				Remotes.notificar(player, ("%s +%d de vida"):format(info.emoji, info.cura), Remotes.Cores.Verde)
+				-- bônus "comidaCura" do Cozinheiro (Config.Habilidades.marcos.Restaurante)
+				local extra = Niveis.bonusProfissao("Restaurante", "comidaCura", Habilidades.nivel(player, "Restaurante"))
+				local cura = math.floor(info.cura * (1 + extra) + 0.5)
+				hum.Health = math.min(hum.MaxHealth, hum.Health + cura)
+				Remotes.notificar(player, ("%s +%d de vida"):format(info.emoji, cura), Remotes.Cores.Verde)
 			end
 			if info.energia then
 				Remotes.Energia:FireClient(player)

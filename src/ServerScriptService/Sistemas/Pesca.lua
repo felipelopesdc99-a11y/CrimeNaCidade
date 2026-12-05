@@ -32,15 +32,22 @@ local NOME_TOOL = "Vara de pescar" -- nome que aparece na barra
 -- [Player] = { estado = "esperando" | "mordendo", lance = número, boia = Part, origem = Vector3 }
 local linhas = {}
 
-local function sortearPeixe(): string
-	local r, soma = math.random(), 0
-	for _, p in Config.Trabalhos.Pesca.peixes do
-		soma += p.chance
+-- bônus "raro" do Pescador: a chance dos peixes raros é multiplicada por (1 + bônus)
+local function sortearPeixe(player: Player): string
+	local peixes = Config.Trabalhos.Pesca.peixes
+	local extra = 1 + Niveis.bonusProfissao("Pesca", "raro", Habilidades.nivel(player, "Pesca"))
+	local total = 0
+	for _, p in peixes do
+		total += p.chance * (if p.raro then extra else 1)
+	end
+	local r, soma = math.random() * total, 0
+	for _, p in peixes do
+		soma += p.chance * (if p.raro then extra else 1)
 		if r <= soma then
 			return p.id
 		end
 	end
-	return Config.Trabalhos.Pesca.peixes[1].id
+	return peixes[1].id
 end
 
 local function raiz(player: Player): BasePart?
@@ -84,12 +91,16 @@ end
 
 local function pescar(player: Player, peixeId: string)
 	local info = Config.Itens[peixeId]
-	Inventario.adicionar(player, peixeId, 1)
+	-- bônus "dobro" do Pescador: às vezes vêm 2 peixes
+	local dobro = Niveis.bonusProfissao("Pesca", "dobro", Habilidades.nivel(player, "Pesca"))
+	local n = if dobro > 0 and math.random() < dobro then 2 else 1
+	Inventario.adicionar(player, peixeId, n)
 	Personagem.ganhar(player, math.max(1, Config.Personagem.xp.trabalho // 2))
-	local novo = Habilidades.ganhar(player, "Pesca", Config.Habilidades.xpPorTarefa)
-	Remotes.notificar(player, ("%s Pegou um %s! Vende na peixaria (vale ~$%d)"):format(info.emoji, info.nome, info.valor), Remotes.Cores.Verde)
-	if novo then
-		Remotes.notificar(player, ("⭐ 🎣 Pescador subiu para o nível %d! O peixe morde mais rápido e vale mais."):format(novo), Remotes.Cores.Amarelo)
+	Habilidades.ganhar(player, "Pesca", Config.Habilidades.xpPorTarefa) -- subir de nível: aviso no TrabalhoCliente
+	if n > 1 then
+		Remotes.notificar(player, ("%s Pegou DOIS %s! Vende na peixaria (vale ~$%d cada)"):format(info.emoji, info.nome, info.valor), Remotes.Cores.Verde)
+	else
+		Remotes.notificar(player, ("%s Pegou um %s! Vende na peixaria (vale ~$%d)"):format(info.emoji, info.nome, info.valor), Remotes.Cores.Verde)
 	end
 end
 
@@ -186,7 +197,7 @@ local function aoClicar(player: Player, tool: Tool)
 		end
 		-- A BOIA AFUNDA: tem "mordida" segundos para clicar
 		atual.estado = "mordendo"
-		atual.peixe = sortearPeixe()
+		atual.peixe = sortearPeixe(player)
 		player:SetAttribute("ObjetivoTexto", "🐟 MORDEU! CLIQUE AGORA!")
 		local emissor = boia:FindFirstChild("Respingo", true)
 		if emissor then
@@ -198,7 +209,8 @@ local function aoClicar(player: Player, tool: Tool)
 		if topo then
 			TweenService:Create(topo, TweenInfo.new(0.18, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { CFrame = topo.CFrame - Vector3.new(0, 0.6, 0) }):Play()
 		end
-		task.delay(cfg.mordida, function()
+		-- bônus "mordida" do Pescador: mais tempo para puxar
+		task.delay(cfg.mordida + Niveis.bonusProfissao("Pesca", "mordida", nivel), function()
 			local ainda = linhas[player]
 			if ainda and ainda.lance == lance and ainda.estado == "mordendo" then
 				recolher(player)

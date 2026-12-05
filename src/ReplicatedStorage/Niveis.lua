@@ -31,6 +31,73 @@ function Niveis.fatorTempo(nivel: number): number
 	return math.max(H.tempoMinimo, 1 - (nivel - 1) * H.reducaoTempoPorNivel)
 end
 
+-- PROFISSÕES: título, bônus dos marcos ----------------------------------
+
+-- título da faixa de nível ("Aprendiz" ... "Mestre")
+function Niveis.titulo(nivel: number): string
+	local nome = H.titulos[1] and H.titulos[1].nome or ""
+	for _, t in H.titulos do
+		if nivel >= t.nivel then
+			nome = t.nome
+		end
+	end
+	return nome
+end
+
+-- valor de um bônus temático ("gorjeta", "raro"...) de uma profissão nesse nível (0 se ainda não tem)
+function Niveis.bonusProfissao(trabalho: string, tipo: string, nivel: number): number
+	local valor = 0
+	for _, m in H.marcos[trabalho] or {} do
+		if m.tipo == tipo and nivel >= m.nivel then
+			valor = m.valor
+		end
+	end
+	return valor
+end
+
+-- texto de um bônus para a tela ("💵 20% de chance de gorjeta (+50%)")
+function Niveis.textoBonus(tipo: string, valor: number): string
+	local t = H.tipos[tipo]
+	if not t then
+		return tipo
+	end
+	local v = if t.porcento then math.floor(valor * 100 + 0.5) else valor
+	return t.emoji .. " " .. t.texto:format(v)
+end
+
+-- bônus temáticos que já valem nesse nível: { { tipo, valor } } na ordem em que aparecem nos marcos
+function Niveis.bonusAtuais(trabalho: string, nivel: number)
+	local lista, visto = {}, {}
+	for _, m in H.marcos[trabalho] or {} do
+		if nivel >= m.nivel and not visto[m.tipo] then
+			visto[m.tipo] = true
+			table.insert(lista, { tipo = m.tipo, valor = Niveis.bonusProfissao(trabalho, m.tipo, nivel) })
+		end
+	end
+	return lista
+end
+
+-- próximo marco depois desse nível (nil = já pegou todos)
+function Niveis.proximoMarco(trabalho: string, nivel: number)
+	for _, m in H.marcos[trabalho] or {} do
+		if m.nivel > nivel then
+			return m
+		end
+	end
+	return nil
+end
+
+-- marcos alcançados ao ir de "antes" para "depois" (para o aviso de subir de nível)
+function Niveis.marcosEntre(trabalho: string, antes: number, depois: number)
+	local lista = {}
+	for _, m in H.marcos[trabalho] or {} do
+		if m.nivel > antes and m.nivel <= depois then
+			table.insert(lista, m)
+		end
+	end
+	return lista
+end
+
 -- NÍVEL DO PERSONAGEM ---------------------------------------------------
 local P = Config.Personagem
 

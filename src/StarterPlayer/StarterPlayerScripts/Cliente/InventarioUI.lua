@@ -510,15 +510,38 @@ function InventarioUI.iniciar(gui: ScreenGui)
 				if maximo > 0 then ("no nível %d: +%d%%"):format(P.maxNivel, maximo) else "não muda com o nível", nil)
 		end
 
-		secao("💼 TRABALHOS")
-		for trabalho, nome in Config.Habilidades.nomes do
+		-- PROFISSÕES: nível, título, barra de XP, bônus que já valem e o próximo marco (Config.Habilidades)
+		local H = Config.Habilidades
+		for _, trabalho in H.ordem do
+			local nome = H.nomes[trabalho]
 			local nv = player:GetAttribute("Nivel_" .. trabalho) or 1
 			local x = player:GetAttribute("XP_" .. trabalho) or 0
 			local p = player:GetAttribute("XPProx_" .. trabalho) or 0
+			secao(("%s · %s"):format(nome, string.upper(Niveis.titulo(nv))))
+			barra(if p > 0 then x / p else 1, VERDE)
+			local proxTitulo = nil
+			for _, t in H.titulos do
+				if t.nivel > nv then
+					proxTitulo = t
+					break
+				end
+			end
+			linha(("Nível %d de %d"):format(nv, H.maxNivel),
+				(if p > 0 then ("%d / %d XP"):format(x, p) else "Nível máximo") .. " · " .. (H.onde[trabalho] or "")
+					.. (if proxTitulo then ("\n%s no nível %d"):format(proxTitulo.nome, proxTitulo.nivel) else ""), nil)
 			local bonus = math.floor((Niveis.bonusPagamento(nv) - 1) * 100 + 0.5)
 			local rapido = math.floor((1 - Niveis.fatorTempo(nv)) * 100 + 0.5)
-			linha(("%s nível %d"):format(nome, nv), ("+%d%% pagamento · %d%% mais rápido"):format(bonus, rapido), nil)
-			barra(if p > 0 then x / p else 1, VERDE)
+			local textos = {}
+			for _, b in Niveis.bonusAtuais(trabalho, nv) do
+				table.insert(textos, Niveis.textoBonus(b.tipo, b.valor))
+			end
+			local prox = Niveis.proximoMarco(trabalho, nv)
+			linha(("💰 +%d%% pagamento · ⏱ %d%% mais rápido"):format(bonus, rapido),
+				if #textos > 0 then table.concat(textos, "\n")
+					elseif prox then ("Bônus especial a partir do nível %d"):format(prox.nivel) else nil, nil)
+			if prox then
+				linha(("🎯 Próximo bônus: nível %d"):format(prox.nivel), Niveis.textoBonus(prox.tipo, prox.valor), nil)
+			end
 		end
 	end
 
