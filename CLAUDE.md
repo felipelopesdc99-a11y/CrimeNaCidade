@@ -1179,7 +1179,9 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   (vertical 5, recuperacao 4): mirando cada tiro sobe 2,5° na luneta (~1/5 da tela) e desce sozinho em ~0,7 s.
 - AWP (05/12/2026, "ficou sem recoil, era apenas para diminuir... a mira subindo um pouco"): ganhou `recuo`
   (vertical 4, recuperacao 3,5): mirando sobe 2° na luneta (zoom 10, ~1/5 da tela) e desce em ~0,6 s, quase todo
-  durante o ferrolho. A `tremorLuneta` 0,15 continua. NÃO testado no Play (Studio fechado): só pelo verificador.
+  durante o ferrolho. A `tremorLuneta` 0,15 continua. Medido no Play: −24,26° → −22,21° no tiro e de volta a
+  −24,26° em ~0,7 s; ao voltar a mirar a mira está no ponto de antes. A luneta sai logo no tiro (o `atraso` do
+  ferrolho é só do som/animação), então o pulo aparece junto com o zoom saindo.
 
 ## Zona segura em combate, lista de abates colorida e pente por raridade (04/12/2026, sessão de armas, testado no Play)
 - "Jogador em combate não pode entrar em área protegida, aparece um aviso": `ZonasSeguras.lua` cria
