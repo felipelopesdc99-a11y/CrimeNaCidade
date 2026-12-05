@@ -33,6 +33,7 @@ local SonsJogo = require(script.SonsJogo)
 local SonsVeiculos = require(script.SonsVeiculos)
 local DicaMira = require(script.DicaMira)
 local SaqueChaoUI = require(script.SaqueChaoUI)
+local ControlesToque = require(script.ControlesToque)
 
 local gui = UI.criarTela()
 task.spawn(HUD.iniciar, gui)
@@ -60,3 +61,4 @@ task.spawn(SonsJogo.iniciar) -- sons de levar dano, morrer e comprar
 task.spawn(SonsVeiculos.iniciar) -- motor, partida, derrapagem e buzina (H) dos veículos
 task.spawn(DicaMira.iniciar, gui) -- dica do 1º dia: mirar (botão direito) para acertar mais
 task.spawn(SaqueChaoUI.iniciar, gui) -- mochila no chão: toque no E abre, segurar pega tudo
+task.spawn(ControlesToque.iniciar) -- celular: botão ATIRAR, 🎯, 🔄, 🏃, 🤸, 🧎 em volta do pulo

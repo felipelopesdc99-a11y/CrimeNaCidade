@@ -89,10 +89,16 @@ function HUD.iniciar(gui: ScreenGui)
 	lblMissao.Font = Enum.Font.GothamMedium
 	lblMissao.TextColor3 = Color3.fromRGB(190, 210, 255)
 	lblMissao.TextTruncate = Enum.TextTruncate.AtEnd
-	UI.texto({
+	local dicaTeclas = UI.texto({
 		Size = UDim2.new(1, 0, 0, 14), Text = "I/M celular  ·  ALT solta o mouse", Font = Enum.Font.GothamMedium, TextScaled = false,
 		TextSize = 11, TextColor3 = C.cinza, TextXAlignment = ESQ, LayoutOrder = 9, Parent = status,
 	})
+	task.spawn(function() -- no celular não tem teclado: a dica some
+		while dicaTeclas.Parent do
+			dicaTeclas.Visible = not UI.toque()
+			task.wait(1)
+		end
+	end)
 
 	task.spawn(function()
 		local valor = player:WaitForChild("leaderstats"):WaitForChild("Banco")
@@ -141,6 +147,19 @@ function HUD.iniciar(gui: ScreenGui)
 
 	-- VIDA, COLETE E ENERGIA (canto inferior esquerdo) ----------------------------------
 	local barras = UI.painel({ Name = "Barras", Size = UDim2.fromOffset(270, 127), Position = UDim2.new(0, 12, 1, -139), Parent = gui })
+	-- celular: o canto de baixo à esquerda é do direcional do dedo; as barras vão para baixo do painel de dinheiro
+	local function posicaoBarras()
+		if UI.toque() then
+			local escala = UI.escalaHUD()
+			local base = (status.AbsolutePosition.Y + status.AbsoluteSize.Y - gui.AbsolutePosition.Y) / escala
+			barras.Position = UDim2.fromOffset(12, base + 6)
+		else
+			barras.Position = UDim2.new(0, 12, 1, -139)
+		end
+	end
+	status:GetPropertyChangedSignal("AbsoluteSize"):Connect(posicaoBarras)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(posicaoBarras)
+	task.defer(posicaoBarras)
 	local function barra(y: number, icone: string, cor: Color3)
 		local iconeImg = UI.icone(icone, { Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(10, y), ImageColor3 = cor, Parent = barras })
 		local fundo = UI.novo("Frame", {
@@ -251,7 +270,8 @@ function HUD.iniciar(gui: ScreenGui)
 
 		local tool = personagem and personagem:FindFirstChildOfClass("Tool")
 		local nome = tool and tool:GetAttribute("Arma")
-		if nome and Config.Armas[nome] and Config.Armas[nome].tipo ~= "branca" and not player:GetAttribute("CelularAberto") then
+		-- (no celular a munição aparece no botão ATIRAR: ControlesToque.lua)
+		if nome and Config.Armas[nome] and Config.Armas[nome].tipo ~= "branca" and not player:GetAttribute("CelularAberto") and not UI.toque() then
 			painelMunicao.Visible = true -- (some com o celular aberto: ficava por cima do aparelho)
 			lblArma.Text = maiusculas(Config.Armas[nome].nome or nome)
 			if tool:GetAttribute("Recarregando") then

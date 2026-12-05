@@ -1344,3 +1344,31 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   "Só para quem está começando (até o nível 0)". Corrigido no Studio; testado com personagem nível 80 (passa).
 - Achado na conferência src × Studio: Inventario, LojaRobux, Utilitarios, SonsJogo e UtilitariosCliente também diferem
   (trabalho de outras sessões; não mexi).
+
+## Celular: HUD menor, botão ATIRAR e controles de toque (05/12/2026, testado no simulador de celular)
+- Felipe: "coloca o botão de atirar no celular" e "melhorias para o celular em questão de jogabilidade... o mobile vai
+  ser o dispositivo mais usado" (~75% dos jogadores do Roblox). Base: `entregas/RevisaoCelular/RELATORIO.md` (Prioridade 1).
+- **Tela de toque** = `UI.toque()` (`UserInputService.PreferredInput == Touch`; o simulador do Studio também dá Touch,
+  mas lá TouchEnabled/MouseEnabled/KeyboardEnabled são todos true — não use esses).
+- **HUD encolhe**: `UI.criarTela` põe um UIScale "EscalaCelular" no JogoHUD = `UI.escalaHUD()` (altura da tela ÷
+  `Config.Toque.alturaReferencia` 545, mínimo `escalaMinima` 0,62; PC = 1). Janelas que se ajustam sozinhas (UI.janela,
+  celular, menu) usam `UI.tamanhoTela()` (tela em "pixels do HUD", sem a barra do Roblox) para não encolher duas vezes.
+  Celular aberto ocupa a altura toda no toque. Minimapa no toque: `Config.Toque.minimapa` 150 e encostado na borda
+  (`UI.minimapa()`); 📷 vira botãozinho "📷 1ª/3ª" ao lado do canto de baixo do minimapa. Barras de vida vão para baixo
+  do painel de dinheiro (o canto de baixo à esquerda é do direcional); barra de armas em x = 40%; DEV ao lado do
+  painel; dicas de teclado somem (HUD e Guia mostram "👆 CONTROLES").
+- **`Cliente/ControlesToque.lua`** (tela própria, NÃO encolhe): botões num arco em volta do pulo do Roblox, posição e
+  tamanho em "pulos" (`Config.Toque.botoes`). AÇÃO (vermelho, o maior): arma de fogo = ATIRAR com o desenho da pistola
+  (o emoji 🔫 do Roblox é pistola d'água) e a munição "30/90" (o painel de munição do HUD some no toque); arma branca 🔪;
+  mãos vazias 👊 (repete `Socos.socar`). Segurar = `tool:Activate()`/`Deactivate()` (mesmo caminho do clique);
+  ARRASTAR o dedo nele gira a câmera (`Camera.girarToque`, `Config.Toque.sensibilidade`). 🎯 (`VistaArma.alternarMiraToque`)
+  e 🔄 só com arma de fogo; 🏃 (`Movimento.alternarCorrida`), 🤸, 🧎. Somem com janela aberta, morto ou sentado (na moto
+  armado ficam AÇÃO e 🎯). Janela aberta no toque também desliga o direcional/pulo do Roblox (`GuiService.TouchControlsEnabled`).
+  Os botões antigos de Movimento/Socos/ArmasCliente/VistaArma (que ficavam um em cima do outro e atrás do minimapa) saíram.
+- Testado no Play com o simulador (Galaxy A16): de dia e de noite (`Ambiente.definirHora(22.5)`), AK segurando o AÇÃO =
+  16 tiros, arrastando girou 14°; celular aberto sem o pulo por cima; 3ª pessoa; menu inicial igual. Nenhum erro na Saída.
+- Testar pelo MCP com o simulador: o clique do `user_mouse_input` chega com o X escalado (x da GUI ÷ ~0,92 no A16):
+  confira com um `UserInputService.InputBegan` temporário. Ligar: `StudioDeviceSimulatorService:SetDeviceAsync("samsung_galaxy_a16")`
+  no modo Edição ANTES do Play; desligar com `StopSimulationAsync()`.
+- Falta (RELATORIO): telas da loja/celular por dentro com letra ≥14 e botões ≥44 px; desempenho (sombras das luzes,
+  postes, StreamingEnabled); botões 🔒/🌈 dirigindo; testar num celular de verdade depois de publicar.

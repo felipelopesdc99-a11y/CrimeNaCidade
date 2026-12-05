@@ -76,8 +76,9 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	UI.novo("UIStroke", { Color = Color3.fromRGB(70, 70, 85), Thickness = 2, Parent = corpo })
 	local escala = UI.novo("UIScale", { Parent = corpo })
 	local function ajustarEscala()
-		local altura = workspace.CurrentCamera.ViewportSize.Y
-		escala.Scale = math.clamp((altura - 60) / ALTURA, 0.55, 1)
+		local altura = UI.tamanhoTela().Y -- (no celular o HUD já encolhe: ver UI.escalaHUD)
+		local margem = if UI.toque() then 16 else 60 -- celular: o aparelho ocupa a altura toda (letra maior)
+		escala.Scale = math.clamp((altura - margem) / ALTURA, 0.55, 1)
 	end
 	-- aberto: inteiro na tela · fechado: escondido inteiro para fora da borda direita (só o ícone fica)
 	local aberto = false
@@ -989,10 +990,18 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		linha("🕵 Receptadores escondidos", "4 pela cidade (becos e a praça do parque), sem ícone no mapa. Compram roubados: pagam sujo", nil)
 		linha("🧼 Lava-jato · Lavanderia · Clube", "Lavam dinheiro sujo (taxas 30% · 20% · 10%)", nil)
 		linha("🏚 Esconderijo", "E guarda · F pega dinheiro sujo (ratos!)", nil)
-		secao("⌨ TECLAS")
-		linha("Shift correr · Ctrl deslizar · C agachar", "Correr, deslizar e atirar gastam energia", nil)
-		linha("V câmera · R recarregar · I/M celular", "E interage com balcões e objetos", nil)
-		linha("Clique sem arma: soco 👊", "Aperte o número da arma de novo para guardar", nil)
+		if UI.toque() then
+			secao("👆 CONTROLES")
+			linha("🔫 Botão vermelho: atirar", "Segure para atirar e arraste o dedo nele para mirar ao mesmo tempo. Sem arma vira 👊 soco", nil)
+			linha("🎯 mirar · 🔄 recarregar", "Aparecem com arma de fogo na mão", nil)
+			linha("🏃 correr · 🤸 rolar · 🧎 agachar", "Correr, rolar e atirar gastam energia", nil)
+			linha("📷 embaixo do minimapa", "Troca 1ª/3ª pessoa. Toque nos botões que aparecem para interagir", nil)
+		else
+			secao("⌨ TECLAS")
+			linha("Shift correr · Ctrl deslizar · C agachar", "Correr, deslizar e atirar gastam energia", nil)
+			linha("V câmera · R recarregar · I/M celular", "E interage com balcões e objetos", nil)
+			linha("Clique sem arma: soco 👊", "Aperte o número da arma de novo para guardar", nil)
+		end
 	end
 
 	local abrir, fecharCelular -- definidas mais abaixo (os ícones com "acao" fecham o celular)

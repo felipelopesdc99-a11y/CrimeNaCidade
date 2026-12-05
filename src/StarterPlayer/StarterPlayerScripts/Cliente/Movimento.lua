@@ -189,6 +189,16 @@ function Movimento.deslizar(doCtrl: boolean?): boolean
 	return true
 end
 
+-- 🏃 do celular: liga/desliga correr (sem Shift). Devolve se ficou ligado.
+function Movimento.alternarCorrida(): boolean
+	correrCelular = not correrCelular
+	return correrCelular
+end
+
+function Movimento.correndoToque(): boolean
+	return correrCelular
+end
+
 function Movimento.alternarAgachar()
 	if rolando or deslizando then
 		return
@@ -254,24 +264,7 @@ function Movimento.iniciar(gui: ScreenGui)
 		end
 	end)
 
-	-- botões para celular
-	if UserInputService.TouchEnabled then
-		local corOff, corOn = Color3.fromRGB(60, 60, 72), Color3.fromRGB(230, 180, 40)
-		local correr = UI.botao({ Size = UDim2.fromOffset(64, 64), Position = UDim2.new(1, -164, 1, -170), BackgroundColor3 = corOff, Text = "🏃", Parent = gui })
-		local rolar = UI.botao({ Size = UDim2.fromOffset(64, 64), Position = UDim2.new(1, -238, 1, -170), BackgroundColor3 = corOff, Text = "🤸", Parent = gui })
-		local agachar = UI.botao({ Size = UDim2.fromOffset(64, 64), Position = UDim2.new(1, -312, 1, -170), BackgroundColor3 = corOff, Text = "🧎", Parent = gui })
-		correr.MouseButton1Click:Connect(function()
-			correrCelular = not correrCelular
-			correr.BackgroundColor3 = if correrCelular then corOn else corOff
-		end)
-		rolar.MouseButton1Click:Connect(function()
-			Movimento.rolar()
-		end)
-		agachar.MouseButton1Click:Connect(Movimento.alternarAgachar)
-		player:GetAttributeChangedSignal("Agachado"):Connect(function()
-			agachar.BackgroundColor3 = if agachado then corOn else corOff
-		end)
-	end
+	-- botões para celular: ficam no ControlesToque.lua (🏃 Movimento.alternarCorrida, 🤸 rolar, 🧎 alternarAgachar)
 
 	local alturaQuadril: number? = nil -- altura normal guardada enquanto está abaixado
 	if player.Character then

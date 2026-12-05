@@ -109,6 +109,17 @@ function Camera.girar(dPitch: number, dYaw: number)
 	end
 end
 
+-- Dedo arrastando num botão de toque (ex.: segurando o ATIRAR, ControlesToque.lua): gira a câmera igual a arrastar
+-- na tela. Na 3ª pessoa/dirigindo entra no mesmo deltaToque; na 1ª pessoa gira a câmera do Roblox direto.
+function Camera.girarToque(delta: Vector2, sensibilidade: number)
+	local s = sensibilidade * UserInputService.MouseDeltaSensitivity
+	if primeiraPessoa and workspace.CurrentCamera.CameraType ~= Enum.CameraType.Scriptable then
+		Camera.girar(-delta.Y * s, -delta.X * s)
+	else
+		deltaToque += delta * (s / SENSIBILIDADE_TOQUE)
+	end
+end
+
 -- A cruz da mira abre (px a mais do centro) quando o tiro espalha mais. Chamado a cada quadro pelo ArmasCliente.
 local tracosMira = {}
 local abertura = 0
@@ -198,16 +209,22 @@ function Camera.iniciar(gui: ScreenGui)
 	traco(UDim2.fromOffset(2, 2), UDim2.fromScale(0.5, 0.5))
 
 	-- BOTÃO / INDICADOR da câmera (canto superior direito, embaixo do minimapa e longe da ponta do celular)
-	local celular = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local celular = UI.toque()
+	local tamMinimapa, margemMinimapa = UI.minimapa()
 	local indicador = UI.botao({
-		Name = "TrocarCamera", Size = UDim2.fromOffset(Config.Mapa.minimapa + 8, 32),
-		Position = UDim2.new(1, -(Config.Mapa.minimapa + 8) - 60, 0, 12 + Config.Mapa.minimapa + 32 + 8),
+		Name = "TrocarCamera", Size = UDim2.fromOffset(tamMinimapa + 8, 32),
+		Position = UDim2.new(1, -(tamMinimapa + 8) - margemMinimapa, 0, 12 + tamMinimapa + 32 + 8),
 		BackgroundColor3 = Color3.fromRGB(40, 40, 50), Visible = false, Parent = gui,
 	})
+	if celular then
+		-- no celular: botão pequeno ao lado do canto de baixo do minimapa (embaixo dele ficam os botões de toque)
+		indicador.Size = UDim2.fromOffset(74, 46)
+		indicador.Position = UDim2.new(1, -(tamMinimapa + 8) - margemMinimapa - 8 - 74, 0, 12 + tamMinimapa + 32 - 46)
+	end
 	local function atualizarIndicador()
 		local primeira = if bancoDoVeiculo() then primeiraDirigindo else primeiraPessoa
 		local modo = if primeira then "1ª pessoa" else "3ª pessoa"
-		indicador.Text = if celular then ("📷 %s (toque)"):format(modo) else ("📷 %s  [V]/rodinha"):format(modo)
+		indicador.Text = if celular then (if primeira then "📷 1ª" else "📷 3ª") else ("📷 %s  [V]/rodinha"):format(modo)
 	end
 	atualizarIndicador()
 	Camera.aoAlternar = atualizarIndicador

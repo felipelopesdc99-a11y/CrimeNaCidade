@@ -70,8 +70,8 @@ function Menu.iniciar(gui: ScreenGui)
 	})
 	local escala = UI.novo("UIScale", { Parent = area })
 	local function ajustar()
-		local tela = workspace.CurrentCamera.ViewportSize
-		escala.Scale = math.clamp(math.min((tela.Y - 90) / ALT, (tela.X - 20) / LARG), 0.45, 1.25) -- 90: barra do Roblox no topo
+		local tela = UI.tamanhoTela() -- (no celular o HUD já encolhe: ver UI.escalaHUD)
+		escala.Scale = math.clamp(math.min((tela.Y - (if UI.toque() then 16 else 90)) / ALT, (tela.X - 20) / LARG), 0.45, 1.25) -- 90: barra do Roblox no topo
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar)
 	ajustar()

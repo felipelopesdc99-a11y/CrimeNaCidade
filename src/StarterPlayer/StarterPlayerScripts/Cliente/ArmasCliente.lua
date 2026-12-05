@@ -422,18 +422,7 @@ function ArmasCliente.iniciar(gui: ScreenGui)
 		end
 	end)
 
-	-- botão de recarregar (aparece no celular/tablet)
-	local botao = UI.botao({
-		Size = UDim2.fromOffset(70, 70), Position = UDim2.new(1, -90, 1, -170),
-		BackgroundColor3 = Color3.fromRGB(60, 60, 72), Text = "🔄", Visible = false, Parent = gui,
-	})
-	botao.MouseButton1Click:Connect(ArmasCliente.recarregar)
-	task.spawn(function()
-		while true do
-			botao.Visible = UserInputService.TouchEnabled and ferramentaAtual ~= nil
-			task.wait(0.2)
-		end
-	end)
+	-- celular: 🔄 recarregar e o botão ATIRAR ficam no ControlesToque.lua
 
 	-- rastros dos tiros dos outros jogadores
 	remotes:WaitForChild("EfeitoTiro").OnClientEvent:Connect(function(tool, acertos)

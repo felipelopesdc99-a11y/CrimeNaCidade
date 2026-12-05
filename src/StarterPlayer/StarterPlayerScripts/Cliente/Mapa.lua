@@ -505,9 +505,9 @@ function Mapa.iniciar(gui: ScreenGui)
 	end)
 
 	-- MINIMAPA
-	local tam = M.minimapa
+	local tam, margem = UI.minimapa() -- (menor no celular: Config.Toque)
 	local caixa = UI.novo("Frame", {
-		Name = "Minimapa", Size = UDim2.fromOffset(tam + 8, tam + 32), Position = UDim2.new(1, -(tam + 8) - 60, 0, 12),
+		Name = "Minimapa", Size = UDim2.fromOffset(tam + 8, tam + 32), Position = UDim2.new(1, -(tam + 8) - margem, 0, 12),
 		BackgroundColor3 = Color3.fromRGB(16, 18, 24), BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false, Parent = gui,
 	})
 	UI.cantos(caixa, 14)

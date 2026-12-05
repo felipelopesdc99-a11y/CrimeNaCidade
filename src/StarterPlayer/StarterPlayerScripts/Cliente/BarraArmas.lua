@@ -172,7 +172,7 @@ function BarraArmas.iniciar(gui: ScreenGui)
 	end)
 
 	local barra = UI.novo("Frame", {
-		Name = "BarraArmas", Size = UDim2.fromOffset(0, 76), Position = UDim2.new(0.5, 0, 1, -14),
+		Name = "BarraArmas", Size = UDim2.fromOffset(0, 76), Position = UDim2.new(if UI.toque() then 0.4 else 0.5, 0, 1, -14), -- (celular: mais à esquerda, longe dos botões de toque)
 		AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Parent = gui,
 	})
 	UI.novo("UIListLayout", {

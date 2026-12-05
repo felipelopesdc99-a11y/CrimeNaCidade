@@ -150,7 +150,7 @@ function UI.janela(op)
 	UI.borda(janela, C.borda, 0.2, 1.5)
 	local escala = UI.novo("UIScale", { Parent = janela })
 	local function ajustar()
-		local tela = workspace.CurrentCamera.ViewportSize
+		local tela = UI.tamanhoTela()
 		escala.Scale = math.clamp(math.min((tela.Y - 40) / op.tamanho.Y, (tela.X - 20) / op.tamanho.X), 0.5, 1)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar)
@@ -209,11 +209,65 @@ function UI.janelaAberta(nome: string, aberta: boolean)
 	Players.LocalPlayer:SetAttribute("UIAberta", next(abertas) ~= nil)
 end
 
+-- CELULAR / TABLET (05/12/2026, Felipe: "o mobile vai ser o dispositivo mais usado").
+-- Na tela de toque o HUD inteiro (JogoHUD) encolhe com um UIScale (`UI.escalaHUD`), senão ele cobria ~70% da tela
+-- de um celular. As janelas que se ajustam à tela (UI.janela, celular, menu) usam `UI.tamanhoTela()` = o tamanho da
+-- tela em "pixels do HUD", e assim não encolhem duas vezes.
+function UI.toque(): boolean
+	local UIS = game:GetService("UserInputService")
+	local ok, pref = pcall(function()
+		return UIS.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch -- (o simulador de celular do Studio também diz Touch)
+	end
+	return UIS.TouchEnabled and not UIS.KeyboardEnabled
+end
+
+function UI.escalaHUD(): number
+	if not UI.toque() then
+		return 1
+	end
+	local T = require(game:GetService("ReplicatedStorage"):WaitForChild("Config")).Toque
+	local altura = workspace.CurrentCamera.ViewportSize.Y
+	return math.clamp(altura / T.alturaReferencia, T.escalaMinima, 1)
+end
+
+-- tamanho do minimapa e a distância dele até a borda direita (Mapa.lua e o botão da câmera embaixo dele)
+function UI.minimapa(): (number, number)
+	local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+	if UI.toque() then
+		return Config.Toque.minimapa, Config.Toque.margemMinimapa
+	end
+	return Config.Mapa.minimapa, 60
+end
+
+function UI.tamanhoTela(): Vector2
+	local tela = workspace.CurrentCamera.ViewportSize
+	if UI.toque() then
+		-- a barra do Roblox no alto (GetGuiInset) também tira espaço; no PC as janelas já contam com isso
+		local inset = game:GetService("GuiService"):GetGuiInset()
+		tela -= Vector2.new(0, inset.Y)
+	end
+	return tela / UI.escalaHUD()
+end
+
 function UI.criarTela(): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "JogoHUD"
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local escala = Instance.new("UIScale")
+	escala.Name = "EscalaCelular"
+	local function ajustar()
+		escala.Scale = UI.escalaHUD()
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar)
+	pcall(function()
+		game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(ajustar)
+	end)
+	ajustar()
+	escala.Parent = gui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return gui
 end

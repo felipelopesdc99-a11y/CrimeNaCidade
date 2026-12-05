@@ -1455,6 +1455,28 @@ Config.Mochila = {
 
 -- CONVIDAR AMIGOS / CÓDIGO DE AMIGO (Sistemas/Indicacoes.lua + app 🤝 Convidar do celular).
 -- Quem usa o código de um amigo (ou entra pelo convite dele) ganha `bonus` no BANCO, e quem indicou também.
+-- CELULAR / TABLET (05/12/2026, Felipe: "o mobile vai ser o dispositivo mais usado"). Só vale com a tela de toque.
+-- HUD: o JogoHUD inteiro encolhe (UI.escalaHUD) = altura da tela ÷ alturaReferencia, entre escalaMinima e 1.
+-- Botões (Cliente/ControlesToque.lua): posição e tamanho medidos em "pulos" (o botão de pular do Roblox, que muda de
+-- tamanho com a tela), a partir do centro dele: { dx, dy, tamanho }. dy negativo = para cima.
+Config.Toque = {
+	alturaReferencia = 545, -- tela com esta altura (px) ou mais = HUD do tamanho do PC
+	escalaMinima = 0.62, -- celular pequeno (Galaxy A06/A16: 338 px de altura)
+	minimapa = 150, -- tamanho do minimapa no celular (no PC: Config.Mapa.minimapa)
+	margemMinimapa = 12, -- distância do minimapa até a borda direita
+	unidadeMin = 56, unidadeMax = 84, -- limites do "pulo" (no tablet o pulo do Roblox é enorme)
+	sensibilidade = 0.0065, -- giro da câmera (radianos por pixel) arrastando o dedo no botão ATIRAR
+	repetirSoco = 0.12, -- s: segurando o 👊, soca de novo a cada X (o Socos.lua respeita o tempo do soco)
+	botoes = {
+		acao = { -1.42, -0.05, 1.2 }, -- ATIRAR / golpear / 👊 (segurar atira, arrastar gira a câmera)
+		mirar = { -1.55, -1.35, 0.72 }, -- 🎯 liga/desliga a mira
+		agachar = { -0.3, -1.1, 0.62 }, -- 🧎
+		recarregar = { -2.5, -1.35, 0.62 }, -- 🔄
+		correr = { -2.5, -0.6, 0.62 }, -- 🏃 liga/desliga
+		rolar = { -2.5, 0.15, 0.62 }, -- 🤸 (correndo = desliza)
+	},
+}
+
 Config.Indicacoes = {
 	versao = "v1", -- DataStore "Indicacoes_v1" (trocar zera os códigos usados)
 	bonus = 1000, -- $ no banco para os dois

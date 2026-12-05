@@ -26,7 +26,7 @@ function DevUI.iniciar(gui: ScreenGui)
 	local C = UI.CORES
 
 	local abrirBotao = UI.novo("TextButton", {
-		Name = "BotaoDev", Size = UDim2.fromOffset(104, 34), Position = UDim2.new(0, 12, 0, 250),
+		Name = "BotaoDev", Size = UDim2.fromOffset(104, 34), Position = if UI.toque() then UDim2.fromOffset(272, 12) else UDim2.new(0, 12, 0, 250), -- (celular: ao lado do painel de dinheiro)
 		BackgroundColor3 = C.painel, BackgroundTransparency = 0.12, Text = "", AutoButtonColor = true, Visible = false, Parent = gui,
 	})
 	UI.cantos(abrirBotao, 10)

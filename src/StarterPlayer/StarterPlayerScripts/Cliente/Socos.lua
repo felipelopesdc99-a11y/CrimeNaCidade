@@ -243,20 +243,7 @@ function Socos.iniciar(gui: ScreenGui)
 		end
 	end)
 
-	if UserInputService.TouchEnabled then
-		local botao = UI.botao({
-			Size = UDim2.fromOffset(70, 70), Position = UDim2.new(1, -90, 1, -250),
-			BackgroundColor3 = Color3.fromRGB(60, 60, 72), Text = "👊", Visible = false, Parent = gui,
-		})
-		botao.MouseButton1Click:Connect(Socos.socar)
-		task.spawn(function()
-			while true do
-				local personagem = player.Character
-				botao.Visible = personagem ~= nil and personagem:FindFirstChildOfClass("Tool") == nil
-				task.wait(0.25)
-			end
-		end)
-	end
+	-- celular: o botão de ação do ControlesToque.lua vira 👊 sem arma na mão e chama Socos.socar
 end
 
 return Socos

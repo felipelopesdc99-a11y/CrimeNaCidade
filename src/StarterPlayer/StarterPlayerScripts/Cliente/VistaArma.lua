@@ -538,6 +538,16 @@ function VistaArma.pontoCano(): Vector3?
 	return nil
 end
 
+-- 🎯 do celular: liga/desliga a mira (igual segurar o botão direito). Devolve se ficou mirando.
+function VistaArma.alternarMiraToque(): boolean
+	mirandoToque = not mirandoToque
+	return mirandoToque
+end
+
+function VistaArma.mirandoToque(): boolean
+	return mirandoToque
+end
+
 function VistaArma.mirando(): boolean
 	return mirando
 end
@@ -1007,17 +1017,9 @@ function VistaArma.iniciar(gui: ScreenGui)
 		end
 	end)
 
-	-- botão de mirar no celular (liga/desliga)
-	local botao = UI.botao({
-		Size = UDim2.fromOffset(70, 70), Position = UDim2.new(1, -170, 1, -170),
-		BackgroundColor3 = Color3.fromRGB(60, 60, 72), Text = "🎯", Visible = false, Parent = gui,
-	})
-	botao.MouseButton1Click:Connect(function()
-		mirandoToque = not mirandoToque
-	end)
+	-- botão 🎯 do celular: fica no ControlesToque.lua (VistaArma.alternarMiraToque). Sem arma, a mira de toque desliga.
 	task.spawn(function()
 		while true do
-			botao.Visible = UserInputService.TouchEnabled and ferramenta ~= nil
 			if not ferramenta then
 				mirandoToque = false
 			end
