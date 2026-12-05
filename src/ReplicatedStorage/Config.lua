@@ -1431,8 +1431,8 @@ Config.Mochila = {
 Config.Indicacoes = {
 	versao = "v1", -- DataStore "Indicacoes_v1" (trocar zera os códigos usados)
 	bonus = 1000, -- $ no banco para os dois
-	nivelMaximo = 10, -- só quem está até este nível pode usar um código (conta nova no jogo)
-	diasNovato = 3, -- ... e só nos primeiros X dias desde a 1ª vez que entrou no jogo
+	nivelMaximo = 0, -- só quem está até este nível pode usar um código (0 = qualquer nível; Felipe 05/12: vale para todos)
+	diasNovato = 0, -- ... e só nos primeiros X dias desde a 1ª vez que entrou no jogo (0 = sem limite)
 	idadeContaMinima = 0, -- dias de conta do Roblox para poder usar (0 = qualquer conta)
 	maxPorDia = 5, -- indicações PAGAS por dia para quem indicou (dia em UTC)
 	maxTotal = 50, -- indicações pagas na vida para quem indicou

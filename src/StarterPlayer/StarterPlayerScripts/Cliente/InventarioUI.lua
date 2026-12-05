@@ -810,7 +810,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		})
 		UI.cantos(caixa, 8)
 		UI.borda(caixa, AMARELO, 0.3, 1.5)
-		linha("Seu código ☝", "Mande para um amigo que nunca jogou", nil)
+		linha("Seu código ☝", "Mande para um amigo: quem usar ganha e você também", nil)
 		linha("Convidar amigos", "Abre a lista de amigos do Roblox. Quem entrar pelo convite ganha sozinho, sem digitar.", {
 			{ rotulo = "Convidar", cor = VERDE, acao = function() task.spawn(convidarAmigos) end },
 		})
@@ -847,7 +847,11 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			})
 		end
 		secao("ℹ REGRAS")
-		linha("Código de amigo é para quem está começando", ("Até o nível %d e nos primeiros %d dias de jogo. Não vale o seu próprio código."):format(I.nivelMaximo, I.diasNovato), nil)
+		if I.nivelMaximo > 0 or I.diasNovato > 0 then
+			linha("Código de amigo é para quem está começando", ("Até o nível %d e nos primeiros %d dias de jogo. Não vale o seu próprio código."):format(I.nivelMaximo, I.diasNovato), nil)
+		else
+			linha("Qualquer jogador pode usar", "Só 1 código de amigo na vida. Não vale o seu próprio código.", nil)
+		end
 		linha("Quem indicou ganha mesmo offline", ("Entra no banco quando ele entrar no jogo. Até %d amigos por dia e %d no total."):format(I.maxPorDia, I.maxTotal), nil)
 	end
 

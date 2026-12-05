@@ -8,7 +8,8 @@
 	- Contra abuso:
 	  · cada jogador usa UM código na vida (marcado com UpdateAsync, valendo entre servidores);
 	  · não vale o próprio código; o dono do código precisa já ter jogado (ter registro aqui);
-	  · só conta nova no jogo usa: até I.nivelMaximo e até I.diasNovato dias desde a 1ª vez que entrou
+	  · se I.nivelMaximo / I.diasNovato forem maiores que 0, só conta nova usa (até esse nível / dias desde a 1ª entrada);
+	    0 = qualquer jogador usa (escolha do Felipe em 05/12/2026: é incentivo para trazer amigo)
 	    (e conta Roblox com pelo menos I.idadeContaMinima dias);
 	  · quem indicou recebe no máximo I.maxPorDia por dia (UTC) e I.maxTotal na vida. Passou do limite, o amigo
 	    ainda ganha o dele, mas quem indicou não;
@@ -162,10 +163,10 @@ local function motivoNaoPode(player: Player, r): string?
 	if r.usou then
 		return "Você já usou um código (só dá 1 vez)"
 	end
-	if (player:GetAttribute("NivelPersonagem") or 1) > I.nivelMaximo then
+	if I.nivelMaximo > 0 and (player:GetAttribute("NivelPersonagem") or 1) > I.nivelMaximo then
 		return ("Só para quem está começando (até o nível %d)"):format(I.nivelMaximo)
 	end
-	if os.time() - (r.inicio or 0) > I.diasNovato * 86400 then
+	if I.diasNovato > 0 and os.time() - (r.inicio or 0) > I.diasNovato * 86400 then
 		return ("Só nos primeiros %d dias de jogo"):format(I.diasNovato)
 	end
 	if player.AccountAge < I.idadeContaMinima then
