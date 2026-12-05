@@ -11,6 +11,9 @@
 	  (botão direito com arma). Sem arma, segurar o botão direito gira a câmera; as setas também giram.
 	  Com arma na mão e mouse solto, o boneco vira para o cursor e o tiro vai onde o cursor aponta
 	  (ArmasCliente.pontoDaMira) — o cursor vira uma mira.
+	- DIRIGINDO: câmera atrás do veículo (o mouse olha em volta). V ou a rodinha trocam para a 1ª pessoa dirigindo
+	  (Config.DirigirPrimeiraPessoa). Na moto/bicicleta com arma de fogo na mão (Config.TiroVeiculo) a mira aparece,
+	  a câmera fica atrás do ombro e o botão direito aproxima: dá para mirar e atirar pilotando.
 ]]
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -37,6 +40,8 @@ local GIRO_SETAS = 2.4 -- radianos por segundo com as setas (3ª pessoa, mouse s
 local CURSOR_ARMA = "rbxasset://textures/GunCursor.png"
 
 local primeiraPessoa = true
+local primeiraDirigindo = false -- 1ª pessoa dentro do veículo (separada da de andar: entrar no carro não muda nada)
+local aproxVeiculo = 0 -- 0 a 1: mirando pilotando, a câmera chega perto do ombro
 local yaw, pitch = 0, 0
 -- dirigindo: câmera atrás do veículo; o mouse olha em volta e ela volta sozinha para trás do carro
 local dirigindoAntes = false
@@ -119,8 +124,38 @@ function Camera.emPrimeiraPessoa(): boolean
 	return primeiraPessoa
 end
 
+local function bancoDoVeiculo(): VehicleSeat?
+	local _, _, hum = componentes()
+	local banco = hum and hum.SeatPart
+	return if banco and banco:IsA("VehicleSeat") then banco else nil
+end
+
+-- dirigindo com arma de fogo num veículo que deixa atirar (moto, bicicleta): Config.TiroVeiculo
+function Camera.armadoNoVeiculo(): boolean
+	local banco = bancoDoVeiculo()
+	local tipos = Config.TiroVeiculo and Config.TiroVeiculo.tipos
+	if not banco or not tipos or not tipos[banco:GetAttribute("Pose") or ""] then
+		return false
+	end
+	local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+	local info = tool and Config.Armas[tool:GetAttribute("Arma") or ""]
+	return info ~= nil and info.tipo ~= "branca"
+end
+
+function Camera.primeiraDirigindo(): boolean
+	return primeiraDirigindo and bancoDoVeiculo() ~= nil
+end
+
 function Camera.alternar()
 	if not player.Character then
+		return
+	end
+	if bancoDoVeiculo() then
+		-- dentro do veículo o V troca só a câmera de direção (a de andar volta igual ao sair)
+		primeiraDirigindo = not primeiraDirigindo
+		if Camera.aoAlternar then
+			Camera.aoAlternar()
+		end
 		return
 	end
 	primeiraPessoa = not primeiraPessoa
@@ -170,7 +205,8 @@ function Camera.iniciar(gui: ScreenGui)
 		BackgroundColor3 = Color3.fromRGB(40, 40, 50), Visible = false, Parent = gui,
 	})
 	local function atualizarIndicador()
-		local modo = if primeiraPessoa then "1ª pessoa" else "3ª pessoa"
+		local primeira = if bancoDoVeiculo() then primeiraDirigindo else primeiraPessoa
+		local modo = if primeira then "1ª pessoa" else "3ª pessoa"
 		indicador.Text = if celular then ("📷 %s (toque)"):format(modo) else ("📷 %s  [V]/rodinha"):format(modo)
 	end
 	atualizarIndicador()
@@ -178,9 +214,10 @@ function Camera.iniciar(gui: ScreenGui)
 	indicador.MouseButton1Click:Connect(Camera.alternar)
 
 	player.CharacterAdded:Connect(function(personagem)
-		personagem:WaitForChild("Humanoid")
+		local hum = personagem:WaitForChild("Humanoid") :: Humanoid
 		indicador.Visible = true
 		aplicarModo()
+		hum:GetPropertyChangedSignal("SeatPart"):Connect(atualizarIndicador)
 	end)
 
 	UserInputService.InputBegan:Connect(function(input, processado)
@@ -192,7 +229,14 @@ function Camera.iniciar(gui: ScreenGui)
 	-- ZOOM pela rodinha (1ª pessoa <-> 3ª pessoa, com meio-termo)
 	local function zoom(cliques: number)
 		local _, _, hum = componentes()
-		if not hum or hum.Health <= 0 or janelaAberta() or (hum.SeatPart and hum.SeatPart:IsA("VehicleSeat")) then
+		if not hum or hum.Health <= 0 or janelaAberta() then
+			return
+		end
+		if hum.SeatPart and hum.SeatPart:IsA("VehicleSeat") then
+			-- dirigindo: para trás sai da 1ª pessoa, para frente entra
+			if (cliques < 0 and primeiraDirigindo) or (cliques > 0 and not primeiraDirigindo) then
+				Camera.alternar()
+			end
 			return
 		end
 		if primeiraPessoa then
@@ -249,6 +293,7 @@ function Camera.iniciar(gui: ScreenGui)
 
 		local assento = hum and hum.SeatPart
 		local dirigindo = jogando and assento ~= nil and assento:IsA("VehicleSeat")
+		local armadoVeiculo = dirigindo and Camera.armadoNoVeiculo()
 
 		if dirigindo then
 			-- CÂMERA DE DIREÇÃO (não gira o boneco: ele está preso no banco)
@@ -258,10 +303,16 @@ function Camera.iniciar(gui: ScreenGui)
 				player.CameraMode = Enum.CameraMode.Classic
 				orbitaYaw, orbitaPitch = 0, 0
 				camVeiculo = nil
+				aproxVeiculo = 0
 			end
 			if camera.CameraType ~= Enum.CameraType.Scriptable then
 				camera.CameraType = Enum.CameraType.Scriptable
 			end
+			local TV = Config.TiroVeiculo
+			local DP = Config.DirigirPrimeiraPessoa
+			local olhos = primeiraDirigindo
+			local pitchMin = if armadoVeiculo then math.rad(TV.pitchMin) elseif olhos then math.rad(-60) else math.rad(-35)
+			local pitchMax = if armadoVeiculo then math.rad(TV.pitchMax) elseif olhos then math.rad(50) else math.rad(40)
 			if janelaAberta() then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 				deltaToque = Vector2.zero
@@ -273,25 +324,52 @@ function Camera.iniciar(gui: ScreenGui)
 					ultimoMouseVeiculo = os.clock()
 				end
 				orbitaYaw -= d.X
-				orbitaPitch = math.clamp(orbitaPitch - d.Y, math.rad(-35), math.rad(40))
+				orbitaPitch = math.clamp(orbitaPitch - d.Y, pitchMin, pitchMax)
+				if olhos then
+					local m = math.rad(DP.olharMax)
+					orbitaYaw = math.clamp(orbitaYaw, -m, m)
+				end
 			end
-			-- sem mexer o mouse por 1,5 s, a câmera volta para trás do veículo
-			if os.clock() - ultimoMouseVeiculo > 1.5 then
+			-- sem mexer o mouse por um tempo, a câmera volta para trás do veículo (com arma na mão não: atrapalharia a mira)
+			if not armadoVeiculo and os.clock() - ultimoMouseVeiculo > (if olhos then DP.voltar else 1.5) then
 				orbitaYaw += (0 - orbitaYaw) * math.min(1, dt * 3)
 				orbitaPitch += (0 - orbitaPitch) * math.min(1, dt * 3)
 			end
 			local olhar = assento.CFrame.LookVector
 			local yawCarro = math.atan2(-olhar.X, -olhar.Z)
-			local giro = CFrame.Angles(0, yawCarro + orbitaYaw, 0) * CFrame.Angles(math.rad(-12) + orbitaPitch, 0, 0)
-			local distancia = assento:GetAttribute("DistanciaCamera") or 16
-			local foco = assento.Position + Vector3.new(0, 3.5, 0)
-			local desejada = foco + giro:VectorToWorldSpace(Vector3.new(0, 0, distancia))
-			params.FilterDescendantsInstances = { personagem, camera, assento.Parent }
-			local bateu = workspace:Raycast(foco, desejada - foco, params)
-			local pos = if bateu then bateu.Position + (foco - desejada).Unit * 0.5 else desejada
-			local alvoCF = CFrame.lookAt(pos, foco + giro.LookVector * 10)
-			camVeiculo = if camVeiculo then camVeiculo:Lerp(alvoCF, math.min(1, dt * 10)) else alvoCF
-			camera.CFrame = camVeiculo
+			local cabeca = personagem:FindFirstChild("Head") :: BasePart?
+			aproxVeiculo += ((if armadoVeiculo and player:GetAttribute("Mirando") == true then 1 else 0) - aproxVeiculo)
+				* math.min(1, dt * 12)
+			if olhos and cabeca then
+				-- 1ª PESSOA: nos olhos do motorista (a cabeça fica escondida só para ele, mais abaixo)
+				local giro = CFrame.Angles(0, yawCarro + orbitaYaw, 0) * CFrame.Angles(orbitaPitch, 0, 0)
+				local pos = cabeca.Position + Vector3.new(0, DP.altura, 0) + olhar * DP.frente
+				camera.CFrame = CFrame.new(pos) * giro
+				camVeiculo = nil
+			elseif armadoVeiculo then
+				-- 3ª PESSOA COM ARMA: por cima do ombro direito, mira no centro da tela (sem atraso: a mira tem de responder)
+				local giro = CFrame.Angles(0, yawCarro + orbitaYaw, 0) * CFrame.Angles(orbitaPitch, 0, 0)
+				local foco = (if cabeca then cabeca.Position else assento.Position + Vector3.new(0, 3, 0)) + Vector3.new(0, TV.altura, 0)
+				local dist = TV.distancia + (TV.distanciaMirando - TV.distancia) * aproxVeiculo
+				local lado = TV.lado + (TV.ladoMirando - TV.lado) * aproxVeiculo
+				local desejada = foco + giro:VectorToWorldSpace(Vector3.new(lado, 0, dist))
+				params.FilterDescendantsInstances = { personagem, camera, assento.Parent }
+				local bateu = workspace:Raycast(foco, desejada - foco, params)
+				local pos = if bateu then bateu.Position + (foco - desejada).Unit * 0.5 else desejada
+				camera.CFrame = CFrame.new(pos) * giro
+				camVeiculo = camera.CFrame
+			else
+				local giro = CFrame.Angles(0, yawCarro + orbitaYaw, 0) * CFrame.Angles(math.rad(-12) + orbitaPitch, 0, 0)
+				local distancia = assento:GetAttribute("DistanciaCamera") or 16
+				local foco = assento.Position + Vector3.new(0, 3.5, 0)
+				local desejada = foco + giro:VectorToWorldSpace(Vector3.new(0, 0, distancia))
+				params.FilterDescendantsInstances = { personagem, camera, assento.Parent }
+				local bateu = workspace:Raycast(foco, desejada - foco, params)
+				local pos = if bateu then bateu.Position + (foco - desejada).Unit * 0.5 else desejada
+				local alvoCF = CFrame.lookAt(pos, foco + giro.LookVector * 10)
+				camVeiculo = if camVeiculo then camVeiculo:Lerp(alvoCF, math.min(1, dt * 10)) else alvoCF
+				camera.CFrame = camVeiculo
+			end
 		elseif dirigindoAntes and jogando then
 			-- saiu do veículo: volta ao modo de câmera de antes
 			dirigindoAntes = false
@@ -387,7 +465,8 @@ function Camera.iniciar(gui: ScreenGui)
 			local cabeca = personagem:FindFirstChild("Head")
 			local etiqueta = cabeca and cabeca:FindFirstChild("Etiqueta")
 			if etiqueta then
-				etiqueta.Enabled = not primeiraPessoa or dirigindo
+				-- (com arma na moto também some: ficava bem em cima da mira)
+				etiqueta.Enabled = if dirigindo then not primeiraDirigindo and not armadoVeiculo else not primeiraPessoa
 			end
 			-- com arma na mão em 1ª pessoa, os braços e a arma de verdade somem: aparece a cópia presa à câmera (VistaArma)
 			local vistaArma = player:GetAttribute("VistaArma") == true
@@ -399,6 +478,10 @@ function Camera.iniciar(gui: ScreenGui)
 					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil or d:GetAttribute("Protecao") == true
 					local daArma = vistaArma and (BRACOS[d.Name] == true or d:FindFirstAncestorOfClass("Tool") ~= nil)
 					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio or daArma)
+					-- 1ª pessoa dirigindo: só a cabeça e os acessórios somem (o corpo segura o guidão/volante)
+					if jogando and dirigindo and primeiraDirigindo then
+						esconder = d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head") or acessorio
+					end
 					d.LocalTransparencyModifier = if esconder then 1 else 0
 				end
 			end
@@ -411,11 +494,11 @@ function Camera.iniciar(gui: ScreenGui)
 		local tipoOtica = toolNaMao and toolNaMao:GetAttribute("MiraTipo")
 		-- arma parada mirando (estilo CS): só a luneta esconde a cruz; com a holográfica a cruz continua
 		local temOtica = if Config.Mira.armaParadaMirando then tipoOtica == "luneta" else tipoOtica ~= nil
-		local mirandoArma = primeiraPessoa and player:GetAttribute("Mirando") == true and temOtica
+		local mirandoArma = primeiraPessoa and not dirigindo and player:GetAttribute("Mirando") == true and temOtica
 		-- com menu aberto o cursor SEMPRE aparece (a propriedade MouseBehavior pode continuar dizendo LockCenter
 		-- enquanto o botão Modal solta o mouse de verdade: antes isso escondia o cursor nos menus em 1ª pessoa)
 		local menu = janelaAberta()
-		mira.Visible = jogando and travado and not dirigindo and not mirandoArma and not menu
+		mira.Visible = jogando and travado and (not dirigindo or armadoVeiculo) and not mirandoArma and not menu
 		UserInputService.MouseIconEnabled = menu or not (jogando and travado)
 		-- mouse solto com arma na mão (3ª pessoa): o cursor vira uma mira
 		local cursorArma = jogando and not travado and not primeiraPessoa and not dirigindo and toolNaMao ~= nil and not janelaAberta()

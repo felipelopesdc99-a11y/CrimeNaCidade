@@ -63,6 +63,7 @@ paramsParede.RespectCanCollide = true
 local passo = 0
 local ultimaRot: CFrame? = nil
 local ultimoPitch, ultimoEnvio = 0, 0
+local ultimoYaw = 0
 
 local function suave(atual: number, alvo: number, velocidade: number, dt: number): number
 	return atual + (alvo - atual) * math.min(1, dt * velocidade)
@@ -800,6 +801,11 @@ local function atualizar(dt: number)
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	PoseArma.personagemLocal = personagem
 	PoseArma.pitchLocal = math.asin(math.clamp(cam.LookVector.Y, -1, 1))
+	-- para os lados, em relação ao corpo (só usado pilotando: o braço aponta a arma para onde a câmera olha)
+	if raiz then
+		local rel = (raiz :: BasePart).CFrame:VectorToObjectSpace(cam.LookVector)
+		PoseArma.yawLocal = math.atan2(-rel.X, -rel.Z)
+	end
 
 	-- arma na mão?
 	local tool = personagem and personagem:FindFirstChildOfClass("Tool")
@@ -821,7 +827,9 @@ local function atualizar(dt: number)
 	local querVista = ferramenta ~= nil and vivo and not dirigindo and Camera.emPrimeiraPessoa()
 
 	-- MIRAR (botão direito / 🎯)
-	local mirarAgora = ferramenta ~= nil and vivo and not dirigindo and not janela and (mirandoBotao or mirandoToque)
+	-- pilotando moto/bicicleta com arma de fogo também mira (Config.TiroVeiculo)
+	local mirarAgora = ferramenta ~= nil and vivo and (not dirigindo or Camera.armadoNoVeiculo()) and not janela
+		and (mirandoBotao or mirandoToque)
 		and not (player:GetAttribute("Rolando") == true) and not ferrolhando()
 	if mirarAgora ~= mirando then
 		mirando = mirarAgora
@@ -833,10 +841,14 @@ local function atualizar(dt: number)
 	tMira = suave(tMira, if mirando then 1 else 0, 1 / (Config.Mira.tempo * 0.35), dt)
 
 	-- manda a mira (cima/baixo) ao servidor, no máximo 10x por segundo
-	if ferramenta and os.clock() - ultimoEnvio > 0.1 and math.abs(PoseArma.pitchLocal - ultimoPitch) > 0.03 then
+	-- (pilotando manda também o giro para os lados: os outros veem o braço apontar a arma)
+	local yawEnviar = if dirigindo then (PoseArma.yawLocal or 0) else 0
+	if ferramenta and os.clock() - ultimoEnvio > 0.1
+		and (math.abs(PoseArma.pitchLocal - ultimoPitch) > 0.03 or math.abs(yawEnviar - ultimoYaw) > 0.05) then
 		ultimoEnvio = os.clock()
 		ultimoPitch = PoseArma.pitchLocal
-		remotes.Mirar:FireServer(ultimoPitch)
+		ultimoYaw = yawEnviar
+		remotes.Mirar:FireServer(ultimoPitch, ultimoYaw)
 	end
 
 	if not querVista then

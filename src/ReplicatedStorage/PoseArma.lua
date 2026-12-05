@@ -18,6 +18,7 @@ local PoseArma = {}
 -- cliente: o meu personagem usa a mira ao vivo da câmera e some em 1ª pessoa (a VistaArma desenha os braços)
 PoseArma.personagemLocal = nil :: Model?
 PoseArma.pitchLocal = nil :: number?
+PoseArma.yawLocal = nil :: number? -- para os lados em relação ao corpo (pilotando: PoseArma.aplicarVeiculo)
 PoseArma.ocultarLocal = false
 
 local estado = setmetatable({}, { __mode = "k" })
@@ -117,6 +118,56 @@ end
 -- usados também pelo golpe das armas brancas (GolpeBranco.lua)
 PoseArma.juntas = juntas
 PoseArma.posicionarBraco = posicionarBraco
+
+-- PILOTANDO COM ARMA (Config.TiroVeiculo; chamado pelo Poses.aplicar DEPOIS da pose de pilotar): a cintura gira um
+-- pouco para a mira e o braço direito aponta a arma com uma mão só; o esquerdo continua no guidão.
+-- A mira vem de "MiraPitch"/"MiraYaw" (o meu boneco usa a câmera ao vivo). Devolve true se aplicou.
+function PoseArma.aplicarVeiculo(personagem: Model): boolean
+	local TV = Config.TiroVeiculo
+	local hum = personagem:FindFirstChildOfClass("Humanoid")
+	local banco = hum and hum.SeatPart
+	if not TV or not banco or not banco:IsA("VehicleSeat") or not TV.tipos[banco:GetAttribute("Pose") or ""] then
+		return false
+	end
+	local tool = personagem:FindFirstChildOfClass("Tool")
+	local info = tool and Config.Armas[tool:GetAttribute("Arma") or ""]
+	local hrp = personagem:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local maoD = personagem:FindFirstChild("RightHand")
+	local grip = maoD and maoD:FindFirstChild("RightGrip")
+	if not info or info.tipo == "branca" or not hrp or not grip or not grip:IsA("JointInstance") or hum.Health <= 0 then
+		return false
+	end
+	local j = juntas(personagem)
+	if not (j.root and j.waist and j.rs and j.re and j.rw) then
+		return false
+	end
+	local ehLocal = personagem == PoseArma.personagemLocal
+	local pitch = if ehLocal and PoseArma.pitchLocal then PoseArma.pitchLocal else (personagem:GetAttribute("MiraPitch") or 0)
+	local yaw = if ehLocal and PoseArma.yawLocal then PoseArma.yawLocal else (personagem:GetAttribute("MiraYaw") or 0)
+	pitch = math.clamp(pitch, -1.3, 1.3)
+
+	-- cintura e cabeça viram para a mira (por cima da pose de pilotar)
+	local maxC = math.rad(TV.cinturaMax)
+	local yawC = math.clamp(yaw * TV.giroCintura, -maxC, maxC)
+	j.waist.Transform = CFrame.Angles(0, yawC, 0) * j.waist.Transform
+	if j.neck then
+		j.neck.Transform = CFrame.Angles(0, math.clamp(yaw - yawC, -1, 1), 0) * j.neck.Transform
+	end
+	local quadril = hrp.CFrame * j.root.C0 * j.root.Transform * j.root.C1:Inverse()
+	local tronco = quadril * j.waist.C0 * j.waist.Transform * j.waist.C1:Inverse()
+
+	-- braço direito esticado na direção da mira, com o cano apontando para lá
+	local dir = hrp.CFrame:VectorToWorldSpace((CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)).LookVector)
+	local S = (tronco * j.rs.C0).Position
+	local comprimento = (j.re.C0.Position - j.rs.C1.Position).Magnitude + (j.rw.C0.Position - j.re.C1.Position).Magnitude
+	local alvoPulso = S + dir * comprimento * 0.9
+	local g = grip :: any
+	local giroCabo = CFrame.lookAt(Vector3.zero, dir, tronco.UpVector)
+	local pulso0 = (giroCabo * g.C1 * g.C0:Inverse()) * j.rw.C1.Position -- onde o pulso fica com o cabo na origem
+	local cabo = CFrame.new(alvoPulso - pulso0) * giroCabo
+	posicionarBraco(tronco, j.rs, j.re, j.rw, cabo * g.C1 * g.C0:Inverse(), tronco:VectorToWorldSpace(Vector3.new(1, -1, 0.3)))
+	return true
+end
 
 local function desligar(j)
 	for _, nome in { "waist", "neck", "rs", "re", "rw", "ls", "le", "lw" } do

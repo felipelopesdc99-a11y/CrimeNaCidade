@@ -204,7 +204,8 @@ function BarraArmas.iniciar(gui: ScreenGui)
 		local dirigindo = false
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if hum and hum.SeatPart and hum.SeatPart:IsA("VehicleSeat") then
-			dirigindo = true
+			-- na moto/bicicleta a barra continua: dá para sacar a arma e atirar pilotando (Config.TiroVeiculo)
+			dirigindo = not Config.TiroVeiculo.tipos[hum.SeatPart:GetAttribute("Pose") or ""]
 		end
 		barra.Visible = not dirigindo
 

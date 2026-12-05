@@ -1203,3 +1203,22 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   devagar; hipercarro a 124 com curva suave; morro das montanhas até ~45°; moto, bicicleta e hipercarro ficam em pé e no
   nível certo parados. Para testar pelo MCP: `banco.ThrottleFloat/SteerFloat` escritos a cada PreSimulation no Client.
   NÃO testado: 2 jogadores (um vendo o carro do outro), passageiro trocando o dono da rede no meio da corrida.
+
+## Atirar pilotando e 1ª pessoa dirigindo (04/12/2026, sessão de armas, testado no Play)
+- Pedidos do Felipe: "mirar em 3ª pessoa pilotando a moto e que dê pra atirar" e "dirigir em primeira pessoa na moto
+  e no carro".
+- **Atirar pilotando** (`Config.TiroVeiculo`, só `tipos` moto e bike; no carro NÃO atira — cliente e servidor recusam):
+  a barra de armas continua na moto (BarraArmas), com arma de fogo na mão a mira aparece e a câmera (Camera.lua,
+  ramo de direção) fica atrás do ombro direito (`distancia`/`lado`/`altura`), sem voltar sozinha para trás do veículo;
+  botão direito = mira (VistaArma deixa `Mirando` pilotando) → `distanciaMirando`/`ladoMirando` + zoom da arma.
+  Minha etiqueta de nome some nesse modo (ficava em cima da mira). `Camera.armadoNoVeiculo()`.
+- Tiro: o raio ignora o próprio veículo (`ignorarNoTiro` no ArmasCliente; `veiculo` no Disparar e no
+  `conferirAlegado` do Armas.lua); a origem do tiro aceita folga a mais = velocidade do banco × `folgaOrigem`.
+- Pose (`PoseArma.aplicarVeiculo`, chamada pelo Poses depois da pose de pilotar): cintura gira `giroCintura` da mira
+  (até `cinturaMax`), braço direito esticado apontando a arma (uma mão), esquerdo no guidão. A mira para os lados vai
+  no remote `Mirar(pitch, yaw)` → atributo `MiraYaw` (relativo ao HumanoidRootPart).
+- **1ª pessoa dirigindo** (`Config.DirigirPrimeiraPessoa`): dentro do veículo o V e a rodinha trocam
+  `primeiraDirigindo` (separado da câmera de andar: o veículo sempre começa em 3ª pessoa). Câmera nos olhos, mouse
+  olha até `olharMax` para os lados e volta para a frente depois de `voltar` s; só a cabeça e os acessórios somem.
+- Testado no Play: Glock e AK atirando da moto parada (acertou o boneco, "EM COMBATE"), 1ª pessoa na moto com a Glock;
+  o Felipe pilotou e atirou de AK nos bonecos. Não testado: 1ª pessoa no carro, 2 jogadores (MiraYaw do outro).

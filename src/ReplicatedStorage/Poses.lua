@@ -172,7 +172,9 @@ end
 
 function Poses.aplicar(personagem: Model, agora: number)
 	if aplicarPilotando(personagem) then
-		return -- dirigindo: nada de soco, agachar ou segurar arma
+		-- dirigindo: nada de soco nem agachar; na moto/bicicleta com arma de fogo o braço aponta a arma (Config.TiroVeiculo)
+		PoseArma.aplicarVeiculo(personagem)
+		return
 	end
 	aplicarSoco(personagem, agora)
 	local rolando, progresso = Poses.rolando(personagem, agora)

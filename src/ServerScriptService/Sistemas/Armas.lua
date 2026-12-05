@@ -540,7 +540,7 @@ Armas.aplicarDano = aplicarDano -- granada e molotov (Utilitarios.lua) usam o me
 	- não tem parede no caminho (linha de visão).
 	Se não passar, o servidor usa o próprio raio (como antes).
 ]]
-function conferirAlegado(personagem: Model, origem: Vector3, dir: Vector3, info, alegado): (BasePart?, Vector3?)
+function conferirAlegado(personagem: Model, origem: Vector3, dir: Vector3, info, alegado, veiculo: Instance?): (BasePart?, Vector3?)
 	if typeof(alegado) ~= "table" then
 		return nil, nil
 	end
@@ -565,7 +565,7 @@ function conferirAlegado(personagem: Model, origem: Vector3, dir: Vector3, info,
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { personagem, modelo }
+	params.FilterDescendantsInstances = if veiculo then { personagem, modelo, veiculo } else { personagem, modelo }
 	local parede = workspace:Raycast(origem, v * 0.97, params)
 	if parede and parede.Instance.CanCollide and parede.Instance.Transparency < 0.9 then
 		return nil, nil
@@ -717,10 +717,15 @@ function Armas.iniciar()
 	end)
 
 	-- para onde cada jogador mira (cima/baixo): todo mundo vê o tronco e a arma inclinarem (PoseArma)
-	Remotes.Mirar.OnServerEvent:Connect(function(player, pitch)
+	Remotes.Mirar.OnServerEvent:Connect(function(player, pitch, ...)
 		local personagem = player.Character
 		if personagem and typeof(pitch) == "number" and pitch == pitch then
 			personagem:SetAttribute("MiraPitch", math.round(math.clamp(pitch, -1.3, 1.3) * 100) / 100)
+		end
+		-- pilotando: para os lados também (PoseArma.aplicarVeiculo)
+		local yaw = select(2, ...)
+		if personagem and typeof(yaw) == "number" and yaw == yaw then
+			personagem:SetAttribute("MiraYaw", math.round(math.clamp(yaw, -math.pi, math.pi) * 100) / 100)
 		end
 	end)
 	Remotes.Disparar.OnServerEvent:Connect(function(player, tool, origem, direcoes, alegados)
@@ -753,7 +758,19 @@ function Armas.iniciar()
 		if ultimo and agora - ultimo < info.cadencia * 0.8 then
 			return -- 20% de tolerância para lag
 		end
-		if (origem - cabeca.Position).Magnitude > 8 then
+		-- pilotando: só na moto/bicicleta (Config.TiroVeiculo); com o veículo andando o cliente está à frente do servidor
+		-- (ele é o dono da física), então a folga cresce com a velocidade
+		local banco = humanoid.SeatPart
+		local veiculo: Instance? = nil
+		local folga = 8
+		if banco and banco:IsA("VehicleSeat") then
+			if not Config.TiroVeiculo.tipos[banco:GetAttribute("Pose") or ""] then
+				return
+			end
+			veiculo = banco.Parent
+			folga += banco.AssemblyLinearVelocity.Magnitude * Config.TiroVeiculo.folgaOrigem
+		end
+		if (origem - cabeca.Position).Magnitude > folga then
 			return -- origem do tiro longe demais do personagem
 		end
 
@@ -765,7 +782,7 @@ function Armas.iniciar()
 
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = { personagem }
+		params.FilterDescendantsInstances = if veiculo then { personagem, veiculo } else { personagem }
 
 		local acertos = {}
 		local acertou, naCabeca, matou = false, false, false
@@ -776,7 +793,7 @@ function Armas.iniciar()
 				dir = dir.Unit
 				local fim = origem + dir * info.alcance
 				-- 1) o cliente diz o que acertou: se passar na conferência, vale (justo para quem tem ping)
-				local parte, ponto = conferirAlegado(personagem, origem, dir, info, alegados and alegados[i])
+				local parte, ponto = conferirAlegado(personagem, origem, dir, info, alegados and alegados[i], veiculo)
 				-- 2) senão, o servidor faz o próprio raio
 				if not parte then
 					local resultado = workspace:Raycast(origem, dir * info.alcance, params)

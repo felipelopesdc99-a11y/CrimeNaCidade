@@ -162,12 +162,23 @@ function ArmasCliente.espalhamentoAtual(info): number
 	return s
 end
 
+-- o que o raio do tiro ignora: eu, a câmera e o veículo em que estou sentado (atirando da moto)
+local function ignorarNoTiro(personagem: Model): { Instance }
+	local lista: { Instance } = { personagem, workspace.CurrentCamera }
+	local hum = personagem:FindFirstChildOfClass("Humanoid")
+	local banco = hum and hum.SeatPart
+	if banco and banco:IsA("VehicleSeat") and banco.Parent then
+		table.insert(lista, banco.Parent)
+	end
+	return lista
+end
+
 -- ponto exato no centro da tela (onde está a mira)
 local function pontoDaMira(personagem: Model, alcance: number): Vector3
 	local camera = workspace.CurrentCamera
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { personagem, camera }
+	params.FilterDescendantsInstances = ignorarNoTiro(personagem)
 	local origem = camera.CFrame.Position
 	local direcao = camera.CFrame.LookVector * (alcance + 50)
 	-- mouse SOLTO (3ª pessoa sem mirar, ver Camera.lua): o tiro vai onde o cursor aponta
@@ -197,6 +208,10 @@ local function disparar()
 	end
 	if player:GetAttribute("UIAberta") then
 		return -- celular/loja aberto (mouse solto): clicar fora da janela não atira
+	end
+	local banco = hum.SeatPart
+	if banco and banco:IsA("VehicleSeat") and not Config.TiroVeiculo.tipos[banco:GetAttribute("Pose") or ""] then
+		return -- no carro não atira (só na moto e na bicicleta)
 	end
 	local agora = os.clock()
 	if (tool:GetAttribute("Municao") or 0) <= 0 then
@@ -235,7 +250,7 @@ local function disparar()
 	-- o que cada bala acertou AQUI (o servidor confere e aceita, com folga para o ping)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { personagem, workspace.CurrentCamera }
+	params.FilterDescendantsInstances = ignorarNoTiro(personagem)
 	local resultados, alegados = {}, {}
 	for i, dir in direcoes do
 		local r = workspace:Raycast(origem, dir * info.alcance, params)

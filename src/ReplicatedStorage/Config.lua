@@ -1745,6 +1745,31 @@ Config.PosePilotar = {
 	},
 }
 
+-- ATIRAR PILOTANDO (pedido do Felipe 04/12/2026: "mirar em 3ª pessoa pilotando a moto e atirar"). Só nos tipos
+-- abaixo (no carro não). Com arma de fogo na mão a mira aparece, o mouse mira e a câmera não volta sozinha para trás;
+-- botão direito = câmera por cima do ombro + zoom da arma. O braço direito aponta a arma, o esquerdo fica no guidão.
+Config.TiroVeiculo = {
+	tipos = { moto = true, bike = true },
+	distancia = 10, -- câmera atrás com arma na mão (studs; sem arma vale a distância do veículo)
+	lado = 3.6, -- câmera para a direita com arma na mão (o corpo não tampa o meio da tela)
+	altura = 1.3, -- acima da cabeça
+	distanciaMirando = 6, -- mirando (botão direito)
+	ladoMirando = 3,
+	pitchMin = -60, pitchMax = 55, -- até quantos graus a câmera olha para baixo/cima com arma na mão
+	giroCintura = 0.45, -- quanto do giro da mira a cintura acompanha (o resto é o braço)
+	cinturaMax = 70, -- graus
+	folgaOrigem = 0.35, -- servidor: segundos de movimento do veículo aceitos a mais na origem do tiro (ping)
+}
+
+-- 1ª PESSOA DIRIGINDO (V ou rodinha dentro do veículo; pedido do Felipe 04/12/2026). Câmera nos olhos, o mouse
+-- olha em volta e depois de `voltar` segundos parado ela volta a olhar para a frente.
+Config.DirigirPrimeiraPessoa = {
+	olharMax = 120, -- graus para cada lado
+	frente = 0.35, -- studs à frente do centro da cabeça
+	altura = 0.25,
+	voltar = 1.5,
+}
+
 Config.Veiculos = {
 	-- (04/12/2026) modelos realistas da Creator Store em ServerStorage > VeiculosCompraveis, limpos.
 	-- modelo = nome do modelo na pasta; neon = luz colorida embaixo (cor em Config.Neon, tecla N)
