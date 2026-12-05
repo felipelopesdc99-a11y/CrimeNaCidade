@@ -351,6 +351,9 @@ Config.Armas = {
 		apoio = 0.32, capsula = 1.1, chute = 2.4, espalhamentoQuadril = 10, tremor = 2.6,
 		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 10, lunetaPropria = true, -- o modelo já tem luneta
 		ferrolho = { atraso = 0.25, tempo = 0.95, som = "rbxassetid://99473608044731", volume = 0.7, tom = 1 },
+		-- coice (pedido do Felipe, 05/12/2026: "precisa ter recoil após cada tiro, a mira subindo um pouco"): mirando
+		-- cada tiro sobe ~2° na luneta (vertical × Config.Mira.recuo, 1/5 da tela com zoom 10) e desce sozinho em ~0,6 s
+		recuo = { vertical = 4, horizontal = 0.6, maximo = 10, recuperacao = 3.5 },
 		som = "rbxassetid://98063753863205", volume = 0.55, tom = 1, somDuracao = 2.5,
 	},
 	Estilingue = {
