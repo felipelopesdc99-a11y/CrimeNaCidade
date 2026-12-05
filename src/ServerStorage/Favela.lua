@@ -288,7 +288,7 @@ local function parede(pai: Instance, cf: CFrame, comp: number, alt: number, cor:
 	peca(pai, Vector3.new(vao.l, alt - vao.a, ESP), cf * CFrame.new(vao.x, vao.a + (alt - vao.a) / 2, 0), cor, mat)
 end
 
-local function barracoAberto(pai: Instance, b, numero: number, idFavela: string, textos: { string }): Model
+local function barracoAberto(pai: Instance, b, numero: number, idFavela: string, textos: { string }, mercado: boolean?): Model
 	local m = Instance.new("Model")
 	m.Name = ("Barraco_%s_%d"):format(idFavela, numero)
 	local visual = Instance.new("Model")
@@ -339,31 +339,67 @@ local function barracoAberto(pai: Instance, b, numero: number, idFavela: string,
 	local yc = TOPO_CHAO + CH
 	local fundo = d / 2 - ESP - 0.1
 	local lado = w / 2 - ESP - 0.1
-	-- colchão deitado ao longo do fundo, geladeira no canto e a TV numa prateleira na parede da direita (acima do
-	-- chão): a frente e o meio ficam livres para a caixa e o baú (o Saque precisa de ~5 × 4 studs sem nada)
-	peca(moveis, Vector3.new(5.6, 0.7, 3.2), centro * CFrame.new(-lado + 2.8, yc + 0.35, fundo - 1.6), Color3.fromRGB(200, 190, 170), Enum.Material.Fabric).Name = "Colchao"
-	peca(moveis, Vector3.new(2.4, 5.6, 2.2), centro * CFrame.new(lado - 1.2, yc + 2.8, fundo - 1.1), Color3.fromRGB(225, 225, 220), Enum.Material.SmoothPlastic).Name = "Geladeira"
-	local zm = fundo - 2.2 - 2
-	peca(moveis, Vector3.new(1.4, 0.2, 2.6), centro * CFrame.new(lado - 0.7, yc + 3.4, zm), Color3.fromRGB(120, 85, 60), Enum.Material.Wood, false).Name = "Prateleira"
-	peca(moveis, Vector3.new(1.3, 1.3, 1.8), centro * CFrame.new(lado - 0.75, yc + 3.5 + 0.65, zm), Color3.fromRGB(40, 40, 44), Enum.Material.SmoothPlastic, false).Name = "TVVelha"
-	-- balde e chinelo jogados (sem colisão)
-	peca(moveis, Vector3.new(0.9, 1, 0.9), centro * CFrame.new(-lado + 0.7, yc + 0.5, fundo - 4), Color3.fromRGB(40, 90, 160), Enum.Material.Plastic, false).Name = "Balde"
-	peca(moveis, Vector3.new(0.5, 0.1, 1.1), centro * CFrame.new(-lado + 3.4, yc + 0.05, fundo - 4), Color3.fromRGB(60, 120, 60), Enum.Material.Rubber, false).Name = "Chinelo"
+	local corLuz = Color3.fromRGB(255, 214, 150)
+	if mercado then
+		-- MERCADO NEGRO: balcão no fundo com armas em cima, painel de armas na parede, caixas de munição, luz vermelha.
+		-- O vendedor (Contrabando.lua) fica entre o balcão e a parede do fundo, olhando para a porta.
+		corLuz = Color3.fromRGB(255, 70, 60)
+		local lb = math.min(w - 2 * ESP - 1.5, 7.5)
+		local balcao = peca(moveis, Vector3.new(lb, 3.2, 1.6), centro * CFrame.new(0, yc + 1.6, fundo - 3), Color3.fromRGB(70, 60, 55), Enum.Material.WoodPlanks)
+		balcao.Name = "MercadoNegro" .. idFavela
+		balcao:SetAttribute("Favela", idFavela)
+		balcao:SetAttribute("Frente", centro.LookVector) -- para a porta
+		local preto = Color3.fromRGB(28, 28, 30)
+		-- "armas" deitadas no balcão (só enfeite, sem colisão)
+		for i, x in { -lb / 2 + 1.2, -0.6, lb / 2 - 1.6 } do
+			local comp = if i == 2 then 3 else 1.4
+			peca(moveis, Vector3.new(comp, 0.25, 0.5), centro * CFrame.new(x, yc + 3.33, fundo - 3) * CFrame.Angles(0, math.rad(8 * i), 0), preto, Enum.Material.Metal, false)
+			peca(moveis, Vector3.new(0.3, 0.5, 0.3), centro * CFrame.new(x - comp / 2 + 0.35, yc + 3.2, fundo - 2.85), preto, Enum.Material.Metal, false)
+		end
+		-- painel de madeira na parede do fundo com fuzis pendurados (acima da cabeça do vendedor)
+		peca(moveis, Vector3.new(lb, 2.6, 0.2), centro * CFrame.new(0, yc + 5.4, fundo - 0.1), Color3.fromRGB(110, 80, 55), Enum.Material.Wood, false)
+		for k = -1, 1 do
+			peca(moveis, Vector3.new(3.4, 0.35, 0.3), centro * CFrame.new(k * 2.3, yc + 5.4 + (k % 2) * 0.5, fundo - 0.35) * CFrame.Angles(0, 0, math.rad(10)), preto, Enum.Material.Metal, false)
+		end
+		-- caixas de munição verdes nos cantos da frente do balcão
+		for _, sx in { -1, 1 } do
+			peca(moveis, Vector3.new(1.6, 1.1, 1.1), centro * CFrame.new(sx * (lado - 1), yc + 0.55, fundo - 1.2), Color3.fromRGB(70, 85, 50), Enum.Material.Metal)
+			peca(moveis, Vector3.new(1.6, 1.1, 1.1), centro * CFrame.new(sx * (lado - 1), yc + 1.65, fundo - 1.2), Color3.fromRGB(80, 95, 55), Enum.Material.Metal)
+		end
+	else
+		-- colchão deitado ao longo do fundo, geladeira no canto e a TV numa prateleira na parede da direita (acima do
+		-- chão): a frente e o meio ficam livres para a caixa e o baú (o Saque precisa de ~5 × 4 studs sem nada)
+		peca(moveis, Vector3.new(5.6, 0.7, 3.2), centro * CFrame.new(-lado + 2.8, yc + 0.35, fundo - 1.6), Color3.fromRGB(200, 190, 170), Enum.Material.Fabric).Name = "Colchao"
+		peca(moveis, Vector3.new(2.4, 5.6, 2.2), centro * CFrame.new(lado - 1.2, yc + 2.8, fundo - 1.1), Color3.fromRGB(225, 225, 220), Enum.Material.SmoothPlastic).Name = "Geladeira"
+		local zm = fundo - 2.2 - 2
+		peca(moveis, Vector3.new(1.4, 0.2, 2.6), centro * CFrame.new(lado - 0.7, yc + 3.4, zm), Color3.fromRGB(120, 85, 60), Enum.Material.Wood, false).Name = "Prateleira"
+		peca(moveis, Vector3.new(1.3, 1.3, 1.8), centro * CFrame.new(lado - 0.75, yc + 3.5 + 0.65, zm), Color3.fromRGB(40, 40, 44), Enum.Material.SmoothPlastic, false).Name = "TVVelha"
+		-- balde e chinelo jogados (sem colisão)
+		peca(moveis, Vector3.new(0.9, 1, 0.9), centro * CFrame.new(-lado + 0.7, yc + 0.5, fundo - 4), Color3.fromRGB(40, 90, 160), Enum.Material.Plastic, false).Name = "Balde"
+		peca(moveis, Vector3.new(0.5, 0.1, 1.1), centro * CFrame.new(-lado + 3.4, yc + 0.05, fundo - 4), Color3.fromRGB(60, 120, 60), Enum.Material.Rubber, false).Name = "Chinelo"
+	end
 	-- lâmpada pendurada
 	local lamp = peca(moveis, Vector3.new(0.5, 0.5, 0.5), centro * CFrame.new(0, A - 1, 0), Color3.fromRGB(255, 230, 170), Enum.Material.Neon, false)
 	lamp.Shape = Enum.PartType.Ball
 	local luz = Instance.new("PointLight")
 	luz.Brightness = 0.7
 	luz.Range = 12
-	luz.Color = Color3.fromRGB(255, 214, 150)
+	luz.Color = corLuz
 	luz.Parent = lamp
+	lamp.Color = corLuz
 	-- Piso invisível (o Saque.lua acha o chão por ele) e a tag
 	local piso = peca(m, Vector3.new(w - 2 * ESP, 0.1, d - 2 * ESP), CFrame.new(cx, TOPO_CHAO + 0.05, cz), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, false)
 	piso.Name = "Piso"
 	piso.Transparency = 1
+	m:SetAttribute("Topo", y)
+	if mercado then
+		m.Name = "MercadoNegro_" .. idFavela
+		m.Parent = pai
+		CollectionService:AddTag(moveis:FindFirstChild("MercadoNegro" .. idFavela) :: BasePart, "MercadoNegro") -- Contrabando.lua põe o vendedor
+		return m
+	end
 	m:SetAttribute("TipoSaque", "Barraco")
 	m:SetAttribute("Nome", "Barraco")
-	m:SetAttribute("Topo", y)
 	m.Parent = pai
 	CollectionService:AddTag(m, "LugarSaque")
 	return m
@@ -624,6 +660,19 @@ local function montarComunidade(pasta: Folder, info, evitar, params: OverlapPara
 		end
 	end
 
+	-- mercado negro: um barraco grande fundo na comunidade (o mais longe da banca), que não é aberto para saque
+	local mercado = nil
+	if Config.MercadoNegro and Config.MercadoNegro.vendedores[id] then
+		local ref = if banca then Vector2.new((banca[1] + banca[2]) / 2, (banca[3] + banca[4]) / 2) else Vector2.new(X0, Z0)
+		local dist = -1
+		for _, n in candidatos do
+			local dd = (Vector2.new(lugares[n].x, lugares[n].z) - ref).Magnitude
+			if not abertos[n] and dd > dist then
+				mercado, dist = n, dd
+			end
+		end
+	end
+
 	-- monta
 	local topos = {}
 	local numero = 0
@@ -631,7 +680,9 @@ local function montarComunidade(pasta: Folder, info, evitar, params: OverlapPara
 		local r = rng:NextNumber()
 		l.andares = if r < 0.35 then 1 elseif r < 0.82 then 2 else 3
 		local b
-		if abertos[n] then
+		if n == mercado then
+			b = barracoAberto(barracos, l, 0, id, textos, true)
+		elseif abertos[n] then
 			numero += 1
 			b = barracoAberto(barracos, l, numero, id, textos)
 		else

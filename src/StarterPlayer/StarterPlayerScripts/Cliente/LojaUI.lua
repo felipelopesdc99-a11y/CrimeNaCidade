@@ -73,6 +73,8 @@ local function estiloLoja(lojaId: string): (Color3, string)
 		return Color3.fromRGB(190, 55, 55), "alvo"
 	elseif lojaId == "BalcaoRestaurante" then
 		return Color3.fromRGB(220, 120, 40), "carrinho"
+	elseif Config.Lojas[lojaId] and Config.Lojas[lojaId].soSujo then
+		return Color3.fromRGB(60, 60, 66), "alvo" -- mercado negro das comunidades
 	elseif Config.Lojas[lojaId] and Config.Lojas[lojaId].pagaSujo then
 		return Color3.fromRGB(150, 100, 40), "carrinho" -- banca de contrabando das comunidades
 	end
@@ -105,11 +107,14 @@ function LojaUI.iniciar(gui: ScreenGui)
 		local banco = ls and ls:FindFirstChild("Banco")
 		local texto = "Banco " .. UI.dinheiro(banco and banco.Value or 0)
 		local loja = lojaAtual and Config.Lojas[lojaAtual]
-		if loja and loja.pagaSujo then
+		if loja and loja.soSujo then
+			texto = "Sujo " .. UI.dinheiro(player:GetAttribute("Bolsa") or 0)
+		elseif loja and loja.pagaSujo then
 			texto = ("Sujo %s · %s"):format(UI.dinheiro(player:GetAttribute("Bolsa") or 0), texto)
 		end
 		saldo.Text = texto
-		subtitulo.Text = if loja and loja.pagaSujo then "Paga com o dinheiro sujo (o que faltar sai do banco)" else "Paga com o dinheiro do banco"
+		subtitulo.Text = if loja and loja.soSujo then ("Só aceita dinheiro SUJO · %d%% mais caro que a loja de armas"):format(math.round(((loja.multiplicador or 1) - 1) * 100))
+			elseif loja and loja.pagaSujo then "Paga com o dinheiro sujo (o que faltar sai do banco)" else "Paga com o dinheiro do banco"
 	end
 
 	local lista = UI.novo("ScrollingFrame", {
@@ -177,6 +182,7 @@ function LojaUI.iniciar(gui: ScreenGui)
 		end
 		for i, p in loja.produtos do
 			local emoji, nome, desc, preco, corItem = descreverProduto(p)
+			preco = Config.precoLoja(lojaId, preco) -- mercado negro: mais caro
 			local atual = if sorteiaRaridade(p) then raridadeAtual(p) else nil
 			local Ratual = atual and Config.Raridades[atual]
 			if Ratual then

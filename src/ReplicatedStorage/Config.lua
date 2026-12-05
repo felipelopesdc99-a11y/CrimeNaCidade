@@ -1082,6 +1082,33 @@ Config.Lojas = {
 }
 
 --[[
+	MERCADO NEGRO (pedido do Felipe, 05/12/2026: "dinheiro sujo não dá pra gastar com nada"): um vendedor escondido
+	num barraco de cada comunidade (Favela.lua monta, Contrabando.lua põe o NPC) vende TUDO da loja de armas
+	(armas, munição, colete, capacete, acessórios, utilitários) SÓ por dinheiro SUJO, com o preço × multiplicador.
+	Sem ícone no mapa (como os receptadores). A lavagem continua valendo a pena: o banco compra mais barato.
+]]
+Config.MercadoNegro = {
+	multiplicador = 1.3, -- 30% mais caro que a loja de armas
+	vendedores = {
+		MorroVelho = { nome = "Zé Pólvora", pele = Color3.fromRGB(150, 102, 70), camisa = Color3.fromRGB(30, 30, 32), calca = Color3.fromRGB(45, 55, 40) },
+		VilaEsperanca = { nome = "Sombra", pele = Color3.fromRGB(90, 58, 40), camisa = Color3.fromRGB(110, 20, 25), calca = Color3.fromRGB(28, 28, 30) },
+	},
+}
+for id in Config.MercadoNegro.vendedores do
+	Config.Lojas["MercadoNegro" .. id] = {
+		titulo = "🔫 MERCADO NEGRO", soSujo = true, semBalcao = true, multiplicador = Config.MercadoNegro.multiplicador,
+		produtos = Config.Lojas.BalcaoLoja.produtos,
+	}
+end
+
+-- preço de um produto naquela loja (o mercado negro cobra mais caro)
+function Config.precoLoja(lojaId: string?, preco: number): number
+	local loja = lojaId and Config.Lojas[lojaId]
+	local mult = loja and loja.multiplicador or 1
+	return math.floor(preco * mult + 0.5)
+end
+
+--[[
 	NPCs (vendedores e atendentes). Cada um fica atrás do balcão "alvo", de frente para a entrada.
 	O "E" daquele lugar (Comprar, Lavar...) passa a ficar no NPC, com o nome dele.
 	Cores: pele, camisa e calça (Color3). Não levam dano.

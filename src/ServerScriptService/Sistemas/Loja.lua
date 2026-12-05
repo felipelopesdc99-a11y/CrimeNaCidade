@@ -49,6 +49,16 @@ local lojaAtual = nil -- loja do pedido que está sendo atendido (para o cobrar 
 
 local function cobrar(player: Player, preco: number): boolean
 	local loja = lojaAtual and Config.Lojas[lojaAtual]
+	preco = Config.precoLoja(lojaAtual, preco) -- mercado negro: mais caro
+	if loja and loja.soSujo then
+		-- mercado negro: SÓ dinheiro sujo
+		local sujo = Estado.getBolsa(player)
+		if sujo < preco then
+			return false
+		end
+		Estado.setBolsa(player, sujo - preco)
+		return true
+	end
 	if loja and loja.pagaSujo then
 		-- fornecedor de contrabando: primeiro o dinheiro SUJO da bolsa, o que faltar sai do banco
 		local sujo = Estado.getBolsa(player)
@@ -117,13 +127,15 @@ function Loja.iniciar()
 			return false, "Esta loja não vende isso."
 		end
 		lojaAtual = lojaId -- (o atendimento abaixo não espera nada: o cobrar lê isso na hora)
-		local semDinheiro = if Config.Lojas[lojaId].pagaSujo then "Dinheiro insuficiente (sujo + banco)." else nil
+		local semDinheiro = if Config.Lojas[lojaId].soSujo then "Dinheiro SUJO insuficiente (aqui só aceita sujo)."
+			elseif Config.Lojas[lojaId].pagaSujo then "Dinheiro insuficiente (sujo + banco)."
+			else "Dinheiro insuficiente no banco."
 
 		if tipo == "colete" or tipo == "capacete" then
 			local chave = if tipo == "colete" then "Colete" else "Capacete"
 			local cfg = if tipo == "colete" then Config.Colete else Config.Capacete
 			if not cobrar(player, cfg.preco) then
-				return false, "Dinheiro insuficiente no banco."
+				return false, semDinheiro
 			end
 			local sorteio = Inventario.sortearRaridade()
 			local fica = Protecao.equipar(player, chave, sorteio)
@@ -140,7 +152,7 @@ function Loja.iniciar()
 				return false, "A sua já é LENDÁRIA."
 			end
 			if not cobrar(player, info.preco) then
-				return false, "Dinheiro insuficiente no banco."
+				return false, semDinheiro
 			end
 			local sorteio = Inventario.sortearRaridade()
 			local nome = info.nome or id
@@ -166,7 +178,7 @@ function Loja.iniciar()
 				return false, ("Você só pode carregar %d de %s."):format(info.max, info.nome)
 			end
 			if not cobrar(player, info.preco) then
-				return false, semDinheiro or "Dinheiro insuficiente no banco."
+				return false, semDinheiro
 			end
 			if info.tipo == "acessorio" then
 				local sorteio = Inventario.sortearRaridade()
@@ -188,7 +200,7 @@ function Loja.iniciar()
 				return false, "Você já tem esse veículo."
 			end
 			if not cobrar(player, info.preco) then
-				return false, "Dinheiro insuficiente no banco."
+				return false, semDinheiro
 			end
 			Veiculos.adicionar(player, id)
 			task.spawn(Dados.salvar, player)

@@ -730,6 +730,16 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Saída. Banca do Tio Juca: $300 sujo + $1.000 no banco → comprou relógios ($500: sujo 0, banco 800) e recusou a
   caixa de eletrônicos ("Dinheiro insuficiente (sujo + banco)"). Doutor Lauro pagou $895 sujo pelos 5 relógios.
   Prints da banca e de um barraco aberto conferidos. NÃO visto: o app Mapa desenhando as comunidades, 2 jogadores.
+- **Mercado negro** (Felipe, 05/12: "dinheiro sujo não dá pra gastar com nada"; escolheu esta opção entre "lojas aceitam
+  sujo" e "lojas com taxa no sujo"): `Config.MercadoNegro` (multiplicador 1,3 + vendedor por comunidade: Zé Pólvora no
+  Morro Velho, Sombra na Vila Esperança). `Config.Lojas.MercadoNegro<id>` = os MESMOS produtos da `BalcaoLoja`,
+  `soSujo = true` (o `cobrar` do Loja.lua só tira da bolsa, nunca do banco) e `multiplicador`; `Config.precoLoja(lojaId,
+  preco)` aplica o multiplicador no servidor (cobrar) e na tela (LojaUI: cabeçalho cinza, "Só aceita dinheiro SUJO · 30%
+  mais caro", saldo só do sujo). Favela.lua: o candidato a barraco aberto MAIS LONGE da banca (que não foi sorteado
+  para saque) vira `MercadoNegro_<id>` (barracoAberto com `mercado = true`: balcão "MercadoNegro<id>" com atributos
+  Favela/Frente e tag "MercadoNegro", armas no balcão, painel de fuzis na parede, caixas de munição, luz vermelha; sem
+  caixa/baú). Contrabando.lua (`ligarMercado`) põe o vendedor atrás do balcão e o E "Mercado negro". Sem ícone no mapa.
+  NÃO testado no Play (Studio fechado): só o verificador.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,

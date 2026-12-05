@@ -9,6 +9,8 @@
 	  do dia (sorteada a cada Config.Contrabando.intervaloPreco, igual para o servidor todo). A tabela de preços aparece
 	  em cima da cabeça do comprador, de perto.
 	(Mercadoria pirata/falsificada e não droga: as regras da Roblox proíbem mostrar compra e venda de drogas.)
+	- MERCADO NEGRO (Config.MercadoNegro): vendedor escondido num barraco de cada comunidade (balcão
+	  "MercadoNegro<id>", tag "MercadoNegro"); vende tudo da loja de armas SÓ por dinheiro sujo, mais caro.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -140,6 +142,30 @@ local function ligarBanca(mesa: Instance, pasta: Folder)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = mesa
 	Loja.registrarBalcao(lojaId, mesa, prompt)
+end
+
+-- mercado negro: o vendedor fica entre o balcão e a parede do fundo, olhando para a porta
+local function ligarMercado(balcao: Instance, pasta: Folder)
+	if not balcao:IsA("BasePart") then
+		return
+	end
+	local id = balcao:GetAttribute("Favela")
+	local lojaId = "MercadoNegro" .. tostring(id)
+	local info = Config.MercadoNegro and Config.MercadoNegro.vendedores[id]
+	if not Config.Lojas[lojaId] or not info then
+		warn("[Contrabando] Mercado negro sem loja/vendedor no Config: " .. lojaId)
+		return
+	end
+	local frente = balcao:GetAttribute("Frente") or Vector3.new(0, 0, -1)
+	local base = Vector3.new(balcao.Position.X, balcao.Position.Y - balcao.Size.Y / 2, balcao.Position.Z)
+	criarBoneco(info, pasta, base - frente * (balcao.Size.Z / 2 + 1.1), frente, "Mercado negro · só dinheiro sujo")
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Mercado negro"
+	prompt.ObjectText = info.nome
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = balcao
+	Loja.registrarBalcao(lojaId, balcao, prompt)
 end
 
 ------------------------------------------------------------------------ compradores
@@ -286,6 +312,12 @@ function Contrabando.iniciar()
 	end)
 	for _, mesa in CollectionService:GetTagged("BancaFornecedor") do
 		ligarBanca(mesa, pasta)
+	end
+	CollectionService:GetInstanceAddedSignal("MercadoNegro"):Connect(function(balcao)
+		ligarMercado(balcao, pasta)
+	end)
+	for _, balcao in CollectionService:GetTagged("MercadoNegro") do
+		ligarMercado(balcao, pasta)
 	end
 end
 
