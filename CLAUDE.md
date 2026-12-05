@@ -1265,3 +1265,15 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   olha até `olharMax` para os lados e volta para a frente depois de `voltar` s; só a cabeça e os acessórios somem.
 - Testado no Play: Glock e AK atirando da moto parada (acertou o boneco, "EM COMBATE"), 1ª pessoa na moto com a Glock;
   o Felipe pilotou e atirou de AK nos bonecos. Não testado: 1ª pessoa no carro, 2 jogadores (MiraYaw do outro).
+
+## Sons dos veículos (05/12/2026, NÃO testado no Play ainda — o Studio estava fechado)
+- Pedido do Felipe: "moto e carro estão sem som, sons genéricos por enquanto, individual para cada carro e moto".
+- `Cliente/SonsVeiculos.lua` + `Config.SonsVeiculos` (um som de motor por veículo em `veiculos[id]`: `motor`, `volume`,
+  `tom = {parado, máximo}`, `marchas`, `partida`, `tomBuzina`; bicicletas usam `pedal`). Cada cliente toca no `Chassi` de
+  todo veículo de `workspace.Veiculos` a até `distancia`: motor em loop com o tom pela rotação (marchas simuladas pela
+  velocidade, cai na troca), volume sobe acelerando, partida ao sentar no `Banco`, pneu cantando de lado (só carro).
+- **Buzina = H dirigindo** (sentado os utilitários não funcionam, então o H da bandagem não briga): `Veiculo("buzina")` →
+  servidor confere o banco e a espera → remote `Buzina` para todos. Moto = buzina fina, bicicleta = buzina bem aguda (provisória).
+- Sons grátis da Creator Store escolhidos pelo nome (motores gravados numa rotação fixa, ex. "s55_eng_accel_6220").
+  Falta: conferir no Studio se todos carregam (TimeLength > 0) e ajustar `tom`/`volume` de ouvido.
+
