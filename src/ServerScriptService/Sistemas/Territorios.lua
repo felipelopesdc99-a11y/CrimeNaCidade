@@ -134,7 +134,7 @@ local function temMembroOnline(faccaoId: string): boolean
 end
 
 -- Muda NA HORA. Bairro sem dono: a facção com mais influência domina quando chega no `minimo`.
--- Bairro com dono: a rival que PASSAR a influência do dono toma o bairro (empate fica com o dono);
+-- Bairro com dono: a rival que passar a influência do dono com FOLGA (× margemTomar) e tiver o `minimo` toma o bairro;
 -- se a influência do dono zerar, o bairro volta a ficar sem dono (até alguém chegar no mínimo).
 function decidirDono(bairro: string)
 	local tabela = influencia[bairro]
@@ -150,6 +150,8 @@ function decidirDono(bairro: string)
 	end
 	if not atual and melhorPts < T.minimo then
 		melhor = nil
+	elseif atual and melhor ~= atual and (melhorPts < T.minimo or melhorPts < tabela[atual] * (T.margemTomar or 1)) then
+		melhor = atual -- passou o dono, mas ainda sem a folga: o bairro continua com ele
 	end
 	atual = donos[bairro]
 	if melhor ~= atual then

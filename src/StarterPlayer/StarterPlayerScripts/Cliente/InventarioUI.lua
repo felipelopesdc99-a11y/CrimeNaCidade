@@ -740,7 +740,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			linha(("%s · $%d/min"):format(b.nome, b.renda), ("%s · sua influência %d"):format(dono, TerritoriosCliente.meusPontos(b.id)), nil)
 		end
 		linha("Como dominar", ("Fique no bairro e cometa crimes lá (caixas, cofres, vitrines, banco). Sem dono: precisa de %d de influência."):format(Config.Territorios.minimo), nil)
-		linha("Como tomar de outra facção", "Faça o mesmo no bairro dela: a influência dela cai e a sua sobe. Passou, o bairro é seu na hora.", nil)
+		linha("Como tomar de outra facção", ("Faça o mesmo no bairro dela: a sua sobe e a dela cai. Com %d%% a mais que ela, o bairro é seu na hora."):format(math.round(((Config.Territorios.margemTomar or 1) - 1) * 100)), nil)
 	end
 
 	-- RANKING -------------------------------------------------------------

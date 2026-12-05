@@ -870,20 +870,23 @@ Config.Territorios = {
 		{ id = "BairroNobre", nome = "Bairro Nobre", area = { 460, 720, -330, 330 }, renda = 450 },
 	},
 	-- Felipe 04/12/2026: "revirar caixas, matar jogadores naquele bairro, ficar no bairro, roubar lojas no bairro,
-	-- tudo isso faz a influência aumentar relevantemente" → valores ~2,5× maiores e aviso "+X de influência" na tela.
+	-- tudo isso faz a influência aumentar relevantemente" (valores subiram ~2,5×) e logo depois "tá dando muita
+	-- influência nas ações, assim alguém perde muito rápido o bairro" → valores no meio do caminho, a rival só tira
+	-- METADE do dono (`contestacao`) e precisa passar o dono com folga (`margemTomar`).
 	pontos = {
-		presenca = 10, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura) = 60 por minuto; era 6
-		crime = { caixa = 60, vitrine = 60, cofre = 150, banco = 300, outro = 50 }, -- crime no bairro (Ranking.crime); caixa/baú = "caixa"
+		presenca = 8, -- por membro, a cada `intervaloPresenca` segundos (vivo, fora de zona segura) = 48 por minuto
+		crime = { caixa = 25, vitrine = 30, cofre = 75, banco = 150, outro = 20 }, -- crime no bairro (Ranking.crime); caixa/baú = "caixa"
 		porDolar = 1 / 25, -- dinheiro ganho no bairro (crime, trabalho): 1 ponto a cada $25
-		abate = 100, -- abater alguém no bairro (era 40)
-		perdaMorte = 60, -- a facção de quem morreu perde isso no bairro (era 25)
+		abate = 50, -- abater alguém no bairro
+		perdaMorte = 30, -- a facção de quem morreu perde isso no bairro
 	},
 	avisoGanho = true, -- mostra "🚩 +60 de influência · Centro" para quem ganhou com crime ou abate
 	intervaloPresenca = 10,
 	minuto = 60, -- a cada quantos segundos: perde influência, decide os donos e paga a renda
 	decaimento = 0.97, -- influência multiplicada por isso a cada minuto (parou de agir, perde o bairro aos poucos)
-	minimo = 120, -- influência mínima para dominar um bairro SEM dono
-	contestacao = 1, -- num bairro COM dono, cada ponto que uma rival ganha lá tira isso do dono; passou o dono, toma na hora
+	minimo = 200, -- influência mínima para dominar um bairro SEM dono (era 120)
+	contestacao = 0.5, -- num bairro COM dono, cada ponto que uma rival ganha lá tira isso do dono (era 1)
+	margemTomar = 1.25, -- a rival toma o bairro na hora quando tiver 25% A MAIS que o dono (e pelo menos o `minimo`)
 	rendaSoComMembro = true, -- só paga se tiver alguém da facção dona neste servidor
 	cores = { -- cor de cada facção no mapa (escolhida pelo id)
 		Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 230), Color3.fromRGB(60, 180, 90), Color3.fromRGB(230, 170, 40),

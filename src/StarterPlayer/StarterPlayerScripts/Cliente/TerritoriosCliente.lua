@@ -139,7 +139,9 @@ function TerritoriosCliente.iniciar(gui: ScreenGui)
 				end
 			end
 			if dono then
-				detalhe.Text = ("⚔ Contestando: sua influência %d / %d do dono · cometa crimes aqui"):format(TerritoriosCliente.meusPontos(b.id), dono.pontos + 1)
+				-- para tomar: 25% a mais que o dono (margemTomar) e pelo menos o mínimo
+				local alvo = math.max(T.minimo, math.floor(dono.pontos * (T.margemTomar or 1)) + 1)
+				detalhe.Text = ("⚔ Contestando: sua influência %d / %d para tomar · cometa crimes aqui"):format(TerritoriosCliente.meusPontos(b.id), alvo)
 			else
 				local lider = e and e.top[1]
 				local alvo = math.max(T.minimo, if lider then lider.pontos + 1 else T.minimo)

@@ -873,9 +873,12 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   ponto que uma rival ganha tira `contestacao` (1) do dono e, passando o dono, o bairro muda NA HORA (aviso geral);
   sem dono precisa de `minimo` (120). Pílula mostra "⚔ Contestando". O cofre do banco já chama `Ranking.crime`;
   caixas/cofres (Saque) e vitrines (Roubos) ficaram com a sessão de armas (pedido enviado).
-- **Pontos maiores** (Felipe 04/12: "revirar caixas, matar jogadores, ficar no bairro, roubar lojas... faz a influência aumentar
-  relevantemente"): presença 10 a cada 10 s, caixa/baú 60, vitrine 60, cofre 150, banco 300, abate 100 (vítima perde 60).
-  Quem ganha com crime ou abate vê "🚩 +60 de influência · Centro" (`Config.Territorios.avisoGanho`). Testado no Play.
+- **Pontos** (Felipe 04/12: "revirar caixas, matar jogadores, ficar no bairro, roubar lojas... faz a influência aumentar
+  relevantemente" e logo depois "tá dando muita influência, alguém perde muito rápido o bairro"): presença 8 a cada 10 s,
+  caixa/baú 25, vitrine 30, cofre 75, banco 150, abate 50 (vítima perde 30); `minimo` 200; `contestacao` 0,5 (a rival tira
+  só metade do dono); `margemTomar` 1,25 (para tomar precisa de 25% A MAIS que o dono e do mínimo — passar sem a folga
+  não toma). Quem ganha com crime ou abate vê "🚩 +25 de influência · Centro" (`avisoGanho`). Testado no Play: dominar
+  um bairro vazio = 8 caixas; rival contra um dono recém-chegado (200) passou na 6ª caixa e só tomou na 8ª.
 - Testado: vagas 3 → 10 (banco e depois caixa, "máximo de 10"); banco tomou o Centro; rival com crimes empatou
   (fica com o dono) e depois tomou. Facção apagada que é dona aparece "?" (detalhe).
 
