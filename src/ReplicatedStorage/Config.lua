@@ -1494,6 +1494,7 @@ Config.Indicacoes = {
 -- "mira": atirando SEM mirar (sem o botão direito), aparece um aviso meio transparente dizendo que mirando o tiro
 -- é mais preciso. Só no PRIMEIRO DIA desde a 1ª vez que o jogador entrou, no máximo `maxVezes` vezes, e o
 -- jogador pode clicar em "Não mostrar mais" (segurando ALT para soltar o mouse). Fica salvo (Dados "Dicas").
+	larguraPainel = 200, -- painel de dinheiro e barras no celular (PC: 252/270); colete/capacete zerados somem
 Config.Dicas = {
 	mira = {
 		primeiroDia = 24 * 3600, -- segundos desde a 1ª entrada em que a dica ainda aparece

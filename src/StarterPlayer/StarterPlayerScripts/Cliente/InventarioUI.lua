@@ -1255,11 +1255,16 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		UI.cantos(q, 2)
 	end
 	-- tecla embaixo (ou "toque" no celular/tablet)
-	local soToque = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	UI.texto({
+	local teclaIcone = UI.texto({
 		Size = UDim2.new(1, 0, 0, 12), Position = UDim2.new(0, 0, 1, -13), TextScaled = false, TextSize = 10,
-		Text = if soToque then "toque" else "I", Font = Enum.Font.GothamBlack, TextColor3 = AMARELO, ZIndex = 21, Parent = aba,
+		Text = "I", Font = Enum.Font.GothamBlack, TextColor3 = AMARELO, ZIndex = 21, Parent = aba,
 	})
+	task.spawn(function() -- celular: não tem tecla, a letra some
+		while teclaIcone.Parent do
+			teclaIcone.Visible = not UI.toque()
+			task.wait(1)
+		end
+	end)
 	-- bolinha vermelha quando há convite de facção
 	local avisoIcone = UI.novo("Frame", {
 		Size = UDim2.fromOffset(14, 14), Position = UDim2.new(1, -4, 0, 4), AnchorPoint = Vector2.new(0.5, 0.5),

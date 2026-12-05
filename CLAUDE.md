@@ -1386,3 +1386,15 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   325/325 letreiros limitados, sem erro na Saída.
 - Não feito (propostas): StreamingEnabled (arriscado: muitos scripts do cliente esperam o mapa inteiro; usar modo
   Persistent nos lugares do jogo), diminuir a loja do posto (2.780 peças), testar num celular de verdade.
+
+## HUD do celular mais limpo (05/12/2026, testado no simulador de celular)
+- Pedido do Felipe: "tem muita informação na tela no mobile, precisa melhorar aquela hud". Só muda na tela de toque
+  (`UI.toque()`); no PC fica tudo igual.
+- Painel de dinheiro e barras com `Config.Toque.larguraPainel` (200): sem a linha da missão (está no app Missões), sujo
+  só com o valor (sem "/ limite"); barras de colete e capacete SOMEM quando estão zeradas e as barras ficam mais juntas
+  (`arrumarBarras` no HUD.lua: o painel encolhe sozinho).
+- Pílula do bairro (TerritoriosCliente): só a linha de cima (bairro e dono), 250×26; o aviso grande ao entrar num
+  bairro com letra menor. Minimapa sem a linha "GPS: marque no app Mapa" (o 📍 continua quando há destino).
+  Ícone do celular sem a palavra "toque" embaixo.
+- Conferido no Galaxy A16: painel de ~124×86 px e barras de ~124×40 px (antes ocupavam quase 1/3 da altura);
+  colete aparece quando ganha 50 pontos; de noite legível; sem erro na Saída.
