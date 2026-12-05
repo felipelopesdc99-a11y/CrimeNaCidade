@@ -38,9 +38,6 @@ local ultimaChamada = {} -- [Player] = os.clock()
 
 local pastaRua: Folder? = nil -- Workspace > Veiculos
 
--- sentido do motor e da direção (se o carro andar de ré com W ou virar ao contrário, troque o sinal)
-local SINAL_MOTOR = -1
-local SINAL_DIRECAO = -1
 -- boneco R15 sentado: do meio do banco até o alto da cabeça (3,8) + cabelo/chapéu (~0,6) + folga até o teto;
 -- o banco não desce abaixo de BANCO_MINIMO. Com 4,05 o cabelo ainda furava o teto do Muscle 67 (04/12).
 local CABECA_SENTADO = 4.55
@@ -313,8 +310,8 @@ local function montar(player: Player, id: string)
 	end
 	local raio = rodas[1].raio
 
-	-- CHASSI = casco de colisão (fica acima do chão para não raspar no meio-fio)
-	local base = raio * 0.9
+	-- CHASSI = casco de colisão (bem acima do chão: quem encosta no meio-fio é a mola, não o casco)
+	local base = math.max(raio * 1.05, 0.9)
 	local topo = math.max(base + 1, tam.Y * (if duasRodas then 0.55 else 0.75))
 	local chassi = novaParte({
 		Name = "Chassi", Size = Vector3.new(math.max(tam.X * 0.92, 2), topo - base, tam.Z * 0.94),
@@ -379,28 +376,27 @@ local function montar(player: Player, id: string)
 		end
 	end
 
-	-- RODAS FÍSICAS com dobradiças (motor). As da frente viram girando o ponto de encaixe
-	-- delas no chassi (Attachment) em volta do eixo vertical — sem peça intermediária, mais estável.
-	local motores, direcao, partesFisicas = {}, {}, { chassi }
+	-- RODAS = PONTOS DE SUSPENSÃO (física de jogo, 04/12/2026). Não há roda física: cada "RodaN" é uma peça
+	-- invisível SEM colisão presa no chassi por um Motor6D ("Eixo"). Quem dirige (VeiculosCliente) lança uma
+	-- esfera para baixo de cada roda e empurra o chassi como uma mola; degrau, meio-fio e morro só comprimem a
+	-- mola (antes a roda cilíndrica batia na quina e o carro empacava). O Transform do Eixo (local, em todo
+	-- cliente) desce/sobe, vira e gira a roda do modelo, que vai soldada na RodaN.
+	local zMin, zMax = math.huge, -math.huge
 	for i, r in rodas do
+		zMin = math.min(zMin, r.pos.Z)
+		zMax = math.max(zMax, r.pos.Z)
 		local roda = novaParte({
-			Name = "Roda" .. i, Shape = Enum.PartType.Cylinder, Size = Vector3.new(r.largura, r.raio * 2, r.raio * 2),
-			CFrame = CFrame.new(r.pos), Transparency = 1, CanCollide = true,
-			CustomPhysicalProperties = PhysicalProperties.new(0.9, 1.4, 0, 100, 1), Parent = modelo,
+			Name = "Roda" .. i, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(r.pos), Transparency = 1,
+			CanCollide = false, CanTouch = false, CanQuery = false, Massless = true, Parent = modelo,
 		})
-		table.insert(partesFisicas, roda)
-		local encaixe = anexo(chassi, r.pos)
-		if r.frente then
-			table.insert(direcao, { anexo = encaixe, base = encaixe.CFrame })
-		end
-		local motor = Instance.new("HingeConstraint")
-		motor.ActuatorType = Enum.ActuatorType.Motor
-		motor.Attachment0 = encaixe
-		motor.Attachment1 = anexo(roda, r.pos)
-		motor.MotorMaxTorque = 0
-		motor.AngularVelocity = 0
-		motor.Parent = roda
-		table.insert(motores, motor)
+		roda:SetAttribute("Raio", r.raio)
+		roda:SetAttribute("Frente", r.frente)
+		local eixo = Instance.new("Motor6D")
+		eixo.Name = "Eixo"
+		eixo.Part0 = chassi
+		eixo.Part1 = roda
+		eixo.C0 = chassi.CFrame:ToObjectSpace(CFrame.new(r.pos))
+		eixo.Parent = roda
 		for _, p in r.visual or {} do
 			local w = Instance.new("WeldConstraint")
 			w.Part0 = roda
@@ -408,6 +404,25 @@ local function montar(player: Player, id: string)
 			w.Parent = p
 		end
 	end
+	modelo:SetAttribute("EntreEixos", math.max(zMax - zMin, 2))
+	modelo:SetAttribute("Simulador", 0) -- UserId de quem simula a física (dono da rede); 0 = ninguém ainda
+	-- forças da suspensão (o cliente que simula escreve nelas a cada quadro)
+	local centro = anexo(chassi, chassi.Position)
+	centro.Name = "Centro"
+	local mola = Instance.new("VectorForce")
+	mola.Name = "Suspensao"
+	mola.Attachment0 = centro
+	mola.RelativeTo = Enum.ActuatorRelativeTo.World
+	mola.ApplyAtCenterOfMass = true
+	mola.Force = Vector3.zero
+	mola.Parent = chassi
+	local torque = Instance.new("Torque")
+	torque.Name = "SuspensaoGiro"
+	torque.Attachment0 = centro
+	torque.RelativeTo = Enum.ActuatorRelativeTo.World
+	torque.Torque = Vector3.zero
+	torque.Parent = chassi
+	local partesFisicas = { chassi }
 
 	-- NEON EMBAIXO (esportivos): faixa de neon sob o chassi + luz colorida no chão
 	local neon = nil
@@ -463,7 +478,7 @@ local function montar(player: Player, id: string)
 
 	return {
 		modelo = modelo, info = info, id = id, banco = banco, chassi = chassi, prompt = prompt,
-		motores = motores, direcao = direcao, raio = raio, partes = partesFisicas, alinhar = alinhar, neon = neon,
+		raio = raio, partes = partesFisicas, alinhar = alinhar, neon = neon,
 		tamanho = Vector3.new(chassi.Size.X, topo, tam.Z),
 	}
 end
@@ -647,6 +662,7 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 			p:SetNetworkOwner(player) -- o dono simula a física: direção sem atraso
 		end)
 	end
+	v.modelo:SetAttribute("Simulador", player.UserId) -- o cliente dele roda as molas (VeiculosCliente)
 
 	-- trancado (padrão): só o dono senta
 	v.trancado = true
@@ -658,6 +674,7 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 				p:SetNetworkOwner(alvo)
 			end)
 		end
+		v.modelo:SetAttribute("Simulador", alvo.UserId)
 	end
 	v.prompt.Triggered:Connect(function(quem)
 		local h = quem.Character and quem.Character:FindFirstChildOfClass("Humanoid")
@@ -715,47 +732,13 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 end
 
 ---------------------------------------------------------------------------
--- DIREÇÃO: lê o banco (W/S/A/D do motorista) e move os motores
+-- DIREÇÃO: quem move o veículo é o cliente que simula (VeiculosCliente.lua, física de jogo com molas).
+-- Aqui só guarda o veículo que caiu do mapa.
 ---------------------------------------------------------------------------
-local function dirigir(dt: number)
+local function dirigir(_dt: number)
 	for player, v in ativos do
 		if not v.modelo.Parent or v.chassi.Position.Y < workspace.FallenPartsDestroyHeight + 50 then
 			Veiculos.guardar(player)
-			continue
-		end
-		local info = v.info
-		local acel = v.banco.ThrottleFloat
-		local virar = v.banco.SteerFloat
-		local ocupado = v.banco.Occupant ~= nil
-		local frente = v.chassi.CFrame.LookVector
-		local velFrente = v.chassi.AssemblyLinearVelocity:Dot(frente)
-		local nMotores = #v.motores
-		local torqueBase = v.massa * info.aceleracao * v.raio / nMotores
-		local torqueFreio = v.massa * 90 * v.raio / nMotores
-
-		local alvo, torque = 0, torqueFreio
-		if not ocupado then
-			alvo, torque = 0, torqueFreio -- parado: freio de mão
-		elseif acel ~= 0 and velFrente * acel < -3 then
-			alvo, torque = 0, torqueFreio -- apertou o contrário: freia
-		elseif acel > 0 then
-			alvo, torque = info.velocidade / v.raio, torqueBase
-		elseif acel < 0 then
-			alvo, torque = -info.re / v.raio, torqueBase
-		else
-			alvo, torque = 0, torqueBase * 0.12 -- soltou: perde velocidade aos poucos
-		end
-		for _, m in v.motores do
-			m.AngularVelocity = alvo * SINAL_MOTOR
-			m.MotorMaxTorque = torque
-		end
-		-- quanto mais rápido, menos a roda vira (fica mais fácil de controlar); o volante gira suave
-		local fator = 1 - math.clamp(math.abs(velFrente) / (info.velocidade * 1.4), 0, 0.6)
-		local alvoVolante = virar * info.direcao * fator * SINAL_DIRECAO
-		v.volante = (v.volante or 0) + (alvoVolante - (v.volante or 0)) * math.min(1, dt * 8)
-		local giro = CFrame.Angles(0, math.rad(v.volante), 0)
-		for _, d in v.direcao do
-			d.anexo.CFrame = d.base * giro
 		end
 	end
 end

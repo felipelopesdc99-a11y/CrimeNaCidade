@@ -1179,3 +1179,27 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `Socos.lua ventoBranco`; `acerto.lamina`/`acerto.contundente` no servidor, no corpo de quem apanhou). Créditos em CREDITOS.md.
 - Teste/print: atributo `GolpeCongelar` (0..1) no personagem trava o golpe naquele momento; `GolpeVar` escolhe a variante.
   Para testar dano pelo MCP: `hum.AutoRotate = false` e forçar o CFrame do HRP num RenderStep (a câmera vira o boneco).
+
+## Física de jogo dos carros: suspensão por raio (04/12/2026, testado no Play)
+- Pedido do Felipe: "qualquer relevo ele acaba empacando... precisa se comportar mais como um carro de jogo".
+  SUBSTITUI a física das seções "Veículos" e "Carros realistas" (rodas cilíndricas com HingeConstraint, servo/attachment
+  da direção, SINAL_MOTOR/SINAL_DIRECAO e o "pulinho" de meio-fio do VeiculosCliente — tudo isso saiu).
+- Do jeito que os jogos de carro do Roblox fazem (suspensão por raio, DevForum): **não há roda física**. Cada `RodaN`
+  é uma peça invisível sem colisão presa no chassi por um Motor6D "Eixo" (atributos Raio/Frente; a roda do modelo vai
+  soldada nela). O casco de colisão fica a `raio × 1,05` do chão.
+- `VeiculosCliente.passo` (PreSimulation) roda no cliente cujo UserId está no atributo **"Simulador"** do modelo (o
+  servidor põe = dono da rede: o dono, ou quem está dirigindo). Por roda, `workspace:Spherecast` (esfera 0,7 × raio,
+  saindo 1 raio ACIMA do topo da mola — se nascer dentro do asfalto o Spherecast não vê o chão e o carro fica preso no
+  casco) → mola + amortecedor em `VectorForce "Suspensao"` e `Torque "SuspensaoGiro"` do chassi. Motor, freio, aderência
+  lateral e giro de curva mudam a velocidade DIRETO (AssemblyLinearVelocity / AngularVelocity), estável a qualquer FPS.
+  Ladeira: cancela `subida` (85%) da gravidade no sentido do carro (sobe morro de ~45° e não desce sozinho parado).
+  Curva = modelo de bicicleta pelo atributo `EntreEixos`, limitada de `giroMax` (devagar) a `giroMaxRapido` (na máxima).
+  O AlignOrientation do chassi mira a normal do chão (no ar, o céu). Todos os clientes animam as rodas dos carros a até
+  `distanciaVisual` (Transform do Eixo: sobe/desce com a mola, vira, gira).
+- Números em **`Config.Direcao`** (curso, apoio, amortecer, forcaMax, aderencia, freio, solto, subida, giroMax, ...);
+  velocidade/aceleração/ré/direção de cada veículo continuam em `Config.Veiculos`.
+- `Veiculos.lua` (servidor) não dirige mais nada: o `dirigir` só guarda o veículo que caiu do mapa.
+- Testado: Sedã Velho 0 → 56 em ~4 s, curvas dos dois lados a 50, passou por cima do canteiro e subiu/desceu calçada
+  devagar; hipercarro a 124 com curva suave; morro das montanhas até ~45°; moto, bicicleta e hipercarro ficam em pé e no
+  nível certo parados. Para testar pelo MCP: `banco.ThrottleFloat/SteerFloat` escritos a cada PreSimulation no Client.
+  NÃO testado: 2 jogadores (um vendo o carro do outro), passageiro trocando o dono da rede no meio da corrida.

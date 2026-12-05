@@ -1766,6 +1766,29 @@ Config.Veiculos = {
 	HipercarroOuro = { nome = "Hipercarro Dourado", modelo = "Real_HipercarroOuro", tipo = "carro", preco = 0, velocidade = 132, aceleracao = 62, re = 22, comprimento = 16.5, giro = 0, direcao = 28, neon = true, ordem = 15, soRobux = true },
 }
 
+-- DIREÇÃO DE JOGO (04/12/2026, pedido do Felipe: "qualquer relevo ele acaba empacando... física mais de jogo").
+-- Sem roda física: cada roda é uma esfera lançada para baixo que empurra o carro como mola (VeiculosCliente.lua,
+-- roda em quem dirige). Velocidade/aceleração/ré/giro de cada veículo continuam em Config.Veiculos.
+Config.Direcao = {
+	curso = 0.6, -- curso da mola = raio da roda × isso (limitado a cursoMin..cursoMax studs)
+	cursoMin = 0.5,
+	cursoMax = 1.2,
+	apoio = 0.5, -- parado, a mola fica comprimida nessa fração do curso
+	amortecer = 0.6, -- 0 = pula sem parar, 1 = sem quique nenhum
+	forcaMax = 3.5, -- força máxima de uma mola (× o peso que ela segura)
+	aderencia = 9, -- quanto o pneu segura de lado (por segundo; menor = derrapa mais)
+	aderenciaDuasRodas = 14, -- moto e bicicleta
+	freio = 95, -- studs/s² freando (apertou o contrário ou ninguém dirigindo)
+	solto = 9, -- studs/s² perdendo velocidade com o acelerador solto
+	subida = 0.85, -- quanto da gravidade da ladeira é cancelada (sobe morro e não desce sozinho parado)
+	giroMax = 2.6, -- giro máximo (rad/s) em curva devagar
+	giroMaxRapido = 1.3, -- giro máximo na velocidade máxima (curva mais aberta e controlável)
+	giroResposta = 9, -- rapidez com que o carro chega no giro do volante
+	volanteRapido = 0.6, -- na velocidade máxima o volante vira só (1 - isso) do total
+	volanteSuave = 8, -- rapidez do volante (por segundo)
+	distanciaVisual = 300, -- até onde os outros jogadores veem as rodas dos carros girando/subindo
+}
+
 -- NEON embaixo dos veículos com neon = true. A cor é do jogador (salva); N dirigindo ou o app Garagem trocam.
 Config.Neon = {
 	alcance = 14, -- até onde a luz pinta o chão (studs)
