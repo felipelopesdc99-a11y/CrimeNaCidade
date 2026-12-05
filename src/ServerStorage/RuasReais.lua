@@ -370,6 +370,7 @@ local function bracoCobra(pai, topo: Vector3, dir: Vector3)
 	luz.Color = K.corLuz
 	luz.Shadows = false
 	luz.Enabled = false
+	luz:AddTag("LuzNoite") -- o cliente só acende as de perto (Cliente/Desempenho.lua)
 	luz.Parent = lente
 	table.insert(luzes, { luz = luz, lente = lente })
 end

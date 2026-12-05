@@ -1372,3 +1372,17 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   no modo Edição ANTES do Play; desligar com `StopSimulationAsync()`.
 - Falta (RELATORIO): telas da loja/celular por dentro com letra ≥14 e botões ≥44 px; desempenho (sombras das luzes,
   postes, StreamingEnabled); botões 🔒/🌈 dirigindo; testar num celular de verdade depois de publicar.
+
+## Jogo mais leve (05/12/2026, testado no simulador de celular)
+- Pedido do Felipe: "deixar o jogo leve" (a maioria joga no celular). Medido no Play: 59 mil peças, 946 luzes (164 com
+  sombra), 678 fios (Beam), 347 letreiros; de noite ~600 luzes acesas na cidade inteira. `Config.Desempenho`.
+- `ServerScriptService/Desempenho.server.lua`: nenhuma luz faz sombra (`sombrasLuzes = false`; o sol continua).
+- `Cliente/Desempenho.lua`: toda luz presa numa peça ANCORADA (cidade, lugares do jogo, casas) só fica acesa a até
+  `raioLuzes` (200) da câmera; as de poste (tag **"LuzNoite"**, posta no RuasReais e no Imoveis) seguem também o horário;
+  as outras acompanham o que o servidor fizer (sinal de Enabled). Luz de arma/carro/boneco não entra. Fios das pastas
+  `pastas` só até `raioFios` (240). **Modo leve** (`Desempenho.leve()` = tela de toque ou "Qualidade gráfica" ≤ 4):
+  sem Bloom e letreiros (SurfaceGui) só até `distanciaLetreiros` (260).
+- Testado às 22h30 no Galaxy A16: 0 sombras, 84 luzes acesas e nenhuma a mais de 200 studs, Bloom desligado,
+  325/325 letreiros limitados, sem erro na Saída.
+- Não feito (propostas): StreamingEnabled (arriscado: muitos scripts do cliente esperam o mapa inteiro; usar modo
+  Persistent nos lugares do jogo), diminuir a loja do posto (2.780 peças), testar num celular de verdade.

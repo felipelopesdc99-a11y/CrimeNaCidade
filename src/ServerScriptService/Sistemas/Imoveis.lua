@@ -191,6 +191,7 @@ local function posteModerno(pai, pos: Vector3, dir: Vector3)
 	luz.Brightness = 3
 	luz.Color = Color3.fromRGB(255, 226, 180)
 	luz.Enabled = false
+	luz:AddTag("LuzNoite") -- o cliente só acende as de perto (Cliente/Desempenho.lua)
 	luz.Parent = lente
 	table.insert(lampadas, { lente = lente, luz = luz })
 end

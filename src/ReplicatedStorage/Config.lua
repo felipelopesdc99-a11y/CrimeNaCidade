@@ -1510,6 +1510,24 @@ Config.Dicas = {
 -- Fale com o barbeiro (E) → abre a tela só com os cabelos → CORTAR cobra do banco (o mesmo cabelo não cobra).
 -- O prédio é montado por código; o lote fica reservado no gerar_cidade.py (ao lado da loja de armas).
 Config.Barbearia = {
+-- DESEMPENHO (05/12/2026, Felipe: "deixar o jogo leve" — a maioria joga no celular). Medido no Play: 59 mil peças,
+-- 946 luzes (164 com sombra, a parte mais pesada), 678 fios (Beam) e 347 letreiros.
+-- Servidor (ServerScriptService/Desempenho.server.lua): luz NENHUMA faz sombra (`sombrasLuzes`). O sol continua.
+-- Cliente (Cliente/Desempenho.lua), para todos: só ficam acesas as luzes FIXAS (peça ancorada) a até `raioLuzes` de você
+-- (as de poste, tag "LuzNoite", seguem também o horário: Config.Ruas.luzLigaAntes/Depois) e só aparecem os fios a
+-- até `raioFios`. A lente do poste continua brilhando (Neon), então de longe a rua continua "acesa".
+-- MODO LEVE (celular/tablet, ou gráfico do Roblox em `qualidadeLeve` ou menos): sem Bloom e letreiros só a até
+-- `distanciaLetreiros`.
+Config.Desempenho = {
+	sombrasLuzes = false,
+	raioLuzes = 200,
+	raioFios = 240,
+	intervalo = 0.5, -- s entre uma conferência e outra
+	pastas = { "CidadeGerada", "BairroNobre", "LugaresAbertos", "Comunidades", "Pesqueiro" }, -- fios (Beam) só destas
+	qualidadeLeve = 4, -- nível 1–10 do "Qualidade gráfica" do Roblox (Automático = só o celular entra no modo leve)
+	distanciaLetreiros = 260,
+}
+
 	centro = Vector3.new(168, 0, -125), -- meio do prédio (x, z); a frente olha para a rua z = -180 (norte)
 	giro = 0, -- graus (0 = frente para o -Z)
 	largura = 40,
