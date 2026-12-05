@@ -85,13 +85,22 @@ local function chave(player: Player): string
 	return "j_" .. player.UserId
 end
 
-local function salvar(player: Player)
+-- devolve true se gravou (ou se não há onde gravar: Studio sem DataStore)
+local function salvar(player: Player): boolean
 	local d = dados[player]
-	if not d or not store then
-		return
+	if not d then
+		return false
 	end
-	pcall(function()
-		store:UpdateAsync(chave(player), function()
+	if not store then
+		return true
+	end
+	if d.falhou then
+		return false -- não carregou: gravar agora apagaria recibos, aluguéis e permanentes de verdade
+	end
+	local ok = false
+	for tentativa = 1, 3 do
+		ok = pcall(function()
+			store:UpdateAsync(chave(player), function()
 			return {
 				recibos = d.recibos,
 				passesTeste = d.passesTeste,
@@ -101,22 +110,48 @@ local function salvar(player: Player)
 				alugados = d.alugados,
 				permanentes = d.permanentes,
 			}
+			end)
 		end)
-	end)
+		if ok then
+			break
+		end
+		task.wait(tentativa * 2)
+	end
+	if not ok then
+		warn("[LojaRobux] não salvou os dados de " .. player.Name)
+	end
+	return ok
 end
 
-local function carregar(player: Player)
-	local salvo = nil
-	if store then
+-- lê o save da loja; se a Roblox falhar, tenta de novo e marca `falhou` (aí não grava nem entrega compra)
+local function ler(player: Player): (boolean, any)
+	if not store then
+		return true, nil
+	end
+	for tentativa = 1, 5 do
 		local ok, r = pcall(function()
 			return store:GetAsync(chave(player))
 		end)
 		if ok then
-			salvo = r
+			return true, r
 		end
+		if not player.Parent then
+			return false, nil
+		end
+		task.wait(math.min(2 ^ tentativa, 8))
+	end
+	return false, nil
+end
+
+local function carregar(player: Player)
+	local okLer, salvo = ler(player)
+	if not player.Parent then
+		return
 	end
 	salvo = if typeof(salvo) == "table" then salvo else {}
+	local antes = dados[player]
 	dados[player] = {
+		falhou = not okLer,
 		recibos = if typeof(salvo.recibos) == "table" then salvo.recibos else {},
 		passesTeste = if TESTE and typeof(salvo.passesTeste) == "table" then salvo.passesTeste else {},
 		xpAte = tonumber(salvo.xpAte) or 0,
@@ -125,9 +160,17 @@ local function carregar(player: Player)
 		alugados = if typeof(salvo.alugados) == "table" then salvo.alugados else {},
 		-- passes ganhos PARA SEMPRE por um kit (developer product não dá posse de game pass: fica guardado aqui)
 		permanentes = if typeof(salvo.permanentes) == "table" then salvo.permanentes else {},
-		possui = {},
-		vipUltimo = os.clock(),
+		possui = antes and antes.possui or {},
+		vipUltimo = antes and antes.vipUltimo or os.clock(),
 	}
+	if not okLer then
+		warn("[LojaRobux] não carregou os dados de " .. player.Name .. ": tenta de novo a cada 30 s")
+		task.delay(30, function()
+			if player.Parent and dados[player] and dados[player].falhou then
+				carregar(player)
+			end
+		end)
+	end
 end
 
 ------------------------------------------------------------------------ passes
@@ -474,21 +517,37 @@ local function processarRecibo(info)
 		task.wait(0.25)
 	end
 	local d = dados[player]
-	if not d then
+	if not d or d.falhou then
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- a Roblox tenta de novo depois
+	end
+	-- espera o progresso dele carregar (o item entra no inventário/banco dele)
+	for _ = 1, 60 do
+		if player:GetAttribute("DadosProntos") or not player.Parent then
+			break
+		end
+		task.wait(0.25)
+	end
+	if not player.Parent or not player:GetAttribute("DadosProntos") then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local recibo = tostring(info.PurchaseId)
-	if jaRecebido(d, recibo) then
-		return Enum.ProductPurchaseDecision.PurchaseGranted
+	if not jaRecebido(d, recibo) then
+		local ok, msg = pcall(aplicarProduto, player, item)
+		if not ok then
+			warn("[LojaRobux] erro ao entregar " .. item.chave .. ": " .. tostring(msg))
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		guardarRecibo(d, recibo) -- na memória já conta como entregue (não entrega 2x neste servidor)
+		Remotes.notificar(player, msg, Remotes.Cores.Verde)
 	end
-	local ok, msg = pcall(aplicarProduto, player, item)
-	if not ok then
-		warn("[LojaRobux] erro ao entregar " .. item.chave .. ": " .. tostring(msg))
+	-- só confirma para a Roblox depois que o progresso E o recibo estão gravados
+	-- (se a gravação falhar, a Roblox chama de novo e aqui só tenta gravar outra vez)
+	if not Dados.salvarAgora(player) then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	guardarRecibo(d, recibo)
-	salvar(player)
-	Remotes.notificar(player, msg, Remotes.Cores.Verde)
+	if not salvar(player) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
@@ -617,6 +676,9 @@ function ACOES.comprar(player: Player, chaveItem)
 	if not item or not d then
 		return false, "Pedido inválido."
 	end
+	if d.falhou then
+		return false, "A loja ainda está carregando os seus dados. Tente de novo em instantes."
+	end
 	local ok, motivo = podeComprar(player, item)
 	if not ok then
 		return false, motivo
@@ -696,6 +758,9 @@ local function varrerExclusivos(player: Player)
 	if not esperarCarregar(player) then
 		return
 	end
+	if not dados[player] or dados[player].falhou then
+		return -- sem os dados da loja não dá para saber o que é dele: não tira nada
+	end
 	for _, item in L.passes do
 		if (item.efeito == "arma" or item.efeito == "veiculo") and alugadoAte(player, item) == 0 then
 			local tem = if item.efeito == "arma" then Inventario.temArma(player, item.arma) else Veiculos.tem(player, item.veiculo)
@@ -770,6 +835,20 @@ function LojaRobux.iniciar()
 	Players.PlayerRemoving:Connect(function(p)
 		salvar(p)
 		dados[p] = nil
+	end)
+	game:BindToClose(function()
+		local faltam = 0
+		for _, p in Players:GetPlayers() do
+			faltam += 1
+			task.spawn(function()
+				salvar(p)
+				faltam -= 1
+			end)
+		end
+		local t = os.clock()
+		while faltam > 0 and os.clock() - t < 20 do
+			task.wait(0.2)
+		end
 	end)
 	task.spawn(salarioVip)
 	task.spawn(function()

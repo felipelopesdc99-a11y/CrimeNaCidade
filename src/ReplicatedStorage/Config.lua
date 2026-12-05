@@ -1529,6 +1529,26 @@ Config.Desempenho = {
 	distanciaLetreiros = 260,
 }
 
+-- 🛡 ANTITRAPAÇA DE MOVIMENTO (05/12/2026, lançamento). Servidor: Servicos/AntiCheat.lua. O boneco é movido pelo
+-- celular/PC do jogador (é assim no Roblox), então um programa de trapaça pode correr rápido, teleportar ou voar.
+-- A cada `intervalo` o servidor confere quanto ele andou: passou do limite = PUXA DE VOLTA para o último ponto bom
+-- (não expulsa: lag também dá pulos). Dirigindo não confere (o veículo tem velocidade própria). Teleporte feito pelo
+-- próprio servidor (nascer, casa, borda do mapa, zona segura) chama `AntiCheat.liberar(player, s)`.
+-- Velocidades normais: andar 20, correr 32,5 (nível 100), cambalhota 33, deslize 34.
+Config.AntiCheat = {
+	ligado = true,
+	intervalo = 0.5,
+	velocidadeMax = 60, -- studs/s na horizontal (média do intervalo); passou disso 2 vezes seguidas = volta
+	folga = 6, -- studs a mais por conferência (lag)
+	teleporte = 140, -- andou mais que isso de uma vez (na horizontal) = volta na hora
+	subidaMax = 30, -- studs para CIMA numa conferência (pulo normal ~7)
+	vooSegundos = 3.5, -- no ar, sem cair, a mais de `vooAltura` do chão por tanto tempo = volta para o último chão
+	vooAltura = 14,
+	nascerLivre = 4, -- s livres depois de nascer
+	sairVeiculoLivre = 2.5, -- s livres depois de descer do veículo (ainda vem embalado)
+	avisarACada = 10, -- escreve na Saída a cada N puxões do mesmo jogador
+}
+
 -- 📸 FLAGRA — rede social do celular (Felipe, 05/12/2026: "criar uma rede social dentro do jogo... tirar uma foto em 3ª ou
 -- 1ª pessoa e postar com legenda, seguir outros players, mundial"). Servidor: Sistemas/Flagra.lua; cliente: Cliente/Flagra.lua
 -- (câmera e app) + Cliente/FotoCena.lua (desenha a foto). MUNDIAL: perfis e posts no DataStore `Flagra_<versao>` e o feed
@@ -1961,6 +1981,49 @@ Config.Esconderijo = {
 -- MISSÕES (aparecem no celular). Uma de cada vez, em ordem.
 -- tipo: "trabalho" (tarefas), "compraArma", "vitrine", "venda", "lavagem" ($ sujo lavado),
 --       "banco" ($ tirado do cofre), "abate"
+-- 🎓 TUTORIAL GUIADO (05/12/2026, Felipe: "tutorial bem detalhado... coloca no início para ele fazer uns trabalhos, umas
+-- missões, assim ele vai entender a mecânica do jogo"). Servidor: Sistemas/Tutorial.lua; cliente: Cliente/Tutorial.lua.
+-- Só para quem está começando (sem save); quem já jogava não vê, mas pode refazer pelo app 📖 Guia do celular.
+-- Cada passo: `tipo` = "info" (texto + botão), "cliente" (o próprio jogo do jogador confere: andar, abrir o celular...),
+-- "chegar" (chegar perto do lugar `lugar` de Config.Mapa.lugares: o GPS liga sozinho) ou "evento" (o servidor conta
+-- `evento` até `meta`: trabalho, boneco, caixa...). `texto` = PC, `textoToque` = celular (se for diferente).
+-- `premio` = { dinheiro (banco), xp } ao terminar o passo; `presente` = arma + munição dada ao COMEÇAR o passo.
+Config.Tutorial = {
+	distanciaChegar = 12, -- studs da BORDA do prédio do lugar para contar como "chegou"
+	premioFinal = { dinheiro = 300, xp = 150 },
+	passos = {
+		{ id = "boasVindas", tipo = "info", titulo = "Bem-vindo à cidade!", botao = "BORA!",
+			texto = "Aqui TODO MUNDO é do crime. Você começa sem nada: trabalhe, roube, suba de nível, compre armas, carros e casas, e domine bairros com a sua facção. Este tutorial mostra o básico em poucos minutos." },
+		{ id = "andar", tipo = "cliente", titulo = "Ande e corra",
+			texto = "Ande com W A S D e CORRA segurando SHIFT. Correr gasta ENERGIA (a barra amarela embaixo da vida).",
+			textoToque = "Ande com o direcional (canto esquerdo) e toque em 🏃 para CORRER. Correr gasta ENERGIA (a barra amarela)." },
+		{ id = "celular", tipo = "cliente", titulo = "Seu celular",
+			texto = "Aperte I (ou clique no ícone do celular, na direita da tela). Lá ficam Mochila, Missões, Mapa, GPS, Garagem, Facção e muito mais.",
+			textoToque = "Toque no ícone do CELULAR, na direita da tela. Lá ficam Mochila, Missões, Mapa, GPS, Garagem, Facção e muito mais." },
+		{ id = "irPosto", tipo = "chegar", lugar = "Posto", titulo = "Vá até o posto",
+			texto = "Siga a LINHA VERMELHA do GPS (no chão e no minimapa) até o Posto de gasolina. Trabalhar é o jeito mais seguro de começar." },
+		{ id = "trabalhar", tipo = "evento", evento = "trabalho", meta = 2, titulo = "Trabalhe no posto", premio = { dinheiro = 100, xp = 40 },
+			texto = "Segure E na BOMBA para pegar a mangueira e depois segure E no CARRO destacado. Faça 2 abastecimentos. Trabalho paga dinheiro LIMPO, direto no BANCO.",
+			textoToque = "Segure o botão que aparece na BOMBA para pegar a mangueira e depois no CARRO destacado. Faça 2 abastecimentos. Trabalho paga dinheiro LIMPO, direto no BANCO." },
+		{ id = "dinheiro", tipo = "info", titulo = "Dinheiro limpo × sujo", botao = "ENTENDI",
+			texto = "🏦 BANCO = dinheiro limpo e seguro (trabalhos, missões). 💰 SUJO = vem do crime e CAI NO CHÃO quando você morre. Para o sujo virar banco, lave no lava-jato, na lavanderia ou no clube. Itens roubados você vende para os RECEPTADORES escondidos em becos." },
+		{ id = "irLoja", tipo = "chegar", lugar = "LojaDeArmas", titulo = "Vá até a loja de armas",
+			texto = "Siga o GPS até a loja de armas. Ela é ZONA SEGURA: lá dentro ninguém leva dano. Tem um presente esperando você!" },
+		{ id = "equipar", tipo = "cliente", titulo = "Pegue sua arma", presente = { arma = "Pistola", municao = "Municao9mm", qtd = 30 },
+			texto = "🎁 Você ganhou uma GLOCK e 30 balas! Aperte 2 para pegar a arma (1 = punhos). Aperte o mesmo número de novo para guardar.",
+			textoToque = "🎁 Você ganhou uma GLOCK e 30 balas! Toque nela na barra de armas (embaixo) para pegar." },
+		{ id = "treino", tipo = "evento", evento = "boneco", meta = 3, titulo = "Treine a mira", premio = { xp = 40 },
+			texto = "Os BONECOS DE TREINO ficam do lado da loja. Segure o BOTÃO DIREITO para mirar (o tiro fica bem mais certeiro) e clique para atirar. Acerte 3 tiros. R recarrega.",
+			textoToque = "Os BONECOS DE TREINO ficam do lado da loja. Toque em 🎯 para mirar e SEGURE o botão vermelho para atirar. Acerte 3 tiros. 🔄 recarrega." },
+		{ id = "caixa", tipo = "evento", evento = "caixa", meta = 1, titulo = "Reviste uma caixa", premio = { xp = 30 },
+			texto = "Caixas 📦 e baús 🧰 ficam DENTRO das lojas e de casas abandonadas (tem dentro da loja de armas). Segure E para revirar: sai dinheiro sujo, itens para vender e, com sorte, uma CHAVE de cofre (1%)." },
+		{ id = "missoes", tipo = "cliente", titulo = "Veja suas missões",
+			texto = "Abra o celular e toque no app MISSÕES. São objetivos em sequência (trabalhar, roubar a joalheria, lavar dinheiro...) que pagam dinheiro e XP. Siga elas para aprender o resto do jogo!" },
+		{ id = "final", tipo = "info", titulo = "Pronto para as ruas!", botao = "CONCLUIR",
+			texto = "Últimas dicas: nos primeiros 5 min você tem PROTEÇÃO (acaba se atirar ou roubar). Joalheria e banco são roubados com arma na mão. Crie uma FACÇÃO e domine bairros: cada bairro paga renda. Quem mata muito vira PROCURADO e vale recompensa. Dúvidas? App 📖 Guia no celular." },
+	},
+}
+
 Config.Missoes = {
 	{ titulo = "Primeiro emprego", texto = "Faça 3 trabalhos no posto ou no restaurante.", tipo = "trabalho", meta = 3, dinheiro = 60, xp = 50 },
 	{ titulo = "Ferramenta de trabalho", texto = "Compre uma arma na loja de armas.", tipo = "compraArma", meta = 1, dinheiro = 0, xp = 60 },

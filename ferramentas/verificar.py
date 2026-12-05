@@ -71,7 +71,7 @@ for p, s in files.items():
     if lit:
         for k in re.findall(r"^\s*\[?\"?([A-Za-z_]\w*)\"?\]?\s*=", bloco(s, lit.start()), re.M):
             names.add(k)
-    exports[m] = names
+    exports.setdefault(m, set()).update(names)  # nomes repetidos (ex.: Flagra/Tutorial servidor e cliente): junta
 
 def arg_require(s, i):
     """le o argumento de require( com parenteses balanceados, a partir do '(' em i"""

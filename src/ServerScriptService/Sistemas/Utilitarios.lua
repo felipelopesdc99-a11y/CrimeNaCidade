@@ -25,6 +25,7 @@ local Remotes = require(ServerScriptService.Servicos.Remotes)
 local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Estado = require(ServerScriptService.Servicos.Estado)
 local Armas = require(ServerScriptService.Sistemas.Armas)
+local AntiCheat = require(ServerScriptService.Servicos.AntiCheat)
 
 local Utilitarios = {}
 
@@ -122,6 +123,12 @@ local function explodir(dono: Player, pos: Vector3)
 	pl.Parent = luz
 	Debris:AddItem(luz, 0.25)
 	Remotes.Explosao:FireAllClients(pos, G.raio, G.tremor)
+	for _, p in Players:GetPlayers() do -- quem a explosão empurra pode voar longe: o antitrapaça não puxa de volta
+		local raiz = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if raiz and (raiz.Position - pos).Magnitude < G.raio then
+			AntiCheat.liberar(p, 2)
+		end
+	end
 
 	if not dono.Parent then
 		return -- quem jogou saiu do jogo: só o efeito

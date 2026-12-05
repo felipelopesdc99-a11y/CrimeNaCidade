@@ -24,6 +24,7 @@ local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Alertas = require(ServerScriptService.Servicos.Alertas)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
+local Eventos = require(ServerScriptService.Servicos.Eventos)
 
 local Saque = {}
 local S = Config.Caixas
@@ -282,6 +283,7 @@ local function revirar(player: Player, ehBau: boolean, lugar, posicao: Vector3?)
 		end
 	end
 	Remotes.notificar(player, (if ehBau then "🧰 Baú: " else "📦 Caixa: ") .. table.concat(achados, ", "), Remotes.Cores.Verde)
+	Eventos.disparar(player, "caixa", 1)
 	if rng:NextNumber() < S.chanceChave then
 		Inventario.adicionar(player, "Chave", 1)
 		Remotes.notificar(player, "🔑 VOCÊ ACHOU UMA CHAVE DE COFRE! Use num cofre (boate, restaurante ou posto).", Remotes.Cores.Amarelo)

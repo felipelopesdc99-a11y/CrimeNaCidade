@@ -1457,3 +1457,56 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
     (só com o jogo publicado e o questionário de maturidade preenchido).
   - Testar pelo MCP: o `EscolherTime:FireServer()` pula o JOGAR do menu e a câmera fica Scriptable (arrastar não gira):
     ponha `workspace.CurrentCamera.CameraType = Custom` num `task.delay` (o execute_luau volta a câmera ao terminar).
+
+## Pronto para lançar: salvamento, antitrapaça, carregamento e tutorial (05/12/2026, testado no Play)
+- Pedido do Felipe: "quero lançar o jogo... banco de dados, tudo para funcionar 100% online, testes de segurança
+  contra cheaters" + "não precisa estar 100%, mas jogável e com tudo que é necessário, desde compra com Robux".
+  Depois: "tela de carregamento", "documento pedindo imagens para o GPT para a página do jogo" e "tutorial bem
+  detalhado... no início fazer uns trabalhos, umas missões".
+- **Salvamento** (`Servicos/Dados.lua`, mesma chave "jogador_<id>" e mesmo formato — saves antigos carregam):
+  trava de sessão `_sessao = {job = JobId, em}` gravada com UpdateAsync ao entrar (outro servidor com a trava há
+  menos de 180 s = espera 6 s e tenta de novo, até 6 vezes); erro da Roblox = tenta de novo com espera crescente;
+  publicado e não carregou = `Kick` "nada foi perdido" (Studio sem API = só memória, como antes). Só grava quem
+  carregou E foi liberado (`Dados.liberar`, chamado no FIM do `aoEntrar` do Times, depois de todos os módulos
+  carregarem; põe o atributo **DadosProntos**). `Dados.salvar` junta pedidos (1 gravação a cada 7 s);
+  `Dados.salvarAgora(player): boolean` grava já. Gravar confere que a trava ainda é nossa (senão para de gravar).
+  Ao sair: o pacote é montado ANTES de qualquer espera e a trava é solta; BindToClose salva todos em paralelo.
+  Autosave 60 s. `Dados._usarStore(falso)` troca o DataStore (testes). O `EscolherTime` espera DadosProntos.
+  Testado com DataStore falso (cópia do módulo): espera o outro servidor soltar, grava, aguenta 2 falhas, e não grava
+  por cima quando outro servidor pegou o jogador.
+- **LojaRobux**: carregar tenta 5 vezes; falhou = `d.falhou` (não grava, não vende, não entrega compra, não tira
+  exclusivos; tenta carregar de novo a cada 30 s). `processarRecibo` espera DadosProntos, aplica 1 vez (recibo na
+  memória) e só responde PurchaseGranted depois de `Dados.salvarAgora` E `salvar` da loja darem certo
+  (senão NotProcessedYet: a Roblox chama de novo). BindToClose da loja. **Faccoes**: se não deu para conferir a
+  facção no DataStore, o save continua com ela (`pendente`).
+- **Remotes protegidos** (`Servicos/Remotes.lua`): `Remotes.X` agora é um "procurador" (FireClient, FireAllClients,
+  OnServerEvent:Connect, OnServerInvoke continuam iguais; `.Instancia` = o remote de verdade). Todo pedido do cliente
+  passa por limite por jogador/canal (balde de fichas: `LIMITES`, padrão eventos 15/s pico 30, funções 6/s pico 20;
+  Disparar 30/s), tamanho (texto até 8.000, 4.000 valores, 8 níveis, sem NaN/infinito) e pcall nas funções.
+  Ignorado → função devolve false, "Muitos pedidos. Espere um pouco."; 600 ignorados em 60 s = Kick (fora do Studio).
+  Testado: 200 Guarda seguidos (aviso na Saída), 40 Ranking de uma vez = 20 passam e 20 barrados.
+- **Antitrapaça de movimento** (`Servicos/AntiCheat.lua` + `Config.AntiCheat`, no Main depois do Dados): a cada 0,5 s
+  confere velocidade na horizontal (>60 studs/s 2 vezes), teleporte (>140 de uma vez), subida (>30) e voo (no ar sem
+  cair por 3,5 s) → PUXA DE VOLTA (não expulsa). Não confere sentado/dirigindo, morto, nascendo, descendo do carro.
+  **Teleporte feito pelo servidor precisa de `AntiCheat.liberar(player, s)`** (já em LimitesMapa, Imoveis/nascer em
+  casa, ZonasSeguras, explosão da granada). Testado: teleporte de cliente e voo lento puxados; andar, correr,
+  MoveTo e trabalhar não puxam.
+- **Eventos** (`Servicos/Eventos.lua`): `Eventos.disparar(player, nome, qtd)` / `Eventos.ouvir(f)`. Tudo do
+  `Missoes.registrar` passa por ele, mais "boneco" (acerto em "Boneco de treino", Armas.aplicarDano, antes da zona
+  segura) e "caixa" (Saque.revirar). **Não apague o Bonecos.server.lua**: o tutorial usa os bonecos.
+- **Tela de carregamento** (`src/ReplicatedFirst/TelaCarregamento.client.lua`, novo no default.project.json):
+  some quando game:IsLoaded + `workspace.CidadeGerada` + a TelaInicial do menu existem (máx. 35 s, mín. 3 s);
+  nome pt/en, barra por etapas, prédios em silhueta, dicas trocando a cada 5 s. Sem Config (ainda não chegou).
+- **Tutorial guiado** (`Config.Tutorial`, `Sistemas/Tutorial.lua`, `Cliente/Tutorial.lua`): 12 passos — boas-vindas,
+  correr, abrir o celular, ir ao posto (GPS sozinho), 2 trabalhos no posto (+$100), dinheiro limpo × sujo, ir à loja
+  de armas, **Glock + 30 balas de presente** e pegar com a tecla 2, 3 acertos nos bonecos, revirar uma caixa, abrir o
+  app Missões, final (+$300 e 150 XP). Só para conta nova (sem save); quem já jogava fica concluído. App 📖 Guia tem
+  "Refazer" (sem prêmio nem presente: `premiado`). Cartão: PC à esquerda no meio, celular no alto no meio; "Pular
+  este passo" e "Pular tutorial" (toque 2 vezes). Passo "chegar" = 12 studs da BORDA do prédio (GetBoundingBox).
+  Atributos TutorialPasso (0 = desligado) / TutorialProgresso; o celular publica `CelularApp`. Salvo em Dados "Tutorial".
+  Testado no Play do começo ao fim (trabalho de verdade pelas bombas, tiro com o mouse, caixa, clique no app).
+- `ferramentas/verificar.py`: módulos com o mesmo nome (Flagra/Tutorial do servidor e do cliente) juntam as funções.
+- Entregas: `entregas/GuiaDePublicacao.md` (passo a passo para o Felipe publicar, configurações, questionário,
+  criar os itens de Robux, teste, descrição pt/en) e `entregas/PedidosDeImagem_PaginaDoJogo.md` (prompts para o GPT:
+  ícone, 7 miniaturas, imagens da loja, regras da Roblox).
+- NÃO testado (só com o jogo publicado): DataStore de verdade, ProcessReceipt de verdade, 2 jogadores, celular real.

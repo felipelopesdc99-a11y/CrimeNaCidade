@@ -19,6 +19,7 @@ local Remotes = require(ServerScriptService.Servicos.Remotes)
 local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Estado = require(ServerScriptService.Servicos.Estado)
 local ZonasSeguras = require(ServerScriptService.Sistemas.ZonasSeguras)
+local Eventos = require(ServerScriptService.Servicos.Eventos)
 
 local Armas = {}
 local montarVariasPecas -- definida mais abaixo
@@ -461,6 +462,9 @@ end
 local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, arma: string?, cabeca: boolean?): boolean
 	if humanoid.Health <= 0 or humanoid:GetAttribute("NPC") then
 		return false -- vendedores/atendentes (NPCs) não levam dano
+	end
+	if humanoid.Parent and humanoid.Parent.Name == "Boneco de treino" then
+		Eventos.disparar(atacante, "boneco", 1) -- tutorial: treino de mira (conta mesmo de dentro da zona segura)
 	end
 	local alvo = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if ZonasSeguras.bloqueia(atacante, alvo) then

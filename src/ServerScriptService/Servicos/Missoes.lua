@@ -13,6 +13,7 @@ local Remotes = require(ServerScriptService.Servicos.Remotes)
 local Dados = require(ServerScriptService.Servicos.Dados)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
 local Ranking = require(ServerScriptService.Sistemas.Ranking)
+local Eventos = require(ServerScriptService.Servicos.Eventos)
 
 local Missoes = {}
 local estado = {}
@@ -33,6 +34,7 @@ function Missoes.carregar(player: Player, salvo)
 end
 
 function Missoes.registrar(player: Player, tipo: string, quantidade: number)
+	Eventos.disparar(player, tipo, quantidade) -- o tutorial também conta
 	local e = estado[player]
 	local missao = e and Config.Missoes[e.indice]
 	if not missao or missao.tipo ~= tipo or quantidade <= 0 then

@@ -20,6 +20,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Config = require(ReplicatedStorage.Config)
 local B = require(ReplicatedStorage.BairroNobre)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
+local AntiCheat = require(ServerScriptService.Servicos.AntiCheat)
 local Dados = require(ServerScriptService.Servicos.Dados)
 local Estado = require(ServerScriptService.Servicos.Estado)
 local Personagem = require(ServerScriptService.Servicos.Personagem)
@@ -1277,6 +1278,7 @@ function Imoveis.iniciar()
 		task.wait(0.15)
 		local lote = loteDe(player)
 		if lote and personagem.Parent then
+			AntiCheat.liberar(player, 3)
 			personagem:PivotTo(lote.spawn)
 		end
 	end

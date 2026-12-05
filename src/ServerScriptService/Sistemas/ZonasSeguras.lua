@@ -17,6 +17,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
+local AntiCheat = require(ServerScriptService.Servicos.AntiCheat)
 
 local ZonasSeguras = {}
 local zonas = {} -- { nome, cf, tam }
@@ -151,6 +152,7 @@ function ZonasSeguras.iniciar()
 				local emCombate = ZonasSeguras.emCombate(p)
 				if zona and emCombate and not zonaAntes[p] and raiz and hum and not hum.SeatPart and ultimoFora[p] then
 					-- entrou na zona em combate (a barreira do cliente não segurou): volta para fora
+					AntiCheat.liberar(p, 1.5)
 					p.Character:PivotTo(ultimoFora[p])
 					zona = nil
 				end

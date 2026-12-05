@@ -983,6 +983,11 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end
 
 	function APPS.Guia()
+		linha("🎓 Tutorial guiado", "Mostra o básico de novo, passo a passo (sem prêmio na 2ª vez)", {
+			{ rotulo = "Refazer", cor = VERDE, acao = function()
+				remotes:WaitForChild("Tutorial"):FireServer("reiniciar")
+			end },
+		})
 		linha("🗺 Perdido? Abra o app Mapa", "Toque num lugar e siga o GPS 📍", nil)
 		secao("🗺 ONDE FICA")
 		linha("🏎 Concessionária (perto do spawn)", "Carros, motos e bicicletas. Chame pelo app Garagem", nil)
@@ -1182,6 +1187,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	local function abrirApp(id: string?)
 		local antes = appAtual
 		appAtual = id
+		player:SetAttribute("CelularApp", id or "") -- o tutorial confere qual app está aberto
 		if id == "Convidar" and antes ~= id then
 			avisoIndicacao = nil -- a resposta do último código só aparece até sair do app
 		end

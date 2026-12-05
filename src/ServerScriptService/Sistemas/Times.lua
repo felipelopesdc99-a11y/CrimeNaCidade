@@ -24,6 +24,7 @@ local Acessorios = require(ServerScriptService.Sistemas.Acessorios)
 local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 local Dicas = require(ServerScriptService.Sistemas.Dicas)
 local Indicacoes = require(ServerScriptService.Sistemas.Indicacoes)
+local Tutorial = require(ServerScriptService.Sistemas.Tutorial)
 
 local Times = {}
 Times.objetos = {}
@@ -110,6 +111,9 @@ local function aoEntrar(player: Player)
 		aoPersonagem(player, c)
 	end)
 	local salvo = Dados.carregar(player)
+	if not Dados.pronto(player) then
+		return -- saiu enquanto carregava ou foi tirado (a Roblox não entregou o save)
+	end
 	Inventario.criar(player, salvo and salvo.Inventario)
 	Habilidades.carregar(player, salvo and salvo.Habilidades)
 	Personagem.carregar(player, salvo and salvo.Personagem)
@@ -124,8 +128,10 @@ local function aoEntrar(player: Player)
 	Acessorios.carregar(player, salvo and salvo.Acessorios)
 	Imoveis.carregar(player, salvo and salvo.Imovel) -- casa/mansão do Bairro Nobre (nasce nela)
 	Indicacoes.carregar(player, salvo) -- código de amigo / convite (sem esperar o DataStore)
+	Tutorial.carregar(player, salvo and salvo.Tutorial, salvo ~= nil) -- 🎓 tutorial guiado (só para quem é novo)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
+	Dados.liberar(player) -- tudo carregado: pode salvar e nascer
 end
 
 function Times.iniciar()
@@ -136,9 +142,22 @@ function Times.iniciar()
 
 	-- Por enquanto só existem criminosos: o botão "Jogar" coloca o jogador no time e faz ele nascer.
 	-- (A polícia entra no futuro como NPCs.)
+	local esperando = {}
 	Remotes.EscolherTime.OnServerEvent:Connect(function(player)
-		if Estado.time(player) ~= nil then
-			return -- já está jogando
+		if Estado.time(player) ~= nil or esperando[player] then
+			return -- já está jogando (ou esperando o save carregar)
+		end
+		-- só nasce depois que o progresso dele carregou (senão nasceria sem nada e poderia gravar por cima)
+		if not player:GetAttribute("DadosProntos") then
+			esperando[player] = true
+			local t = os.clock()
+			while player.Parent and not player:GetAttribute("DadosProntos") and os.clock() - t < 90 do
+				task.wait(0.25)
+			end
+			esperando[player] = nil
+			if not player.Parent or not player:GetAttribute("DadosProntos") or Estado.time(player) ~= nil then
+				return
+			end
 		end
 		Remotes.EscolherTime:FireClient(player, true)
 		Times.definir(player, "Ladroes")

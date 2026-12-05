@@ -9,6 +9,7 @@
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AntiCheat = require(game:GetService("ServerScriptService").Servicos.AntiCheat)
 
 local MEIO_CIDADE = 700 -- metade do workspace.Chao (1400 × 1400)
 local ALTURA = 600 -- altura das paredes
@@ -86,6 +87,7 @@ local function devolver(player: Player, char: Model, hum: Humanoid, raiz: BasePa
 		alvo = if spawn and spawn:IsA("BasePart") then spawn.CFrame else CFrame.new(0, 5, 0)
 	end
 	alvo = alvo + Vector3.new(0, 4, 0)
+	AntiCheat.liberar(player, 3)
 	local seat = hum.SeatPart
 	local carro = seat and modeloDoVeiculo(seat)
 	if carro then

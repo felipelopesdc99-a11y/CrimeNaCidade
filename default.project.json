@@ -4,9 +4,15 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$ignoreUnknownInstances": true,
-      "Config": { "$path": "src/ReplicatedStorage/Config.lua" },
-      "Niveis": { "$path": "src/ReplicatedStorage/Niveis.lua" },
-      "Poses": { "$path": "src/ReplicatedStorage/Poses.lua" }
+      "Config": {
+        "$path": "src/ReplicatedStorage/Config.lua"
+      },
+      "Niveis": {
+        "$path": "src/ReplicatedStorage/Niveis.lua"
+      },
+      "Poses": {
+        "$path": "src/ReplicatedStorage/Poses.lua"
+      }
     },
     "ServerScriptService": {
       "$path": "src/ServerScriptService",
@@ -14,7 +20,9 @@
     },
     "ServerStorage": {
       "$ignoreUnknownInstances": true,
-      "MontarCidade": { "$path": "src/ServerStorage/MontarCidade.lua" }
+      "MontarCidade": {
+        "$path": "src/ServerStorage/MontarCidade.lua"
+      }
     },
     "StarterPlayer": {
       "$ignoreUnknownInstances": true,
@@ -22,6 +30,10 @@
         "$path": "src/StarterPlayer/StarterPlayerScripts",
         "$ignoreUnknownInstances": true
       }
+    },
+    "ReplicatedFirst": {
+      "$path": "src/ReplicatedFirst",
+      "$ignoreUnknownInstances": true
     }
   }
 }

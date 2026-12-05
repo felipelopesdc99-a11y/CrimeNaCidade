@@ -36,6 +36,7 @@ local SaqueChaoUI = require(script.SaqueChaoUI)
 local ControlesToque = require(script.ControlesToque)
 local Desempenho = require(script.Desempenho)
 local Flagra = require(script.Flagra)
+local Tutorial = require(script.Tutorial)
 
 local gui = UI.criarTela()
 task.spawn(HUD.iniciar, gui)
@@ -66,4 +67,5 @@ task.spawn(SaqueChaoUI.iniciar, gui) -- mochila no chão: toque no E abre, segur
 task.spawn(ControlesToque.iniciar) -- celular: botão ATIRAR, 🎯, 🔄, 🏃, 🤸, 🧎 em volta do pulo
 Flagra.ligar({ avisar = function(...) if HUD.avisar then HUD.avisar(...) end end })
 task.spawn(Flagra.iniciar) -- 📸 rede social: avisos de curtida/seguidor
+task.spawn(Tutorial.iniciar, gui) -- 🎓 tutorial guiado do jogador novo (cartão + GPS)
 task.spawn(Desempenho.iniciar) -- leveza: só luzes e fios de perto; modo leve no celular (sem Bloom, letreiros perto)

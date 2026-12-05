@@ -36,6 +36,7 @@ local docs = {} -- [id] = { id, nome, lider, membros = { [userIdTexto] = true },
 local nomesUsados = {} -- só na memória (quando não há DataStore)
 local doJogador = {} -- [Player] = id
 local convites = {} -- [Player] = { [id] = true }
+local pendente = {} -- [Player] = id salvo que ainda não deu para conferir no DataStore
 local nomesCache = {} -- [userId] = nome
 
 local function nomeDe(userId: number): string
@@ -246,12 +247,32 @@ function Faccoes.carregar(player: Player, salvoId)
 	if typeof(salvoId) ~= "string" or salvoId == "" then
 		return
 	end
+	pendente[player] = salvoId -- até conferir, o save continua com a facção (a Roblox pode falhar na leitura)
 	task.spawn(function()
-		local doc = ler(salvoId, true)
-		if doc and doc.membros[tostring(player.UserId)] then
-			doJogador[player] = salvoId
+		for tentativa = 1, 6 do
+			if not player.Parent then
+				return
+			end
+			local ok, doc = true, nil
+			if store then
+				ok, doc = pcall(store.GetAsync, store, salvoId)
+				if ok then
+					docs[salvoId] = doc
+				end
+			else
+				doc = docs[salvoId]
+			end
+			if ok then
+				pendente[player] = nil
+				if doc and doc.membros[tostring(player.UserId)] then
+					doJogador[player] = salvoId
+				end
+				publicar(player)
+				return
+			end
+			task.wait(math.min(2 ^ tentativa, 15))
 		end
-		publicar(player)
+		warn("[Faccoes] não deu para conferir a facção de " .. player.Name .. " (fica guardada no save)")
 	end)
 end
 
@@ -572,7 +593,7 @@ end
 
 function Faccoes.iniciar()
 	Dados.registrar("Faccao", function(player)
-		return doJogador[player] or ""
+		return doJogador[player] or pendente[player] or ""
 	end)
 	Remotes.Faccao.OnServerInvoke = function(player, acao, arg)
 		local f = typeof(acao) == "string" and ACOES[acao]
@@ -589,6 +610,7 @@ function Faccoes.iniciar()
 		convites[player] = nil
 		task.delay(10, function() -- espera o salvamento ler o id
 			doJogador[player] = nil
+			pendente[player] = nil
 		end)
 	end)
 end
