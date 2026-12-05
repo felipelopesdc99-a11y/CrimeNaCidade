@@ -1334,3 +1334,13 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   o carro andar neste teste (o controle do VehicleSeat parece sobrescrever); para testar o som, mova o carro pondo
   `Chassi.AssemblyLinearVelocity` a cada PreSimulation.
 
+
+## Convidar amigos / código de amigo (05/12/2026, testado no Play)
+- `Sistemas/Indicacoes.lua` + `Config.Indicacoes` + app 🤝 Convidar: quem usa o código de um amigo ganha `bonus` ($1.000)
+  no banco e quem indicou também (mesmo offline; até `maxPorDia` 5 por dia e `maxTotal` 50 na vida).
+- Pedido do Felipe: "se você não utilizou o código ainda fica liberado até usar". `nivelMaximo`, `diasNovato` e
+  `idadeContaMinima` = 0 (sem limite): QUALQUER jogador usa, 1 código na vida, não vale o próprio.
+- O Studio estava com o Indicacoes.lua antigo (checava o nível sem o "0 = sem limite") e barrava todo mundo com
+  "Só para quem está começando (até o nível 0)". Corrigido no Studio; testado com personagem nível 80 (passa).
+- Achado na conferência src × Studio: Inventario, LojaRobux, Utilitarios, SonsJogo e UtilitariosCliente também diferem
+  (trabalho de outras sessões; não mexi).
