@@ -1398,3 +1398,18 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Ícone do celular sem a palavra "toque" embaixo.
 - Conferido no Galaxy A16: painel de ~124×86 px e barras de ~124×40 px (antes ocupavam quase 1/3 da altura);
   colete aparece quando ganha 50 pontos; de noite legível; sem erro na Saída.
+
+## Clarão do tiro e cápsulas no chão (05/12/2026, sessão de armas, testado no Play)
+- Pedido do Felipe: "melhora o brilho que sai da arma quando atira e cria as cápsulas dos tiros saindo, igual na vida
+  real, fica no chão alguns segundos". `Cliente/EfeitosTiro.lua` + `Config.EfeitosTiro`, chamado pela VistaArma
+  (o meu tiro e o dos outros). Tudo SÓ NO CLIENTE.
+- **Clarão**: bola quente + estrela de `petalas` pontas (gira a cada tiro) + chama para a frente, ~0,05 s; PointLight
+  SEM sombra que dura `luz.duracao`; faíscas e uma baforada de fumaça por um Attachment REAPROVEITADO no Terrain
+  (ParticleEmitter:Emit). Mirando fica `mirando` × menor; 1ª pessoa mirando sem fumaça. `semClarao` (estilingue) não solta.
+- **Cápsulas**: Part cilindro ancorada, sem colisão/CanQuery/física; o script faz a queda (workspace.Gravity), até
+  `quiques` quiques por raio (ignora os personagens) e deita no chão; `tempoChao` 6 s + `sumir` 1 s. Limites: `maximo`
+  40 na tela (modo leve = metade, via `Desempenho.leve()`), `porAtirador` 15, dos outros só a até `distanciaOutros`.
+  Sai junto com a velocidade de quem atira. AWP: a cápsula só sai no ferrolho (atraso + 35% do tempo).
+  `semCapsula` no Revólver .38 e no Cano Serrado (não ejetam ao atirar), além do estilingue. Escopeta = cartucho vermelho.
+- Testado: rajada de 12 tiros da AK = 12 cápsulas deitadas no chão ~3 studs à direita, somem em ~7 s; AWP soltou a
+  cápsula ~0,6 s depois do tiro; print do clarão congelado; sem erro na Saída. Não testado: 2 jogadores, celular.

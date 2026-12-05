@@ -346,6 +346,7 @@ Config.Armas = {
 		modelo = "Revolver_1", comprimento = 1.35, giroModelo = 180,
 		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.5, -0.62, -1.5 }, vistaGiro = { 3, 4, 0 }, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.2, espalhamentoQuadril = 0.9, tremor = 0.9,
+		semCapsula = true, -- revólver de verdade não joga a cápsula fora (fica no tambor)
 		som = "rbxassetid://3102797479", volume = 0.42, tom = 1.1, somDuracao = 1.4,
 	},
 	DesertEagle = {
@@ -366,6 +367,7 @@ Config.Armas = {
 		modelo = "Shotgun_SawedOff", comprimento = 2.2, giroModelo = 180,
 		mundo = { 0.35, 0.25, -0.6 }, vista = { 0.6, -0.6, -1.15 }, vistaGiro = { 1, 3, -4 }, tamanhoVista = 1.6, miraDist = 0.8, zoom = 50,
 		apoio = 0.3, capsula = 1, chute = 1.8, espalhamentoQuadril = 0, tremor = 1.8,
+		semCapsula = true, -- cano serrado de 2 canos só solta os cartuchos ao abrir para recarregar
 		som = "rbxassetid://82651111765871", volume = 0.6, tom = 0.92, somDuracao = 1.5,
 	},
 	MP5 = {
@@ -469,6 +471,37 @@ Config.Armas = {
 	somDuracao = corta o eco do som depois de X segundos (nas automáticas evita embolar muitos sons)
 	nome      = nome que aparece para o jogador (a chave, ex. "Pistola", continua igual por causa do salvamento)
 ]]
+--[[
+	EFEITOS DO TIRO (Felipe, 05/12/2026: "melhora o brilho que sai da arma quando atira e cria as cápsulas dos tiros
+	saindo, igual na vida real, fica no chão alguns segundos"). Tudo SÓ NO CLIENTE (VistaArma.lua): a luz não tem
+	sombra e as cápsulas não usam física (o script calcula a queda e os quiques), nem batem em jogador.
+	No modo leve (Desempenho.leve(): celular / gráfico baixo) sem faíscas/fumaça e com metade das cápsulas.
+	Arma com `semClarao` não solta clarão; com `semCapsula` não solta cápsula (revólver, cano serrado, estilingue).
+]]
+Config.EfeitosTiro = {
+	clarao = {
+		duracao = 0.05, -- o clarão dura 1–3 quadros, como na vida real (s)
+		bola = 0.5, -- bola do meio (× tamanho da arma)
+		petalas = 4, -- pontas da "estrela" em volta do cano (giram a cada tiro)
+		petala = 0.75, -- comprimento de cada ponta
+		chama = 1.25, -- comprimento da chama para a frente
+		mirando = 0.6, -- mirando o clarão fica menor (não tampa o alvo)
+		luz = { brilho = 10, alcance = 18, duracao = 0.07, cor = Color3.fromRGB(255, 186, 100) },
+		faiscas = 5, -- faíscas por tiro (0 = sem)
+		fumaca = 1, -- baforadas de fumaça por tiro (0 = sem; em 1ª pessoa mirando não solta)
+	},
+	capsulas = {
+		maximo = 40, -- cápsulas na tela ao mesmo tempo (as mais velhas somem primeiro); modo leve = metade
+		porAtirador = 15, -- de um mesmo jogador
+		tempoChao = 6, -- quanto tempo fica no chão (s)
+		sumir = 1, -- tempo apagando antes de sumir
+		quiques = 2, -- quantas vezes quica no chão
+		distanciaOutros = 60, -- cápsula do tiro dos outros só aparece até X studs
+		lado = { 6, 9 }, -- força para a direita (studs/s, sorteada entre os dois)
+		cima = { 5, 8 }, -- força para cima
+		tamanho = { 0.22, 0.08 }, -- comprimento e grossura (× `capsula` da arma)
+	},
+}
 --[[
 	QUEDA DE DANO COM A DISTÂNCIA (Felipe, 04/12/2026: "as armas acertam de longe, só vão dando menos dano").
 	Por arma (chave de Config.Armas): dano cheio até `inicio` studs, cai em linha reta até `minimo` (fração do dano)

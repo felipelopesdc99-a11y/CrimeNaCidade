@@ -20,6 +20,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local PoseArma = require(ReplicatedStorage:WaitForChild("PoseArma"))
 local UI = require(script.Parent.UI)
 local Camera = require(script.Parent.Camera)
+local EfeitosTiro = require(script.Parent.EfeitosTiro)
 
 local player = Players.LocalPlayer
 local VistaArma = {}
@@ -479,45 +480,16 @@ local function tocar(id: string?, pai: Instance, volume: number, tom: number, du
 	Debris:AddItem(s, duracao or 3)
 end
 
--- clarão no cano: bola + chama comprida + luz, some em 0,05 s
-local function clarao(cano: CFrame, escala: number)
-	local pasta = workspace.CurrentCamera
-	local bola = efeitoParte()
-	bola.Shape = Enum.PartType.Ball
-	bola.Size = Vector3.one * 0.45 * escala
-	bola.Color = Color3.fromRGB(255, 210, 110)
-	bola.CFrame = cano
-	bola.Parent = pasta
-	local chama = efeitoParte()
-	chama.Size = Vector3.new(0.18, 0.18, 0.9) * escala
-	chama.Color = Color3.fromRGB(255, 160, 60)
-	chama.Transparency = 0.2
-	chama.CFrame = cano * CFrame.new(0, 0, -0.4 * escala) * CFrame.Angles(0, 0, math.random() * math.pi)
-	chama.Parent = pasta
-	local luz = Instance.new("PointLight")
-	luz.Color = Color3.fromRGB(255, 190, 110)
-	luz.Brightness = 6
-	luz.Range = 12
-	luz.Shadows = false
-	luz.Parent = bola
-	Debris:AddItem(bola, 0.05)
-	Debris:AddItem(chama, 0.04)
+-- clarão e cápsula ficam no módulo EfeitosTiro do Cliente (pedido do Felipe, 05/12/2026; números em Config.EfeitosTiro)
+local function clarao(cano: CFrame, escala: number, opcoes)
+	EfeitosTiro.clarao(cano, escala, opcoes)
 end
 
--- cápsula dourada (vermelha na escopeta) pulando para a direita
-local function capsula(onde: CFrame, tamanho: number, vermelha: boolean)
-	local c = Instance.new("Part")
-	c.Size = Vector3.new(0.07, 0.07, 0.2) * tamanho
-	c.Color = if vermelha then Color3.fromRGB(170, 35, 30) else Color3.fromRGB(214, 170, 70)
-	c.Material = Enum.Material.Metal
-	c.CanQuery = false
-	c.CanTouch = false
-	c.CastShadow = false
-	c.CFrame = onde
-	c.AssemblyLinearVelocity = onde:VectorToWorldSpace(Vector3.new(7 + math.random() * 3, 5 + math.random() * 3, 1))
-	c.AssemblyAngularVelocity = Vector3.new(math.random() * 30, math.random() * 30, math.random() * 30)
-	c.Parent = workspace.CurrentCamera
-	Debris:AddItem(c, 1.2)
+-- velocidade de quem segura a arma (a cápsula sai junto com quem está andando/correndo)
+local function velocidadeDe(tool: Tool): Vector3?
+	local dono = tool.Parent
+	local raiz = dono and dono:FindFirstChild("HumanoidRootPart")
+	return if raiz and raiz:IsA("BasePart") then raiz.AssemblyLinearVelocity else nil
 end
 
 -- cano da arma de alguém no mundo (3ª pessoa / outros jogadores)
@@ -563,24 +535,35 @@ function VistaArma.disparou(tool: Tool, dados)
 	chuteZ += 0.14 * (dados.chute or 1) * fator
 	chuteRot += 0.06 * (dados.chute or 1) * fator
 	chuteRoll += (math.random() * 2 - 1) * 0.05 * (dados.chute or 1) * fator -- cada tiro torce a arma um pouco
-	local cano, ejetor, paiSom
+	local cano, paiSom
+	-- janela de ejeção (de onde sai a cápsula), na cópia da 1ª pessoa ou na arma de verdade
+	local function ejetorAgora(): CFrame?
+		if vista and caboAtual and armaVista then
+			return caboAtual * CFrame.new(0.12, miraLocal.Y * 0.6, -0.2)
+		end
+		local handle = tool:FindFirstChild("Handle")
+		return handle and (handle :: BasePart).CFrame * CFrame.new(0.12, miraLocal.Y * 0.6, -0.2)
+	end
 	if vista and caboAtual and armaVista then
 		cano = caboAtual * CFrame.new(canoLocal)
-		ejetor = caboAtual * CFrame.new(0.12, miraLocal.Y * 0.6, -0.2)
 		paiSom = armaVista
 	else
 		cano = canoMundo(tool)
-		local handle = tool:FindFirstChild("Handle")
-		ejetor = handle and (handle :: BasePart).CFrame * CFrame.new(0.12, miraLocal.Y * 0.6, -0.2)
-		paiSom = handle
+		paiSom = tool:FindFirstChild("Handle")
 	end
 	local silenciado = tool:GetAttribute("Silenciador") == true
-	if cano and not silenciado then
-		clarao(cano, escala)
+	if cano and not silenciado and not dados.semClarao then
+		-- em 1ª pessoa mirando a fumaça ficaria na frente do olho
+		clarao(cano, escala, { mirando = mirando, semFumaca = mirando and vista ~= nil })
 	end
-	if ejetor then
-		capsula(ejetor, dados.capsula or 1, dados.projeteis > 1)
-	end
+	-- arma de ferrolho: a cápsula só sai quando o ferrolho é puxado
+	local esperaCapsula = if dados.ferrolho then dados.ferrolho.atraso + dados.ferrolho.tempo * 0.35 else 0
+	task.delay(esperaCapsula, function()
+		local ejetor = if tool.Parent and tool.Parent:FindFirstChildOfClass("Humanoid") then ejetorAgora() else nil
+		if ejetor then
+			EfeitosTiro.capsula(ejetor, dados, velocidadeDe(tool), player)
+		end
+	end)
 	if paiSom then
 		local S = Config.Acessorios.Silenciador
 		tocar(dados.som, paiSom, (dados.volume or 0.6) * (if silenciado then S.volume else 1), (dados.tom or 1) * (if silenciado then 1.3 else 1),
@@ -608,7 +591,7 @@ function VistaArma.tiroDeOutro(tool: Tool)
 		return
 	end
 	local silenciado = tool:GetAttribute("Silenciador") == true
-	if not silenciado then
+	if not silenciado and not dados.semClarao then
 		clarao(cano, if dados.projeteis > 1 then 1.4 else 1)
 	end
 	local S = Config.Acessorios.Silenciador
@@ -624,8 +607,14 @@ function VistaArma.tiroDeOutro(tool: Tool)
 		end)
 	end
 	local camera = workspace.CurrentCamera
-	if (camera.CFrame.Position - cano.Position).Magnitude < 60 then
-		capsula(cano * CFrame.new(0.1, 0.1, (dados.comprimento or 2) * 0.6), dados.capsula or 1, dados.projeteis > 1)
+	if (camera.CFrame.Position - cano.Position).Magnitude < Config.EfeitosTiro.capsulas.distanciaOutros then
+		local esperaCapsula = if dados.ferrolho then dados.ferrolho.atraso + dados.ferrolho.tempo * 0.35 else 0
+		task.delay(esperaCapsula, function()
+			local agora = canoMundo(tool)
+			if agora and tool.Parent and tool.Parent:FindFirstChildOfClass("Humanoid") then
+				EfeitosTiro.capsula(agora * CFrame.new(0.1, 0.1, (dados.comprimento or 2) * 0.6), dados, velocidadeDe(tool), tool.Parent)
+			end
+		end)
 	end
 end
 
