@@ -77,13 +77,25 @@ end
 
 local function listaRuas()
 	local ruas = {}
+	-- cada rua tem a sua largura (meiaRuaH/V), faixas por sentido (faixasH/V) e canteiro (canteiroH/V):
+	-- a Avenida Principal é a mais larga, as ruas externas não têm canteiro (04/12/2026, cidade maior)
+	local function nova(eixo, c)
+		local lista = if eixo == "H" then Mapa.meiaRuaH else Mapa.meiaRuaV
+		local meia = (lista and lista[c]) or Mapa.meiaRua[c] or 22
+		local ave = ehAvenida(if eixo == "H" then Mapa.canteirosH else Mapa.canteirosV, c)
+		local faixas = if eixo == "H" then Mapa.faixasH else Mapa.faixasV
+		local canteiro = if eixo == "H" then Mapa.canteiroH else Mapa.canteiroV
+		return {
+			eixo = eixo, c = c, meia = meia, asf = meia - K.larguraCalcada, ave = ave,
+			faixas = (faixas and faixas[c]) or K.faixasPorSentido or 3,
+			mc = if ave then (canteiro and canteiro[c]) or K.meioCanteiro or 4 else 0,
+		}
+	end
 	for _, c in Mapa.ruasH do
-		local meia = Mapa.meiaRua[c] or 22
-		table.insert(ruas, { eixo = "H", c = c, meia = meia, asf = meia - K.larguraCalcada, ave = ehAvenida(Mapa.canteirosH, c) })
+		table.insert(ruas, nova("H", c))
 	end
 	for _, c in Mapa.ruasV do
-		local meia = Mapa.meiaRua[c] or 22
-		table.insert(ruas, { eixo = "V", c = c, meia = meia, asf = meia - K.larguraCalcada, ave = ehAvenida(Mapa.canteirosV, c) })
+		table.insert(ruas, nova("V", c))
 	end
 	return ruas
 end
@@ -212,7 +224,7 @@ local function montarRuas(ruas, pastaAsf: Folder, pastaDet: Folder, sorte: Rando
 
 		-- CANTEIRO do meio (avenida): de concreto com guia, como no jogo de referência (04/12/2026);
 		-- para antes da faixa de pedestre
-		local mc = K.meioCanteiro or 4
+		local mc = r.mc
 		if r.ave then
 			for _, t in trechos(cruzadas, function(q)
 				return q.meia + 6
@@ -229,8 +241,8 @@ local function montarRuas(ruas, pastaAsf: Folder, pastaDet: Folder, sorte: Rando
 
 		-- FAIXAS PINTADAS: linhas brancas tracejadas entre as faixas, linha contínua na beira e no canteiro,
 		-- e a linha de parada antes da faixa de pedestre (só do lado de quem chega no cruzamento)
-		local nFaixas = K.faixasPorSentido or 3
-		if r.ave and nFaixas > 1 then
+		local nFaixas = r.faixas
+		if nFaixas > 1 then
 			local corLinha = Color3.fromRGB(222, 222, 214)
 			local tam, vao = K.tracejado[1], K.tracejado[2]
 			local larguraFaixa = (r.asf - mc) / nFaixas
@@ -495,10 +507,10 @@ local function montarSemaforos(ruas, pasta: Folder): number
 						local x = v.c + s * (v.asf + S.recuo)
 						local z = h.c + s * (h.asf + S.recuo)
 						local function cabecas(r)
-							local meio = if r.ave then K.meioCanteiro else 0
-							local largura = (r.asf - meio) / K.faixasPorSentido
+							local meio = r.mc
+							local largura = (r.asf - meio) / r.faixas
 							local lista = {}
-							for i = 1, K.faixasPorSentido do
+							for i = 1, r.faixas do
 								table.insert(lista, S.recuo + (i - 0.5) * largura)
 							end
 							return lista, S.recuo + r.asf - meio - 0.5

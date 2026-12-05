@@ -12,6 +12,8 @@ task.spawn(function()
 	local ok, erro = pcall(function()
 		require(game:GetService("ServerStorage").RuasReais).montar()
 		require(game:GetService("ServerStorage").Outdoors).montar() -- placas de propaganda (Config.Outdoors)
+		task.wait(2) -- espera os prédios montados por código (lago, concessionária, bairro) antes de espalhar a grama
+		require(game:GetService("ServerStorage").Gramado).montar() -- manchas de grama no chão (Config.Gramado)
 	end)
 	if not ok then
 		warn("[Ruas] erro: " .. tostring(erro))

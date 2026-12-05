@@ -208,6 +208,7 @@ end
 ------------------------------------------------------------------------ chão e ruas do bairro
 local function montarRuas(pai: Instance, sorte: Random)
 	local a = B.area
+	local P = B.ruas[2].c -- Rua das Palmeiras (x)
 	local chao = workspace:FindFirstChild("Chao")
 	local grama = caixaM(pai, a[1], a[2], a[3], a[4], CHAO - 4, CHAO, chao and chao.Color or Color3.fromRGB(80, 118, 62), chao and chao.Material or MAT.Grass, true, "ChaoBairro")
 	grama.Name = "ChaoBairro"
@@ -220,13 +221,13 @@ local function montarRuas(pai: Instance, sorte: Random)
 			-- calçadas (abrem no cruzamento com a Rua das Palmeiras)
 			for _, s in { -1, 1 } do
 				local z0, z1 = r.c + s * asf, r.c + s * B.meiaRua
-				for _, t in { { r.x0, 569 }, { 603, r.x1 } } do
+				for _, t in { { r.x0, P - B.meiaRua }, { P + B.meiaRua, r.x1 } } do
 					caixaM(pai, t[1], t[2], math.min(z0, z1), math.max(z0, z1), CHAO, yC, C.calcada, MAT.Concrete, true, "Calcada")
 				end
 			end
 			-- linha branca tracejada no meio
 			for x = r.x0 + 4, r.x1 - 8, 14 do
-				if x < 566 or x > 606 then
+				if x < P - 20 or x > P + 20 then
 					caixaM(pai, x, x + 7, r.c - 0.35, r.c + 0.35, yA, yA + 0.03, Color3.new(1, 1, 1), MAT.SmoothPlastic, false)
 				end
 			end
@@ -246,14 +247,14 @@ local function montarRuas(pai: Instance, sorte: Random)
 		end
 	end
 	-- fim da Rua das Palmeiras e da Alameda: guarda-corpo baixo de concreto
-	caixaM(pai, 712, 714, -17, 17, CHAO, CHAO + 2, C.concreto, MAT.Concrete, true)
-	caixaM(pai, 569, 603, -314, -312, CHAO, CHAO + 2, C.concreto, MAT.Concrete, true)
-	caixaM(pai, 569, 603, 312, 314, CHAO, CHAO + 2, C.concreto, MAT.Concrete, true)
+	caixaM(pai, B.ruas[1].x1, B.ruas[1].x1 + 2, -17, 17, CHAO, CHAO + 2, C.concreto, MAT.Concrete, true)
+	caixaM(pai, P - B.meiaRua, P + B.meiaRua, -314, -312, CHAO, CHAO + 2, C.concreto, MAT.Concrete, true)
+	caixaM(pai, P - B.meiaRua, P + B.meiaRua, 312, 314, CHAO, CHAO + 2, C.concreto, MAT.Concrete, true)
 	-- portal de entrada "BAIRRO NOBRE" na Alameda
 	for _, z in { -15.5, 15.5 } do
-		caixaM(pai, 466, 469, z - 1.5, z + 1.5, CHAO, CHAO + 22, C.pedra, MAT.Slate, true)
+		caixaM(pai, 716, 719, z - 1.5, z + 1.5, CHAO, CHAO + 22, C.pedra, MAT.Slate, true)
 	end
-	local viga = caixaM(pai, 465.5, 469.5, -17, 17, CHAO + 22, CHAO + 26, C.paredeEscura, MAT.Slate, true, "Portal")
+	local viga = caixaM(pai, 715.5, 719.5, -17, 17, CHAO + 22, CHAO + 26, C.paredeEscura, MAT.Slate, true, "Portal")
 	for _, face in { Enum.NormalId.Left, Enum.NormalId.Right } do
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
@@ -271,23 +272,23 @@ local function montarRuas(pai: Instance, sorte: Random)
 		t.Parent = gui
 	end
 	-- palmeiras e postes nas calçadas
-	for x = 410, 700, 36 do
-		if x < 560 or x > 612 then
+	for x = 660, 950, 36 do
+		if x < P - 26 or x > P + 26 then
 			for _, s in { -1, 1 } do
 				plantarPalmeira(pai, Vector3.new(x, yC, s * 15), sorte)
 			end
 		end
 	end
-	for x = 425, 700, 72 do
-		if x < 560 or x > 612 then
+	for x = 675, 950, 72 do
+		if x < P - 26 or x > P + 26 then
 			posteModerno(pai, Vector3.new(x, yC, -14.5), Vector3.new(0, 0, 1))
 			posteModerno(pai, Vector3.new(x + 36, yC, 14.5), Vector3.new(0, 0, -1))
 		end
 	end
 	for z = -300, 300, 50 do
 		if math.abs(z) > 24 then
-			posteModerno(pai, Vector3.new(571.5, yC, z), Vector3.new(1, 0, 0))
-			posteModerno(pai, Vector3.new(600.5, yC, z + 25), Vector3.new(-1, 0, 0))
+			posteModerno(pai, Vector3.new(P - 14.5, yC, z), Vector3.new(1, 0, 0))
+			posteModerno(pai, Vector3.new(P + 14.5, yC, z + 25), Vector3.new(-1, 0, 0))
 		end
 	end
 	atualizarPostes()

@@ -1,6 +1,6 @@
 --[[
 	LIMITES DO MAPA (pedido do Felipe, 04/12/2026: "faça uma proteção ao redor do mapa para os players não caírem").
-	1) PAREDES INVISÍVEIS em volta de tudo que tem chão: a cidade (chão de ±452) e o Bairro Nobre (a leste,
+	1) PAREDES INVISÍVEIS em volta de tudo que tem chão: a cidade (chão de ±700) e o Bairro Nobre (a leste,
 	   ReplicatedStorage/BairroNobre.lua `area`). Sem colisão com bala/câmera (CanQuery = false), só seguram o boneco
 	   e os carros. Vão de bem abaixo do chão até bem alto (ninguém pula por cima).
 	2) REDE DE SEGURANÇA: guarda o último ponto em que cada jogador estava pisando em chão firme. Se ele cair abaixo
@@ -10,7 +10,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local MEIO_CIDADE = 452 -- metade do workspace.Chao (904 × 904)
+local MEIO_CIDADE = 700 -- metade do workspace.Chao (1400 × 1400)
 local ALTURA = 600 -- altura das paredes
 local BASE = -60 -- de onde elas começam (abaixo do chão)
 local ESPESSURA = 4

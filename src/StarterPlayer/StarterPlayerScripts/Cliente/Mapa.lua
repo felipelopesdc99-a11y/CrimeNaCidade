@@ -228,26 +228,35 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 	end
 	local meia = Dados.larguraPista / 2
 	-- calçadas (largura total de cada rua), canteiros e pistas
+	-- cada rua com a sua largura (a Avenida Principal é a mais larga; desde 04/12/2026 meiaRuaH/meiaRuaV por eixo)
+	local function meiaDe(eixo, c)
+		local lista = if eixo == "H" then Dados.meiaRuaH else Dados.meiaRuaV
+		return (lista and lista[c]) or Dados.meiaRua[c] or 22
+	end
+	local function canteiroDe(eixo, c)
+		local lista = if eixo == "H" then Dados.canteiroH else Dados.canteiroV
+		return (lista and lista[c]) or 4
+	end
+	local CALCADA = 7 -- = Config.Ruas.larguraCalcada
 	for _, rz in Dados.ruasH do
-		local m = Dados.meiaRua[rz]
+		local m = meiaDe("H", rz)
 		retangulo(-R, R, rz - m, rz + m, COR.calcada, 1)
+		retangulo(-R, R, rz - m + CALCADA, rz + m - CALCADA, COR.pista, 3)
 	end
 	for _, rx in Dados.ruasV do
-		local m = Dados.meiaRua[rx]
+		local m = meiaDe("V", rx)
 		retangulo(rx - m, rx + m, -R, R, COR.calcada, 1)
+		retangulo(rx - m + CALCADA, rx + m - CALCADA, -R, R, COR.pista, 3)
 	end
 	for _, c in Dados.canteirosH do
-		retangulo(-R, R, c - meia, c + meia, COR.canteiro, 2)
+		local k = canteiroDe("H", c)
+		retangulo(-R, R, c - k, c + k, COR.canteiro, 4)
 	end
 	for _, c in Dados.canteirosV do
-		retangulo(c - meia, c + meia, -R, R, COR.canteiro, 2)
+		local k = canteiroDe("V", c)
+		retangulo(c - k, c + k, -R, R, COR.canteiro, 4)
 	end
-	for _, z in Dados.pistasH do
-		retangulo(-R, R, z - meia + 1, z + meia - 1, COR.pista, 3)
-	end
-	for _, x in Dados.pistasV do
-		retangulo(x - meia + 1, x + meia - 1, -R, R, COR.pista, 3)
-	end
+	local _ = meia
 	-- ruazinhas de bairro (só asfalto; o GPS não passa por elas)
 	for _, r in (Dados :: any).ruasBairro or {} do
 		retangulo(r[1], r[2], r[3], r[4], COR.pista, 3)

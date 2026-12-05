@@ -112,10 +112,10 @@ Config.Prisao = {
 Config.Receptadores = {
 	distanciaNome = 14, -- o nome em cima da cabeça só aparece de perto
 	lugares = {
-		{ nome = "Zé Sombra", pos = Vector3.new(152, 0, 232), pele = Color3.fromRGB(161, 102, 64), camisa = Color3.fromRGB(35, 35, 40), calca = Color3.fromRGB(45, 50, 70) }, -- beco no sudeste
-		{ nome = "Magrão", pos = Vector3.new(-266, 0, -77), pele = Color3.fromRGB(224, 172, 126), camisa = Color3.fromRGB(70, 30, 30), calca = Color3.fromRGB(30, 30, 35) }, -- beco no oeste
-		{ nome = "Dona Cida", pos = Vector3.new(303, 0, -242), pele = Color3.fromRGB(125, 78, 48), camisa = Color3.fromRGB(40, 60, 45), calca = Color3.fromRGB(35, 35, 40) }, -- beco no nordeste
-		{ nome = "Velho Tonho", pos = Vector3.new(134, 0, -276), pele = Color3.fromRGB(241, 194, 155), camisa = Color3.fromRGB(80, 70, 55), calca = Color3.fromRGB(55, 50, 45) }, -- praça do parque (chafariz)
+		{ nome = "Zé Sombra", pos = Vector3.new(152, 0, 252), pele = Color3.fromRGB(161, 102, 64), camisa = Color3.fromRGB(35, 35, 40), calca = Color3.fromRGB(45, 50, 70) }, -- beco no sudeste
+		{ nome = "Magrão", pos = Vector3.new(-266, 0, -97), pele = Color3.fromRGB(224, 172, 126), camisa = Color3.fromRGB(70, 30, 30), calca = Color3.fromRGB(30, 30, 35) }, -- beco no oeste
+		{ nome = "Dona Cida", pos = Vector3.new(303, 0, -262), pele = Color3.fromRGB(125, 78, 48), camisa = Color3.fromRGB(40, 60, 45), calca = Color3.fromRGB(35, 35, 40) }, -- beco no nordeste
+		{ nome = "Velho Tonho", pos = Vector3.new(134, 0, -296), pele = Color3.fromRGB(241, 194, 155), camisa = Color3.fromRGB(80, 70, 55), calca = Color3.fromRGB(55, 50, 45) }, -- praça do parque (chafariz)
 	},
 }
 
@@ -626,7 +626,9 @@ Config.Caixas = {
 	as mesmas. Tipos na ordem da lista (repete se quantidade for maior).
 ]]
 Config.LugaresAbertos = {
-	quantidade = 12,
+	-- 30 desde a cidade maior (04/12/2026: 332 casas; pedido do Felipe "mais lugares para lootear"). A escolha começa
+	-- na casa mais perto do centro e vai pegando a mais longe das já escolhidas (ficam espalhadas pela cidade).
+	quantidade = 30,
 	ordem = { "CasaAbandonada", "Deposito", "Oficina", "Trailer", "CasaAbandonada", "CasaAbandonada",
 		"Deposito", "Trailer", "Oficina", "CasaAbandonada", "Trailer", "CasaAbandonada" },
 	nomes = { CasaAbandonada = "Casa abandonada", Deposito = "Depósito", Oficina = "Oficina", Trailer = "Trailer" },
@@ -1026,16 +1028,17 @@ Config.Faccoes = {
 -- Vale por servidor (cada servidor tem a sua disputa); o caixa é da facção (vale em todos).
 Config.Territorios = {
 	bairros = { -- id, nome, caixa {xmin, xmax, zmin, zmax}, renda por minuto para o caixa do dono
-		{ id = "Centro", nome = "Centro", area = { -200, 240, -160, 160 }, renda = 600 },
-		{ id = "JardimNorte", nome = "Jardim Norte", area = { -200, 240, -460, -160 }, renda = 300 },
-		{ id = "VilaSul", nome = "Vila Sul", area = { -200, 240, 160, 460 }, renda = 300 },
-		{ id = "PortoLeste", nome = "Porto Leste", area = { 240, 460, -160, 160 }, renda = 250 },
-		{ id = "VilaOeste", nome = "Vila Oeste", area = { -460, -200, -160, 160 }, renda = 200 },
-		{ id = "AltoDaSerra", nome = "Alto da Serra", area = { 240, 460, -460, -160 }, renda = 250 },
-		{ id = "BoaVista", nome = "Boa Vista", area = { 240, 460, 160, 460 }, renda = 250 },
-		{ id = "MorroVelho", nome = "Morro Velho", area = { -460, -200, -460, -160 }, renda = 200 },
-		{ id = "BeiraLago", nome = "Beira-Lago", area = { -460, -200, 160, 460 }, renda = 150 },
-		{ id = "BairroNobre", nome = "Bairro Nobre", area = { 460, 720, -330, 330 }, renda = 450 },
+		-- 04/12/2026 (cidade maior, ruas internas em x -200/240 e z -180/180; chão até ±700)
+		{ id = "Centro", nome = "Centro", area = { -200, 240, -180, 180 }, renda = 600 },
+		{ id = "JardimNorte", nome = "Jardim Norte", area = { -200, 240, -700, -180 }, renda = 300 },
+		{ id = "VilaSul", nome = "Vila Sul", area = { -200, 240, 180, 700 }, renda = 300 },
+		{ id = "PortoLeste", nome = "Porto Leste", area = { 240, 700, -180, 180 }, renda = 250 },
+		{ id = "VilaOeste", nome = "Vila Oeste", area = { -700, -200, -180, 180 }, renda = 200 },
+		{ id = "AltoDaSerra", nome = "Alto da Serra", area = { 240, 700, -700, -180 }, renda = 250 },
+		{ id = "BoaVista", nome = "Boa Vista", area = { 240, 700, 180, 700 }, renda = 250 },
+		{ id = "MorroVelho", nome = "Morro Velho", area = { -700, -200, -700, -180 }, renda = 200 },
+		{ id = "BeiraLago", nome = "Beira-Lago", area = { -700, -200, 180, 700 }, renda = 150 },
+		{ id = "BairroNobre", nome = "Bairro Nobre", area = { 700, 970, -330, 330 }, renda = 450 },
 	},
 	-- Felipe 04/12/2026: "revirar caixas, matar jogadores naquele bairro, ficar no bairro, roubar lojas no bairro,
 	-- tudo isso faz a influência aumentar relevantemente" (valores subiram ~2,5×) e logo depois "tá dando muita
@@ -1350,7 +1353,7 @@ Config.Dicas = {
 -- Fale com o barbeiro (E) → abre a tela só com os cabelos → CORTAR cobra do banco (o mesmo cabelo não cobra).
 -- O prédio é montado por código; o lote fica reservado no gerar_cidade.py (ao lado da loja de armas).
 Config.Barbearia = {
-	centro = Vector3.new(168, 0, -105), -- meio do prédio (x, z); a frente olha para a rua z = -130 (norte)
+	centro = Vector3.new(168, 0, -125), -- meio do prédio (x, z); a frente olha para a rua z = -180 (norte)
 	giro = 0, -- graus (0 = frente para o -Z)
 	largura = 40,
 	fundo = 22,
@@ -1369,22 +1372,22 @@ Config.Mapa = {
 	chegou = 18, -- studs: GPS some quando você chega
 	-- alvo = nome do prédio no Workspace (a posição é lida dele); pos = posição reserva (x, z)
 	lugares = {
-		{ id = "BairroNobre", nome = "Bairro Nobre (casas)", emoji = "🏡", cor = Color3.fromRGB(200, 160, 60), alvo = "BairroNobre", pos = Vector2.new(586, 0) },
-		{ id = "Concessionaria", nome = "Concessionária", emoji = "🏎", cor = Color3.fromRGB(150, 70, 200), alvo = "Concessionaria", pos = Vector2.new(309, 232) },
-		{ id = "Esconderijo", nome = "Esconderijo", emoji = "🏚", cor = Color3.fromRGB(120, 90, 60), alvo = "Esconderijo", pos = Vector2.new(329, 302) },
-		{ id = "Posto", nome = "Posto + Conveniência", emoji = "⛽", cor = Color3.fromRGB(40, 160, 80), alvo = "Posto", pos = Vector2.new(120, 82) },
-		{ id = "Restaurante", nome = "Restaurante", emoji = "🍳", cor = Color3.fromRGB(40, 160, 80), alvo = "Restaurante", pos = Vector2.new(-100, 82) },
-		{ id = "LojaDeArmas", nome = "Loja de armas", emoji = "🔫", cor = Color3.fromRGB(90, 110, 140), alvo = "LojaDeArmas", pos = Vector2.new(91, -80) },
-		{ id = "Banco", nome = "Banco", emoji = "🏦", cor = Color3.fromRGB(200, 60, 60), alvo = "Banco", pos = Vector2.new(-90, -80) },
-		{ id = "Joalheria", nome = "Joalheria", emoji = "💍", cor = Color3.fromRGB(200, 60, 60), alvo = "Joalheria", pos = Vector2.new(-120, -235) },
+		{ id = "BairroNobre", nome = "Bairro Nobre (casas)", emoji = "🏡", cor = Color3.fromRGB(200, 160, 60), alvo = "BairroNobre", pos = Vector2.new(836, 0) },
+		{ id = "Concessionaria", nome = "Concessionária", emoji = "🏎", cor = Color3.fromRGB(150, 70, 200), alvo = "Concessionaria", pos = Vector2.new(309, 252) },
+		{ id = "Esconderijo", nome = "Esconderijo", emoji = "🏚", cor = Color3.fromRGB(120, 90, 60), alvo = "Esconderijo", pos = Vector2.new(329, 322) },
+		{ id = "Posto", nome = "Posto + Conveniência", emoji = "⛽", cor = Color3.fromRGB(40, 160, 80), alvo = "Posto", pos = Vector2.new(120, 102) },
+		{ id = "Restaurante", nome = "Restaurante", emoji = "🍳", cor = Color3.fromRGB(40, 160, 80), alvo = "Restaurante", pos = Vector2.new(-100, 102) },
+		{ id = "LojaDeArmas", nome = "Loja de armas", emoji = "🔫", cor = Color3.fromRGB(90, 110, 140), alvo = "LojaDeArmas", pos = Vector2.new(91, -100) },
+		{ id = "Banco", nome = "Banco", emoji = "🏦", cor = Color3.fromRGB(200, 60, 60), alvo = "Banco", pos = Vector2.new(-90, -100) },
+		{ id = "Joalheria", nome = "Joalheria", emoji = "💍", cor = Color3.fromRGB(200, 60, 60), alvo = "Joalheria", pos = Vector2.new(-120, -255) },
 		-- (Receptador saiu do mapa em 04/12/2026: agora são 4 escondidos, ver Config.Receptadores)
-		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(322, -84) },
-		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-282, 243) },
-		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(98, 262) },
-		{ id = "Barbearia", nome = "Barbearia (cabelo)", emoji = "💈", cor = Color3.fromRGB(200, 50, 90), alvo = "Barbearia", pos = Vector2.new(168, -105) },
-		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-352, 376) },
-		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-327, 72) },
-		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-312, -292) },
+		{ id = "LavaJato", nome = "Lava-jato (lava 30%)", emoji = "🧼", cor = Color3.fromRGB(60, 140, 220), alvo = "LavaJato", pos = Vector2.new(322, -104) },
+		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-282, 263) },
+		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(98, 282) },
+		{ id = "Barbearia", nome = "Barbearia (cabelo)", emoji = "💈", cor = Color3.fromRGB(200, 50, 90), alvo = "Barbearia", pos = Vector2.new(168, -125) },
+		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-352, 396) },
+		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-327, 92) },
+		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-312, -312) },
 	},
 }
 
@@ -1507,6 +1510,27 @@ Config.Marcadores = {
 		Concessionaria = "concessionaria", Clube = "clube", LavaJato = "lavajato", Lavanderia = "lavanderia",
 		Receptador = "receptador", Esconderijo = "esconderijo", Pesqueiro = "pesqueiro", Delegacia = "delegacia", Prisao = "prisao",
 		Barbearia = "barbearia",
+-- GRAMADO (04/12/2026, "melhora visual da grama da cidade"): manchas de grama por cima do workspace.Chao, onde o chão
+-- está livre (ServerStorage/Gramado.lua, roda depois da cidade). Cada tipo aparece numa faixa do ruído (`ruido`);
+-- fora das faixas fica a grama do próprio chão. corChao/corGramaTerreno = cor da grama lisa e dos morros.
+Config.Gramado = {
+	corChao = Color3.fromRGB(92, 128, 60),
+	corGramaTerreno = Color3.fromRGB(92, 128, 60),
+	decoracaoTerreno = true, -- grama 3D que balança nos morros do Terreno
+	limite = 700, -- metade do chão
+	passo = 18, -- distância entre as tentativas
+	tamanho = { 12, 26 }, -- lado de cada mancha (studs)
+	escalaRuido = 120, -- tamanho das "regiões" de cada tipo
+	semente = 1204,
+	tipos = {
+		{ ruido = { -1, -0.22 }, material = Enum.Material.Grass, cor = Color3.fromRGB(70, 104, 46), variacao = 0.025, altura = 0 },
+		{ ruido = { -0.22, -0.06 }, material = Enum.Material.LeafyGrass, cor = Color3.fromRGB(84, 116, 50), variacao = 0.025, altura = 0.015 },
+		{ ruido = { 0.08, 0.26 }, material = Enum.Material.Grass, cor = Color3.fromRGB(112, 140, 70), variacao = 0.025, altura = 0.03 },
+		{ ruido = { 0.26, 0.32 }, material = Enum.Material.Ground, cor = Color3.fromRGB(116, 102, 70), variacao = 0.02, altura = 0.045 },
+		{ ruido = { 0.32, 1 }, material = Enum.Material.LeafyGrass, cor = Color3.fromRGB(122, 132, 68), variacao = 0.025, altura = 0.06 },
+	},
+}
+
 	},
 	acima = 24, -- studs acima do telhado
 	tamanho = 46, -- pixels na tela (todos do mesmo tamanho, a qualquer distância)
@@ -1540,22 +1564,22 @@ Config.Trabalhos = {
 -- Canto sudoeste, passando da última rua até a beira do chão. A área inteira é zona segura (Config.ZonasSeguras).
 -- Pesca com a VARA DE PESCAR (item VaraDePesca, comprada no expositor da peixaria): clique perto da água.
 Config.Pesqueiro = {
-	area = { -452, -248, 284, 452 }, -- xmin, xmax, zmin, zmax de tudo (zona segura)
-	buraco = { -448, -288, 304, 452 }, -- buraco no chão onde fica o lago (múltiplos de 4: blocos do terreno)
-	lago = Vector3.new(-368, 0, 378), -- centro do lago
+	area = { -452, -248, 304, 472 }, -- xmin, xmax, zmin, zmax de tudo (zona segura)
+	buraco = { -448, -288, 324, 472 }, -- buraco no chão onde fica o lago (múltiplos de 4: blocos do terreno)
+	lago = Vector3.new(-368, 0, 398), -- centro do lago
 	circulos = { -- forma do lago: círculos { x, z, raio } relativos ao centro (somados)
 		{ 0, 0, 44 }, { 30, -12, 32 }, { -32, 12, 34 }, { 8, 30, 30 }, { -10, -30, 28 }, { -40, -18, 22 }, { 26, 24, 24 },
 	},
 	-- a água vai até y = 0 (rente à grama) e tem 12 de fundo no meio; o terreno usa blocos de 4 studs
 	praia = 9, -- faixa de areia em volta da água
 	agua = { cor = Color3.fromRGB(38, 96, 104), transparencia = 0.55, reflexo = 0.55, onda = 0.12, velocidade = 6 },
-	entrada = Vector3.new(-248, 0, 372), -- onde o caminho encontra a calçada da avenida x = -200
+	entrada = Vector3.new(-248, 0, 392), -- onde o caminho encontra a calçada da avenida x = -200
 	piers = { { 0, 40 }, { 95, 34 }, { 250, 36 } }, -- { ângulo a partir do centro (0 = leste, 90 = sul), comprimento }
 	cadeiras = { -40, -25, 25, 40, 55, 120, 135, 150 }, -- ângulos das duplas de cadeiras de praia com guarda-sol
 	precoVara = 250,
 	-- peixaria de verdade (ServerStorage > PrediosNovos > Predio_Peixaria): pos = meio da frente, virada para a
 	-- avenida x = -200 (+X); escala do molde; calcada = comprimento do caminho até a calçada da avenida
-	peixaria = { pos = Vector3.new(-269, 0, 325), escala = 0.6, calcada = 27 },
+	peixaria = { pos = Vector3.new(-269, 0, 345), escala = 0.6, calcada = 27 },
 }
 
 -- PORTAS (Sistemas/Portas.lua): portas marcadas com a tag "Porta" são de vai e vem: abrem quando o boneco empurra
@@ -1900,7 +1924,7 @@ Config.Neon = {
 -- Concessionária: o prédio é montado pelo servidor (Sistemas/Veiculos.lua) neste ponto do mapa.
 -- giro = 90 deixa a frente virada para a rua x = 210.
 Config.Concessionaria = {
-	posicao = Vector3.new(309, 0, 232),
+	posicao = Vector3.new(309, 0, 252),
 	giro = 90,
 	vitrine = { "Hipercarro", "EsportivoV8", "MotoEsportiva" }, -- modelos expostos no salão (só enfeite)
 	-- onde fica cada um da vitrine (mesma ordem): { x, z, giro } no espaço do lote. O vidro da frente do prédio

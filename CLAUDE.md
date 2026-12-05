@@ -659,6 +659,41 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - CUIDADO ao conferir por print do Studio: com a janela em segundo plano, as luzes às vezes não aparecem até algo
   mudar na cena (criar uma luz qualquer faz redesenhar). No jogo de verdade elas aparecem.
 
+## Cidade maior, Avenida Principal, grama e cadeiras (04/12/2026, testado no Play)
+- Pedidos do Felipe: "essa cidade tá meio pequena, aumenta ela", "precisa ter uma avenida principal maior que todas e com
+  conexão com a maioria dos bairros e ruas", "posto de gasolina está flutuando ainda", "melhora visual da grama" e "as
+  cadeiras ficam sentando quando passa perto... deixa sentar só nas casas". SUBSTITUI as coordenadas de "Avenidas de 84 studs".
+- `gerar_cidade.py`: chão **±700** (`workspace.Chao` 1400 × 1400, `LIM = 622`, `LIM_LOTE = 698`), ruas em
+  **x = -480/-200/0/240/520** e **z = -500/-180/0/180/500**. As de fora (`RUAS_EXTERNAS_H/V`) têm 52 de largura
+  (`MEIA_EXTERNA = 26`, 2 faixas por sentido, sem canteiro); as do meio continuam com 84. **Avenida Principal = z = 0**:
+  124 studs (`MEIA_PRINCIPAL = 62`, canteiro de 20, 4 faixas por sentido), cruza todas as ruas norte-sul, termina no anel
+  leste e continua como Alameda dos Reis até o Bairro Nobre. Anel de bairro em **±640** (inteiro nos 4 lados), 2 ruas de
+  bairro em z = ∓308 entre x = -200 e 0. Resultado: 43 lojas, 332 casas americanas + 12 grandes, 1029 peças.
+- `MapaCidade` ganhou `meiaRuaH/meiaRuaV`, `faixasH/V`, `canteiroH` e `principal`; `meiaRua` ficou só para código antigo
+  (o maior dos dois eixos). RuasReais, Mapa.lua e Outdoors leem a largura por eixo. `limite = 836`, `centroX = 135`.
+- **Regra do deslocamento 3** (pela posição de antes): z > 0 → +20, z < 0 → −20 (a avenida do meio ficou 20 mais larga
+  de cada lado). Aplicada ao Config (Receptadores, Barbearia, Pesqueiro, Concessionária, Mapa.lugares), ao parque/lago/
+  enfeites do gerador e aos 13 lugares do Workspace no Studio. Territórios: caixas internas em x -200/240, z -180/180 e as
+  de fora até ±700. Bonecos de treino em z = -100.
+- **Bairro Nobre** foi 250 para o leste: `BairroNobre.area = { 700, 970, -320, 320 }`, Rua das Palmeiras x = 836
+  (Imoveis.lua agora usa `B.ruas` em vez de números fixos). `LimitesMapa` com `MEIO_CIDADE = 700`.
+- **Montanhas** refeitas com `montanhas.lua` (AREAS = cidade ±700 + bairro 700..970); antes o Terreno de dentro foi
+  limpo (as montanhas velhas ficavam onde agora é cidade). `Terrain.Decoration = true` (grama 3D que balança nos morros).
+- **Grama** (`ServerStorage/Gramado.lua` + `Config.Gramado`, no Main depois dos Outdoors): cor do chão e do Terreno
+  (92, 128, 60) e ~870 manchas finas (grama escura/clara, grama alta, um pouco de terra) seguindo um ruído. O chão tem o
+  topo em y = 0 e tudo que é construído fica a 0,2 ou mais: as manchas (topo até ~0,13) ficam escondidas debaixo de
+  calçada/casa, então só precisam ter chão embaixo (não cai no buraco do lago).
+- **Posto**: o que flutuava era a cobertura das bombas (`Posto.Visual.CoberturaBombas`, 2,4 acima do piso) e os dois
+  "carros do cliente" (blocos azul/amarelo 3,5 no ar). Cobertura, `Bomba1/2` e `Cabine` desceram; os blocos `CarroPosto1/2`
+  ficaram invisíveis no chão (o E continua neles) com um carro de verdade em cima (`Posto.Visual.CarrosClientes`, clones
+  de Real_SedanRS e Real_SUV), entre as ilhas das bombas.
+- **Cadeiras** (`ServerScriptService/Assentos.server.lua`): todo `Seat` fora de `workspace.BairroNobre` fica
+  `Disabled` (encostar não senta): restaurante, parque, pesqueiro, barbearia... Banco de veículo é VehicleSeat (não muda).
+  Conferido no Play: 120 desligados, 12 ligados (todos nas casas).
+- Backup do lugar antes: `entregas/JogoCrime_v0.4.5_antes_cidade_maior.rbxlx` (na pasta do .rbxlx do Studio).
+- Não visto em print (o Studio não desenhava o 3D atrás de outra janela): conferido por raios (lugares fora do asfalto,
+  avenida ligada à Alameda, posto apoiado em y 0,5, montanhas na borda). Só 5 outdoors couberam (casas em toda frente de rua).
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).

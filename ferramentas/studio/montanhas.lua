@@ -2,7 +2,7 @@
 	MONTANHAS EM VOLTA DO MAPA (pedido do Felipe, 04/12/2026: "umas montanhas... não fique essa borda sem nada
 	onde o mapa acaba, está muito feio um quadradão flutuante").
 	Rodar no execute_luau (datamodel EDIÇÃO) e depois salvar o lugar: o Terreno fica gravado no .rbxlx, não roda no Play.
-	Faz um anel de Terreno em volta de tudo que tem chão (cidade ±452 e Bairro Nobre x 452..720, z -320..320):
+	Faz um anel de Terreno em volta de tudo que tem chão (cidade ±700 e Bairro Nobre x 700..970, z -320..320):
 	começa rente ao chão (y = 0, cobre a beira da peça Chao), sobe em morros de grama e vira montanha de pedra
 	com neve nos picos. Só mexe nas colunas FORA do chão do jogo (o lago e o resto do Terreno ficam como estão).
 	Para rodar em partes (se o execute_luau demorar demais), ponha antes do código: FAIXA = { primeiro, ultimo }
@@ -10,14 +10,14 @@
 ]]
 local T = workspace.Terrain
 local RES = 4
-local AREAS = { { -452, 452, -452, 452 }, { 452, 720, -320, 320 } } -- xmin, xmax, zmin, zmax
+local AREAS = { { -700, 700, -700, 700 }, { 700, 970, -320, 320 } } -- xmin, xmax, zmin, zmax
 local LARGURA = 360 -- até onde as montanhas vão para fora do chão
 local Y0, Y1 = -40, 280 -- de onde o Terreno começa (embaixo) até o teto dos picos
 local SEMENTE = 7.31
 local BLOCO = 256 -- studs por bloco (64 voxels)
-local X0 = AREAS[1][1] - LARGURA -- -812
+local X0 = AREAS[1][1] - LARGURA -- -1060
 local Z0 = AREAS[1][3] - LARGURA
-local X1 = AREAS[2][2] + LARGURA -- 1080
+local X1 = AREAS[2][2] + LARGURA -- 1330
 local Z1 = AREAS[1][4] + LARGURA
 
 local M = Enum.Material

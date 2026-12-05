@@ -143,9 +143,14 @@ function Outdoors.montar()
 	local fim = Mapa.fimRuas or 330
 	local sorte = Random.new(20261204)
 	local candidatos = {}
-	local function pertoDeCruzamento(lista, a: number): boolean
+	-- meia largura de cada rua por eixo (a Avenida Principal é mais larga; MapaCidade.meiaRuaH/V)
+	local function meiaDe(eixo: string, c: number): number
+		local lista = if eixo == "H" then Mapa.meiaRuaH else Mapa.meiaRuaV
+		return (lista and lista[c]) or Mapa.meiaRua[c] or 22
+	end
+	local function pertoDeCruzamento(lista, a: number, eixoCruzado: string): boolean
 		for _, c in lista do
-			if math.abs(a - c) < (Mapa.meiaRua[c] or 22) + O.folgaCruzamento then
+			if math.abs(a - c) < meiaDe(eixoCruzado, c) + O.folgaCruzamento then
 				return true
 			end
 		end
@@ -155,9 +160,9 @@ function Outdoors.montar()
 		local estas = if eixo == "H" then Mapa.ruasH else Mapa.ruasV
 		local cruzadas = if eixo == "H" then Mapa.ruasV else Mapa.ruasH
 		for _, c in estas do
-			local meia = Mapa.meiaRua[c] or 22
+			local meia = meiaDe(eixo, c)
 			for a = -fim + 50, fim - 50, O.distancia do
-				if not pertoDeCruzamento(cruzadas, a) then
+				if not pertoDeCruzamento(cruzadas, a, if eixo == "H" then "V" else "H") then
 					for _, s in { -1, 1 } do
 						local b = c + s * (meia + O.afastamento)
 						local pos = if eixo == "H" then Vector3.new(a, 0, b) else Vector3.new(b, 0, a)
