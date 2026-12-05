@@ -1335,6 +1335,21 @@ Config.Mochila = {
 	fileirasVisiveis = 4, -- altura da grade; mais que isso rola dentro dela
 }
 
+-- CONVIDAR AMIGOS / CÓDIGO DE AMIGO (Sistemas/Indicacoes.lua + app 🤝 Convidar do celular).
+-- Quem usa o código de um amigo (ou entra pelo convite dele) ganha `bonus` no BANCO, e quem indicou também.
+Config.Indicacoes = {
+	versao = "v1", -- DataStore "Indicacoes_v1" (trocar zera os códigos usados)
+	bonus = 1000, -- $ no banco para os dois
+	nivelMaximo = 10, -- só quem está até este nível pode usar um código (conta nova no jogo)
+	diasNovato = 3, -- ... e só nos primeiros X dias desde a 1ª vez que entrou no jogo
+	idadeContaMinima = 0, -- dias de conta do Roblox para poder usar (0 = qualquer conta)
+	maxPorDia = 5, -- indicações PAGAS por dia para quem indicou (dia em UTC)
+	maxTotal = 50, -- indicações pagas na vida para quem indicou
+	conferirPendentes = 90, -- s: procura bônus de quem indicou e está em outro servidor
+	letras = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", -- letras dos códigos (sem 0/O e 1/I/L). NÃO mudar depois de publicar
+	mensagemConvite = "Vem jogar comigo! Nós dois ganhamos $1.000 no banco.",
+}
+
 -- DICAS para quem está começando (Sistemas/Dicas.lua + Cliente/DicaMira.lua).
 -- "mira": atirando SEM mirar (sem o botão direito), aparece um aviso meio transparente dizendo que mirando o tiro
 -- é mais preciso. Só no PRIMEIRO DIA desde a 1ª vez que o jogador entrou, no máximo `maxVezes` vezes, e o

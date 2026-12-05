@@ -13,6 +13,7 @@
 	  🏆 Ranking   — ranking mundial de jogadores e facções
 	  🗺 Mapa      — mapa da cidade inteira; tocar num lugar marca o GPS (ver Mapa.lua)
 	  👕 Estilo    — abre a tela de personalizar o boneco (Menu.personalizar)
+	  🤝 Convidar  — seu código, convidar amigos do Roblox e usar o código de um amigo (Sistemas/Indicacoes)
 	Tela inicial: relógio, data, cartão com banco / sujo / missão e a grade de apps (ícones da folha
 	Config.Celular; o 👥 mostra uma bolinha vermelha quando há convite de facção).
 	Para adicionar um app novo: crie uma função em APPS e um ícone em ICONES.
@@ -766,6 +767,88 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		linha("Como tomar de outra facção", ("Faça o mesmo no bairro dela: a sua sobe e a dela cai. Com %d%% a mais que ela, o bairro é seu na hora."):format(math.round(((Config.Territorios.margemTomar or 1) - 1) * 100)), nil)
 	end
 
+	-- CONVIDAR AMIGOS / CÓDIGO DE AMIGO (Sistemas/Indicacoes.lua, Config.Indicacoes) -------------------
+	local codigoDigitado = ""
+	local avisoIndicacao: string? = nil -- resposta do último pedido (aparece no topo do app)
+	local corAviso = VERDE
+	local pedindoCodigo = false
+	local function convidarAmigos()
+		local SocialService = game:GetService("SocialService")
+		local okPode, pode = pcall(SocialService.CanSendGameInviteAsync, SocialService, player)
+		if not okPode or not pode then
+			avisoIndicacao, corAviso = "O convite do Roblox não está disponível aqui. Passe o seu código para o amigo.", VERMELHO
+			desenhar()
+			return
+		end
+		local opcoes = Instance.new("ExperienceInviteOptions")
+		opcoes.PromptMessage = Config.Indicacoes.mensagemConvite
+		opcoes.LaunchData = "conv:" .. (player:GetAttribute("IndicacaoCodigo") or "")
+		local ok = pcall(SocialService.PromptGameInvite, SocialService, player, opcoes)
+		if not ok then
+			avisoIndicacao, corAviso = "Não deu para abrir o convite agora. Tente de novo.", VERMELHO
+			desenhar()
+		end
+	end
+
+	function APPS.Convidar()
+		local I = Config.Indicacoes
+		local bonus = UI.dinheiro(I.bonus)
+		if avisoIndicacao then
+			local l = linha(avisoIndicacao, nil, nil)
+			l.BackgroundColor3 = corAviso
+		end
+		secao("🤝 CONVIDE E GANHE")
+		linha(("Você e o amigo ganham %s"):format(bonus), "Vai para o BANCO dos dois quando o amigo usa o seu código ou entra pelo seu convite.", nil)
+		-- o código pode ser selecionado e copiado (caixa de texto que não deixa editar)
+		ordem += 1
+		local caixa = UI.novo("TextBox", {
+			Size = UDim2.new(1, -6, 0, 44), BackgroundColor3 = Color3.fromRGB(30, 34, 50), BorderSizePixel = 0,
+			Text = player:GetAttribute("IndicacaoCodigo") or "...", TextEditable = false, ClearTextOnFocus = false,
+			TextColor3 = AMARELO, Font = Enum.Font.GothamBlack, TextSize = 24, LayoutOrder = ordem, Parent = lista,
+		})
+		UI.cantos(caixa, 8)
+		UI.borda(caixa, AMARELO, 0.3, 1.5)
+		linha("Seu código ☝", "Mande para um amigo que nunca jogou", nil)
+		linha("Convidar amigos", "Abre a lista de amigos do Roblox. Quem entrar pelo convite ganha sozinho, sem digitar.", {
+			{ rotulo = "Convidar", cor = VERDE, acao = function() task.spawn(convidarAmigos) end },
+		})
+		local amigos = player:GetAttribute("IndicacaoAmigos") or 0
+		linha(("Amigos que você trouxe: %d"):format(amigos), ("Ganhou %s · hoje %d de %d · máximo %d"):format(
+			UI.dinheiro(player:GetAttribute("IndicacaoGanhos") or 0), player:GetAttribute("IndicacaoHoje") or 0, I.maxPorDia, I.maxTotal), nil)
+
+		secao("🎟 USAR CÓDIGO DE AMIGO")
+		if player:GetAttribute("IndicacaoUsou") then
+			linha("✅ Você já usou um código", "Cada jogador só usa 1 código na vida", nil)
+		elseif not player:GetAttribute("IndicacaoPode") then
+			linha("Não dá para usar código", player:GetAttribute("IndicacaoMotivo") or "", nil)
+		else
+			campoTexto("Código do amigo", codigoDigitado, function(t)
+				codigoDigitado = t
+			end)
+			linha(if pedindoCodigo then "Conferindo..." else "Usar código", ("Você e o amigo ganham %s. Só 1 vez na vida."):format(bonus), {
+				{ rotulo = "Usar", cor = VERDE, acao = function()
+					if pedindoCodigo or codigoDigitado == "" then
+						return
+					end
+					pedindoCodigo = true
+					desenhar()
+					task.spawn(function()
+						local ok, texto = remotes:WaitForChild("Indicacao"):InvokeServer("usar", codigoDigitado)
+						pedindoCodigo = false
+						avisoIndicacao, corAviso = texto or "Erro", if ok then VERDE else VERMELHO
+						if ok then
+							codigoDigitado = ""
+						end
+						desenhar()
+					end)
+				end },
+			})
+		end
+		secao("ℹ REGRAS")
+		linha("Código de amigo é para quem está começando", ("Até o nível %d e nos primeiros %d dias de jogo. Não vale o seu próprio código."):format(I.nivelMaximo, I.diasNovato), nil)
+		linha("Quem indicou ganha mesmo offline", ("Entra no banco quando ele entrar no jogo. Até %d amigos por dia e %d no total."):format(I.maxPorDia, I.maxTotal), nil)
+	end
+
 	-- RANKING -------------------------------------------------------------
 	local ranking = nil
 	local ultimoRanking = 0
@@ -1001,6 +1084,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Ranking", icone = "ranking", nome = "Ranking", cor = Color3.fromRGB(240, 145, 25) },
 		{ id = "Procurados", icone = "alvo", nome = "Procurados", cor = Color3.fromRGB(190, 35, 35) },
 		{ id = "Casa", icone = "casa", nome = "Casa", cor = Color3.fromRGB(200, 150, 50) },
+		{ id = "Convidar", icone = "pessoa", nome = "Convidar", cor = Color3.fromRGB(35, 165, 95) },
 		{ id = "Guia", icone = "guia", nome = "Guia", cor = Color3.fromRGB(80, 90, 120) },
 		-- apps com "acao" não abrem tela no celular: fazem outra coisa (e fecham o celular)
 		{ id = "Estilo", icone = "roupa", nome = "Estilo", cor = Color3.fromRGB(220, 70, 150), acao = function() Menu.personalizar() end },
@@ -1058,6 +1142,9 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	local function abrirApp(id: string?)
 		local antes = appAtual
 		appAtual = id
+		if id == "Convidar" and antes ~= id then
+			avisoIndicacao = nil -- a resposta do último código só aparece até sair do app
+		end
 		lista.CanvasPosition = Vector2.zero
 		desenhar()
 		-- o app entra deslizando da direita, como num celular de verdade
@@ -1237,7 +1324,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end)
 	local RELEVANTES = { AcessoriosInstalados = true, Bolsa = true, SujoGuardado = true, NivelPersonagem = true, XPPersonagem = true, MissaoIndice = true, MissaoProgresso = true, VeiculosComprados = true, VeiculoAtivo = true, VeiculoTrancado = true, CorNeon = true, VeiculosVence = true,
 		Faccao = true, FaccaoId = true, FaccaoLider = true, FaccaoMembros = true, FaccaoVagas = true, ConvitesFaccao = true,
-		ImovelTipo = true, ImovelLote = true, ImovelComprado = true, ImovelVence = true, CofreCasa = true, ImovelMoveis = true }
+		ImovelTipo = true, ImovelLote = true, ImovelComprado = true, ImovelVence = true, CofreCasa = true, ImovelMoveis = true,
+		IndicacaoCodigo = true, IndicacaoUsou = true, IndicacaoPode = true, IndicacaoMotivo = true, IndicacaoAmigos = true, IndicacaoGanhos = true, IndicacaoHoje = true }
 	player.AttributeChanged:Connect(function(nome)
 		if nome == "FaccaoId" or nome == "FaccaoMembros" or nome == "FaccaoLider" then
 			infoFaccao = nil -- a lista de membros mudou: pede de novo

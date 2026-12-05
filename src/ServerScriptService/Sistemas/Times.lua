@@ -23,6 +23,7 @@ local Visual = require(ServerScriptService.Sistemas.Visual)
 local Acessorios = require(ServerScriptService.Sistemas.Acessorios)
 local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 local Dicas = require(ServerScriptService.Sistemas.Dicas)
+local Indicacoes = require(ServerScriptService.Sistemas.Indicacoes)
 
 local Times = {}
 Times.objetos = {}
@@ -122,6 +123,7 @@ local function aoEntrar(player: Player)
 	Dicas.carregar(player, salvo and salvo.Dicas) -- dicas do primeiro dia (atirar sem mirar...)
 	Acessorios.carregar(player, salvo and salvo.Acessorios)
 	Imoveis.carregar(player, salvo and salvo.Imovel) -- casa/mansão do Bairro Nobre (nasce nela)
+	Indicacoes.carregar(player, salvo) -- código de amigo / convite (sem esperar o DataStore)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)
 end
