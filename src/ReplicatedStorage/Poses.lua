@@ -3,6 +3,7 @@
 	- Agachado: pernas dobradas, tronco levemente inclinado; andando agachado as pernas alternam.
 	- Rolagem: cambalhota para frente com as pernas encolhidas.
 	- Pilotando: moto/bicicleta (deitado para frente, mãos no guidão) e carro (mãos no volante).
+	- Arma branca: pose de segurar e golpe de verdade (GolpeBranco.lua).
 	Usado pelo servidor (para o tiro acertar o corpo agachado) e por todos os jogadores (para ver a pose).
 	Funciona com bonecos R15 (o padrão do Roblox). Quando você fizer animações no Animation Editor,
 	elas podem substituir isto.
@@ -13,6 +14,7 @@ local Players = game:GetService("Players")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local PoseArma = require(ReplicatedStorage:WaitForChild("PoseArma"))
+local GolpeBranco = require(ReplicatedStorage:WaitForChild("GolpeBranco"))
 
 local Poses = {}
 local rad = math.rad
@@ -63,6 +65,9 @@ local function misturar(a, b, k: number)
 end
 
 local function aplicarSoco(personagem: Model, agora: number)
+	if personagem:FindFirstChildOfClass("Tool") then
+		return -- com arma branca na mão o golpe é o do módulo GolpeBranco; com arma de fogo não soca
+	end
 	local guarda = personagem:GetAttribute("Guarda") == true and personagem:FindFirstChildOfClass("Tool") == nil
 	local inicio = personagem:GetAttribute("SocoEm")
 	local t = if inicio then (agora - inicio) / Config.Soco.duracaoAnimacao else 1
@@ -174,6 +179,8 @@ function Poses.aplicar(personagem: Model, agora: number)
 	aplicarPernas(personagem, agora, rolando, progresso)
 	-- segurar a arma com as duas mãos (depois das pernas: usa a posição do quadril)
 	PoseArma.aplicar(personagem, rolando)
+	-- arma branca: pose de segurar e o golpe de verdade (Config.GolpesBrancos)
+	GolpeBranco.aplicar(personagem, agora, rolando)
 end
 
 function aplicarPernas(personagem: Model, agora: number, rolando: boolean, progresso: number)

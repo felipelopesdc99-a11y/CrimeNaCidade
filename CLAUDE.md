@@ -1156,3 +1156,26 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Outdoors.lua não põe outdoor na área do pesqueiro (a peixaria é montada depois e ficava atrás de um).
 - Concessionária: `Config.Concessionaria.vitrinePos` = { x, z, giro } de cada carro da vitrine no espaço do lote
   (vidro em x = 14,3, porta em z 9..12). Antes a moto saía 1,3 stud para fora do vidro.
+
+## Golpes e sons das armas brancas (04/12/2026, sessão de armas, testado no Play)
+- Pedido do Felipe: "armas brancas precisam fazer barulho e a animação de golpe parecida com a da vida real... reveja cada uma".
+- `Config.GolpesBrancos` + `ReplicatedStorage/GolpeBranco.lua` (chamado no fim de `Poses.aplicar`, servidor e clientes).
+  O golpe é desenhado pelo CAMINHO DA ARMA: cada quadro diz onde fica o cabo (`mao`, em "braços" a partir do ombro
+  direito, no espaço do tronco) e para onde a ponta aponta (`ponta`; `braco` = para onde vão os nós dos dedos), mais
+  `tronco` (giro), `inclinar` e `esq` (mão esquerda no cabo, em comprimentos da arma). O braço vai até lá por IK
+  (`PoseArma.posicionarBraco`). Cada arma tem `golpe` (estilo) e `acerto` ("lamina"/"contundente") no `Config.Armas`.
+  Estilos (com pesquisa de técnica real): **faca** (estocada curta / corte), **umaMao** (diagonal de cima / de lado:
+  cano, martelo, pé de cabra, machadinha, machete...), **taco** (pá e taco: armado atrás do ombro, giro na horizontal),
+  **pesado** (marreta e machados: por cima da cabeça / de lado, duas mãos, a de trás desliza no cabo), **lanca**
+  (estocada com as duas mãos), **katana** (kesa-giri descendo na diagonal / subindo). Os golpes alternam a cada clique
+  (atributo `GolpeVar`, o cliente manda no `Socar:FireServer(var)`).
+- **Dano só no impacto**: o servidor (`socar` em Armas.lua) espera `GolpeBranco.tempos(info, var)` e confere de novo
+  (vivo, mesma arma). Medido nos bonecos: faca ~0,2 s, katana ~0,3, lança/taco ~0,4, marreta ~0,7 depois do clique.
+- **Fio da lâmina**: armas "lamina" giram o pulso durante o golpe para o fio ir na frente (`fioDaArma` acha a espessura
+  da lâmina pela maior peça do `Modelo`; o lado do fio = onde está a cabeça do machado). Antes os machados batiam de chapa.
+- Braço nunca "estica": se a mão não alcança, a esquerda desliza pelo cabo e, em último caso, solta um pouco dele
+  (`noAlcance`). Conferido nas 21 armas, quadro a quadro.
+- **Sons** (`Config.GolpesBrancos.vento` por peso: leve/medio/medioLamina/pesado, no cliente logo antes do impacto —
+  `Socos.lua ventoBranco`; `acerto.lamina`/`acerto.contundente` no servidor, no corpo de quem apanhou). Créditos em CREDITOS.md.
+- Teste/print: atributo `GolpeCongelar` (0..1) no personagem trava o golpe naquele momento; `GolpeVar` escolhe a variante.
+  Para testar dano pelo MCP: `hum.AutoRotate = false` e forçar o CFrame do HRP num RenderStep (a câmera vira o boneco).

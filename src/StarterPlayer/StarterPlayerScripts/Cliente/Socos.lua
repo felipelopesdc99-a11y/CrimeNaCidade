@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local GolpeBranco = require(ReplicatedStorage:WaitForChild("GolpeBranco"))
 local UI = require(script.Parent.UI)
 local Movimento = require(script.Parent.Movimento)
 local Camera = require(script.Parent.Camera)
@@ -85,8 +86,11 @@ function Socos.socar()
 	tranco(T.cima, T.lado * (if mao == "Direita" then -1 else 1))
 end
 
--- GOLPE com arma branca na mão (chamado pelo ArmasCliente): mesmo esquema do soco, com o tempo da arma
+-- GOLPE com arma branca na mão (chamado pelo ArmasCliente): mesmo esquema do soco, com o tempo da arma.
+-- O movimento é o da arma (Config.GolpesBrancos, GolpeBranco.lua) e as variantes se alternam a cada golpe
+-- (faca: estocada / corte; katana: descendo / subindo...). O dano só sai no momento do impacto (servidor).
 local ultimoGolpe = 0
+local golpeN = 0
 function Socos.golpear(info)
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
@@ -97,9 +101,46 @@ function Socos.golpear(info)
 		return
 	end
 	ultimoGolpe = os.clock()
+	golpeN += 1
+	local _, var = GolpeBranco.variante(info, golpeN)
 	personagem:SetAttribute("SocoMao", "Direita")
+	personagem:SetAttribute("GolpeVar", var)
 	personagem:SetAttribute("SocoEm", workspace:GetServerTimeNow())
-	ReplicatedStorage.Remotes.Socar:FireServer()
+	ReplicatedStorage.Remotes.Socar:FireServer(var)
+	-- tranco da câmera no momento do impacto (mais forte nas armas pesadas)
+	local _, tImpacto = GolpeBranco.tempos(info, var)
+	local estilo = GolpeBranco.estilo(info)
+	local forca = if estilo and estilo.peso == "pesado" then 1.6 elseif estilo and estilo.peso == "leve" then 0.6 else 1
+	task.delay(tImpacto, function()
+		tranco(-Config.Soco.tranco.cima * forca, -Config.Soco.tranco.lado * forca)
+	end)
+end
+
+-- vento do golpe de arma branca: toca logo antes do impacto, mais grave nas armas pesadas
+local function ventoBranco(personagem: Model, tool: Tool)
+	local raiz = personagem:FindFirstChild("HumanoidRootPart")
+	local info = Config.Armas[tool:GetAttribute("Arma") or ""]
+	local estilo = GolpeBranco.estilo(info)
+	if not raiz or not estilo then
+		return
+	end
+	local var = personagem:GetAttribute("GolpeVar")
+	local _, tImpacto = GolpeBranco.tempos(info, var)
+	local nome = if estilo.peso == "medio" and info.acerto == "lamina" then "medioLamina" else estilo.peso
+	local V = Config.GolpesBrancos.vento[nome] or Config.GolpesBrancos.vento.medio
+	task.delay(math.max(0, tImpacto - 0.12), function()
+		if not raiz.Parent then
+			return
+		end
+		local som = Instance.new("Sound")
+		som.SoundId, som.Volume, som.PlaybackSpeed = V.id, V.volume, V.tom * (0.92 + math.random() * 0.16)
+		som.RollOffMaxDistance = 55
+		som.Parent = raiz
+		som:Play()
+		som.Ended:Once(function()
+			som:Destroy()
+		end)
+	end)
 end
 
 -- vento do soco: toca em quem soca (eu e os outros), quando o "SocoEm" do boneco muda
@@ -131,8 +172,16 @@ function Socos.iniciar(gui: ScreenGui)
 	local function vigiar(p: Player)
 		local function aoBoneco(personagem: Model)
 			personagem:GetAttributeChangedSignal("SocoEm"):Connect(function()
-				if personagem:FindFirstChildOfClass("Tool") == nil then
+				local tool = personagem:FindFirstChildOfClass("Tool")
+				if tool == nil then
 					vento(personagem)
+				elseif tool:GetAttribute("Branca") then
+					-- o meu golpe chega duas vezes (o meu e o repetido pelo servidor): só um vento
+					local em = personagem:GetAttribute("SocoEm")
+					if em and not (ultimoVento[personagem] and math.abs(em - ultimoVento[personagem]) < 0.3) then
+						ultimoVento[personagem] = em
+						ventoBranco(personagem, tool)
+					end
 				end
 			end)
 		end

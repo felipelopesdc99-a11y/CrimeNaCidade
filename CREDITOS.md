@@ -57,6 +57,12 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - Modelo "AWP" (2420641880, Skytophil123; scripts, sons e efeitos removidos), som "Sniper Rifle Single Shot 1"
   (CBE_Simon, 98063753863205) e "Bullet Load Bolt Action" (99473608044731) — uso permitido pela Creator Store.
 
+## Sons das armas brancas (Creator Store da Roblox, desde 04/12/2026)
+- Vento do golpe: "4-S_swing05" (oayd, 107298977365340), "swing3" (F2nky, 81539192980480),
+  "sword_swing_fast_whoosh_blade_ring_001" (Schnogrind, 5789211405), "wooshh" (The_under0, 87839434436077).
+- Acerto: "stab_hit1" (Svyatoslav_roblox, 137196621007562), "steel-blade-slice-1" (lipefaixa, 82617264345550),
+  "Body Hits 10" e "Body Hit 1" (ProSoundEffects, 9113502635 / 9113489105) — uso permitido pela Creator Store.
+
 ## Mochila do saque no chão (Creator Store da Roblox, desde 04/12/2026)
 - Modelo "backpack" (17711808729, arpygame; 1 MeshPart, sem scripts) = `ServerStorage > MochilaSaque`, escalado para
   2,7 studs — uso permitido pela Creator Store.

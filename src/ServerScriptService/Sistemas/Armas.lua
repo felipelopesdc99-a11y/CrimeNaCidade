@@ -14,6 +14,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage.Config)
+local GolpeBranco = require(ReplicatedStorage.GolpeBranco)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
 local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Estado = require(ServerScriptService.Servicos.Estado)
@@ -633,7 +634,22 @@ local function socar(player: Player, maoPedida: any)
 		elseif personagem:GetAttribute("SocoMao") == "Direita" then "Esquerda"
 		else "Direita"
 	personagem:SetAttribute("SocoMao", mao)
+	-- arma branca: o cliente diz qual variante do golpe mostrou (estocada, corte...); o dano só sai no IMPACTO
+	local espera = 0
+	if branca then
+		local _, var = GolpeBranco.variante(branca, if type(maoPedida) == "number" then maoPedida else 1)
+		personagem:SetAttribute("GolpeVar", var)
+		local _, tImpacto = GolpeBranco.tempos(branca, var)
+		espera = tImpacto
+	end
 	personagem:SetAttribute("SocoEm", workspace:GetServerTimeNow())
+	if espera > 0 then
+		task.wait(espera)
+		-- no meio do golpe pode ter morrido, guardado a arma ou trocado de arma
+		if hum.Health <= 0 or personagem:FindFirstChildOfClass("Tool") ~= tool or not raiz.Parent then
+			return
+		end
+	end
 
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -654,7 +670,17 @@ local function socar(player: Player, maoPedida: any)
 				matou = matou or alvo.Health <= 0
 				total += antes - alvo.Health
 				ponto = p.Position
-				if not branca then
+				if branca then
+					-- som do golpe pegando: lâmina (corte/estocada) ou pancada (contundente)
+					local lista = Config.GolpesBrancos.acerto[branca.acerto or "contundente"] or Config.GolpesBrancos.acerto.contundente
+					local S = lista[math.random(1, #lista)]
+					local som = Instance.new("Sound")
+					som.SoundId, som.Volume, som.PlaybackSpeed = S.id, S.volume, S.tom * (0.92 + math.random() * 0.16)
+					som.RollOffMaxDistance = 60
+					som.Parent = p
+					som:Play()
+					Debris:AddItem(som, 3)
+				else
 					-- pancada do soco (todo mundo perto ouve)
 					local S = Config.Soco.somPancada
 					local som = Instance.new("Sound")

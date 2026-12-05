@@ -114,6 +114,10 @@ local function posicionarBraco(tronco: CFrame, ombro: any, cot: any, pulso: any,
 	pulso.Transform = pulso.C0:Inverse() * antebraco:Inverse() * mao * pulso.C1
 end
 
+-- usados também pelo golpe das armas brancas (GolpeBranco.lua)
+PoseArma.juntas = juntas
+PoseArma.posicionarBraco = posicionarBraco
+
 local function desligar(j)
 	for _, nome in { "waist", "neck", "rs", "re", "rw", "ls", "le", "lw" } do
 		if j[nome] then

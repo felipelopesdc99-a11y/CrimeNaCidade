@@ -366,27 +366,27 @@ Config.Armas = {
 
 	-- ===== ARMAS BRANCAS (golpe com clique; modelos em ServerStorage > ArmasBrancas) =====
 	-- dano por golpe, cadencia = segundos entre golpes, alcance = studs à frente, comprimento = tamanho na mão
-	FacaCozinha = { tipo = "branca", nome = "Faca de cozinha", modelo = "KitchenKnife", dano = 10, cadencia = 0.45, alcance = 5, preco = 100, comprimento = 1.0, ordem = 20 },
-	Adaga = { tipo = "branca", nome = "Adaga", modelo = "Dagger", dano = 13, cadencia = 0.45, alcance = 5, preco = 300, comprimento = 1.0, ordem = 21 },
-	Kunai = { tipo = "branca", nome = "Kunai", modelo = "Kunai", dano = 13, cadencia = 0.42, alcance = 5, preco = 350, comprimento = 0.9, ordem = 22 },
-	FacaCombate = { tipo = "branca", nome = "Faca de combate", modelo = "Combat_Knife", dano = 15, cadencia = 0.5, alcance = 5.5, preco = 700, comprimento = 1.1, ordem = 23 },
-	CanoEnferrujado = { tipo = "branca", nome = "Cano enferrujado", modelo = "RustyPipe", dano = 13, cadencia = 0.65, alcance = 6, preco = 80, comprimento = 2.2, ordem = 24 },
-	Martelo = { tipo = "branca", nome = "Martelo", modelo = "Hammer", dano = 14, cadencia = 0.7, alcance = 5.5, preco = 150, comprimento = 1.3, ordem = 25 },
-	ChaveDeRoda = { tipo = "branca", nome = "Chave de roda", modelo = "TireIron", dano = 14, cadencia = 0.65, alcance = 6, preco = 200, comprimento = 1.8, ordem = 26 },
-	Pa = { tipo = "branca", nome = "Pá", modelo = "Spade", dano = 15, cadencia = 0.85, alcance = 6.5, preco = 150, comprimento = 2.6, ordem = 27 },
-	PeDeCabra = { tipo = "branca", nome = "Pé de cabra", modelo = "Crowbar", dano = 17, cadencia = 0.75, alcance = 6, preco = 350, comprimento = 2.2, ordem = 28 },
-	Cassetete = { tipo = "branca", nome = "Cassetete", modelo = "PoliceBaton", dano = 15, cadencia = 0.6, alcance = 6, preco = 500, comprimento = 2.0, ordem = 29 },
-	Machadinha = { tipo = "branca", nome = "Machadinha", modelo = "Tomahawk", dano = 19, cadencia = 0.7, alcance = 6, preco = 1500, comprimento = 1.6, ordem = 30 },
-	MachadinhaTatica = { tipo = "branca", nome = "Machadinha tática", modelo = "Tomahawk_Modern", dano = 21, cadencia = 0.65, alcance = 6, preco = 2500, comprimento = 1.6, ordem = 31 },
-	TacoPregos = { tipo = "branca", nome = "Taco com pregos", modelo = "NailBat", dano = 22, cadencia = 0.85, alcance = 6.5, preco = 1800, comprimento = 2.8, ordem = 32 },
-	Machete = { tipo = "branca", nome = "Machete", modelo = "Machete", dano = 21, cadencia = 0.65, alcance = 6.5, preco = 3000, comprimento = 2.2, ordem = 33 },
-	Lanca = { tipo = "branca", nome = "Lança", modelo = "Spear", dano = 21, cadencia = 0.9, alcance = 8.5, preco = 3500, comprimento = 4.0, ordem = 34 },
-	Maca = { tipo = "branca", nome = "Maça", modelo = "MedievalMace", dano = 25, cadencia = 1.0, alcance = 6.5, preco = 4500, comprimento = 2.4, ordem = 35 },
-	MachadoBombeiro = { tipo = "branca", nome = "Machado de bombeiro", modelo = "FireAxe", dano = 28, cadencia = 1.0, alcance = 6.5, preco = 4000, comprimento = 2.8, ordem = 36 },
-	Marreta = { tipo = "branca", nome = "Marreta", modelo = "SledgeHammer", dano = 31, cadencia = 1.25, alcance = 6.5, preco = 5000, comprimento = 3.0, ordem = 37 },
-	MarteloGuerra = { tipo = "branca", nome = "Martelo de guerra", modelo = "MedievalWarhammer", dano = 29, cadencia = 1.1, alcance = 6.5, preco = 6000, comprimento = 2.8, ordem = 38 },
-	MachadoGrande = { tipo = "branca", nome = "Machado grande", modelo = "TwoHandedAxe", dano = 35, cadencia = 1.35, alcance = 7, preco = 7500, comprimento = 3.4, ordem = 39 },
-	Katana = { tipo = "branca", nome = "Katana", modelo = "Katana", dano = 27, cadencia = 0.6, alcance = 7, preco = 20000, comprimento = 3.4, ordem = 40 },
+	FacaCozinha = { tipo = "branca", golpe = "faca", acerto = "lamina", nome = "Faca de cozinha", modelo = "KitchenKnife", dano = 10, cadencia = 0.45, alcance = 5, preco = 100, comprimento = 1.0, ordem = 20 },
+	Adaga = { tipo = "branca", golpe = "faca", acerto = "lamina", nome = "Adaga", modelo = "Dagger", dano = 13, cadencia = 0.45, alcance = 5, preco = 300, comprimento = 1.0, ordem = 21 },
+	Kunai = { tipo = "branca", golpe = "faca", acerto = "lamina", nome = "Kunai", modelo = "Kunai", dano = 13, cadencia = 0.42, alcance = 5, preco = 350, comprimento = 0.9, ordem = 22 },
+	FacaCombate = { tipo = "branca", golpe = "faca", acerto = "lamina", nome = "Faca de combate", modelo = "Combat_Knife", dano = 15, cadencia = 0.5, alcance = 5.5, preco = 700, comprimento = 1.1, ordem = 23 },
+	CanoEnferrujado = { tipo = "branca", golpe = "umaMao", acerto = "contundente", nome = "Cano enferrujado", modelo = "RustyPipe", dano = 13, cadencia = 0.65, alcance = 6, preco = 80, comprimento = 2.2, ordem = 24 },
+	Martelo = { tipo = "branca", golpe = "umaMao", acerto = "contundente", nome = "Martelo", modelo = "Hammer", dano = 14, cadencia = 0.7, alcance = 5.5, preco = 150, comprimento = 1.3, ordem = 25 },
+	ChaveDeRoda = { tipo = "branca", golpe = "umaMao", acerto = "contundente", nome = "Chave de roda", modelo = "TireIron", dano = 14, cadencia = 0.65, alcance = 6, preco = 200, comprimento = 1.8, ordem = 26 },
+	Pa = { tipo = "branca", golpe = "taco", acerto = "contundente", nome = "Pá", modelo = "Spade", dano = 15, cadencia = 0.85, alcance = 6.5, preco = 150, comprimento = 2.6, ordem = 27 },
+	PeDeCabra = { tipo = "branca", golpe = "umaMao", acerto = "contundente", nome = "Pé de cabra", modelo = "Crowbar", dano = 17, cadencia = 0.75, alcance = 6, preco = 350, comprimento = 2.2, ordem = 28 },
+	Cassetete = { tipo = "branca", golpe = "umaMao", acerto = "contundente", nome = "Cassetete", modelo = "PoliceBaton", dano = 15, cadencia = 0.6, alcance = 6, preco = 500, comprimento = 2.0, ordem = 29 },
+	Machadinha = { tipo = "branca", golpe = "umaMao", acerto = "lamina", nome = "Machadinha", modelo = "Tomahawk", dano = 19, cadencia = 0.7, alcance = 6, preco = 1500, comprimento = 1.6, ordem = 30 },
+	MachadinhaTatica = { tipo = "branca", golpe = "umaMao", acerto = "lamina", nome = "Machadinha tática", modelo = "Tomahawk_Modern", dano = 21, cadencia = 0.65, alcance = 6, preco = 2500, comprimento = 1.6, ordem = 31 },
+	TacoPregos = { tipo = "branca", golpe = "taco", acerto = "contundente", nome = "Taco com pregos", modelo = "NailBat", dano = 22, cadencia = 0.85, alcance = 6.5, preco = 1800, comprimento = 2.8, ordem = 32 },
+	Machete = { tipo = "branca", golpe = "umaMao", acerto = "lamina", nome = "Machete", modelo = "Machete", dano = 21, cadencia = 0.65, alcance = 6.5, preco = 3000, comprimento = 2.2, ordem = 33 },
+	Lanca = { tipo = "branca", golpe = "lanca", acerto = "lamina", nome = "Lança", modelo = "Spear", dano = 21, cadencia = 0.9, alcance = 8.5, preco = 3500, comprimento = 4.0, ordem = 34 },
+	Maca = { tipo = "branca", golpe = "umaMao", acerto = "contundente", nome = "Maça", modelo = "MedievalMace", dano = 25, cadencia = 1.0, alcance = 6.5, preco = 4500, comprimento = 2.4, ordem = 35 },
+	MachadoBombeiro = { tipo = "branca", golpe = "pesado", acerto = "lamina", nome = "Machado de bombeiro", modelo = "FireAxe", dano = 28, cadencia = 1.0, alcance = 6.5, preco = 4000, comprimento = 2.8, ordem = 36 },
+	Marreta = { tipo = "branca", golpe = "pesado", acerto = "contundente", nome = "Marreta", modelo = "SledgeHammer", dano = 31, cadencia = 1.25, alcance = 6.5, preco = 5000, comprimento = 3.0, ordem = 37 },
+	MarteloGuerra = { tipo = "branca", golpe = "pesado", acerto = "contundente", nome = "Martelo de guerra", modelo = "MedievalWarhammer", dano = 29, cadencia = 1.1, alcance = 6.5, preco = 6000, comprimento = 2.8, ordem = 38 },
+	MachadoGrande = { tipo = "branca", golpe = "pesado", acerto = "lamina", nome = "Machado grande", modelo = "TwoHandedAxe", dano = 35, cadencia = 1.35, alcance = 7, preco = 7500, comprimento = 3.4, ordem = 39 },
+	Katana = { tipo = "branca", golpe = "katana", acerto = "lamina", nome = "Katana", modelo = "Katana", dano = 27, cadencia = 0.6, alcance = 7, preco = 20000, comprimento = 3.4, ordem = 40 },
 }
 --[[
 	COMO A ARMA É SEGURADA (ReplicatedStorage/PoseArma.lua e Cliente/VistaArma.lua)
@@ -660,6 +660,174 @@ Config.Soco = {
 	somVento = { id = "rbxassetid://132176641904643", volume = 0.55, tom = 1.05 },
 	somPancada = { id = "rbxassetid://109316755832781", volume = 0.9, tom = 1 },
 	tranco = { cima = 1.1, lado = 0.8, acerto = 2.2 }, -- tranco da câmera em 1ª pessoa (graus)
+}
+
+--[[
+	GOLPES DAS ARMAS BRANCAS (ReplicatedStorage/GolpeBranco.lua; pedido do Felipe 04/12/2026: "as armas brancas
+	precisam fazer barulho também e a animação de golpe parecida com a da vida real").
+	Cada arma tem `golpe` (estilo abaixo) e `acerto` (som quando pega: "lamina" ou "contundente") em Config.Armas.
+	Golpes de verdade (pesquisa): faca = estocada reta e corte de lado (ângulos de ataque do manual do exército);
+	martelo/cano/machadinha = golpe diagonal de cima para baixo e de lado; taco/pá = giro na horizontal com as duas
+	mãos e o tronco girando; marreta/machado grande = por cima da cabeça, a mão de cima desliza até a de baixo no
+	impacto; lança = estocada, a mão de trás empurra e a da frente guia; katana = kesa-giri (do ombro direito até o
+	quadril esquerdo) e o corte subindo de volta.
+	COMO OS NÚMEROS FUNCIONAM (tudo no espaço do tronco, a partir do OMBRO DIREITO; x = direita, y = cima,
+	z = trás, então a frente é z negativo; 1 = o braço esticado inteiro):
+	  mao = onde fica o cabo · ponta = para onde a arma aponta · braco = para onde os nós dos dedos apontam
+	  (sem `braco`: segue o braço) · esq = mão esquerda no cabo (fração do comprimento da arma a partir da mão
+	  direita; negativo = mais para baixo; sem `esq` = uma mão só) · tronco = giro da cintura (graus, + = vira para a
+	  esquerda) · inclinar = tronco para a frente (graus) · polo = para onde aponta o cotovelo direito.
+	  t = momento (0 a 1 da duração do golpe); o 1º e o último quadro são a pose de descanso. `impacto` = quadro em
+	  que o golpe acerta: o servidor só dá o dano nesse momento e o som do vento toca logo antes.
+	A duração do golpe = cadencia da arma × `fracaoCadencia`. Variantes se alternam a cada golpe.
+]]
+Config.GolpesBrancos = {
+	fracaoCadencia = 0.92,
+	duracaoMin = 0.3,
+	duracaoMax = 1.3,
+	estilos = {
+		-- FACAS (faca de cozinha, adaga, kunai, faca de combate): estocada e corte de lado, rápidos
+		faca = {
+			peso = "leve",
+			repouso = { mao = { -0.1, -0.5, -0.55 }, ponta = { 0, 0.6, -1 } },
+			variantes = {
+				{ -- estocada reta no peito
+					impacto = 2,
+					quadros = {
+						{ t = 0.25, mao = { 0, -0.55, -0.05 }, ponta = { 0, 0.3, -1 }, tronco = -15 },
+						{ t = 0.45, mao = { -0.25, -0.2, -0.9 }, ponta = { -0.1, 0.25, -1 }, tronco = 20, inclinar = 8 },
+						{ t = 0.6, mao = { -0.25, -0.22, -0.86 }, ponta = { -0.1, 0.2, -1 }, tronco = 18, inclinar = 7 },
+					},
+				},
+				{ -- corte de lado (da direita para a esquerda, na altura do peito)
+					impacto = 2,
+					quadros = {
+						{ t = 0.25, mao = { 0.25, -0.2, -0.45 }, ponta = { 0.7, 0.3, -0.7 }, tronco = -25 },
+						{ t = 0.45, mao = { -0.5, -0.25, -0.75 }, ponta = { -0.6, 0.15, -0.8 }, tronco = 22 },
+						{ t = 0.62, mao = { -0.72, -0.35, -0.45 }, ponta = { -1, 0, 0.1 }, tronco = 35 },
+					},
+				},
+			},
+		},
+		-- UMA MÃO (martelo, chave de roda, pé de cabra, cano, cassetete, machadinhas, machete, maça):
+		-- de cima para baixo na diagonal e de lado na altura da cabeça
+		umaMao = {
+			peso = "medio",
+			repouso = { mao = { 0, -0.62, -0.35 }, ponta = { 0.1, 0.9, -0.5 } },
+			variantes = {
+				{ -- diagonal de cima (por cima do ombro direito até o quadril esquerdo)
+					impacto = 2,
+					quadros = {
+						{ t = 0.35, mao = { 0.05, 0.55, 0.15 }, ponta = { 0.2, 0.15, 1 }, braco = { 0, 1, 0 }, tronco = -20, inclinar = -5, polo = { 1, 0.2, 0.3 } },
+						{ t = 0.55, mao = { -0.35, -0.12, -0.9 }, ponta = { -0.3, 0.5, -0.8 }, tronco = 20, inclinar = 10 },
+						{ t = 0.72, mao = { -0.55, -0.55, -0.45 }, ponta = { -0.5, -0.6, -0.6 }, tronco = 30, inclinar = 12 },
+					},
+				},
+				{ -- de lado, na altura da cabeça
+					impacto = 2,
+					quadros = {
+						{ t = 0.33, mao = { 0.35, 0.1, 0.1 }, ponta = { 0.3, 0.5, 0.8 }, tronco = -30, polo = { 1, -0.3, 0.5 } },
+						{ t = 0.52, mao = { -0.4, -0.05, -0.9 }, ponta = { -0.7, 0.25, -0.65 }, tronco = 20 },
+						{ t = 0.7, mao = { -0.75, -0.2, -0.4 }, ponta = { -0.7, 0, 0.7 }, tronco = 38 },
+					},
+				},
+			},
+		},
+		-- TACO / PÁ: giro na horizontal com as duas mãos (o tronco gira junto), o taco descansa no ombro
+		taco = {
+			peso = "pesado",
+			repouso = { mao = { -0.62, -0.45, -0.42 }, ponta = { 0.25, 0.9, 0.35 }, esq = -0.13 },
+			variantes = {
+				{
+					impacto = 2,
+					quadros = {
+						{ t = 0.35, mao = { -0.35, -0.3, 0.05 }, ponta = { 0.4, 0.75, 0.6 }, esq = -0.13, tronco = -35 },
+						{ t = 0.55, mao = { -0.5, -0.4, -0.6 }, ponta = { -0.2, 0.1, -1 }, esq = -0.13, tronco = 15 },
+						{ t = 0.74, mao = { -0.7, -0.3, -0.35 }, ponta = { -0.7, 0.4, 0.6 }, esq = -0.13, tronco = 45 },
+					},
+				},
+			},
+		},
+		-- PESADO (marreta, machado grande, machado de bombeiro, martelo de guerra): por cima da cabeça com as
+		-- duas mãos (a mão de cima desliza até a de baixo no impacto) e, alternando, o giro de lado
+		pesado = {
+			peso = "pesado",
+			repouso = { mao = { -0.15, -0.65, -0.4 }, ponta = { -0.55, 0.8, -0.25 }, esq = 0.35 },
+			variantes = {
+				{ -- por cima da cabeça
+					impacto = 2,
+					quadros = {
+						{ t = 0.4, mao = { -0.45, 0.7, 0.1 }, ponta = { 0.05, 0.1, 1 }, braco = { 0, 1, 0 }, esq = 0.15, tronco = -10, inclinar = -10, polo = { 1, 0.5, 0 } },
+						{ t = 0.6, mao = { -0.45, -0.38, -0.72 }, ponta = { 0, 0.4, -1 }, esq = -0.12, tronco = 5, inclinar = 18 },
+						{ t = 0.78, mao = { -0.55, -0.65, -0.4 }, ponta = { 0, -0.8, -0.6 }, esq = -0.12, inclinar = 25 },
+					},
+				},
+				{ -- de lado (como o taco, mais devagar)
+					impacto = 2,
+					quadros = {
+						{ t = 0.4, mao = { -0.3, -0.3, 0.05 }, ponta = { 0.4, 0.7, 0.6 }, esq = -0.13, tronco = -40 },
+						{ t = 0.6, mao = { -0.5, -0.42, -0.6 }, ponta = { -0.2, 0.05, -1 }, esq = -0.13, tronco = 15, inclinar = 8 },
+						{ t = 0.78, mao = { -0.7, -0.35, -0.35 }, ponta = { -0.7, 0.3, 0.6 }, esq = -0.13, tronco = 45 },
+					},
+				},
+			},
+		},
+		-- LANÇA: estocada com as duas mãos; a de trás empurra e passa pela da frente
+		lanca = {
+			peso = "medio",
+			repouso = { mao = { -0.4, -0.6, -0.05 }, ponta = { 0, 0.12, -1 }, braco = { 0, -1, 0 }, esq = 0.25 },
+			variantes = {
+				{
+					impacto = 2,
+					quadros = {
+						{ t = 0.3, mao = { -0.2, -0.6, 0.25 }, ponta = { -0.18, 0.12, -1 }, braco = { 0, -1, 0 }, esq = 0.27, tronco = -10 },
+						{ t = 0.5, mao = { -0.58, -0.4, -0.5 }, ponta = { 0.27, 0.08, -1 }, braco = { 0, -1, 0 }, esq = 0.1, tronco = 15, inclinar = 12 },
+						{ t = 0.62, mao = { -0.58, -0.42, -0.46 }, ponta = { 0.25, 0.06, -1 }, braco = { 0, -1, 0 }, esq = 0.12, tronco = 14, inclinar = 10 },
+					},
+				},
+			},
+		},
+		-- KATANA: kesa-giri (do alto do ombro direito até o quadril esquerdo) e o corte subindo de volta
+		katana = {
+			peso = "medio",
+			repouso = { mao = { -0.5, -0.5, -0.5 }, ponta = { -0.1, 0.55, -1 }, esq = -0.12 },
+			variantes = {
+				{ -- kesa-giri, descendo
+					impacto = 2,
+					quadros = {
+						{ t = 0.35, mao = { -0.3, 0.6, -0.05 }, ponta = { 0.3, 0.5, 0.8 }, braco = { 0, 1, 0 }, esq = -0.12, tronco = -15, polo = { 1, 0.3, 0 } },
+						{ t = 0.52, mao = { -0.6, -0.2, -0.65 }, ponta = { -0.4, -0.1, -1 }, esq = -0.12, tronco = 15, inclinar = 8 },
+						{ t = 0.7, mao = { -0.55, -0.6, -0.45 }, ponta = { -0.6, -0.6, -0.3 }, esq = -0.12, tronco = 25, inclinar = 12 },
+					},
+				},
+				{ -- subindo (do quadril esquerdo até o alto, à direita)
+					impacto = 2,
+					quadros = {
+						{ t = 0.3, mao = { -0.6, -0.6, -0.45 }, ponta = { -0.5, -0.6, 0.4 }, esq = -0.12, tronco = 25 },
+						{ t = 0.5, mao = { -0.42, -0.1, -0.82 }, ponta = { 0.4, 0.5, -0.8 }, esq = -0.12, tronco = -5 },
+						{ t = 0.68, mao = { -0.25, 0.4, -0.6 }, ponta = { 0.6, 0.7, 0.2 }, esq = -0.12, tronco = -20 },
+					},
+				},
+			},
+		},
+	},
+	-- SONS (todos da Creator Store, conferidos carregando no Studio em 04/12/2026)
+	vento = { -- toca em quem golpeia, logo antes do impacto (todo mundo perto ouve)
+		leve = { id = "rbxassetid://107298977365340", volume = 0.6, tom = 1.1 },
+		medio = { id = "rbxassetid://81539192980480", volume = 0.6, tom = 1 },
+		medioLamina = { id = "rbxassetid://5789211405", volume = 0.55, tom = 1 },
+		pesado = { id = "rbxassetid://87839434436077", volume = 0.75, tom = 0.8 },
+	},
+	acerto = { -- toca no corpo de quem apanhou (sorteia um da lista)
+		lamina = {
+			{ id = "rbxassetid://137196621007562", volume = 0.9, tom = 1 },
+			{ id = "rbxassetid://82617264345550", volume = 0.7, tom = 1.05 },
+		},
+		contundente = {
+			{ id = "rbxassetid://9113502635", volume = 0.9, tom = 1.05 },
+			{ id = "rbxassetid://9113489105", volume = 0.8, tom = 1 },
+		},
+	},
 }
 
 Config.ArmaInicial = nil -- ninguém começa armado: compre a pistola com o dinheiro do trabalho
