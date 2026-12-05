@@ -739,7 +739,9 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   para saque) vira `MercadoNegro_<id>` (barracoAberto com `mercado = true`: balcão "MercadoNegro<id>" com atributos
   Favela/Frente e tag "MercadoNegro", armas no balcão, painel de fuzis na parede, caixas de munição, luz vermelha; sem
   caixa/baú). Contrabando.lua (`ligarMercado`) põe o vendedor atrás do balcão e o E "Mercado negro". Sem ícone no mapa.
-  NÃO testado no Play (Studio fechado): só o verificador.
+  Testado no Play (05/12): os 2 mercados nascem (Zé Pólvora e Sombra atrás do balcão, pés no chão); com $1.000 sujo e
+  $100 mil no banco a Glock custou $780 e a 9mm $195, só do sujo (banco intacto); o colete foi recusado com "Dinheiro
+  SUJO insuficiente (aqui só aceita sujo)"; janela cinza "🔫 MERCADO NEGRO" mostra "Sujo $25" e os preços ×1,3. Sem erro na Saída.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
