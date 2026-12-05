@@ -1512,21 +1512,6 @@ Config.Outdoors = {
 	},
 }
 
--- ÍCONES FLUTUANTES acima dos lugares (Cliente/Marcadores.lua): meio transparentes, dá para ver de longe.
--- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
--- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.
-Config.Marcadores = {
-	folha = "rbxassetid://83376847252141", -- 04/12/2026: + tesoura (barbearia)
-	celula = 128,
-	colunas = 4,
-	icones = { banco = 0, armas = 1, joalheria = 2, posto = 3, restaurante = 4, concessionaria = 5, clube = 6, lavajato = 7,
-		lavanderia = 8, receptador = 9, esconderijo = 10, pesqueiro = 11, delegacia = 12, prisao = 13, barbearia = 14 },
-	-- lugar (id do Config.Mapa.lugares) -> ícone
-	porLugar = {
-		Banco = "banco", LojaDeArmas = "armas", Joalheria = "joalheria", Posto = "posto", Restaurante = "restaurante",
-		Concessionaria = "concessionaria", Clube = "clube", LavaJato = "lavajato", Lavanderia = "lavanderia",
-		Receptador = "receptador", Esconderijo = "esconderijo", Pesqueiro = "pesqueiro", Delegacia = "delegacia", Prisao = "prisao",
-		Barbearia = "barbearia",
 -- GRAMADO (04/12/2026, "melhora visual da grama da cidade"): manchas de grama por cima do workspace.Chao, onde o chão
 -- está livre (ServerStorage/Gramado.lua, roda depois da cidade). Cada tipo aparece numa faixa do ruído (`ruido`);
 -- fora das faixas fica a grama do próprio chão. corChao/corGramaTerreno = cor da grama lisa e dos morros.
@@ -1548,6 +1533,21 @@ Config.Gramado = {
 	},
 }
 
+-- ÍCONES FLUTUANTES acima dos lugares (Cliente/Marcadores.lua): meio transparentes, dá para ver de longe.
+-- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
+-- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.
+Config.Marcadores = {
+	folha = "rbxassetid://83376847252141", -- 04/12/2026: + tesoura (barbearia)
+	celula = 128,
+	colunas = 4,
+	icones = { banco = 0, armas = 1, joalheria = 2, posto = 3, restaurante = 4, concessionaria = 5, clube = 6, lavajato = 7,
+		lavanderia = 8, receptador = 9, esconderijo = 10, pesqueiro = 11, delegacia = 12, prisao = 13, barbearia = 14 },
+	-- lugar (id do Config.Mapa.lugares) -> ícone
+	porLugar = {
+		Banco = "banco", LojaDeArmas = "armas", Joalheria = "joalheria", Posto = "posto", Restaurante = "restaurante",
+		Concessionaria = "concessionaria", Clube = "clube", LavaJato = "lavajato", Lavanderia = "lavanderia",
+		Receptador = "receptador", Esconderijo = "esconderijo", Pesqueiro = "pesqueiro", Delegacia = "delegacia", Prisao = "prisao",
+		Barbearia = "barbearia",
 	},
 	acima = 24, -- studs acima do telhado
 	tamanho = 46, -- pixels na tela (todos do mesmo tamanho, a qualquer distância)
