@@ -73,6 +73,7 @@ local function piso(predio: Model): BasePart?
 end
 
 local alturaChao = setmetatable({}, { __mode = "k" })
+local alturaRaio = setmetatable({}, { __mode = "k" }) -- Config.Caixas.lugares[x].alturaRaio (padrão 8)
 
 local function raioChao(predio: Model, chao: BasePart): RaycastParams
 	local raio = RaycastParams.new()
@@ -84,7 +85,8 @@ end
 -- y do chão visível naquele ponto (o prédio novo, em Visual, pode ter piso acima do "Piso" antigo)
 local function chaoEm(predio: Model, chao: BasePart, pos: Vector3): number
 	local topo = chao.Position.Y + chao.Size.Y / 2
-	local hit = workspace:Raycast(Vector3.new(pos.X, topo + 8, pos.Z), Vector3.new(0, -12, 0), raioChao(predio, chao))
+	local alto = alturaRaio[predio] or 8
+	local hit = workspace:Raycast(Vector3.new(pos.X, topo + alto, pos.Z), Vector3.new(0, -(alto + 4), 0), raioChao(predio, chao))
 	return if hit then hit.Position.Y else topo
 end
 
@@ -366,6 +368,7 @@ local function montarCofre(predio: Model, chao: BasePart)
 		cf = lugarLivre(predio, chao, tam)
 	end
 	if not cf then
+		warn(("[Saque] Sem espaço livre para o cofre em %s"):format(predio.Name))
 		return
 	end
 	local m = Instance.new("Model")
@@ -454,6 +457,7 @@ function Saque.iniciar()
 			warn(("[Saque] Prédio %s sem Piso: sem caixas lá"):format(nome))
 			continue
 		end
+		alturaRaio[predio] = regra.alturaRaio
 		for _ = 1, regra.caixas or 0 do
 			ciclo(predio, chao, false, regra)
 		end

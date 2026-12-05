@@ -1158,7 +1158,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 ## Lugares que dá para entrar, com caixas e baús (04/12/2026, sessão de armas)
 - Pedido do Felipe: "casas ou lugares que dê pra entrar e tenha baús ou coisas para lootear; todas essas caixas têm que
   dar chance de vir chave para abrir cofre 1%".
-- `ServerStorage/LugaresAbertos.lua` + `Config.LugaresAbertos` (quantidade 12, `ordem` dos tipos): 12 das ~100 casas do
+- `ServerStorage/LugaresAbertos.lua` + `Config.LugaresAbertos` (`quantidade`, `ordem` dos tipos): **30 das 332 casas**
+  desde a cidade maior (eram 12 das ~100; pedido "a cidade cresceu, mais lugares para lootear") do
   bairro (CasasEUA) viram lugares abertos NO MESMO LOTE (o mapa, as ruas e o gerador não mudam). `CasasEUA.montar`
   chama `LugaresAbertos.escolher` (sempre as mesmas: começa na casa mais perto do centro e vai pegando a mais longe das já
   escolhidas, então ficam espalhadas, quase todas na beira da cidade) e `LugaresAbertos.montar` no lugar da casa.
@@ -1170,6 +1171,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   (paredes/chão/teto), `Moveis`, `Quintal`, atributo `TipoSaque` e tag **"LugarSaque"**. O `Saque.lua` escuta a tag e
   põe as caixas/baús de `Config.Caixas.tipos[tipo]` (itens próprios: ~18 itens novos em `Config.Itens`, ordem 118–135).
   Teto de dentro sempre acima de 8 studs do chão de fora (o Saque acha o chão com um raio que começa 8 acima do Piso).
+  Lugar do jogo com teto mais baixo: `Config.Caixas.lugares[x].alturaRaio` (Posto = 5; a loja do posto ficou com teto a
+  5,7 e o raio batia no telhado — às vezes o baú e o cofre não nasciam). Cofre sem lugar agora avisa na Saída.
+  Distribuição dos 30 (simulada com a CASAS_EUA): de 281 a 943 studs do centro, em todos os bairros de fora, menor distância entre dois 210;
+  13 casas abandonadas, 7 trailers, 5 depósitos, 5 oficinas.
 - **Chave de cofre 1%**: o sorteio (`Config.Caixas.chanceChave`) fica no `revirar` do Saque.lua, que é usado por TODA
   caixa e baú (lugares do jogo e lugares abertos). O cartão do E agora mostra "Caixa · 🔑 1%" / "Baú · 🔑 1%".
 

@@ -554,7 +554,9 @@ Config.Caixas = {
 			itens = { "GarrafaVodka", "Narguile", "Champanhe", "CaixaDeSom", "RelogioLuxoClube" } },
 		Restaurante = { caixas = 2, baus = 1, cofre = true, dinheiro = { 30, 90 },
 			itens = { "Talheres", "VinhoBarato", "VinhoCaro", "FacaChef", "Caviar" } },
-		Posto = { caixas = 2, baus = 1, cofre = true, dinheiro = { 30, 90 },
+		-- alturaRaio: o chão é achado por um raio que começa X studs acima do Piso (padrão 8). A loja do posto
+		-- ficou baixa (teto a 5,7) e o raio de 8 batia no telhado: caixa, baú e cofre às vezes não nasciam.
+		Posto = { caixas = 2, baus = 1, cofre = true, dinheiro = { 30, 90 }, alturaRaio = 5,
 			itens = { "OleoMotor", "Cigarros", "BateriaCarro", "RadioCarro", "CartaoCombustivel" } },
 		LavaJato = { caixas = 2, baus = 1, dinheiro = { 20, 70 },
 			itens = { "CeraCarro", "ShampooCarro", "Aspirador", "LavadoraPressao", "ChaveEsportivo" } },
