@@ -77,13 +77,27 @@ local function preparar(modelo: Model)
 	return e
 end
 
-local function tocarUmaVez(pai: Instance, id: string?, volume: number, tom: number?)
+local function tocarUmaVez(pai: Instance, id: string?, volume: number, tom: number?, duracao: number?)
 	if not id or id == "" then
 		return
 	end
 	local s = novoSom(pai, id, "SomUmaVez", volume, false)
 	s.PlaybackSpeed = tom or 1
 	s:Play()
+	if duracao then
+		-- corta sons compridos (as gravações de buzina têm ~5 s): abaixa o volume no fim e para
+		task.delay(duracao, function()
+			for i = 1, 5 do
+				if not s.Parent then
+					return
+				end
+				s.Volume = volume * (1 - i / 5)
+				task.wait(0.03)
+			end
+			s:Stop()
+			s:Destroy()
+		end)
+	end
 	s.Ended:Once(function()
 		s:Destroy()
 	end)
@@ -196,7 +210,7 @@ function SonsVeiculos.buzinar(modelo: Instance)
 		return
 	end
 	local id = if info.tipo == "bike" then S.campainha elseif info.tipo == "moto" then S.buzinaMoto else S.buzinaCarro
-	tocarUmaVez(chassi, id, 0.9, som and som.tomBuzina or 1)
+	tocarUmaVez(chassi, id, 0.9, som and som.tomBuzina or 1, S.duracaoBuzina)
 end
 
 function SonsVeiculos.iniciar()

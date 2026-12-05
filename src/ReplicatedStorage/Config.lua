@@ -2051,6 +2051,7 @@ Config.LojaRobux = {
 			desc = "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre." },
 		-- VIP saiu da loja (Felipe, 04/12/2026: "tira esse VIP, depois vejo outra coisa"); o código do efeito "vip" ficou.
 		-- Felipe (04/12/2026): "coloca um boost de xp permanente mais caro" e depois "xp 2x permanente, 3x não":
+	duracaoBuzina = 0.8, -- segundos de buzina por toque (as gravações são compridas)
 		-- o XP em dobro PARA SEMPRE ficou mais caro (era 699); os aluguéis de 7 e 30 dias continuam baratos.
 		{ chave = "XP2", nome = "XP em dobro", robux = 1499, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
 			aluguel = { { dias = 7, robux = 129, id = 0 }, { dias = 30, robux = 279, id = 0 } },

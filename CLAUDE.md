@@ -694,6 +694,34 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Não visto em print (o Studio não desenhava o 3D atrás de outra janela): conferido por raios (lugares fora do asfalto,
   avenida ligada à Alameda, posto apoiado em y 0,5, montanhas na borda). Só 5 outdoors couberam (casas em toda frente de rua).
 
+## Comunidades (bairros pobres) e contrabando (05/12/2026)
+- Pedido do Felipe: "um bairro pobre ou mais de um... mais coisas para roubar, lugar para comprar drogas e revender
+  em bairros nobres, NPC de compra no bairro pobre e NPC de venda no bairro nobre/centro". **Droga virou mercadoria
+  pirata/falsificada** (as regras da Roblox proíbem mostrar compra/venda de drogas, mesmo 17+); nomes no Config.
+- `gerar_cidade.py`: `FAVELAS` = 2 quarteirões inteiros reservados (sem casa/loja): **Comunidade do Morro Velho**
+  (x -453..-243, z -473..-223, em volta da Prisão) e **Vila Esperança** (x 283..493, z 223..473: concessionária,
+  spawn e esconderijo ficam no canto noroeste, livre). Vão para `MapaCidade.favelas` ({id, nome, x0, x1, z0, z1});
+  o app Mapa pinta cor de tijolo com os becos largos. Regerar mudou o sorteio das casas da cidade inteira (normal).
+- `ServerStorage/Favela.lua` + `Config.Favelas` (Main: depois do RuasReais, antes dos Outdoors/Gramado): chão de
+  terra (topo 0,1: o Gramado não põe mancha), 2 becos largos de concreto (`ruaPrincipal`), quadras com 2 fileiras de
+  barracos costas com costas e vielas atravessando; barraco = 1–3 andares de tijolo/pintado (`andar` 8), laje com
+  caixa d'água, mureta/ferro aparente, antena, varal; porta, janelas com grade/cortina, toldo, pichação
+  (Font PermanentMarker, `pichacoes`); postes de madeira nos cruzamentos com fios e "gatos" (Beam); lixo, carcaças de
+  carro, campinho com traves (Morro Velho). Evita `areasJogo` + `margemJogo`, as áreas `livres` e confere o mundo
+  (GetPartBoundsInBox). Simulação do layout: ~166 + 158 barracos.
+- **Barracos abertos** (`barracosAbertos` = 8 por comunidade, os maiores e bem espalhados): Model `Barraco_<id>_<n>`
+  com `Piso`, `Visual` (paredes com porta, teto a 8), `Moveis`, tag "LugarSaque", TipoSaque "Barraco" →
+  `Config.Caixas.tipos.Barraco` (1 caixa + 1 baú, `alturaRaio = 6`; o Saque.lua agora lê o alturaRaio também dos tipos).
+  Itens novos: Botijão de gás, TV de tubo, Ventilador, Caixa de som de paredão, Corrente de prata, Maço de dólares.
+- **Contrabando** (`Sistemas/Contrabando.lua` + `Config.Contrabando`): 6 mercadorias tipo "contrabando" em
+  `Config.Itens` (preço do PACOTE de 5 no fornecedor, `valor` de cada uma, `max` para carregar; caem ao morrer).
+  **Fornecedor** na banca de cada comunidade (Tio Juca / Dona Rô; a mesa "Fornecedor<id>" tem a tag "BancaFornecedor"):
+  abre a Loja normal (`Config.Lojas.Fornecedor<id>`, `pagaSujo`: cobra do dinheiro SUJO e o que faltar do banco;
+  `semBalcao` + `Loja.registrarBalcao`). **Compradores** (Doutor Lauro no Centro ×1, Madame Celine no Bairro Nobre
+  ×1,25): segurar E vende tudo e paga SUJO (até encher a bolsa); preço varia a cada 10 min (`variacao` 0,8–1,3, igual
+  no servidor) e a tabela aparece em cima da cabeça de perto. Conta para `Ranking.ganho/crime` (influência do bairro).
+  GPS: `Config.Mapa.lugares` MorroVelho/VilaEsperanca levam até as bancas. Lucro de um pacote: ~2× o que pagou.
+
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,
   balanceamento e salário antigos foram removidos de Times.lua (ver histórico no documento).
@@ -1266,7 +1294,7 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Testado no Play: Glock e AK atirando da moto parada (acertou o boneco, "EM COMBATE"), 1ª pessoa na moto com a Glock;
   o Felipe pilotou e atirou de AK nos bonecos. Não testado: 1ª pessoa no carro, 2 jogadores (MiraYaw do outro).
 
-## Sons dos veículos (05/12/2026, NÃO testado no Play ainda — o Studio estava fechado)
+## Sons dos veículos (05/12/2026, testado no Play)
 - Pedido do Felipe: "moto e carro estão sem som, sons genéricos por enquanto, individual para cada carro e moto".
 - `Cliente/SonsVeiculos.lua` + `Config.SonsVeiculos` (um som de motor por veículo em `veiculos[id]`: `motor`, `volume`,
   `tom = {parado, máximo}`, `marchas`, `partida`, `tomBuzina`; bicicletas usam `pedal`). Cada cliente toca no `Chassi` de
@@ -1275,5 +1303,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - **Buzina = H dirigindo** (sentado os utilitários não funcionam, então o H da bandagem não briga): `Veiculo("buzina")` →
   servidor confere o banco e a espera → remote `Buzina` para todos. Moto = buzina fina, bicicleta = buzina bem aguda (provisória).
 - Sons grátis da Creator Store escolhidos pelo nome (motores gravados numa rotação fixa, ex. "s55_eng_accel_6220").
-  Falta: conferir no Studio se todos carregam (TimeLength > 0) e ajustar `tom`/`volume` de ouvido.
+  Os 26 conferidos carregando no Studio. As buzinas gravadas têm ~5 s: cada toque é cortado em `duracaoBuzina` (0,8 s).
+- Testado (Muscle 67 e Bicicleta): partida ao sentar, marcha lenta, tom subindo 0,55 → 1,4 com quedas nas trocas de
+  marcha, volume maior acelerando, pneu cantando de lado, buzina/campainha pelo servidor, pedal só andando.
+  Falta ajustar `tom`/`volume` de ouvido (pedir ao Felipe).
+- CUIDADO ao testar pelo MCP: escrever `banco.ThrottleFloat` no Client (mesmo em RenderStepped + PreSimulation) NÃO fez
+  o carro andar neste teste (o controle do VehicleSeat parece sobrescrever); para testar o som, mova o carro pondo
+  `Chassi.AssemblyLinearVelocity` a cada PreSimulation.
 
