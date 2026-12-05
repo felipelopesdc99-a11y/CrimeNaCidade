@@ -28,6 +28,8 @@ local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local UI = require(script.Parent.UI)
 local Mapa = require(script.Parent.Mapa)
 local GradeItens = require(script.Parent.GradeItens)
+local Flagra = require(script.Parent.Flagra)
+local IconesItens = require(ReplicatedStorage:WaitForChild("IconesItens"))
 local Menu = require(script.Parent.Menu)
 local TerritoriosCliente = require(script.Parent.TerritoriosCliente)
 local ImoveisCliente = require(script.Parent.ImoveisCliente)
@@ -1089,6 +1091,10 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			end },
 		})
 	end
+	-- 📸 FLAGRA (rede social do jogo, Cliente/Flagra.lua): o app desenha na mesma lista dos outros
+	APPS.Flagra = function()
+		Flagra.desenharApp(lista)
+	end
 	local ICONES = {
 		{ id = "Mochila", icone = "mochila", nome = "Mochila", cor = Color3.fromRGB(220, 120, 45) },
 		{ id = "Mapa", icone = "mapa", nome = "Mapa", cor = Color3.fromRGB(40, 170, 120) },
@@ -1099,6 +1105,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Ranking", icone = "ranking", nome = "Ranking", cor = Color3.fromRGB(240, 145, 25) },
 		{ id = "Procurados", icone = "alvo", nome = "Procurados", cor = Color3.fromRGB(190, 35, 35) },
 		{ id = "Casa", icone = "casa", nome = "Casa", cor = Color3.fromRGB(200, 150, 50) },
+		{ id = "Flagra", iconeItem = "_camera", nome = "Flagra", cor = Color3.fromRGB(225, 60, 140) },
 		{ id = "Convidar", icone = "pessoa", nome = "Convidar", cor = Color3.fromRGB(35, 165, 95) },
 		{ id = "Guia", icone = "guia", nome = "Guia", cor = Color3.fromRGB(80, 90, 120) },
 		-- apps com "acao" não abrem tela no celular: fazem outra coisa (e fecham o celular)
@@ -1114,6 +1121,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		if not aberto then
 			return
 		end
+		-- NAVEGAÇÃO (Felipe, 05/12: "revise quais apps do celular pode melhorar em questão de navegação"):
+		-- no toque os botões ficam do tamanho do dedo (≥ 40 px) e o X / voltar maiores
+		local toque = UI.toque()
+		LARG_BOTAO, ALT_BOTAO = if toque then 92 else 78, if toque then 40 else 30
+		fechar.Size = if toque then UDim2.fromOffset(44, 30) else UDim2.fromOffset(30, 22)
+		fechar.Position = if toque then UDim2.new(1, -54, 0, 3) else UDim2.new(1, -42, 0, 6)
+		voltar.Size = if toque then UDim2.fromOffset(44, 34) else UDim2.fromOffset(36, 30)
+		fundoIconeApp.Position = UDim2.fromOffset(if toque then 62 else 54, 4)
+		tituloApp.Position = UDim2.fromOffset(if toque then 100 else 92, 7)
 		local agora = os.date("*t")
 		telaInicial.Relogio.Text = os.date("%H:%M")
 		if not appAtual then
@@ -1138,6 +1154,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		if mapaGrande then
 			mapaGrande.quadro.Parent = nil -- guarda o mapa (não apaga junto com a lista)
 		end
+		Flagra.guardarFotos() -- as fotos montadas do Flagra também (montar de novo é pesado)
 		for _, c in lista:GetChildren() do
 			if c:IsA("GuiObject") then
 				c:Destroy()
@@ -1148,7 +1165,15 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			if ic.id == appAtual then
 				tituloApp.Text = ic.nome
 				fundoIconeApp.BackgroundColor3 = ic.cor
-				UI.mudarIcone(iconeApp, ic.icone)
+				if ic.iconeItem then
+					IconesItens.aplicar(iconeApp, ic.iconeItem) -- desenho da folha de ícones dos itens
+					iconeApp.ImageColor3 = Color3.new(1, 1, 1)
+				else
+					iconeApp.Image = Config.Celular.folhaIcones
+					iconeApp.ImageColor3 = Color3.new(1, 1, 1)
+					iconeApp.ImageRectSize = Vector2.new(Config.Celular.celula, Config.Celular.celula)
+					UI.mudarIcone(iconeApp, ic.icone)
+				end
 			end
 		end
 		APPS[appAtual]()
@@ -1179,7 +1204,13 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		UI.novo("UIGradient", { -- brilho de cima para baixo
 			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(175, 175, 175)), Rotation = 90, Parent = icone,
 		})
-		UI.icone(ic.icone, { Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(11, 11), Parent = icone })
+		if ic.iconeItem then
+			local img = UI.novo("ImageLabel", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, Parent = icone })
+			IconesItens.aplicar(img, ic.iconeItem)
+			img.ImageColor3 = Color3.new(1, 1, 1)
+		else
+			UI.icone(ic.icone, { Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(11, 11), Parent = icone })
+		end
 		UI.texto({
 			Size = UDim2.new(1, 4, 0, 16), Position = UDim2.new(0, -2, 0, 60), Text = ic.nome, Font = Enum.Font.GothamMedium,
 			TextScaled = false, TextSize = 12, Parent = botao,
@@ -1216,6 +1247,17 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end)
 	voltar.MouseButton1Click:Connect(function()
 		abrirApp(nil)
+	end)
+	-- deslizar o dedo para a direita dentro de um app = voltar (como no celular de verdade); Backspace no PC
+	UserInputService.TouchSwipe:Connect(function(direcao, _, processado)
+		if aberto and appAtual and direcao == Enum.SwipeDirection.Right then
+			abrirApp(nil)
+		end
+	end)
+	UserInputService.InputBegan:Connect(function(input)
+		if aberto and appAtual and input.KeyCode == Enum.KeyCode.Backspace and not UserInputService:GetFocusedTextBox() then
+			abrirApp(nil)
+		end
 	end)
 	home.MouseButton1Click:Connect(function()
 		abrirApp(nil)
@@ -1289,12 +1331,21 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		Name = "SoltaMouseCelular", Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1, Text = "", Modal = true,
 		Visible = false, Parent = gui,
 	})
+	-- celular aberto no toque: tocar fora do aparelho fecha
+	local foraCelular = UI.novo("TextButton", {
+		Name = "ForaCelular", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.6,
+		Text = "", AutoButtonColor = false, Visible = false, ZIndex = 7, Parent = gui,
+	})
+	foraCelular.Activated:Connect(function()
+		abrir(false)
+	end)
 	function fecharCelular()
 		abrir(false)
 	end
 	function abrir(valor: boolean)
 		aberto = valor
 		modalCelular.Visible = valor
+		foraCelular.Visible = valor and UI.toque()
 		UI.janelaAberta("Celular", valor)
 		aba.Visible = not valor and player.Character ~= nil
 		player:SetAttribute("CelularAberto", valor)
@@ -1306,6 +1357,20 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	aba.MouseButton1Click:Connect(function()
 		abrir(true)
 	end)
+	Flagra.ligar({
+		redesenhar = function()
+			if aberto and appAtual == "Flagra" then
+				desenhar()
+			end
+		end,
+		fecharCelular = function()
+			abrir(false)
+		end,
+		abrirCelular = function() -- volta ao app Flagra (saiu da câmera, postou)
+			appAtual = "Flagra"
+			abrir(true)
+		end,
+	})
 
 	-- o ícone do celular aparece quando o jogador entra no jogo (a tela inicial fica limpa)
 	player.CharacterAdded:Connect(function()

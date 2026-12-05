@@ -191,6 +191,66 @@ function ACOES.previa(player: Player, e)
 end
 
 -- guarda a escolha e, se já está jogando, troca o visual na hora
+-- 📸 Flagra: a escolha de quem aparece na foto e o boneco montado a partir dela (para desenhar a foto de novo)
+function Visual.escolhaDe(player: Player)
+	local e = escolhas[player]
+	return if e then table.clone(e) else table.clone(V.padrao)
+end
+
+function Visual.modeloDe(e, userId: number): Model?
+	e = validar(e)
+	if not e then
+		return nil
+	end
+	local ok, modelo = pcall(function()
+		local d
+		if e.avatar and typeof(userId) == "number" and userId > 0 then
+			if avatares[userId] == nil then
+				local okA, dA = pcall(Players.GetHumanoidDescriptionFromUserId, Players, userId)
+				avatares[userId] = if okA then dA else false
+			end
+			d = if avatares[userId] then avatares[userId]:Clone() else nil
+		end
+		if not d then
+			local semAvatar = table.clone(e)
+			semAvatar.avatar = false -- (sem jogador aqui: o avatar do Roblox vem pelo userId acima)
+			d = Visual.descricao(nil :: any, semAvatar)
+		end
+		return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not modelo then
+		return nil
+	end
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BaseScript") then
+			d:Destroy()
+		end
+	end
+	local raiz = modelo:FindFirstChild("HumanoidRootPart")
+	local hum = modelo:FindFirstChildOfClass("Humanoid")
+	if not raiz or not hum then
+		modelo:Destroy()
+		return nil
+	end
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	raiz.Anchored = true
+	modelo:PivotTo(LUGAR_PREVIA * CFrame.new(math.random(-400, 400), 0, math.random(-400, 400)))
+	modelo.Parent = workspace -- cabelo e roupa 3D só encaixam no Workspace (ver a prévia)
+	for _ = 1, 6 do
+		RunService.Heartbeat:Wait()
+	end
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+		end
+	end
+	modelo.Parent = nil
+	modelo:PivotTo(CFrame.new())
+	return modelo
+end
+
 local function aplicar(player: Player, e)
 	escolhas[player] = e
 	player:SetAttribute("TemVisual", true)

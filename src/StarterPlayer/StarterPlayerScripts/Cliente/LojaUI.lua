@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
+local IconesItens = require(ReplicatedStorage:WaitForChild("IconesItens"))
 local SonsJogo = require(script.Parent.SonsJogo)
 local InventarioUI = require(script.Parent.InventarioUI)
 
@@ -194,7 +195,15 @@ function LojaUI.iniciar(gui: ScreenGui)
 			local quadro = UI.novo("Frame", { Size = UDim2.fromOffset(50, 50), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = corItem, Parent = linha })
 			UI.cantos(quadro, 12)
 			UI.brilho(quadro, 0.7)
-			UI.texto({ Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.15), Text = emoji, Parent = quadro })
+			-- desenho do item (folha IconesItens); sem desenho (carro) fica o emoji
+			local idIcone = if p.tipo == "capacete" then "Capacete" elseif p.tipo == "colete" or p.tipo == nil then "Colete" else p.id
+			local img = UI.novo("ImageLabel", {
+				Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), BackgroundTransparency = 1, Parent = quadro,
+			})
+			if not IconesItens.aplicar(img, idIcone) then
+				img:Destroy()
+				UI.texto({ Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.15), Text = emoji, Parent = quadro })
+			end
 			local rotuloNome = UI.texto({
 				Size = UDim2.new(1, -200, 0, 22), Position = UDim2.fromOffset(68, 10), Text = nome, TextScaled = false, TextSize = 17,
 				TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = linha,

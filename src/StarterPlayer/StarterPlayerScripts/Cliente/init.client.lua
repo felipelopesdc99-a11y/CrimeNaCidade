@@ -35,6 +35,7 @@ local DicaMira = require(script.DicaMira)
 local SaqueChaoUI = require(script.SaqueChaoUI)
 local ControlesToque = require(script.ControlesToque)
 local Desempenho = require(script.Desempenho)
+local Flagra = require(script.Flagra)
 
 local gui = UI.criarTela()
 task.spawn(HUD.iniciar, gui)
@@ -63,4 +64,6 @@ task.spawn(SonsVeiculos.iniciar) -- motor, partida, derrapagem e buzina (H) dos 
 task.spawn(DicaMira.iniciar, gui) -- dica do 1º dia: mirar (botão direito) para acertar mais
 task.spawn(SaqueChaoUI.iniciar, gui) -- mochila no chão: toque no E abre, segurar pega tudo
 task.spawn(ControlesToque.iniciar) -- celular: botão ATIRAR, 🎯, 🔄, 🏃, 🤸, 🧎 em volta do pulo
+Flagra.ligar({ avisar = function(...) if HUD.avisar then HUD.avisar(...) end end })
+task.spawn(Flagra.iniciar) -- 📸 rede social: avisos de curtida/seguidor
 task.spawn(Desempenho.iniciar) -- leveza: só luzes e fios de perto; modo leve no celular (sem Bloom, letreiros perto)

@@ -363,7 +363,8 @@ function HUD.iniciar(gui: ScreenGui)
 		SortOrder = Enum.SortOrder.LayoutOrder, Parent = avisos,
 	})
 	local contador = 0
-	remotes:WaitForChild("Notificar").OnClientEvent:Connect(function(texto, cor)
+	-- HUD.avisar(texto, cor): o mesmo aviso, chamado de outro script do cliente (ex.: Flagra)
+	local function avisar(texto, cor)
 		contador += 1
 		cor = cor or C.texto
 		local aviso = UI.painel({ Size = UDim2.new(1, 0, 0, 40), LayoutOrder = contador, BackgroundTransparency = 0.08, Parent = avisos })
@@ -395,7 +396,9 @@ function HUD.iniciar(gui: ScreenGui)
 			end)
 			lista[1]:Destroy()
 		end
-	end)
+	end
+	HUD.avisar = avisar
+	remotes:WaitForChild("Notificar").OnClientEvent:Connect(avisar)
 end
 
 return HUD

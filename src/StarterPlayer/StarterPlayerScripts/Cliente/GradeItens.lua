@@ -9,13 +9,14 @@
 	  Cada quadrado: { chave, tipo = "sujo"|"arma"|"item", id, qtd, valor, raridade, nome, emoji, canto, vence }
 	GradeItens.criar(pai, slots, op) → Frame com a grade. op = { colunas, tamanho, espaco, minimo, selecionado,
 	  aoTocar = function(slot), LayoutOrder, Size, Position }. Completa a última fileira com quadrados vazios.
-	GradeItens.icone(slot, pai, tamanho) → ícone do item (foto 3D da arma ou emoji).
+	GradeItens.icone(slot, pai, tamanho) → ícone do item (desenho da folha IconesItens; sem desenho: foto 3D da arma ou emoji).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
+local IconesItens = require(ReplicatedStorage:WaitForChild("IconesItens"))
 
 local player = Players.LocalPlayer
 local C = UI.CORES
@@ -174,6 +175,15 @@ local function fotoArma(nome: string, tamanho: number, pai: Instance): ViewportF
 end
 
 function GradeItens.icone(slot, pai: Instance, tamanho: number)
+	-- desenho da folha de ícones (Felipe, 05/12: "melhora os ícones dos itens"); sem desenho: foto 3D da arma ou emoji
+	local img = UI.novo("ImageLabel", {
+		Size = UDim2.fromOffset(tamanho, tamanho), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1, Parent = pai,
+	})
+	if IconesItens.aplicar(img, slot.id) then
+		return
+	end
+	img:Destroy()
 	if slot.tipo == "arma" and fotoArma(slot.id, tamanho, pai) then
 		return
 	end

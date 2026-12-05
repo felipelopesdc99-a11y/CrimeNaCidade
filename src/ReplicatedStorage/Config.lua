@@ -1494,6 +1494,7 @@ Config.Mochila = {
 -- tamanho com a tela), a partir do centro dele: { dx, dy, tamanho }. dy negativo = para cima.
 Config.Toque = {
 	alturaReferencia = 545, -- tela com esta altura (px) ou mais = HUD do tamanho do PC
+	larguraPainel = 200, -- painel de dinheiro e barras no celular (PC: 252/270); colete/capacete zerados somem
 	escalaMinima = 0.62, -- celular pequeno (Galaxy A06/A16: 338 px de altura)
 	minimapa = 150, -- tamanho do minimapa no celular (no PC: Config.Mapa.minimapa)
 	margemMinimapa = 12, -- distância do minimapa até a borda direita
@@ -1508,6 +1509,47 @@ Config.Toque = {
 		correr = { -2.5, -0.6, 0.62 }, -- 🏃 liga/desliga
 		rolar = { -2.5, 0.15, 0.62 }, -- 🤸 (correndo = desliza)
 	},
+}
+
+-- DESEMPENHO (05/12/2026, Felipe: "deixar o jogo leve" — a maioria joga no celular). Medido no Play: 59 mil peças,
+-- 946 luzes (164 com sombra, a parte mais pesada), 678 fios (Beam) e 347 letreiros.
+-- Servidor (ServerScriptService/Desempenho.server.lua): luz NENHUMA faz sombra (`sombrasLuzes`). O sol continua.
+-- Cliente (Cliente/Desempenho.lua), para todos: só ficam acesas as luzes FIXAS (peça ancorada) a até `raioLuzes` de você
+-- (as de poste, tag "LuzNoite", seguem também o horário: Config.Ruas.luzLigaAntes/Depois) e só aparecem os fios a
+-- até `raioFios`. A lente do poste continua brilhando (Neon), então de longe a rua continua "acesa".
+-- MODO LEVE (celular/tablet, ou gráfico do Roblox em `qualidadeLeve` ou menos): sem Bloom e letreiros só a até
+-- `distanciaLetreiros`.
+Config.Desempenho = {
+	sombrasLuzes = false,
+	raioLuzes = 200,
+	raioFios = 240,
+	intervalo = 0.5, -- s entre uma conferência e outra
+	pastas = { "CidadeGerada", "BairroNobre", "LugaresAbertos", "Comunidades", "Pesqueiro" }, -- fios (Beam) só destas
+	qualidadeLeve = 4, -- nível 1–10 do "Qualidade gráfica" do Roblox (Automático = só o celular entra no modo leve)
+	distanciaLetreiros = 260,
+}
+
+-- 📸 FLAGRA — rede social do celular (Felipe, 05/12/2026: "criar uma rede social dentro do jogo... tirar uma foto em 3ª ou
+-- 1ª pessoa e postar com legenda, seguir outros players, mundial"). Servidor: Sistemas/Flagra.lua; cliente: Cliente/Flagra.lua
+-- (câmera e app) + Cliente/FotoCena.lua (desenha a foto). MUNDIAL: perfis e posts no DataStore `Flagra_<versao>` e o feed
+-- "Explorar" (todo mundo, todos os servidores) num MemoryStore. Sem DataStore (Studio sem acesso às APIs) fica só na memória.
+-- A FOTO: toda foto guarda a CENA (câmera, hora e quem aparece com o visual de cada um) e quem vê a foto monta a cena de
+-- novo com o mapa (FotoCena). Com o jogo publicado, a foto DE VERDADE (print) também sobe para a Roblox (CaptureService:
+-- salvar na galeria → permissão → upload → moderação) e, quando fica pronta, aparece no lugar da cena (`fotoReal`).
+Config.Flagra = {
+	nome = "Flagra",
+	versao = "v1",
+	legendaMax = 120,
+	esperaPostar = 45, -- s entre um post e outro
+	postsNoPerfil = 15, -- posts guardados no perfil de cada um (os mais velhos saem)
+	seguindoMax = 200,
+	recentesDias = 7, -- quanto tempo um post fica no feed Explorar
+	feedMax = 40, -- posts por feed
+	pessoasNaFoto = 6, -- jogadores que aparecem na cena (os mais perto da câmera)
+	distanciaPessoas = 90,
+	fotoReal = true, -- tentar subir o print de verdade (só funciona com o jogo publicado)
+	esperaUpload = 300, -- s esperando a Roblox processar o print
+	cena = { raio = 180, maxPecas = 2200, maxPecasCelular = 1000, modelosCache = 30 },
 }
 
 Config.Indicacoes = {
@@ -1527,7 +1569,6 @@ Config.Indicacoes = {
 -- "mira": atirando SEM mirar (sem o botão direito), aparece um aviso meio transparente dizendo que mirando o tiro
 -- é mais preciso. Só no PRIMEIRO DIA desde a 1ª vez que o jogador entrou, no máximo `maxVezes` vezes, e o
 -- jogador pode clicar em "Não mostrar mais" (segurando ALT para soltar o mouse). Fica salvo (Dados "Dicas").
-	larguraPainel = 200, -- painel de dinheiro e barras no celular (PC: 252/270); colete/capacete zerados somem
 Config.Dicas = {
 	mira = {
 		primeiroDia = 24 * 3600, -- segundos desde a 1ª entrada em que a dica ainda aparece
@@ -1544,24 +1585,6 @@ Config.Dicas = {
 -- Fale com o barbeiro (E) → abre a tela só com os cabelos → CORTAR cobra do banco (o mesmo cabelo não cobra).
 -- O prédio é montado por código; o lote fica reservado no gerar_cidade.py (ao lado da loja de armas).
 Config.Barbearia = {
--- DESEMPENHO (05/12/2026, Felipe: "deixar o jogo leve" — a maioria joga no celular). Medido no Play: 59 mil peças,
--- 946 luzes (164 com sombra, a parte mais pesada), 678 fios (Beam) e 347 letreiros.
--- Servidor (ServerScriptService/Desempenho.server.lua): luz NENHUMA faz sombra (`sombrasLuzes`). O sol continua.
--- Cliente (Cliente/Desempenho.lua), para todos: só ficam acesas as luzes FIXAS (peça ancorada) a até `raioLuzes` de você
--- (as de poste, tag "LuzNoite", seguem também o horário: Config.Ruas.luzLigaAntes/Depois) e só aparecem os fios a
--- até `raioFios`. A lente do poste continua brilhando (Neon), então de longe a rua continua "acesa".
--- MODO LEVE (celular/tablet, ou gráfico do Roblox em `qualidadeLeve` ou menos): sem Bloom e letreiros só a até
--- `distanciaLetreiros`.
-Config.Desempenho = {
-	sombrasLuzes = false,
-	raioLuzes = 200,
-	raioFios = 240,
-	intervalo = 0.5, -- s entre uma conferência e outra
-	pastas = { "CidadeGerada", "BairroNobre", "LugaresAbertos", "Comunidades", "Pesqueiro" }, -- fios (Beam) só destas
-	qualidadeLeve = 4, -- nível 1–10 do "Qualidade gráfica" do Roblox (Automático = só o celular entra no modo leve)
-	distanciaLetreiros = 260,
-}
-
 	centro = Vector3.new(168, 0, -125), -- meio do prédio (x, z); a frente olha para a rua z = -180 (norte)
 	giro = 0, -- graus (0 = frente para o -Z)
 	largura = 40,

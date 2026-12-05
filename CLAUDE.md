@@ -1413,3 +1413,47 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `semCapsula` no Revólver .38 e no Cano Serrado (não ejetam ao atirar), além do estilingue. Escopeta = cartucho vermelho.
 - Testado: rajada de 12 tiros da AK = 12 cápsulas deitadas no chão ~3 studs à direita, somem em ~7 s; AWP soltou a
   cápsula ~0,6 s depois do tiro; print do clarão congelado; sem erro na Saída. Não testado: 2 jogadores, celular.
+
+## Ícones dos itens, navegação do celular e 📸 Flagra (05/12/2026, testado no Play e no simulador de celular)
+- Pedido do Felipe: "melhora os ícones dos itens do inventário, pode refazer todos; revise a navegação dos apps do
+  celular; quero uma rede social dentro do jogo (invente um nome): foto em 3ª ou 1ª pessoa, postar com legenda, seguir
+  outros players (mundial, não só no servidor)".
+- **Ícones dos itens**: `ferramentas/assets/icones_itens.py` (lista ITENS = id, desenho do game-icons.net, cor; 159
+  entradas: todas as armas, munições, utilitários, peixes, roubados, contrabando, ferramentas, acessórios, Colete, Capacete
+  e os desenhos do Flagra `_camera/_coracao/_mais/_pessoa/_compartilhar`) baixa os PNG, monta a folha
+  `entregas/IconesItens.png` (16 colunas × 64 px) e GERA `ReplicatedStorage/IconesItens.lua`
+  (`FOLHA = rbxassetid://85998017578824`, `IconesItens.aplicar(img, id)`). Item novo: põe na lista, roda
+  `python -I -X utf8 ferramentas/assets/icones_itens.py <pasta de trabalho>`, sobe a folha (upload_image) e troca o FOLHA
+  no script. GradeItens (Mochila e saque no chão) e LojaUI usam o ícone; sem ícone volta à foto 3D/emoji. Créditos no CREDITOS.md.
+- **Navegação do celular** (InventarioUI): no toque os botões das linhas ficam 92×40 e o X/voltar maiores; deslizar o
+  dedo para a direita dentro de um app volta (TouchSwipe), Backspace no PC também; tocar fora do celular fecha (`foraCelular`).
+  App com `iconeItem` usa o desenho da folha de itens (grade e cabeçalho).
+- **📸 Flagra** = rede social (app rosa no celular). `Config.Flagra`, servidor `Sistemas/Flagra.lua` (RemoteFunction
+  `Flagra`: eu, perfil, buscar, feed "explorar"/"seguindo", postar, foto, curtir, apagar, seguir, deixar, modelo;
+  RemoteEvent `FlagraAviso`), cliente `Cliente/Flagra.lua` (câmera + app) e `Cliente/FotoCena.lua`.
+  - MUNDIAL: perfil de cada um no DataStore `Flagra_v1` (chave "u<userId>": seguindo, seguidores, últimos 15 posts,
+    curtidos); feed Explorar = MemoryStore SortedMap `FlagraRecentes_v1` (7 dias, todos os servidores); "Seguindo" filtra
+    os 200 mais recentes por quem você segue; avisos de curtida/seguidor por MessagingService (`FlagraAviso_v1`).
+    Legenda passa pelo filtro de texto da Roblox; quem não pode usar chat posta só a foto. Sem DataStore (Studio sem
+    "acesso às APIs") tudo fica na memória do servidor e o app mostra "⚠ Modo de teste". Os serviços são abertos em
+    `task.spawn` (no Studio o MemoryStore travava o Main e o servidor não subia).
+  - A FOTO: o print de verdade só pode ser enviado com o jogo PUBLICADO (CaptureService: salvar na galeria → permissão
+    → StartUploadCaptureAsync → moderação → assetId; `subirFoto` no cliente, `foto` no servidor). Por isso todo post guarda
+    a CENA (câmera, FOV, hora, até 6 jogadores com posição/giro e o visual do Visual.lua) e quem abre o post MONTA a cena
+    numa ViewportFrame (FotoCena: copia as peças ancoradas do mapa na frente da câmera, até 2.200 no PC / 1.000 no celular;
+    os bonecos o servidor monta com `Visual.modeloDe` e manda por `PlayerGui.FlagraModelos`). Quando o print fica pronto
+    ele substitui a cena. Terreno e carros não aparecem na cena.
+  - MODO CÂMERA: o celular fecha, o HUD some (só cantoneiras, botão branco, 🔄 1ª/3ª e X); atributo `Fotografando`
+    (ArmasCliente, Socos, Utilitarios e ControlesToque ignoram clique/teclas; a arma volta para a barra). PC: clique ou
+    ENTER tira, V troca, Q sai. Toque: arrastar o dedo gira a câmera (`Camera.girarToque`). Depois: prévia + legenda +
+    POSTAR / Tirar outra / Descartar; postado, o celular abre no Perfil.
+  - App: abas Seguindo / Explorar / Perfil, TIRAR FOTO, cartões (rosto, @usuário, tempo, 📍 bairro, foto, legenda,
+    ❤ curtir, Seguir, Apagar com "Certeza?"); só a 1ª foto do feed monta sozinha, as outras "Toque para ver" (no máximo
+    2 cenas montadas). Perfil com contadores e busca por @usuário; tocar no nome abre o perfil de outro (Seguir/Deixar).
+  - Limites: 45 s entre posts, 0,4 s entre curtidas, 1 s entre seguir/deixar, seguir no máximo 200.
+  - Testado (05/12): foto em 1ª e 3ª pessoa no PC (o boneco aparece na cena do post), postar com legenda, perfil,
+    feed, curtir/descurtir, seguir/deixar/perfil de outro, buscar "Roblox", apagar; no simulador (Galaxy A16): app,
+    modo câmera (arrastar girou 30°) e prévia. NÃO testado: DataStore/MemoryStore de verdade, 2 jogadores, foto real
+    (só com o jogo publicado e o questionário de maturidade preenchido).
+  - Testar pelo MCP: o `EscolherTime:FireServer()` pula o JOGAR do menu e a câmera fica Scriptable (arrastar não gira):
+    ponha `workspace.CurrentCamera.CameraType = Custom` num `task.delay` (o execute_luau volta a câmera ao terminar).

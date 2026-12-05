@@ -29,6 +29,12 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
   police-officer-head), John Colburn (pistol-gun), Skoll (race-car).
   Folha `entregas/IconesLugares.png` (montada por `ferramentas/assets/montar_icones_lugares.py`).
 
+## Ícones dos itens e do Flagra (CC BY 3.0 — crédito obrigatório)
+- game-icons.net (https://game-icons.net), licença CC BY 3.0, desenhos de Delapouite, Lorc, Skoll, John Colburn,
+  Guard13007, Zeromancer, Willdabeast, Sbed, DarkZaitzev e Andy Meneely (o desenho de cada item, com o autor no
+  caminho, está na lista ITENS de `ferramentas/assets/icones_itens.py`).
+  Folha `entregas/IconesItens.png` (montada por `ferramentas/assets/icones_itens.py`).
+
 ## Prédios dos lugares (modelos grátis da Creator Store da Roblox)
 - Gun Shop 2, Boston Jewelry (C4lv3ry), Cafe Czech (Modelncorp), Bank Building, Small Police Station, Prison Building
   (SurviveAllDays), Small Gas Station (Duckyduckcloud), "The Wave" Nightclub (visionpsyche7), Laundromat (DeadZMercury),

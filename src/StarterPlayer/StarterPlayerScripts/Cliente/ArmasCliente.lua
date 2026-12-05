@@ -206,7 +206,7 @@ local function disparar()
 	if tool:GetAttribute("Recarregando") then
 		return
 	end
-	if player:GetAttribute("UIAberta") then
+	if player:GetAttribute("UIAberta") or player:GetAttribute("Fotografando") then
 		return -- celular/loja aberto (mouse solto): clicar fora da janela não atira
 	end
 	local banco = hum.SeatPart
