@@ -30,6 +30,7 @@ local ImoveisCliente = require(script.ImoveisCliente)
 local LojaRobuxUI = require(script.LojaRobuxUI)
 local UtilitariosCliente = require(script.UtilitariosCliente)
 local SonsJogo = require(script.SonsJogo)
+local SonsVeiculos = require(script.SonsVeiculos)
 local DicaMira = require(script.DicaMira)
 local SaqueChaoUI = require(script.SaqueChaoUI)
 
@@ -56,5 +57,6 @@ task.spawn(ImoveisCliente.iniciar, gui) -- casas do Bairro Nobre: comprar/alugar
 task.spawn(LojaRobuxUI.iniciar, gui) -- loja de Robux (botão 💎 LOJA)
 task.spawn(UtilitariosCliente.iniciar, gui) -- granada, molotov, bandagem, blindagem (G/T/H/B)
 task.spawn(SonsJogo.iniciar) -- sons de levar dano, morrer e comprar
+task.spawn(SonsVeiculos.iniciar) -- motor, partida, derrapagem e buzina (H) dos veículos
 task.spawn(DicaMira.iniciar, gui) -- dica do 1º dia: mirar (botão direito) para acertar mais
 task.spawn(SaqueChaoUI.iniciar, gui) -- mochila no chão: toque no E abre, segurar pega tudo

@@ -35,6 +35,7 @@ local vence = {} -- [Player] = { [id] = os.time() do fim } (só carro alugado; s
 local corNeon = {} -- [Player] = índice em Config.Neon.cores (0 = desligado)
 local ativos = {} -- [Player] = dados do veículo na rua
 local ultimaChamada = {} -- [Player] = os.clock()
+local ultimaBuzina = {} -- [Player] = os.clock()
 
 local pastaRua: Folder? = nil -- Workspace > Veiculos
 
@@ -885,6 +886,16 @@ function Veiculos.iniciar()
 		elseif acao == "neon" then
 			local _, msg = Veiculos.trocarNeon(player)
 			Remotes.notificar(player, msg, Remotes.Cores.Azul)
+		elseif acao == "buzina" then
+			-- só quem está no banco do motorista de um veículo da rua; todos os clientes tocam (Cliente/SonsVeiculos.lua)
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			local banco = hum and hum.SeatPart
+			local modelo = banco and banco.Name == "Banco" and banco.Parent
+			local agora = os.clock()
+			if modelo and modelo.Parent == pastaRua and agora - (ultimaBuzina[player] or 0) >= Config.SonsVeiculos.esperaBuzina then
+				ultimaBuzina[player] = agora
+				Remotes.Buzina:FireAllClients(modelo)
+			end
 		elseif acao == "guardar" then
 			if ativos[player] then
 				Veiculos.guardar(player)
@@ -896,6 +907,7 @@ function Veiculos.iniciar()
 	Players.PlayerRemoving:Connect(function(player)
 		Veiculos.guardar(player)
 		ultimaChamada[player] = nil
+		ultimaBuzina[player] = nil
 		-- o salvamento (Dados) roda no mesmo evento; espera ele ler a lista antes de apagar
 		task.delay(10, function()
 			donos[player] = nil

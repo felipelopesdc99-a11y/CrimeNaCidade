@@ -1962,6 +1962,55 @@ do
 	local produtos = {}
 	for id, v in Config.Veiculos do
 		if not v.soRobux then
+-- SONS DOS VEÍCULOS (Cliente/SonsVeiculos.lua, 05/12/2026, pedido do Felipe: "moto e carro estão sem som, sons
+-- genéricos por enquanto, individual para cada carro e moto"). Cada cliente toca, no chassi de cada veículo perto,
+-- o motor em loop: o TOM sobe com a rotação (troca de marcha simulada pela velocidade) e o volume sobe acelerando.
+-- motor = som em loop (gravado numa rotação fixa); tom = {parado, rotação máxima}; marchas = quantas trocas até a
+-- velocidade máxima; partida = som ao sentar; buzina = som da tecla H dirigindo (tomBuzina muda o timbre).
+-- Bicicleta: `pedal` em vez de motor (só toca andando), buzina = campainha. Sons grátis da Creator Store
+-- (conferidos carregando no Studio); para trocar: search_asset tipo Audio e conferir TimeLength.
+Config.SonsVeiculos = {
+	distancia = 260, -- até onde se ouve um motor (studs); mais longe o som nem é criado
+	volumeParado = 0.55, -- fração do volume com o motor em marcha lenta / sem acelerar
+	suavizar = 6, -- rapidez com que a rotação acompanha a velocidade (por segundo)
+	trocaMarcha = 0.18, -- segundos de "queda" de rotação na troca de marcha
+	derrapagem = { som = "rbxassetid://73429750798250", volume = 0.5, minimo = 14 }, -- só carros; minimo = studs/s de lado
+	partidaCarro = "rbxassetid://912961304",
+	partidaMoto = "rbxassetid://2128805780",
+	buzinaCarro = "rbxassetid://127513531122725",
+	buzinaMoto = "rbxassetid://98887155647851",
+	campainha = "rbxassetid://130596202107609", -- (provisória: buzina fina com tom alto até achar uma campainha)
+	esperaBuzina = 0.6,
+	veiculos = {
+		Bicicleta = { pedal = "rbxassetid://7453582428", volume = 0.5, tom = { 0.8, 1.25 }, tomBuzina = 2.2 },
+		BicicletaSpeed = { pedal = "rbxassetid://7453582428", volume = 0.45, tom = { 0.95, 1.45 }, tomBuzina = 2.5 },
+		Moto150 = { motor = "rbxassetid://106535478991540", volume = 0.55, tom = { 0.9, 2.1 }, marchas = 4, tomBuzina = 1.25 },
+		MotoCustom = { motor = "rbxassetid://95861625173344", volume = 0.75, tom = { 0.75, 1.7 }, marchas = 5,
+			partida = "rbxassetid://132012479627692", tomBuzina = 0.9 },
+		MotoEsportiva = { motor = "rbxassetid://6667206432", volume = 0.7, tom = { 0.9, 2.4 }, marchas = 6,
+			partida = "rbxassetid://116586327098782", tomBuzina = 1.15 },
+		SedanVelho = { motor = "rbxassetid://6593564565", volume = 0.6, tom = { 0.65, 1.45 }, marchas = 4, tomBuzina = 0.85 },
+		SUV = { motor = "rbxassetid://97524379306964", volume = 0.65, tom = { 0.35, 1.15 }, marchas = 5,
+			partida = "rbxassetid://105441819832255", tomBuzina = 0.95 },
+		Picape = { motor = "rbxassetid://106671333492343", volume = 0.75, tom = { 0.3, 1.0 }, marchas = 5,
+			partida = "rbxassetid://105441819832255", tomBuzina = 0.8 },
+		MuscleClassico = { motor = "rbxassetid://72313412983055", volume = 0.85, tom = { 0.4, 1.45 }, marchas = 4,
+			partida = "rbxassetid://88378021885683", tomBuzina = 0.85 },
+		Muscle67 = { motor = "rbxassetid://96696023596925", volume = 0.85, tom = { 0.55, 1.5 }, marchas = 4,
+			partida = "rbxassetid://131065304569931", tomBuzina = 0.8 },
+		SedanEsportivo = { motor = "rbxassetid://93053081729071", volume = 0.75, tom = { 0.3, 1.1 }, marchas = 6,
+			partida = "rbxassetid://99989796601740", tomBuzina = 1.05 },
+		EsportivoV8 = { motor = "rbxassetid://76816757966116", volume = 0.85, tom = { 0.35, 1.3 }, marchas = 6,
+			partida = "rbxassetid://131065304569931", tomBuzina = 1 },
+		Peragrine = { motor = "rbxassetid://83133365463189", volume = 0.85, tom = { 0.25, 1.0 }, marchas = 7,
+			partida = "rbxassetid://99989796601740", tomBuzina = 1.1 },
+		Hipercarro = { motor = "rbxassetid://116815666457202", volume = 0.9, tom = { 0.35, 1.45 }, marchas = 7,
+			partida = "rbxassetid://99989796601740", tomBuzina = 1.15 },
+		HipercarroOuro = { motor = "rbxassetid://97906086586772", volume = 0.9, tom = { 0.3, 1.1 }, marchas = 7,
+			partida = "rbxassetid://99989796601740", tomBuzina = 1.2 },
+	},
+}
+
 			table.insert(produtos, { tipo = "veiculo", id = id, ordem = v.ordem })
 		end
 	end
