@@ -129,6 +129,16 @@ PARQUE = desloca3(desloca2((36, 186, -316, -154)))
 # Alameda dos Reis sai da avenida principal no anel e segue até lá: esta faixa entre o anel e a beira fica sem casa.
 reservas.append((648, 710, -32, 32))
 reservas.append(PARQUE)
+# COMUNIDADES / BAIRROS POBRES (05/12/2026, pedido do Felipe: "um bairro pobre ou mais de um... mais coisas para
+# roubar, lugar para comprar e revender nos bairros nobres"). Quarteirões INTEIROS de fora, sem casa nem loja:
+# ServerStorage/Favela.lua monta barracos, vielas, fios e lixo (desviando dos prédios do jogo que já estão ali:
+# Prisão no Morro Velho; Concessionária, Esconderijo e o spawn na Vila Esperança). Vão para o mapa do celular.
+FAVELAS = [
+    ("MorroVelho", "Comunidade do Morro Velho", -453, -243, -473, -223),  # entre x -480/-200 e z -500/-180
+    ("VilaEsperanca", "Vila Esperança", 283, 493, 223, 473),             # entre x 240/520 e z 180/500
+]
+for _id, _nome, a, b, c, d in FAVELAS:
+    reservas.append((a, b, c, d))
 N_RESERVAS_PREDIOS = len(reservas)  # daqui para baixo são as ruas
 for rz in RUAS_H:
     m = meia_faixa(rz, DUPLAS_H)
@@ -948,6 +958,11 @@ ML.append('\t},')
 ML.append('\truasBairro = { %s }, -- ruazinhas de bairro { xmin, xmax, zmin, zmax } (asfalto)' % ', '.join(
     '{ %s, %s, %s, %s }' % tuple(round(v, 1) for v in r) for r in ruas_bairro_mapa))
 ML.append('\tparques = { { %s, %s, %s, %s } }, -- { xmin, xmax, zmin, zmax } (gramado no mapa do celular)' % PARQUE)
+ML.append('\t-- comunidades (bairros pobres, ServerStorage/Favela.lua) { id, nome, xmin, xmax, zmin, zmax }')
+ML.append('\tfavelas = {')
+for f in FAVELAS:
+    ML.append('\t\t{ "%s", "%s", %s, %s, %s, %s },' % f)
+ML.append('\t},')
 ML.append('\t-- prédios do jogo { xmin, xmax, zmin, zmax }')
 ML.append('\tareasJogo = {')
 for a in AREAS_JOGO:

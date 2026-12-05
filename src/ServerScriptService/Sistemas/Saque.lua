@@ -303,13 +303,19 @@ local function ciclo(predio: Model, chao: BasePart, ehBau: boolean, lugar)
 	pasta.Name = "Saque"
 	pasta.Parent = predio
 	task.spawn(function()
+		local avisou = false
 		while predio.Parent do
 			local m, corpo = montarCaixa(ehBau)
 			local cf = lugarLivre(predio, chao, corpo.Size + Vector3.new(0, 0.4, 0))
 			if not cf then
 				m:Destroy()
-				warn(("[Saque] Sem espaço livre para %s em %s"):format(m.Name, predio.Name))
-				return
+				-- lugar pequeno (barraco): a outra caixa pode estar no meio; tenta de novo depois (ela muda de lugar)
+				if not avisou then
+					avisou = true
+					print(("[Saque] Sem espaço livre para %s em %s (tento de novo a cada 30 s)"):format(m.Name, predio.Name))
+				end
+				task.wait(30)
+				continue
 			end
 			m:PivotTo(cf)
 			m.Parent = pasta
@@ -437,6 +443,7 @@ local function ligarLugarAberto(predio: Instance)
 		return
 	end
 	ligados[predio] = true
+	alturaRaio[predio] = regra.alturaRaio -- (barraco: teto baixo)
 	for _ = 1, regra.caixas or 0 do
 		ciclo(predio, chao, false, regra)
 	end

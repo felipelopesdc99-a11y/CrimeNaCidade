@@ -268,6 +268,21 @@ local function novaVista(escala: number, girar: boolean, aoTocarLugar)
 		retangulo(mx - 4, mx + 4, pq[3], pq[4], Color3.fromRGB(176, 166, 146), 4)
 		retangulo(pq[1], pq[2], mz - 4, mz + 4, Color3.fromRGB(176, 166, 146), 4)
 	end
+	-- COMUNIDADES (bairros pobres, ServerStorage/Favela.lua): barracos cor de tijolo com os becos largos
+	for _, f in (Dados :: any).favelas or {} do
+		retangulo(f[3], f[4], f[5], f[6], Color3.fromRGB(160, 104, 74), 3, 3)
+		local cf = Config.Favelas and Config.Favelas.comunidades[f[1]]
+		local rp = cf and cf.ruaPrincipal
+		if rp and rp.z then
+			retangulo(f[3], f[4], rp.z - 5.5, rp.z + 5.5, Color3.fromRGB(176, 166, 146), 4)
+		end
+		if rp and rp.x then
+			retangulo(rp.x - 5.5, rp.x + 5.5, f[5], f[6], Color3.fromRGB(176, 166, 146), 4)
+		end
+		for _, l in (cf and cf.livres) or {} do
+			retangulo(l[1], l[2], l[3], l[4], Color3.fromRGB(150, 148, 140), 4)
+		end
+	end
 	-- BAIRRO NOBRE (casas e mansões à venda/aluguel, Sistemas/Imoveis.lua): ruas e imóveis
 	for _, r in BairroNobre.ruas do
 		retangulo(r.x0, r.x1, r.z0, r.z1, COR.calcada, 1)

@@ -27,6 +27,7 @@ local function descreverProduto(p)
 		local desc = if i.tipo == "municao" then ("Pacote com %d balas"):format(qtd)
 			elseif i.cura then ("+%d de vida (use pelo inventário)"):format(i.cura)
 			elseif i.energia then "Enche a energia (use pelo inventário)"
+			elseif i.tipo == "contrabando" then ("Pacote com %d · vale ~%s cada no comprador · carrega até %d"):format(qtd, UI.dinheiro(i.valor), i.max or 0)
 			else i.descricao or ""
 		return i.emoji, i.nome, desc, i.preco, if i.tipo == "municao" then Color3.fromRGB(150, 120, 50) else Color3.fromRGB(50, 130, 90)
 	elseif p.tipo == "veiculo" then
@@ -72,6 +73,8 @@ local function estiloLoja(lojaId: string): (Color3, string)
 		return Color3.fromRGB(190, 55, 55), "alvo"
 	elseif lojaId == "BalcaoRestaurante" then
 		return Color3.fromRGB(220, 120, 40), "carrinho"
+	elseif Config.Lojas[lojaId] and Config.Lojas[lojaId].pagaSujo then
+		return Color3.fromRGB(150, 100, 40), "carrinho" -- banca de contrabando das comunidades
 	end
 	return Color3.fromRGB(40, 150, 90), "carrinho"
 end
@@ -93,13 +96,20 @@ function LojaUI.iniciar(gui: ScreenGui)
 	fechar.Modal = true -- solta o mouse enquanto a loja está aberta
 	-- saldo no canto do cabeçalho
 	local saldo = UI.texto({
-		Size = UDim2.fromOffset(150, 18), Position = UDim2.new(1, -210, 0, 23), Text = "", TextScaled = false, TextSize = 15,
+		Size = UDim2.fromOffset(220, 18), Position = UDim2.new(1, -280, 0, 23), Text = "", TextScaled = false, TextSize = 15,
 		Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(170, 255, 190), TextXAlignment = Enum.TextXAlignment.Right, Parent = cabecalho,
 	})
+	local lojaAtual = nil
 	local function atualizarSaldo()
 		local ls = player:FindFirstChild("leaderstats")
 		local banco = ls and ls:FindFirstChild("Banco")
-		saldo.Text = "Banco " .. UI.dinheiro(banco and banco.Value or 0)
+		local texto = "Banco " .. UI.dinheiro(banco and banco.Value or 0)
+		local loja = lojaAtual and Config.Lojas[lojaAtual]
+		if loja and loja.pagaSujo then
+			texto = ("Sujo %s · %s"):format(UI.dinheiro(player:GetAttribute("Bolsa") or 0), texto)
+		end
+		saldo.Text = texto
+		subtitulo.Text = if loja and loja.pagaSujo then "Paga com o dinheiro sujo (o que faltar sai do banco)" else "Paga com o dinheiro do banco"
 	end
 
 	local lista = UI.novo("ScrollingFrame", {
@@ -112,7 +122,6 @@ function LojaUI.iniciar(gui: ScreenGui)
 		Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -28), Text = "", TextScaled = false, TextSize = 16, Parent = conteudo,
 	})
 
-	local lojaAtual = nil
 	local function montar(lojaId: string)
 		for _, c in lista:GetChildren() do
 			if c:IsA("GuiObject") then

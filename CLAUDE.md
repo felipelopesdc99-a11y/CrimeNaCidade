@@ -694,7 +694,7 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Não visto em print (o Studio não desenhava o 3D atrás de outra janela): conferido por raios (lugares fora do asfalto,
   avenida ligada à Alameda, posto apoiado em y 0,5, montanhas na borda). Só 5 outdoors couberam (casas em toda frente de rua).
 
-## Comunidades (bairros pobres) e contrabando (05/12/2026)
+## Comunidades (bairros pobres) e contrabando (05/12/2026, testado no Play)
 - Pedido do Felipe: "um bairro pobre ou mais de um... mais coisas para roubar, lugar para comprar drogas e revender
   em bairros nobres, NPC de compra no bairro pobre e NPC de venda no bairro nobre/centro". **Droga virou mercadoria
   pirata/falsificada** (as regras da Roblox proíbem mostrar compra/venda de drogas, mesmo 17+); nomes no Config.
@@ -721,6 +721,15 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   ×1,25): segurar E vende tudo e paga SUJO (até encher a bolsa); preço varia a cada 10 min (`variacao` 0,8–1,3, igual
   no servidor) e a tabela aparece em cima da cabeça de perto. Conta para `Ranking.ganho/crime` (influência do bairro).
   GPS: `Config.Mapa.lugares` MorroVelho/VilaEsperanca levam até as bancas. Lucro de um pacote: ~2× o que pagou.
+- Barraco aberto por dentro: colchão no fundo, geladeira no canto, TV numa prateleira na parede (sem colisão no chão):
+  a frente e o meio ficam livres para caixa + baú. Só lotes com `w >= 11,5` e `d >= 11` viram abertos. O Saque.lua
+  agora, sem espaço livre, NÃO desiste: avisa uma vez e tenta de novo a cada 30 s (a outra caixa muda de lugar).
+- Compradores esperam ter chão embaixo (o Bairro Nobre é montado depois, no Imoveis.iniciar) e os NPCs ficam com os
+  pés no chão pela caixa do boneco.
+- Testado no Play (05/12): `[Favela] 2 comunidades: 329 barracos (16 abertos)`, 32 de 32 caixas/baús, sem erro na
+  Saída. Banca do Tio Juca: $300 sujo + $1.000 no banco → comprou relógios ($500: sujo 0, banco 800) e recusou a
+  caixa de eletrônicos ("Dinheiro insuficiente (sujo + banco)"). Doutor Lauro pagou $895 sujo pelos 5 relógios.
+  Prints da banca e de um barraco aberto conferidos. NÃO visto: o app Mapa desenhando as comunidades, 2 jogadores.
 
 ## Polícia (dormente)
 - `Prisao.lua` (algemas + cadeia, não iniciado no Main), algemas em `Armas.criarAlgemas`, times Policia/Presos comentados no Config,

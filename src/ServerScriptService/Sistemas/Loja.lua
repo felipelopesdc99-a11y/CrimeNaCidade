@@ -45,7 +45,23 @@ local function avisarSorteio(player: Player, r: string, oQue: string)
 	end
 end
 
+local lojaAtual = nil -- loja do pedido que está sendo atendido (para o cobrar saber se aceita dinheiro sujo)
+
 local function cobrar(player: Player, preco: number): boolean
+	local loja = lojaAtual and Config.Lojas[lojaAtual]
+	if loja and loja.pagaSujo then
+		-- fornecedor de contrabando: primeiro o dinheiro SUJO da bolsa, o que faltar sai do banco
+		local sujo = Estado.getBolsa(player)
+		local doSujo = math.min(sujo, preco)
+		if Dados.getDinheiro(player) < preco - doSujo then
+			return false
+		end
+		Estado.setBolsa(player, sujo - doSujo)
+		if preco - doSujo > 0 then
+			Dados.addDinheiro(player, -(preco - doSujo))
+		end
+		return true
+	end
 	if Dados.getDinheiro(player) < preco then
 		return false
 	end
@@ -53,8 +69,21 @@ local function cobrar(player: Player, preco: number): boolean
 	return true
 end
 
+-- balcão montado por código depois do Loja.iniciar (ex.: bancas das comunidades, Contrabando.lua)
+function Loja.registrarBalcao(lojaId: string, balcao: BasePart, prompt: ProximityPrompt?)
+	balcoes[lojaId] = balcao
+	if prompt then
+		prompt.Triggered:Connect(function(player)
+			Remotes.AbrirLoja:FireClient(player, lojaId)
+		end)
+	end
+end
+
 function Loja.iniciar()
 	for lojaId, info in Config.Lojas do
+		if info.semBalcao then
+			continue -- montado por código (Loja.registrarBalcao)
+		end
 		local balcao = workspace:FindFirstChild(lojaId, true)
 		if not balcao or not balcao:IsA("BasePart") then
 			warn("[Loja] Balcão não encontrado no mapa:", lojaId)
@@ -87,6 +116,8 @@ function Loja.iniciar()
 		if not vende(lojaId, tipo, id) then
 			return false, "Esta loja não vende isso."
 		end
+		lojaAtual = lojaId -- (o atendimento abaixo não espera nada: o cobrar lê isso na hora)
+		local semDinheiro = if Config.Lojas[lojaId].pagaSujo then "Dinheiro insuficiente (sujo + banco)." else nil
 
 		if tipo == "colete" or tipo == "capacete" then
 			local chave = if tipo == "colete" then "Colete" else "Capacete"
@@ -135,7 +166,7 @@ function Loja.iniciar()
 				return false, ("Você só pode carregar %d de %s."):format(info.max, info.nome)
 			end
 			if not cobrar(player, info.preco) then
-				return false, "Dinheiro insuficiente no banco."
+				return false, semDinheiro or "Dinheiro insuficiente no banco."
 			end
 			if info.tipo == "acessorio" then
 				local sorteio = Inventario.sortearRaridade()

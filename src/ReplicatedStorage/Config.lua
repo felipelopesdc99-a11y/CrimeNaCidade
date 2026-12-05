@@ -119,6 +119,61 @@ Config.Receptadores = {
 	},
 }
 
+-- COMUNIDADES / BAIRROS POBRES (ServerStorage/Favela.lua, 05/12/2026; pedido do Felipe: "um bairro pobre ou mais de
+-- um, lá vai ter mais coisas para roubar"). A área de cada uma vem do MapaCidade.favelas (gerar_cidade.py: FAVELAS).
+-- ruaPrincipal = os 2 becos largos que cortam a comunidade (z de um, x do outro); banca = onde fica o FORNECEDOR
+-- (x, z do meio da banca, ao lado do beco largo de z; lado = -1 norte / 1 sul); livres = áreas sem barraco (prédios
+-- do jogo e a passagem até eles); campinho = campo de terra com traves.
+Config.Favelas = {
+	semente = 2605,
+	andar = 8, -- altura de cada andar dos barracos
+	barracosAbertos = 8, -- por comunidade: barracos que dá para entrar, com caixa e baú (Config.Caixas.tipos.Barraco)
+	margemJogo = 6, -- studs livres em volta dos prédios do jogo
+	comunidades = {
+		MorroVelho = {
+			ruaPrincipal = { z = -410, x = -392 },
+			banca = { x = -264, lado = -1 },
+			livres = { { -357, -243, -355, -269 } }, -- Prisão (desligada) com passagem até a avenida x = -200
+			campinho = { -447, -407, -300, -240 },
+			pichacoes = { "MORRO VELHO", "PAZ NA QUEBRADA", "FÉ EM DEUS", "RESPEITA", "MV 2026", "SÓ OS CRIA", "VAI DAR CERTO" },
+		},
+		VilaEsperanca = {
+			ruaPrincipal = { z = 404, x = 424 },
+			banca = { x = 300, lado = -1 },
+			-- concessionária, spawn e esconderijo ficam no canto noroeste: tudo livre até eles (a porta do esconderijo
+			-- dá para a avenida x = 240)
+			livres = { { 283, 360, 223, 350 } },
+			pichacoes = { "VILA ESPERANÇA", "AQUI É NÓIS", "FAVELA VENCEU", "AMOR E PAZ", "VE", "NUNCA DESISTA", "DEUS É FIEL" },
+		},
+	},
+}
+
+-- CONTRABANDO (Sistemas/Contrabando.lua, 05/12/2026; pedido do Felipe: comprar na comunidade e revender nos bairros
+-- ricos). As mercadorias são itens tipo "contrabando" em Config.Itens (preço do pacote no fornecedor, valor de cada
+-- uma no comprador, máximo que dá para carregar). O FORNECEDOR fica na banca de cada comunidade e cobra primeiro do
+-- dinheiro SUJO da bolsa (o que faltar sai do banco). Os COMPRADORES pagam em dinheiro SUJO; cada um tem um
+-- multiplicador e o preço de cada mercadoria muda a cada `intervaloPreco` (igual para o servidor todo).
+-- (Mercadoria pirata/falsificada e não droga: as regras da Roblox proíbem mostrar compra e venda de drogas.)
+Config.Contrabando = {
+	mercadorias = { "CelularPirata", "TenisReplica", "RelogioFalso", "PerfumeContrabando", "VideogamePirata", "EletronicosSemNota" },
+	intervaloPreco = 600, -- 10 min: sorteia a variação de novo
+	variacao = { 0.8, 1.3 }, -- preço do comprador = valor × multiplicador do comprador × isso
+	distanciaNome = 18, -- nome e preços em cima do comprador só aparecem de perto
+	fornecedores = {
+		MorroVelho = { nome = "Tio Juca", pele = Color3.fromRGB(125, 84, 58), camisa = Color3.fromRGB(210, 170, 40), calca = Color3.fromRGB(40, 45, 70) },
+		VilaEsperanca = { nome = "Dona Rô", pele = Color3.fromRGB(96, 62, 42), camisa = Color3.fromRGB(190, 60, 90), calca = Color3.fromRGB(35, 35, 40) },
+	},
+	-- pos = ponto no chão (o y é achado por raio); multiplicador = paga mais longe da comunidade.
+	-- Centro: no beco ao lado do Banco. Bairro Nobre: na calçada da Alameda dos Reis, logo depois do portal.
+	compradores = {
+		{ nome = "Doutor Lauro", lugar = "Centro", pos = Vector3.new(-147, 0, -92), multiplicador = 1.0,
+			pele = Color3.fromRGB(234, 190, 150), camisa = Color3.fromRGB(30, 35, 50), calca = Color3.fromRGB(25, 25, 30) },
+		{ nome = "Madame Celine", lugar = "Bairro Nobre", pos = Vector3.new(762, 0, -14.5), multiplicador = 1.25,
+			pele = Color3.fromRGB(241, 205, 170), camisa = Color3.fromRGB(150, 30, 60), calca = Color3.fromRGB(240, 235, 230) },
+	},
+	xpPor100 = 2, -- XP do personagem a cada $100 vendidos
+}
+
 -- PROCURADOS / RECOMPENSA PELA CABEÇA (Sistemas/Recompensas.lua, 04/12/2026). Só vale neste servidor.
 Config.Recompensas = {
 	estrelas = { 3, 5, 8, 12, 17 }, -- abates (sem morrer) para ter 1, 2, 3, 4 e 5 estrelas
@@ -593,6 +648,11 @@ Config.Caixas = {
 			itens = { "OleoMotor", "Pneu", "BateriaCarro", "Catalisador", "KitTurbo", "RodasCromadas" } },
 		Trailer = { caixas = 1, baus = 1, dinheiro = { 40, 150 }, -- pequeno, mas o dono escondia dinheiro no colchão
 			itens = { "Latinhas", "Cigarros", { id = "Municao9mm", qtd = 10 }, "RadioAmador", "ColecaoMoedas", "PepitaOuro" } },
+		-- barracos abertos das comunidades (ServerStorage/Favela.lua): muitos, pequenos, com mercadoria esquecida.
+		-- alturaRaio: o teto de dentro fica a ~8 do chão (o raio do chão começa abaixo dele).
+		Barraco = { caixas = 1, baus = 1, dinheiro = { 20, 90 }, alturaRaio = 6,
+			itens = { "BotijaoGas", "TVTubo", "Ventilador", "Latinhas", { id = "CelularPirata", qtd = 2 }, { id = "TenisReplica", qtd = 2 },
+				"CaixaSomParedao", { id = "Municao9mm", qtd = 10 }, "CorrentePrata", "DolaresEscondidos" } },
 	},
 	-- chance de cada raridade (%): comum = 95% de tudo que sai; o resto dividido entre as outras.
 	-- Se o lugar não tiver item daquela raridade, cai para a de baixo.
@@ -951,6 +1011,22 @@ Config.Itens = {
 	RadioAmador = { nome = "Rádio amador", emoji = "📡", tipo = "roubado", raridade = "raro", valor = 260, ordem = 133 },
 	ColecaoMoedas = { nome = "Coleção de moedas", emoji = "🏅", tipo = "roubado", raridade = "epico", valor = 900, ordem = 134 },
 	PepitaOuro = { nome = "Pepita de ouro", emoji = "💰", tipo = "roubado", raridade = "lendario", valor = 3600, ordem = 135 },
+	-- achados dos barracos das comunidades (Config.Caixas.tipos.Barraco)
+	BotijaoGas = { nome = "Botijão de gás", emoji = "🛢", tipo = "roubado", raridade = "comum", valor = 45, ordem = 136 },
+	TVTubo = { nome = "TV de tubo", emoji = "📺", tipo = "roubado", raridade = "comum", valor = 35, ordem = 137 },
+	Ventilador = { nome = "Ventilador", emoji = "🌀", tipo = "roubado", raridade = "comum", valor = 30, ordem = 138 },
+	CaixaSomParedao = { nome = "Caixa de som de paredão", emoji = "🔊", tipo = "roubado", raridade = "raro", valor = 320, ordem = 139 },
+	CorrentePrata = { nome = "Corrente de prata grossa", emoji = "⛓", tipo = "roubado", raridade = "epico", valor = 850, ordem = 140 },
+	DolaresEscondidos = { nome = "Maço de dólares escondido", emoji = "💵", tipo = "roubado", raridade = "lendario", valor = 3800, ordem = 141 },
+	-- MERCADORIA DE CONTRABANDO (Config.Contrabando): compra com o fornecedor das comunidades, vende nos compradores do
+	-- Centro e do Bairro Nobre. preco = o pacote no fornecedor; valor = quanto vale CADA UMA no comprador (antes da
+	-- variação do dia); max = quanto dá para carregar (cai ao morrer, como todo item).
+	CelularPirata = { nome = "Celular paraguaio", emoji = "📱", tipo = "contrabando", raridade = "comum", preco = 200, pacote = 5, valor = 75, max = 20, ordem = 150 },
+	TenisReplica = { nome = "Tênis réplica", emoji = "👟", tipo = "contrabando", raridade = "comum", preco = 300, pacote = 5, valor = 115, max = 20, ordem = 151 },
+	RelogioFalso = { nome = "Relógio falsificado", emoji = "⌚", tipo = "contrabando", raridade = "raro", preco = 500, pacote = 5, valor = 190, max = 20, ordem = 152 },
+	PerfumeContrabando = { nome = "Perfume contrabandeado", emoji = "🧴", tipo = "contrabando", raridade = "raro", preco = 750, pacote = 5, valor = 290, max = 20, ordem = 153 },
+	VideogamePirata = { nome = "Videogame desbloqueado", emoji = "🎮", tipo = "contrabando", raridade = "epico", preco = 1250, pacote = 5, valor = 480, max = 15, ordem = 154 },
+	EletronicosSemNota = { nome = "Caixa de eletrônicos sem nota", emoji = "📦", tipo = "contrabando", raridade = "epico", preco = 2000, pacote = 5, valor = 780, max = 10, ordem = 155 },
 	Chave = { nome = "Chave de cofre", emoji = "🔑", tipo = "ferramenta", raridade = "epico", ordem = 60 },
 	Esmerilhadeira = { nome = "Esmerilhadeira", emoji = "⚙", tipo = "ferramenta", raridade = "lendario", ordem = 61 },
 	VaraDePesca = { nome = "Vara de pescar", emoji = "🎣", tipo = "ferramenta", ordem = 62 },
@@ -990,6 +1066,18 @@ Config.Lojas = {
 	BalcaoRestaurante = {
 		titulo = "🍽 RESTAURANTE",
 		produtos = { { tipo = "item", id = "Marmita" } },
+	},
+	-- bancas dos fornecedores de contrabando (montadas pelo Favela.lua; o Contrabando.lua registra na Loja).
+	-- pagaSujo = cobra primeiro do dinheiro sujo da bolsa, o que faltar sai do banco. semBalcao = não procura no mapa.
+	FornecedorMorroVelho = {
+		titulo = "📦 BANCA DO TIO JUCA", pagaSujo = true, semBalcao = true,
+		produtos = { { tipo = "item", id = "CelularPirata" }, { tipo = "item", id = "TenisReplica" }, { tipo = "item", id = "RelogioFalso" },
+			{ tipo = "item", id = "PerfumeContrabando" }, { tipo = "item", id = "VideogamePirata" }, { tipo = "item", id = "EletronicosSemNota" } },
+	},
+	FornecedorVilaEsperanca = {
+		titulo = "📦 BANCA DA DONA RÔ", pagaSujo = true, semBalcao = true,
+		produtos = { { tipo = "item", id = "CelularPirata" }, { tipo = "item", id = "TenisReplica" }, { tipo = "item", id = "RelogioFalso" },
+			{ tipo = "item", id = "PerfumeContrabando" }, { tipo = "item", id = "VideogamePirata" }, { tipo = "item", id = "EletronicosSemNota" } },
 	},
 }
 
@@ -1408,6 +1496,9 @@ Config.Mapa = {
 		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-352, 396) },
 		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-327, 92) },
 		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-312, -312) },
+		-- comunidades (bairros pobres): o GPS leva até a banca do fornecedor de contrabando (Config.Favelas / Contrabando)
+		{ id = "MorroVelho", nome = "Morro Velho (banca do Tio Juca)", emoji = "📦", cor = Color3.fromRGB(170, 110, 70), alvo = "FornecedorMorroVelho", pos = Vector2.new(-264, -420) },
+		{ id = "VilaEsperanca", nome = "Vila Esperança (banca da Dona Rô)", emoji = "📦", cor = Color3.fromRGB(170, 110, 70), alvo = "FornecedorVilaEsperanca", pos = Vector2.new(300, 393) },
 	},
 }
 
@@ -1941,27 +2032,6 @@ Config.Neon = {
 	},
 }
 
--- Concessionária: o prédio é montado pelo servidor (Sistemas/Veiculos.lua) neste ponto do mapa.
--- giro = 90 deixa a frente virada para a rua x = 210.
-Config.Concessionaria = {
-	posicao = Vector3.new(309, 0, 252),
-	giro = 90,
-	vitrine = { "Hipercarro", "EsportivoV8", "MotoEsportiva" }, -- modelos expostos no salão (só enfeite)
-	-- onde fica cada um da vitrine (mesma ordem): { x, z, giro } no espaço do lote. O vidro da frente do prédio
-	-- fica em x = 14,3 e o salão vai de x -13,5 a 14,3 e de z -17,9 a ~40 (porta em z 9..12, balcão em z 14).
-	-- Medido no Studio em 04/12/2026: antes a moto saía 1,3 stud para fora do vidro.
-	vitrinePos = { { 6, -7, -25 }, { 6, 29, -25 }, { 9, 17, -25 } },
-	esperaChamar = 4, -- segundos entre um "Chamar" e outro
-	-- prédio de verdade (ServerStorage > PrediosNovos > Predio_Concessionaria): giro extra e tamanho máximo (largura, fundo)
-	modeloGiro = 180,
-	modeloTamanho = Vector2.new(52, 60),
-}
-
--- a concessionária vende todos os veículos acima, em ordem
-do
-	local produtos = {}
-	for id, v in Config.Veiculos do
-		if not v.soRobux then
 -- SONS DOS VEÍCULOS (Cliente/SonsVeiculos.lua, 05/12/2026, pedido do Felipe: "moto e carro estão sem som, sons
 -- genéricos por enquanto, individual para cada carro e moto"). Cada cliente toca, no chassi de cada veículo perto,
 -- o motor em loop: o TOM sobe com a rotação (troca de marcha simulada pela velocidade) e o volume sobe acelerando.
@@ -1981,6 +2051,7 @@ Config.SonsVeiculos = {
 	buzinaMoto = "rbxassetid://98887155647851",
 	campainha = "rbxassetid://130596202107609", -- (provisória: buzina fina com tom alto até achar uma campainha)
 	esperaBuzina = 0.6,
+	duracaoBuzina = 0.8, -- segundos de buzina por toque (as gravações são compridas)
 	veiculos = {
 		Bicicleta = { pedal = "rbxassetid://7453582428", volume = 0.5, tom = { 0.8, 1.25 }, tomBuzina = 2.2 },
 		BicicletaSpeed = { pedal = "rbxassetid://7453582428", volume = 0.45, tom = { 0.95, 1.45 }, tomBuzina = 2.5 },
@@ -2011,6 +2082,27 @@ Config.SonsVeiculos = {
 	},
 }
 
+-- Concessionária: o prédio é montado pelo servidor (Sistemas/Veiculos.lua) neste ponto do mapa.
+-- giro = 90 deixa a frente virada para a rua x = 210.
+Config.Concessionaria = {
+	posicao = Vector3.new(309, 0, 252),
+	giro = 90,
+	vitrine = { "Hipercarro", "EsportivoV8", "MotoEsportiva" }, -- modelos expostos no salão (só enfeite)
+	-- onde fica cada um da vitrine (mesma ordem): { x, z, giro } no espaço do lote. O vidro da frente do prédio
+	-- fica em x = 14,3 e o salão vai de x -13,5 a 14,3 e de z -17,9 a ~40 (porta em z 9..12, balcão em z 14).
+	-- Medido no Studio em 04/12/2026: antes a moto saía 1,3 stud para fora do vidro.
+	vitrinePos = { { 6, -7, -25 }, { 6, 29, -25 }, { 9, 17, -25 } },
+	esperaChamar = 4, -- segundos entre um "Chamar" e outro
+	-- prédio de verdade (ServerStorage > PrediosNovos > Predio_Concessionaria): giro extra e tamanho máximo (largura, fundo)
+	modeloGiro = 180,
+	modeloTamanho = Vector2.new(52, 60),
+}
+
+-- a concessionária vende todos os veículos acima, em ordem
+do
+	local produtos = {}
+	for id, v in Config.Veiculos do
+		if not v.soRobux then
 			table.insert(produtos, { tipo = "veiculo", id = id, ordem = v.ordem })
 		end
 	end
@@ -2051,7 +2143,6 @@ Config.LojaRobux = {
 			desc = "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre." },
 		-- VIP saiu da loja (Felipe, 04/12/2026: "tira esse VIP, depois vejo outra coisa"); o código do efeito "vip" ficou.
 		-- Felipe (04/12/2026): "coloca um boost de xp permanente mais caro" e depois "xp 2x permanente, 3x não":
-	duracaoBuzina = 0.8, -- segundos de buzina por toque (as gravações são compridas)
 		-- o XP em dobro PARA SEMPRE ficou mais caro (era 699); os aluguéis de 7 e 30 dias continuam baratos.
 		{ chave = "XP2", nome = "XP em dobro", robux = 1499, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
 			aluguel = { { dias = 7, robux = 129, id = 0 }, { dias = 30, robux = 279, id = 0 } },

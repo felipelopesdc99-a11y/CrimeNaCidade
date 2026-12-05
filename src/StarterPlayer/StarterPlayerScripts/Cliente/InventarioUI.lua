@@ -367,6 +367,8 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			local t = info.tipo
 			if t == "roubado" then
 				detalhe = ("%s · Receptador paga %s (sujo)"):format(R.nome, UI.dinheiro(info.valor * n))
+			elseif t == "contrabando" then
+				detalhe = ("Mercadoria · vale ~%s · venda no comprador do Centro ou do Bairro Nobre (sujo)"):format(UI.dinheiro(info.valor * n))
 			elseif t == "peixe" then
 				detalhe = ("Peixaria paga ~%s (limpo, no banco)"):format(UI.dinheiro(info.valor * n))
 			elseif t == "acessorio" then
