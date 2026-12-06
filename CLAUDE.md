@@ -1532,9 +1532,10 @@ sessão (trocar de servidor em segundos logo depois de uma compra pode gravar a 
 "pacote" que dá erro no meio da entrega pode entregar parte dele de novo quando a Roblox repetir o recibo.
 
 ## Imagens da página do jogo (06/12/2026, sessão na nuvem)
-`entregas/ImagensPagina/`: 2 ícones 512×512 (01 e 02, o Felipe escolhe), 7 miniaturas 1920×1080 (03–09) e 6 imagens
-512×512 dos itens da loja de Robux (10 Mansão VIP, 11 Hipercarro, 12 Fuzil dourado, 13 XP 2x, 14 Bolsa,
-15 Kit Revanche — sem arma, o filtro recusou a versão com pistola). Geradas a partir de
-`entregas/PedidosDeImagem_PaginaDoJogo.md`; as que pareciam marca real (emblema no carro, bolsa com estampa de grife)
-foram refeitas. Ícone e miniaturas: Creator Hub > jogo > Configurações. Imagens dos itens: subir junto com a criação
-dos passes/produtos.
+As primeiras (geradas por IA) foram recusadas pelo Felipe ("muita cara de IA"). As atuais são **renders 3D no Blender**
+(sem IA), com os prédios do KitCidade + bonecos estilo Roblox montados em blocos, como os GFX dos jogos do gênero.
+`entregas/ImagensPagina/`: 6 miniaturas 1920×1080 (01 gangue com logo grande; 02–06 banco, carros, mansão, posto,
+bairros com logo pequeno), 2 ícones 512×512 (07 sem texto, 08 com "REIS"), 6 itens da loja 512×512 (09–14).
+Para refazer/ajustar: `ferramentas/artes3d/` (`pip install bpy` num Python 3.13; `python cenas.py <cena> saida.png 1920
+1080 64`, depois `python montar.py`; a pasta `kit/KitCidade` com os .glb tem de estar em `../kit` relativo ao script).
+Melhor ainda com o Studio: tirar prints da cidade de verdade ou exportar o avatar/carros reais para o Blender.
