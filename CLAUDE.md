@@ -1530,3 +1530,11 @@ Como testar no Play: `Dados._usarStore(falso)` com um UpdateAsync que demora 1 s
 Pontos vistos e NÃO mudados (riscos menores): o DataStore "LojaRobux_v1" usa GetAsync/UpdateAsync sem a trava de
 sessão (trocar de servidor em segundos logo depois de uma compra pode gravar a versão velha por cima); um
 "pacote" que dá erro no meio da entrega pode entregar parte dele de novo quando a Roblox repetir o recibo.
+
+## Imagens da página do jogo (06/12/2026, sessão na nuvem)
+`entregas/ImagensPagina/`: 2 ícones 512×512 (01 e 02, o Felipe escolhe), 7 miniaturas 1920×1080 (03–09) e 6 imagens
+512×512 dos itens da loja de Robux (10 Mansão VIP, 11 Hipercarro, 12 Fuzil dourado, 13 XP 2x, 14 Bolsa,
+15 Kit Revanche — sem arma, o filtro recusou a versão com pistola). Geradas a partir de
+`entregas/PedidosDeImagem_PaginaDoJogo.md`; as que pareciam marca real (emblema no carro, bolsa com estampa de grife)
+foram refeitas. Ícone e miniaturas: Creator Hub > jogo > Configurações. Imagens dos itens: subir junto com a criação
+dos passes/produtos.
