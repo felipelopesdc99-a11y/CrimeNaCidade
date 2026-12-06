@@ -832,21 +832,28 @@ function LojaRobux.iniciar()
 	for _, p in Players:GetPlayers() do
 		task.spawn(aoEntrar, p)
 	end
+	-- (06/12/2026) conta as gravações de saída em andamento: quando o servidor fecha, a Roblox tira os jogadores
+	-- (PlayerRemoving) e o BindToClose pode não achar mais ninguém em GetPlayers — antes ele terminava na hora e o
+	-- servidor podia fechar no meio da gravação (recibos e aluguéis perdidos). Agora espera todas.
+	local saindo = 0
+	local function salvarSaida(p: Player)
+		saindo += 1
+		local ok, erro = pcall(salvar, p)
+		saindo -= 1
+		if not ok then
+			warn("[LojaRobux] erro ao salvar " .. p.Name .. " na saída: " .. tostring(erro))
+		end
+	end
 	Players.PlayerRemoving:Connect(function(p)
-		salvar(p)
+		salvarSaida(p)
 		dados[p] = nil
 	end)
 	game:BindToClose(function()
-		local faltam = 0
 		for _, p in Players:GetPlayers() do
-			faltam += 1
-			task.spawn(function()
-				salvar(p)
-				faltam -= 1
-			end)
+			task.spawn(salvarSaida, p)
 		end
 		local t = os.clock()
-		while faltam > 0 and os.clock() - t < 20 do
+		while saindo > 0 and os.clock() - t < 20 do
 			task.wait(0.2)
 		end
 	end)

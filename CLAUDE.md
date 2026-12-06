@@ -1510,3 +1510,23 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   criar os itens de Robux, teste, descrição pt/en) e `entregas/PedidosDeImagem_PaginaDoJogo.md` (prompts para o GPT:
   ícone, 7 miniaturas, imagens da loja, regras da Roblox).
 - NÃO testado (só com o jogo publicado): DataStore de verdade, ProcessReceipt de verdade, 2 jogadores, celular real.
+
+## Correções do salvamento feitas pela sessão na nuvem (06/12/2026) — APLICAR NO STUDIO
+Feitas no GitHub (branch `claude/correcoes-salvamento`, a partir de 80ec4ce) sem acesso ao Studio; o verificador passou
+(108 arquivos, 0 problemas). **Copie `Servicos/Dados.lua` e `Sistemas/LojaRobux.lua` de `src/` para o Studio**
+(atenção: o LojaRobux do Studio já diferia do `src/` — compare antes e junte as duas mudanças se for preciso) e teste.
+1. **Dados.salvar parava o salvamento automático**: um pedido de salvar feito DURANTE uma gravação marcava
+   `pendente[player] = true` sem agendar nada. A marca nunca saía, todo `Dados.salvar` seguinte voltava na hora, o
+   autosave daquele jogador parava (só gravava ao sair ou comprar com Robux) e a trava de sessão não era renovada
+   (depois de 180 s outro servidor podia pegar o jogador e este deixava de gravar o final → perda de progresso).
+   Agora todo `pendente` tem uma thread que espera a gravação atual + o ESPACO e grava.
+2. **BindToClose terminava antes da gravação**: ao fechar o servidor (ex.: "Reiniciar servidores"), a Roblox tira
+   os jogadores e o PlayerRemoving pode começar o `salvarFinal` antes; aí o do BindToClose voltava na hora
+   (`saiu[player]` já marcado) e o servidor podia fechar no meio do UpdateAsync. Agora há um contador
+   `finaisEmAndamento` e o BindToClose espera todos (até 25 s). Mesmo problema e mesma correção no BindToClose
+   do `LojaRobux` (contador `saindo`).
+Como testar no Play: `Dados._usarStore(falso)` com um UpdateAsync que demora 1 s; durante a gravação chame
+`Dados.salvar(p)` e confira que outra gravação acontece ~7 s depois (antes: nunca mais).
+Pontos vistos e NÃO mudados (riscos menores): o DataStore "LojaRobux_v1" usa GetAsync/UpdateAsync sem a trava de
+sessão (trocar de servidor em segundos logo depois de uma compra pode gravar a versão velha por cima); um
+"pacote" que dá erro no meio da entrega pode entregar parte dele de novo quando a Roblox repetir o recibo.

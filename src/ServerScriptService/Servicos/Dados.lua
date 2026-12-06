@@ -292,29 +292,38 @@ local function gravar(player: Player, soltar: boolean, pronto): boolean
 end
 
 -- pede para salvar (junta pedidos seguidos: no máximo 1 gravação a cada ESPACO s)
+-- (06/12/2026) Antes, um pedido feito DURANTE uma gravação marcava `pendente` sem agendar nada: a marca nunca saía
+-- e o salvamento automático daquele jogador parava (só voltava ao sair ou comprar com Robux), e a trava de sessão
+-- deixava de ser renovada. Agora todo pedido marcado tem uma espera agendada que grava.
 function Dados.salvar(player: Player)
 	if not carregado[player] or saiu[player] then
 		return
 	end
-	if gravando[player] or pendente[player] then
-		pendente[player] = true
+	if pendente[player] then
+		return -- já tem uma gravação agendada: ela leva o estado mais novo
+	end
+	if not gravando[player] and ESPACO - (os.clock() - (ultima[player] or -math.huge)) <= 0 then
+		gravar(player, false)
 		return
 	end
-	local falta = ESPACO - (os.clock() - (ultima[player] or -math.huge))
-	if falta > 0 then
-		pendente[player] = true
-		task.delay(falta, function()
-			if pendente[player] and not saiu[player] then
-				pendente[player] = nil
-				while gravando[player] do
-					task.wait(0.2)
-				end
-				gravar(player, false)
+	pendente[player] = true
+	task.spawn(function()
+		while true do
+			while gravando[player] do
+				task.wait(0.2)
 			end
-		end)
-		return
-	end
-	gravar(player, false)
+			local falta = ESPACO - (os.clock() - (ultima[player] or -math.huge))
+			if falta <= 0 then
+				break
+			end
+			task.wait(falta)
+		end
+		-- salvarAgora / salvarFinal limpam `pendente` quando já gravaram: aí não precisa gravar de novo
+		if pendente[player] and not saiu[player] then
+			pendente[player] = nil
+			gravar(player, false)
+		end
+	end)
 end
 
 -- salva já (compra com Robux: só confirma a compra depois que o progresso está gravado). Devolve true se gravou.
@@ -329,24 +338,34 @@ function Dados.salvarAgora(player: Player): boolean
 	return gravar(player, false)
 end
 
+-- quantos salvamentos finais estão em andamento (o BindToClose espera todos terminarem)
+local finaisEmAndamento = 0
+
 local function salvarFinal(player: Player)
 	if saiu[player] then
 		return
 	end
 	saiu[player] = true
 	pendente[player] = nil
-	local pacote = nil
-	if carregado[player] and cache[player] then
-		local ok, p = pcall(montarPacote, player) -- agora, antes de qualquer espera
-		pacote = ok and p or nil
-	end
-	while gravando[player] do
-		task.wait(0.2)
-	end
-	if carregado[player] and pacote then
-		gravar(player, true, pacote)
-	elseif comTrava[player] then
-		soltarTrava(player) -- leu o save mas não chegou a jogar: só devolve a trava
+	finaisEmAndamento += 1
+	local okTudo, erro = pcall(function()
+		local pacote = nil
+		if carregado[player] and cache[player] then
+			local ok, p = pcall(montarPacote, player) -- agora, antes de qualquer espera
+			pacote = ok and p or nil
+		end
+		while gravando[player] do
+			task.wait(0.2)
+		end
+		if carregado[player] and pacote then
+			gravar(player, true, pacote)
+		elseif comTrava[player] then
+			soltarTrava(player) -- leu o save mas não chegou a jogar: só devolve a trava
+		end
+	end)
+	finaisEmAndamento -= 1
+	if not okTudo then
+		warn("[Dados] erro no salvamento final de " .. player.Name .. ": " .. tostring(erro))
 	end
 end
 
@@ -365,16 +384,14 @@ function Dados.iniciar()
 
 	game:BindToClose(function()
 		-- todos ao mesmo tempo (o servidor tem 30 s para fechar)
-		local faltam = 0
+		-- (06/12/2026) Quando o servidor fecha, a Roblox também tira os jogadores, e o PlayerRemoving pode começar
+		-- o salvamento antes deste BindToClose. Antes, aqui o salvarFinal voltava na hora (já tinha começado) e o
+		-- servidor podia fechar no meio da gravação. Agora espera TODOS os salvamentos finais, de onde vierem.
 		for _, p in Players:GetPlayers() do
-			faltam += 1
-			task.spawn(function()
-				salvarFinal(p)
-				faltam -= 1
-			end)
+			task.spawn(salvarFinal, p)
 		end
 		local t = os.clock()
-		while faltam > 0 and os.clock() - t < 25 do
+		while finaisEmAndamento > 0 and os.clock() - t < 25 do
 			task.wait(0.2)
 		end
 	end)
