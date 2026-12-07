@@ -7,6 +7,10 @@
 	- Prévia: o servidor monta o boneco e coloca em PlayerGui > PreviaVisual (só aquele jogador vê); o menu
 	  copia para a ViewportFrame. (ApplyDescription e CreateHumanoidModelFromDescription só rodam no servidor.)
 	RemoteFunction "Visual": ("pegar") · ("previa", escolha) · ("salvar", escolha) · ("cortar", escolha)
+	  · ("comprar", { loja = id, escolha = escolha })
+- LOJAS (Config.LojasVisual, Sistemas/LojasVisual.lua preenche Visual.loja): itens com `preco` são comprados
+  (banco) na loja do campo e ficam do jogador para sempre (`comprados`, salvo junto do visual, chave "campo:id").
+  Fora da loja o "salvar" só aceita o que é grátis ou já é do jogador.
 - CABELO: quem já tem visual salvo só troca o cabelo na BARBEARIA (Sistemas/Barbearia.lua preenche Visual.corte);
   o "salvar" mantém o cabelo antigo. Na primeira vez (personagem novo) o cabelo é livre.
 ]]
@@ -24,6 +28,36 @@ local Visual = {}
 
 -- preenchido pela Barbearia: { preco = n, pode = function(player) -> (ok, motivo), feito = function(player) }
 Visual.corte = nil
+-- preenchido pelas LojasVisual: { pode = function(player, lojaId) -> (ok, motivo), feito = function(player, lojaId) }
+Visual.loja = nil
+
+local comprados = {} -- [Player] = { ["campo:id"] = true } (roupas/tatuagens/joias que o jogador comprou)
+
+local function itemDe(campo: string, indice: number?)
+	local lista = V[V.campos[campo]]
+	return lista and lista[indice or 1]
+end
+
+-- item grátis (roupa inicial) ou "nenhum"
+local function livre(item): boolean
+	return item == nil or item.id == 0 or not item.preco or item.preco <= 0
+end
+
+local function chave(campo: string, item): string
+	return campo .. ":" .. tostring(item.id)
+end
+
+local function possui(player: Player, campo: string, item): boolean
+	return livre(item) or (comprados[player] ~= nil and comprados[player][chave(campo, item)] == true)
+end
+
+local function listaComprados(player: Player): { string }
+	local t = {}
+	for k in comprados[player] or {} do
+		table.insert(t, k)
+	end
+	return t
+end
 
 local escolhas = {} -- [Player] = escolha validada
 local versaoPrevia = {} -- [Player] = número do último pedido de prévia (pedidos velhos são descartados)
@@ -35,21 +69,39 @@ local function validar(e)
 		return nil
 	end
 	local function indice(valor, lista)
-		return if typeof(valor) == "number" and lista[valor] ~= nil then math.floor(valor) else 1
+		return if typeof(valor) == "number" and lista[math.floor(valor)] ~= nil then math.floor(valor) else 1
 	end
-	return {
+	local function numero(v)
+		return if typeof(v) == "number" then math.floor(v) else nil
+	end
+	-- saves de antes das lojas (07/12/2026): as tatuagens ficavam no fim da lista de camisas (12..21) e as
+	-- bandanas do rosto no fim da lista de óculos (8..11)
+	local camisa, tatuagem = numero(e.camisa), numero(e.tatuagem)
+	if tatuagem == nil and camisa and camisa > #V.camisas then
+		tatuagem = camisa - #V.camisas + 1
+		camisa = 1
+	end
+	local face, bandana = numero(e.face), numero(e.bandana)
+	if bandana == nil and face and face > #V.faces then
+		bandana = face - #V.faces + 1
+		face = 1
+	end
+	local c = {
 		genero = if typeof(e.genero) == "string" and V.corpos[e.genero] then e.genero else "Homem",
 		pele = indice(e.pele, V.peles),
 		cabelo = indice(e.cabelo, V.cabelos),
 		rosto = indice(e.rosto, V.rostos),
-		camisa = indice(e.camisa, V.camisas),
-		calca = indice(e.calca, V.calcas),
-		casaco = indice(e.casaco, V.casacos),
-		chapeu = indice(e.chapeu, V.chapeus),
-		face = indice(e.face, V.faces),
-		pescoco = indice(e.pescoco, V.pescocos),
 		avatar = e.avatar == true,
 	}
+	local fontes = { camisa = camisa, tatuagem = tatuagem, face = face, bandana = bandana }
+	for campo, nomeLista in V.campos do
+		local valor = fontes[campo]
+		if valor == nil then
+			valor = e[campo]
+		end
+		c[campo] = indice(valor, V[nomeLista])
+	end
+	return c
 end
 
 local function avatarDoRoblox(player: Player): HumanoidDescription?
@@ -69,30 +121,50 @@ function Visual.descricao(player: Player, e): HumanoidDescription
 		end
 	end
 	local d = Instance.new("HumanoidDescription")
+	local function id(campo: string): number
+		local item = itemDe(campo, e[campo])
+		return if item then item.id else 0
+	end
+	local function juntar(...: string): string
+		local t = {}
+		for _, campo in { ... } do
+			if id(campo) > 0 then
+				table.insert(t, tostring(id(campo)))
+			end
+		end
+		return table.concat(t, ",")
+	end
 	local corpo = V.corpos[e.genero]
 	d.Torso, d.RightArm, d.LeftArm = corpo.Torso, corpo.RightArm, corpo.LeftArm
 	d.LeftLeg, d.RightLeg = corpo.LeftLeg, corpo.RightLeg
 	local pele = V.peles[e.pele]
 	d.HeadColor, d.TorsoColor = pele, pele
 	d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = pele, pele, pele, pele
-	local chapeu = V.chapeus[e.chapeu]
-	local casaco = V.casacos[e.casaco]
+	local chapeu = itemDe("chapeu", e.chapeu)
+	local casaco = itemDe("casaco", e.casaco)
 	local cabelo = V.cabelos[e.cabelo].id
 	if chapeu.escondeCabelo or casaco.escondeCabelo then
 		cabelo = 0 -- capuz, máscara e durag: o cabelo atravessava
 	end
 	d.HairAccessory = if cabelo > 0 then tostring(cabelo) else ""
-	d.HatAccessory = if chapeu.id > 0 then tostring(chapeu.id) else ""
-	d.FaceAccessory = if V.faces[e.face].id > 0 then tostring(V.faces[e.face].id) else ""
-	d.NeckAccessory = if V.pescocos[e.pescoco].id > 0 then tostring(V.pescocos[e.pescoco].id) else ""
+	d.HatAccessory = juntar("chapeu", "orelha") -- boné/gorro + brincos
+	d.FaceAccessory = juntar("face", "bandana", "dente") -- óculos + bandana + grillz
+	d.NeckAccessory = juntar("pescoco")
+	d.ShouldersAccessory = juntar("pulso") -- relógio
 	d.Head = V.rostos[e.rosto].id -- cabeça já com rosto
-	d.Shirt = V.camisas[e.camisa].id
-	d.Pants = V.calcas[e.calca].id
-	if casaco.id > 0 then
-		-- roupa 3D (layered) por cima da camisa
-		d:SetAccessories({
-			{ AssetId = casaco.id, AccessoryType = Enum.AccessoryType[casaco.tipo], IsLayered = true, Order = 5 },
-		}, false)
+	-- a tatuagem é uma camisa 2D transparente: fica no lugar da camisa 2D (a camiseta 3D vai por cima)
+	d.Shirt = if id("tatuagem") > 0 then id("tatuagem") else id("camisa")
+	d.Pants = id("calca")
+	-- roupas 3D (layered): calça embaixo, camiseta, casaco por cima
+	local camadas = {}
+	for _, x in { { "calca3d", 2 }, { "blusa", 3 }, { "casaco", 5 } } do
+		local item = itemDe(x[1], e[x[1]])
+		if item and item.id > 0 and item.tipo then
+			table.insert(camadas, { AssetId = item.id, AccessoryType = Enum.AccessoryType[item.tipo], IsLayered = true, Order = x[2] })
+		end
+	end
+	if #camadas > 0 then
+		d:SetAccessories(camadas, false)
 	end
 	return d
 end
@@ -114,6 +186,23 @@ end
 
 function Visual.carregar(player: Player, salvo)
 	escolhas[player] = validar(salvo)
+	local meus = {}
+	if typeof(salvo) == "table" and typeof(salvo.comprados) == "table" then
+		for _, k in salvo.comprados do
+			if typeof(k) == "string" then
+				meus[k] = true
+			end
+		end
+	elseif escolhas[player] then
+		-- save de antes das lojas: o que ele já vestia passa a ser dele
+		for campo in V.campos do
+			local item = itemDe(campo, escolhas[player][campo])
+			if not livre(item) then
+				meus[chave(campo, item)] = true
+			end
+		end
+	end
+	comprados[player] = meus
 	player:SetAttribute("TemVisual", escolhas[player] ~= nil)
 	task.spawn(function()
 		local pasta = Instance.new("Folder")
@@ -131,7 +220,7 @@ local ACOES = {}
 
 function ACOES.pegar(player: Player)
 	local e = escolhas[player]
-	return true, if e then table.clone(e) else table.clone(V.padrao)
+	return true, if e then table.clone(e) else table.clone(V.padrao), listaComprados(player)
 end
 
 function ACOES.previa(player: Player, e)
@@ -222,8 +311,61 @@ function ACOES.salvar(player: Player, e)
 	if antigo then
 		e.cabelo = antigo.cabelo -- cabelo só muda na barbearia
 	end
+	-- fora da loja só veste o que é grátis ou já é do jogador
+	for campo in V.campos do
+		if not possui(player, campo, itemDe(campo, e[campo])) then
+			local volta = antigo and antigo[campo]
+			e[campo] = if volta and possui(player, campo, itemDe(campo, volta)) then volta else V.padrao[campo]
+		end
+	end
 	aplicar(player, e)
 	return true
+end
+
+-- LOJAS DE VISUAL: veste o que escolheu nos campos daquela loja e cobra do banco o que ainda não é dele
+function ACOES.comprar(player: Player, arg)
+	local hook = Visual.loja
+	local LV = Config.LojasVisual
+	if not hook or typeof(arg) ~= "table" or typeof(arg.loja) ~= "string" or not LV.lojas[arg.loja] then
+		return false, "A loja está fechada"
+	end
+	local lojaId = arg.loja
+	local novo = validar(arg.escolha)
+	if not novo then
+		return false, "Escolha alguma coisa"
+	end
+	local ok, motivo = hook.pode(player, lojaId)
+	if not ok then
+		return false, motivo
+	end
+	local atual = table.clone(escolhas[player] or V.padrao)
+	local custo, novos = 0, {}
+	for campo, dono in LV.campos do
+		if dono == lojaId then
+			local item = itemDe(campo, novo[campo])
+			if not possui(player, campo, item) then
+				custo += item.preco
+				table.insert(novos, chave(campo, item))
+			end
+			atual[campo] = novo[campo]
+		end
+	end
+	if custo > 0 and Dados.getDinheiro(player) < custo then
+		return false, ("Você precisa de $%d no banco"):format(custo)
+	end
+	if custo > 0 then
+		Dados.addDinheiro(player, -custo)
+	end
+	comprados[player] = comprados[player] or {}
+	for _, k in novos do
+		comprados[player][k] = true
+	end
+	atual.avatar = false -- a roupa da loja usa o visual do jogo (sai do avatar do Roblox)
+	aplicar(player, atual)
+	hook.feito(player, lojaId)
+	local msg = if custo > 0 then ("Comprado! -$%d do banco"):format(custo) else "Visual trocado"
+	Remotes.notificar(player, LV.lojas[lojaId].emoji .. " " .. msg, Remotes.Cores.Verde)
+	return true, msg, listaComprados(player)
 end
 
 -- BARBEARIA: troca só o cabelo, cobrando do banco (o mesmo cabelo não cobra)
@@ -260,7 +402,13 @@ end
 
 function Visual.iniciar()
 	Dados.registrar("Visual", function(player)
-		return escolhas[player]
+		local e = escolhas[player]
+		if not e then
+			return nil
+		end
+		local t = table.clone(e)
+		t.comprados = listaComprados(player)
+		return t
 	end)
 	Remotes.Visual.OnServerInvoke = function(player, acao, arg)
 		local f = typeof(acao) == "string" and ACOES[acao]
@@ -274,6 +422,7 @@ function Visual.iniciar()
 		avatares[player.UserId] = nil
 		task.delay(10, function() -- espera o salvamento ler a escolha
 			escolhas[player] = nil
+			comprados[player] = nil
 		end)
 	end)
 end

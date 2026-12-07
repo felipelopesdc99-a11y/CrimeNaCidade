@@ -1158,6 +1158,10 @@ Config.NPCs = {
 	{ alvo = "Lavagem_Lavanderia", nome = "Dona Rosa", papel = "Lavanderia", pele = Color3.fromRGB(235, 195, 165), camisa = Color3.fromRGB(220, 120, 170), calca = Color3.fromRGB(60, 60, 70) },
 	{ alvo = "Lavagem_Clube", nome = "DJ Kiko", papel = "Clube noturno", pele = Color3.fromRGB(90, 60, 45), camisa = Color3.fromRGB(120, 40, 160), calca = Color3.fromRGB(20, 20, 25) },
 	{ alvo = "BalcaoBarbearia", nome = "Neco", papel = "Barbeiro", pele = Color3.fromRGB(140, 95, 65), camisa = Color3.fromRGB(245, 245, 245), calca = Color3.fromRGB(35, 35, 45) },
+	-- `depois`: o balcão é montado depois da cidade (Sistemas/LojasVisual.lua chama NPCs.criarUm)
+	{ alvo = "BalcaoRoupas", nome = "Duda", papel = "Vendedora", depois = true, pele = Color3.fromRGB(198, 134, 92), camisa = Color3.fromRGB(60, 140, 230), calca = Color3.fromRGB(30, 30, 40) },
+	{ alvo = "BalcaoTatuagem", nome = "Tatu", papel = "Tatuador", depois = true, pele = Color3.fromRGB(224, 172, 126), camisa = Color3.fromRGB(25, 25, 28), calca = Color3.fromRGB(40, 40, 50) },
+	{ alvo = "BalcaoJoias", nome = "Seu Jair", papel = "Joalheiro", depois = true, pele = Color3.fromRGB(125, 78, 48), camisa = Color3.fromRGB(240, 240, 240), calca = Color3.fromRGB(20, 20, 25) },
 	{ alvo = "BalcaoPeixaria", nome = "Seu Bené", papel = "Peixaria", pele = Color3.fromRGB(170, 115, 80), camisa = Color3.fromRGB(60, 110, 160), calca = Color3.fromRGB(70, 60, 45) },
 }
 
@@ -1370,111 +1374,195 @@ Config.Visual = {
 		{ id = 11740063830, nome = "Jordan" },
 		{ id = 11748988354, nome = "Billie" },
 	},
-	camisas = {
+	-- PREÇOS (Felipe, 07/12/2026: "roupa inicial padrão e para liberar roupas melhores, loja de roupas / tatuador /
+	-- joias e acessórios"). `preco` = custo no BANCO na loja (Config.LojasVisual); sem `preco` = grátis (roupa
+	-- inicial). O que o jogador compra fica dele para sempre (Visual.lua, salvo junto do visual). A loja de cada
+	-- lista está em Config.LojasVisual.campos.
+	camisas = { -- camisa 2D (clássica): as básicas são grátis
 		{ id = 0, nome = "Nenhuma" },
 		{ id = 607785314, nome = "Jaqueta" },
-		{ id = 144076358, nome = "Motoqueiro" },
+		{ id = 144076358, nome = "Motoqueiro", preco = 2500 },
 		{ id = 398633584, nome = "Jeans e moletom" },
-		{ id = 382538059, nome = "Blusão verde" },
-		{ id = 398635081, nome = "Flanela" },
-		{ id = 398634295, nome = "Top e jaqueta" },
-		{ id = 4047886060, nome = "Roxa" },
+		{ id = 382538059, nome = "Blusão verde", preco = 1500 },
+		{ id = 398635081, nome = "Flanela", preco = 2000 },
+		{ id = 398634295, nome = "Top e jaqueta", preco = 2500 },
+		{ id = 4047886060, nome = "Roxa", preco = 1500 },
 		{ id = 144076436, nome = "Listrada" },
-		{ id = 4047884046, nome = "Guitarra" },
-		{ id = 382537702, nome = "Verde-azulada" },
-		-- camisas de TATUAGEM (a parte sem tinta é transparente: aparece a pele). Ficam numa seção própria no menu.
-		{ id = 98275519072508, nome = "Tatuado total", tatuagem = true },
-		{ id = 138841467204790, nome = "Regata tatuada", tatuagem = true },
-		{ id = 87553118312988, nome = "Braços fechados", tatuagem = true },
-		{ id = 115824355354599, nome = "Peito e braços", tatuagem = true },
-		{ id = 91394061998869, nome = "Old school", tatuagem = true },
-		{ id = 122799083103924, nome = "Braço e peito", tatuagem = true },
-		{ id = 102162647840216, nome = "Colorida", tatuagem = true },
-		{ id = 123670141852646, nome = "Dragão vermelho", tatuagem = true },
-		{ id = 122512727187653, nome = "Corpo inteiro", tatuagem = true },
-		{ id = 137333825337276, nome = "Poucas", tatuagem = true },
+		{ id = 4047884046, nome = "Guitarra", preco = 2000 },
+		{ id = 382537702, nome = "Verde-azulada", preco = 1500 },
 	},
-	calcas = {
+	-- TATUAGENS (salão de tatuagem): camisas 2D com a parte sem tinta transparente (aparece a pele). Ficam no lugar
+	-- da camisa 2D; a camiseta/casaco 3D vai por cima normalmente.
+	tatuagens = {
+		{ id = 0, nome = "Nenhuma" },
+		{ id = 137333825337276, nome = "Poucas", preco = 5000 },
+		{ id = 87553118312988, nome = "Braços fechados", preco = 18000 },
+		{ id = 122799083103924, nome = "Braço e peito", preco = 15000 },
+		{ id = 115824355354599, nome = "Peito e braços", preco = 22000 },
+		{ id = 91394061998869, nome = "Old school", preco = 25000 },
+		{ id = 102162647840216, nome = "Colorida", preco = 30000 },
+		{ id = 138841467204790, nome = "Regata tatuada", preco = 28000 },
+		{ id = 123670141852646, nome = "Dragão vermelho", preco = 45000 },
+		{ id = 98275519072508, nome = "Tatuado total", preco = 60000 },
+		{ id = 122512727187653, nome = "Corpo inteiro", preco = 75000 },
+	},
+	calcas = { -- calça 2D (clássica): as básicas são grátis
 		{ id = 0, nome = "Nenhuma" },
 		{ id = 382537569, nome = "Jeans preto" },
 		{ id = 398633812, nome = "Jeans e tênis" },
-		{ id = 398635338, nome = "Rasgada" },
-		{ id = 144076760, nome = "Jeans verde" },
-		{ id = 382538503, nome = "Esportiva" },
-		{ id = 382537806, nome = "Shorts" },
+		{ id = 398635338, nome = "Rasgada", preco = 2000 },
+		{ id = 144076760, nome = "Jeans verde", preco = 1200 },
+		{ id = 382538503, nome = "Esportiva", preco = 1500 },
+		{ id = 382537806, nome = "Shorts", preco = 1000 },
 		{ id = 398634487, nome = "Jeans claro" },
 	},
-	-- ABA ESTILO (pegada gangster). Itens do catálogo (vários de criadores UGC): o jogo só VESTE o boneco com eles
-	-- pelo id, o jogador não ganha o item na conta. Conferidos no Studio em 04/12/2026. id 0 = nenhum.
+	-- ROUPAS 3D (layered, por cima da roupa 2D). Itens do catálogo: o jogo só VESTE o boneco com eles pelo id
+	-- (o jogador não ganha o item na conta). tipo = Enum.AccessoryType. Conferidos no Studio em 07/12/2026.
+	blusas = { -- camisetas e camisas 3D
+		{ id = 0, nome = "Nenhuma" },
+		{ id = 7178736794, nome = "Camiseta preta", tipo = "TShirt", preco = 3000 },
+		{ id = 7178737816, nome = "Camiseta branca", tipo = "TShirt", preco = 3000 },
+		{ id = 9112474888, nome = "Camiseta cinza", tipo = "TShirt", preco = 3000 },
+		{ id = 9119670803, nome = "Listrada preta", tipo = "TShirt", preco = 4500 },
+		{ id = 9112483644, nome = "Listrada branca", tipo = "TShirt", preco = 4500 },
+		{ id = 9120031517, nome = "Beisebol P&B", tipo = "TShirt", preco = 6000 },
+		{ id = 7178740556, nome = "Beisebol vermelha", tipo = "TShirt", preco = 6000 },
+		{ id = 7178744611, nome = "Flanela vermelha", tipo = "Shirt", preco = 8000 },
+		{ id = 7178743190, nome = "Flanela verde", tipo = "Shirt", preco = 8000 },
+		{ id = 9620950227, nome = "Social cinza", tipo = "Shirt", preco = 10000 },
+		{ id = 9728271806, nome = "Social verde", tipo = "Shirt", preco = 10000 },
+		{ id = 9728267998, nome = "Floral", tipo = "Shirt", preco = 12000 },
+		{ id = 109215896514952, nome = "Camuflada", tipo = "Shirt", preco = 14000 },
+		{ id = 103419607039205, nome = "Estampa preta", tipo = "Shirt", preco = 15000 },
+		{ id = 133385812692078, nome = "Jersey c/ corrente", tipo = "TShirt", preco = 25000 },
+		{ id = 136776480646651, nome = "Jersey azul", tipo = "TShirt", preco = 25000 },
+	},
+	calcas3d = { -- calças e bermudas 3D
+		{ id = 0, nome = "Nenhuma" },
+		{ id = 9174391966, nome = "Bermuda preta", tipo = "Shorts", preco = 4000 },
+		{ id = 7192687500, nome = "Short jeans", tipo = "Shorts", preco = 4000 },
+		{ id = 7192689453, nome = "Short basquete", tipo = "Shorts", preco = 5000 },
+		{ id = 7192688494, nome = "Short azul", tipo = "Shorts", preco = 5000 },
+		{ id = 6984740059, nome = "Cargo marrom", tipo = "Pants", preco = 8000 },
+		{ id = 9178382609, nome = "Cargo preta", tipo = "Pants", preco = 10000 },
+		{ id = 18474457684, nome = "Cargo camuflada", tipo = "Pants", preco = 14000 },
+		{ id = 8721985925, nome = "Calça de moto", tipo = "Pants", preco = 12000 },
+		{ id = 7192681239, nome = "Couro branca", tipo = "Pants", preco = 15000 },
+		{ id = 15773854307, nome = "Jeans de gangster", tipo = "Pants", preco = 16000 },
+		{ id = 94077699740919, nome = "Skate larga preta", tipo = "Pants", preco = 18000 },
+		{ id = 137146416353285, nome = "Skate larga clara", tipo = "Pants", preco = 18000 },
+		{ id = 16817213433, nome = "Baggy urbana", tipo = "Pants", preco = 20000 },
+		{ id = 130216127035940, nome = "Cargo com tênis", tipo = "Pants", preco = 24000 },
+		{ id = 86187501834798, nome = "Jeans com botas", tipo = "Pants", preco = 28000 },
+	},
 	-- `escondeCabelo` = tira o cabelo (capuz, máscara, durag: o cabelo atravessava).
 	casacos = { -- roupa 3D (layered): veste por cima da camisa. tipo = "Jacket" ou "Sweater"
 		{ id = 0, nome = "Nenhum" },
-		{ id = 7192553841, nome = "Moletom preto", tipo = "Jacket" },
-		{ id = 16094950806, nome = "Capuz na cabeça", tipo = "Jacket", escondeCabelo = true },
-		{ id = 16985777994, nome = "Moletom capuz", tipo = "Jacket" },
-		{ id = 18513379473, nome = "Zíper preto", tipo = "Jacket" },
-		{ id = 12444039569, nome = "Moletom vermelho", tipo = "Sweater" },
-		{ id = 13000326136, nome = "Moletom azul", tipo = "Sweater" },
-		{ id = 110152135097779, nome = "Vermelho rachado", tipo = "Jacket" },
-		{ id = 92815266996044, nome = "Grunge", tipo = "Sweater" },
-		{ id = 7192549218, nome = "Jaqueta de couro", tipo = "Jacket" },
-		{ id = 8516620262, nome = "Jaqueta c/ capuz", tipo = "Jacket" },
-		{ id = 8516609675, nome = "Jaqueta jeans", tipo = "Jacket" },
-		{ id = 9240757332, nome = "Tricô preto", tipo = "Sweater" },
+		{ id = 7192553841, nome = "Moletom preto", tipo = "Jacket", preco = 8000 },
+		{ id = 16094950806, nome = "Capuz na cabeça", tipo = "Jacket", escondeCabelo = true, preco = 12000 },
+		{ id = 16985777994, nome = "Moletom capuz", tipo = "Jacket", preco = 10000 },
+		{ id = 18513379473, nome = "Zíper preto", tipo = "Jacket", preco = 10000 },
+		{ id = 12444039569, nome = "Moletom vermelho", tipo = "Sweater", preco = 9000 },
+		{ id = 13000326136, nome = "Moletom azul", tipo = "Sweater", preco = 9000 },
+		{ id = 110152135097779, nome = "Vermelho rachado", tipo = "Jacket", preco = 15000 },
+		{ id = 92815266996044, nome = "Grunge", tipo = "Sweater", preco = 15000 },
+		{ id = 7192549218, nome = "Jaqueta de couro", tipo = "Jacket", preco = 30000 },
+		{ id = 8516620262, nome = "Jaqueta c/ capuz", tipo = "Jacket", preco = 18000 },
+		{ id = 8516609675, nome = "Jaqueta jeans", tipo = "Jacket", preco = 18000 },
+		{ id = 9240757332, nome = "Tricô preto", tipo = "Sweater", preco = 12000 },
+		{ id = 6984767443, nome = "Couro marrom", tipo = "Jacket", preco = 30000 },
+		{ id = 8648397446, nome = "Parka marrom", tipo = "Jacket", preco = 35000 },
+		{ id = 9245463297, nome = "Puffer escura", tipo = "Jacket", preco = 45000 },
+		{ id = 9245468609, nome = "Puffer vermelha", tipo = "Jacket", preco = 45000 },
+		{ id = 9039676988, nome = "Puffer c/ capuz", tipo = "Jacket", preco = 55000 },
+		{ id = 79457056256714, nome = "Puffer oversized", tipo = "Jacket", preco = 65000 },
+		{ id = 8516638468, nome = "Paletó cinza", tipo = "Jacket", preco = 50000 },
 	},
-	chapeus = { -- boné, gorro, durag, bandana, capuz e máscara (só 1 de cada vez)
+	chapeus = { -- boné, gorro, durag, capuz e máscara (só 1 de cada vez)
 		{ id = 0, nome = "Nenhum" },
-		{ id = 18950002897, nome = "Boné preto" },
-		{ id = 85616560284508, nome = "Boné escuro" },
-		{ id = 17859991502, nome = "Boné NY" },
-		{ id = 12894428975, nome = "Gorro preto" },
-		{ id = 90311209417270, nome = "Gorro vermelho" },
-		{ id = 117209057273302, nome = "Gorro cinza" },
-		{ id = 16150927739, nome = "Gorro estampado" },
-		{ id = 12805077075, nome = "Durag preto", escondeCabelo = true },
-		{ id = 87886998949752, nome = "Durag vermelho", escondeCabelo = true },
-		{ id = 88850298571552, nome = "Durag branco", escondeCabelo = true },
-		{ id = 120179376700582, nome = "Durag paisley", escondeCabelo = true },
-		{ id = 96087706219507, nome = "Bandana preta", escondeCabelo = true },
-		{ id = 71093541199689, nome = "Bandana vermelha", escondeCabelo = true },
-		{ id = 115221246586019, nome = "Bandana amarrada", escondeCabelo = true },
-		{ id = 124910041238126, nome = "Capuz preto", escondeCabelo = true },
-		{ id = 108704603556627, nome = "Capuz e gorro", escondeCabelo = true },
-		{ id = 13621691283, nome = "Capuz tubarão", escondeCabelo = true },
-		{ id = 82118550637286, nome = "Capuz e máscara", escondeCabelo = true },
-		{ id = 102406711512569, nome = "Máscara de esqui", escondeCabelo = true },
-		{ id = 14074670578, nome = "Balaclava", escondeCabelo = true },
-		{ id = 90001040249317, nome = "Máscara tática", escondeCabelo = true },
-		{ id = 15685478235, nome = "Máscara camuflada", escondeCabelo = true },
+		{ id = 18950002897, nome = "Boné preto", preco = 2500 },
+		{ id = 85616560284508, nome = "Boné escuro", preco = 3000 },
+		{ id = 17859991502, nome = "Boné NY", preco = 6000 },
+		{ id = 12894428975, nome = "Gorro preto", preco = 2500 },
+		{ id = 90311209417270, nome = "Gorro vermelho", preco = 3000 },
+		{ id = 117209057273302, nome = "Gorro cinza", preco = 3000 },
+		{ id = 16150927739, nome = "Gorro estampado", preco = 4500 },
+		{ id = 12805077075, nome = "Durag preto", escondeCabelo = true, preco = 4000 },
+		{ id = 87886998949752, nome = "Durag vermelho", escondeCabelo = true, preco = 4000 },
+		{ id = 88850298571552, nome = "Durag branco", escondeCabelo = true, preco = 4000 },
+		{ id = 120179376700582, nome = "Durag paisley", escondeCabelo = true, preco = 6000 },
+		{ id = 96087706219507, nome = "Bandana preta", escondeCabelo = true, preco = 2000 },
+		{ id = 71093541199689, nome = "Bandana vermelha", escondeCabelo = true, preco = 2000 },
+		{ id = 115221246586019, nome = "Bandana amarrada", escondeCabelo = true, preco = 3000 },
+		{ id = 124910041238126, nome = "Capuz preto", escondeCabelo = true, preco = 6000 },
+		{ id = 108704603556627, nome = "Capuz e gorro", escondeCabelo = true, preco = 8000 },
+		{ id = 13621691283, nome = "Capuz tubarão", escondeCabelo = true, preco = 12000 },
+		{ id = 82118550637286, nome = "Capuz e máscara", escondeCabelo = true, preco = 12000 },
+		{ id = 102406711512569, nome = "Máscara de esqui", escondeCabelo = true, preco = 10000 },
+		{ id = 14074670578, nome = "Balaclava", escondeCabelo = true, preco = 12000 },
+		{ id = 90001040249317, nome = "Máscara tática", escondeCabelo = true, preco = 15000 },
+		{ id = 15685478235, nome = "Máscara camuflada", escondeCabelo = true, preco = 15000 },
 	},
-	faces = { -- óculos escuros e bandana no rosto
+	bandanas = { -- bandana no rosto (loja de roupas; vai junto com os óculos)
+		{ id = 0, nome = "Nenhuma" },
+		{ id = 72770082507551, nome = "Bandana preta", preco = 2000 },
+		{ id = 108210247582433, nome = "Bandana vermelha", preco = 2000 },
+		{ id = 83252900208687, nome = "Bandana escura", preco = 2500 },
+		{ id = 91878493153332, nome = "Bandana paisley", preco = 3000 },
+	},
+	-- JOIAS E ACESSÓRIOS (loja de joias)
+	faces = { -- óculos
 		{ id = 0, nome = "Nenhum" },
-		{ id = 86770275822745, nome = "Óculos pretos" },
-		{ id = 95751166636215, nome = "Óculos quadrados" },
-		{ id = 99118213784520, nome = "Aviador preto" },
-		{ id = 113649029902559, nome = "Aviador" },
-		{ id = 122786120888780, nome = "Redondo dourado" },
-		{ id = 13395223818, nome = "Óculos brancos" },
-		{ id = 72770082507551, nome = "Bandana preta" },
-		{ id = 108210247582433, nome = "Bandana vermelha" },
-		{ id = 83252900208687, nome = "Bandana escura" },
-		{ id = 91878493153332, nome = "Bandana paisley" },
+		{ id = 86770275822745, nome = "Óculos pretos", preco = 4000 },
+		{ id = 95751166636215, nome = "Óculos quadrados", preco = 6000 },
+		{ id = 99118213784520, nome = "Aviador preto", preco = 12000 },
+		{ id = 113649029902559, nome = "Aviador", preco = 15000 },
+		{ id = 122786120888780, nome = "Redondo dourado", preco = 30000 },
+		{ id = 13395223818, nome = "Óculos brancos", preco = 8000 },
 	},
 	pescocos = { -- correntes
 		{ id = 0, nome = "Nenhuma" },
-		{ id = 13905724564, nome = "Corrente de ouro" },
-		{ id = 12419967185, nome = "Cubana grossa" },
-		{ id = 72077516621155, nome = "Cubana" },
-		{ id = 89387655114556, nome = "Duas correntes" },
-		{ id = 115498700166240, nome = "Com cruz" },
-		{ id = 136348472295789, nome = "Dupla com $" },
-		{ id = 95691449492966, nome = "Ouro e prata $" },
-		{ id = 17275644062, nome = "Corrente preta" },
-		{ id = 13905362287, nome = "Prata" },
-		{ id = 116200814676938, nome = "Prata dupla" },
+		{ id = 13905724564, nome = "Corrente de ouro", preco = 80000 },
+		{ id = 12419967185, nome = "Cubana grossa", preco = 750000 },
+		{ id = 72077516621155, nome = "Cubana", preco = 250000 },
+		{ id = 89387655114556, nome = "Duas correntes", preco = 120000 },
+		{ id = 115498700166240, nome = "Com cruz", preco = 50000 },
+		{ id = 136348472295789, nome = "Dupla com $", preco = 450000 },
+		{ id = 95691449492966, nome = "Ouro e prata $", preco = 350000 },
+		{ id = 17275644062, nome = "Corrente preta", preco = 8000 },
+		{ id = 13905362287, nome = "Prata", preco = 20000 },
+		{ id = 116200814676938, nome = "Prata dupla", preco = 35000 },
+	},
+	brincos = { -- nas orelhas (acessório de cabeça: vai junto com o boné)
+		{ id = 0, nome = "Nenhum" },
+		{ id = 4440648072, nome = "Brinco preto", preco = 6000 },
+		{ id = 4300266038, nome = "Argolas", preco = 15000 },
+		{ id = 6202810255, nome = "Cruz de prata", preco = 25000 },
+		{ id = 4508445398, nome = "Diamante", preco = 120000 },
+		{ id = 5410220703, nome = "Cachos de diamante", preco = 300000 },
+	},
+	grillz = { -- dentes (acessório de rosto: vai junto com os óculos)
+		{ id = 0, nome = "Nenhum" },
+		{ id = 18252073593, nome = "Grillz de prata", preco = 60000 },
+		{ id = 18251989037, nome = "Grillz de ouro", preco = 180000 },
+		{ id = 11198617641, nome = "Grillz de diamante", preco = 900000 },
+	},
+	relogios = { -- no pulso (acessório de ombro)
+		{ id = 0, nome = "Nenhum" },
+		{ id = 73198248269794, nome = "Relógio de diamante", preco = 400000 },
+		{ id = 17652885791, nome = "Relógio cravejado", preco = 650000 },
 	},
 	-- escolha de quem ainda não personalizou (índices das listas acima)
-	padrao = { genero = "Homem", pele = 3, cabelo = 2, rosto = 1, camisa = 2, calca = 2, casaco = 1, chapeu = 1, face = 1, pescoco = 1, avatar = false },
+	padrao = {
+		genero = "Homem", pele = 3, cabelo = 2, rosto = 1, camisa = 2, calca = 2, casaco = 1, chapeu = 1, face = 1, pescoco = 1,
+		tatuagem = 1, blusa = 1, calca3d = 1, bandana = 1, orelha = 1, dente = 1, pulso = 1, avatar = false,
+	},
+	-- campo da escolha -> lista de itens (ordem das seções no menu)
+	campos = {
+		camisa = "camisas", tatuagem = "tatuagens", calca = "calcas", blusa = "blusas", calca3d = "calcas3d",
+		casaco = "casacos", chapeu = "chapeus", bandana = "bandanas", face = "faces", pescoco = "pescocos",
+		orelha = "brincos", dente = "grillz", pulso = "relogios",
+	},
 }
 
 -- MOCHILA DO CELULAR em grade de quadradinhos (Cliente/GradeItens.lua + app Mochila do InventarioUI).
@@ -1595,6 +1683,39 @@ Config.Barbearia = {
 	nome = "BARBEARIA DO NECO",
 }
 
+-- LOJAS DE VISUAL (Sistemas/LojasVisual.lua, pedido do Felipe 07/12/2026): loja de roupas, salão de tatuagem e
+-- loja de joias/acessórios, todas ZONA SEGURA. Ficam no térreo de 3 fachadas da Avenida Principal (Fachadas.lua
+-- abre o térreo: `fachada` = x, z da vitrine na tabela LOJAS do gerador). Falou com o vendedor → o menu de visual
+-- abre só com a aba daquela loja; o que não é do jogador mostra o preço e COMPRAR cobra do BANCO.
+-- Fora das lojas (👕 Estilo, tela inicial) só dá para vestir o que já é seu ou é grátis.
+Config.LojasVisual = {
+	tempoLiberado = 300, -- segundos: depois de falar com o vendedor, a tela de compra vale por esse tempo
+	distancia = 40, -- precisa estar a até essa distância do balcão para comprar
+	-- campo da escolha (Config.Visual.campos) -> loja onde é vendido
+	campos = {
+		camisa = "roupas", calca = "roupas", blusa = "roupas", calca3d = "roupas", casaco = "roupas", chapeu = "roupas",
+		bandana = "roupas", tatuagem = "tatuagem", face = "joias", pescoco = "joias", orelha = "joias", dente = "joias",
+		pulso = "joias",
+	},
+	lojas = {
+		roupas = {
+			nome = "MODA JOVEM", titulo = "LOJA DE ROUPAS", aba = "Roupa", modelo = "LojaRoupas", balcao = "BalcaoRoupas",
+			fachada = Vector2.new(-268, 69), cor = Color3.fromRGB(60, 140, 230), emoji = "👕",
+			subtitulo = "Experimente e compre roupas novas",
+		},
+		tatuagem = {
+			nome = "INK TATTOO", titulo = "ESTÚDIO DE TATUAGEM", aba = "Tattoo", modelo = "EstudioTatuagem", balcao = "BalcaoTatuagem",
+			fachada = Vector2.new(468, 69), cor = Color3.fromRGB(200, 50, 140), emoji = "🖋",
+			subtitulo = "Escolha a tatuagem e veja na prévia",
+		},
+		joias = {
+			nome = "OURO & PRATA", titulo = "JOIAS E ACESSÓRIOS", aba = "Joias", modelo = "LojaJoias", balcao = "BalcaoJoias",
+			fachada = Vector2.new(296, 69), cor = Color3.fromRGB(230, 175, 40), emoji = "💎",
+			subtitulo = "Correntes, brincos, grillz, relógios e óculos",
+		},
+	},
+}
+
 -- MAPA: minimapa (canto superior direito) e app 🗺 Mapa do celular, com GPS.
 -- As ruas e prédios vêm de ReplicatedStorage.MapaCidade (gerado). Aqui ficam os lugares marcados.
 Config.Mapa = {
@@ -1616,6 +1737,9 @@ Config.Mapa = {
 		{ id = "Lavanderia", nome = "Lavanderia (lava 20%)", emoji = "👕", cor = Color3.fromRGB(60, 140, 220), alvo = "Lavanderia", pos = Vector2.new(-282, 263) },
 		{ id = "Clube", nome = "Clube noturno (lava 10%)", emoji = "🍸", cor = Color3.fromRGB(60, 140, 220), alvo = "Clube", pos = Vector2.new(98, 282) },
 		{ id = "Barbearia", nome = "Barbearia (cabelo)", emoji = "💈", cor = Color3.fromRGB(200, 50, 90), alvo = "Barbearia", pos = Vector2.new(168, -125) },
+		{ id = "LojaRoupas", nome = "Loja de roupas", emoji = "👕", cor = Color3.fromRGB(60, 140, 230), alvo = "LojaRoupas", pos = Vector2.new(-268, 80) },
+		{ id = "EstudioTatuagem", nome = "Estúdio de tatuagem", emoji = "🖋", cor = Color3.fromRGB(200, 50, 140), alvo = "EstudioTatuagem", pos = Vector2.new(468, 80) },
+		{ id = "LojaJoias", nome = "Joias e acessórios", emoji = "💎", cor = Color3.fromRGB(230, 175, 40), alvo = "LojaJoias", pos = Vector2.new(296, 80) },
 		{ id = "Pesqueiro", nome = "Pesqueiro (pesca)", emoji = "🎣", cor = Color3.fromRGB(40, 150, 200), alvo = "Pesqueiro", pos = Vector2.new(-352, 396) },
 		{ id = "Delegacia", nome = "Delegacia", emoji = "👮", cor = Color3.fromRGB(40, 70, 150), alvo = "Delegacia", pos = Vector2.new(-327, 92) },
 		{ id = "Prisao", nome = "Prisão", emoji = "⛓", cor = Color3.fromRGB(90, 90, 100), alvo = "Prisao", pos = Vector2.new(-312, -312) },
@@ -1754,17 +1878,18 @@ Config.Gramado = {
 -- Folha entregas/IconesLugares.png (game-icons.net, CC BY 3.0 — crédito em CREDITOS.md),
 -- montada por ferramentas/assets/montar_icones_lugares.py. Índice = posição na folha.
 Config.Marcadores = {
-	folha = "rbxassetid://83376847252141", -- 04/12/2026: + tesoura (barbearia)
+	folha = "rbxassetid://105166073883988", -- 07/12/2026: + camiseta, pena com tinta, colar (lojas de visual)
 	celula = 128,
 	colunas = 4,
 	icones = { banco = 0, armas = 1, joalheria = 2, posto = 3, restaurante = 4, concessionaria = 5, clube = 6, lavajato = 7,
-		lavanderia = 8, receptador = 9, esconderijo = 10, pesqueiro = 11, delegacia = 12, prisao = 13, barbearia = 14 },
+		lavanderia = 8, receptador = 9, esconderijo = 10, pesqueiro = 11, delegacia = 12, prisao = 13, barbearia = 14,
+		roupas = 15, tatuagem = 16, joias = 17 },
 	-- lugar (id do Config.Mapa.lugares) -> ícone
 	porLugar = {
 		Banco = "banco", LojaDeArmas = "armas", Joalheria = "joalheria", Posto = "posto", Restaurante = "restaurante",
 		Concessionaria = "concessionaria", Clube = "clube", LavaJato = "lavajato", Lavanderia = "lavanderia",
 		Receptador = "receptador", Esconderijo = "esconderijo", Pesqueiro = "pesqueiro", Delegacia = "delegacia", Prisao = "prisao",
-		Barbearia = "barbearia",
+		Barbearia = "barbearia", LojaRoupas = "roupas", EstudioTatuagem = "tatuagem", LojaJoias = "joias",
 	},
 	acima = 24, -- studs acima do telhado
 	tamanho = 46, -- pixels na tela (todos do mesmo tamanho, a qualquer distância)
@@ -1842,6 +1967,9 @@ Config.ZonasSeguras = {
 		{ alvo = "Prisao", nome = "Prisão" },
 		{ alvo = "Concessionaria", nome = "Concessionária" },
 		{ alvo = "Pesqueiro", nome = "Pesqueiro" },
+		{ alvo = "LojaRoupas", nome = "Loja de roupas" },
+		{ alvo = "EstudioTatuagem", nome = "Estúdio de tatuagem" },
+		{ alvo = "LojaJoias", nome = "Joias e acessórios" },
 	},
 }
 

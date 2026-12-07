@@ -8,6 +8,7 @@ Players.CharacterAutoLoads = false
 -- Monta a cidade com os modelos da Kenney (ServerStorage > KitCidade), se estiverem lá
 task.spawn(function()
 	require(game:GetService("ServerStorage").MontarCidade).montar()
+	workspace:SetAttribute("CidadeMontada", true) -- as lojas de visual (LojasVisual) esperam as fachadas
 	-- asfalto/calçada de verdade, postes de madeira com fios e postes de luz curvos (Config.Ruas)
 	local ok, erro = pcall(function()
 		require(game:GetService("ServerStorage").RuasReais).montar()
@@ -51,6 +52,7 @@ local ZonasSeguras = require(ServerScriptService.Sistemas.ZonasSeguras)
 local Portas = require(ServerScriptService.Sistemas.Portas)
 local Ambiente = require(ServerScriptService.Sistemas.Ambiente)
 local Barbearia = require(ServerScriptService.Sistemas.Barbearia)
+local LojasVisual = require(ServerScriptService.Sistemas.LojasVisual)
 local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 local Recompensas = require(ServerScriptService.Sistemas.Recompensas)
 local Dicas = require(ServerScriptService.Sistemas.Dicas)
@@ -100,5 +102,6 @@ Tutorial.iniciar() -- 🎓 tutorial guiado do jogador novo (Config.Tutorial)
 Times.iniciar()
 Dev.iniciar() -- menu de dev (só para os ids de Config.Dev, no Studio)
 NPCs.iniciar() -- vendedores (depois da Loja e da Lavagem: leva o "E" do balcão para o NPC)
+LojasVisual.iniciar() -- loja de roupas, tatuador e joias (esperam a cidade montar; os vendedores vêm junto)
 
 print("[Jogo] Servidor pronto ✔")

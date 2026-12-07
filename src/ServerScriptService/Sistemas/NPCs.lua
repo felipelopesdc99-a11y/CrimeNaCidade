@@ -157,8 +157,18 @@ function NPCs.iniciar()
 	pasta.Name = "NPCs"
 	pasta.Parent = workspace
 	for _, info in Config.NPCs do
-		task.spawn(criar, info, pasta)
+		if not info.depois then -- `depois`: quem monta o balcão chama NPCs.criarUm
+			task.spawn(criar, info, pasta)
+		end
 	end
+end
+
+-- cria um NPC cujo balcão foi montado depois do início (ex.: lojas de visual, que esperam a cidade)
+function NPCs.criarUm(info)
+	local pasta = workspace:FindFirstChild("NPCs") or Instance.new("Folder")
+	pasta.Name = "NPCs"
+	pasta.Parent = workspace
+	criar(info, pasta)
 end
 
 return NPCs

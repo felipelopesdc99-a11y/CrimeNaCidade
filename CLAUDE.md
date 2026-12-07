@@ -1490,3 +1490,35 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   criar os itens de Robux, teste, descrição pt/en) e `entregas/PedidosDeImagem_PaginaDoJogo.md` (prompts para o GPT:
   ícone, 6 miniaturas, imagens da loja, regras da Roblox).
 - NÃO testado (só com o jogo publicado): DataStore de verdade, ProcessReceipt de verdade, 2 jogadores, celular real.
+
+## Lojas de roupas, tatuagem e joias (07/12/2026, testado no Play)
+- Pedido do Felipe: "roupas melhores... roupa inicial padrão e para liberar roupas melhores (loja de roupas) / fazer
+  tatuagens (salão de tatuador) / loja de joias/acessórios (apenas para compra)", todas protegidas do PvP.
+- **3 lojas** na Avenida Principal (fachadas que já existiam, z = 69): `LojaRoupas` "MODA JOVEM" (x −268, vendedora Duda),
+  `EstudioTatuagem` "INK TATTOO" (x 468, Tatu), `LojaJoias` "OURO & PRATA" (x 296, Seu Jair). `Config.LojasVisual.lojas[x].fachada`
+  aponta a loja da tabela LOJAS do MontarCidade; `Fachadas.lua` monta essa fachada com o TÉRREO ABERTO (`terreoAberto`: piso,
+  vidro com porta de 7, letreiro, toldo; nome do modelo = `modelo`). **Se a cidade for regerada e a loja mudar de lugar,
+  troque o `fachada` (precisa de largura ≥ 20)**: sem a fachada sai um aviso "[LojasVisual] Fachada ... não encontrada".
+- `Sistemas/LojasVisual.lua` (Main, depois do NPCs; espera o atributo `CidadeMontada` do workspace): tira o modelo da
+  CidadeGerada para o Workspace (zona segura/mapa acham pelo nome), mobilia (araras, manequins, provadores / cadeiras de
+  tatuagem, quadros, neon / vitrines, busto, espelho), apaga árvores cuja copa entrava na loja, põe o balcão e o vendedor
+  (`Config.NPCs` com `depois = true` + `NPCs.criarUm`). E "Ver itens" (alcance 10, perto do balcão) → remote `LojaVisual` →
+  `Menu` no modo **"loja"** (só a aba daquela loja, preço em cada item, ✔ no que já é seu, botão COMPRAR · $X / VESTIR).
+- **Compra** (`Visual` ação `"comprar"`, {loja, escolha}): só vale até `tempoLiberado` (300 s) depois de falar com o vendedor
+  e a até `distancia` (40); soma o preço do que ainda não é seu SÓ nos campos daquela loja (`Config.LojasVisual.campos`),
+  cobra do BANCO, grava a posse e veste (sai do avatar do Roblox). O que é comprado é para sempre: `comprados` (chaves
+  "campo:id") salvo junto do Visual (Dados "Visual"); save antigo = o que já vestia vira seu. Item grátis = sem `preco`.
+  👕 Estilo e a tela de entrada só deixam vestir o que é seu (item pago fica com 🔒 e o nome da loja).
+- `Config.Visual` novo: blusas 3D (16, `tipo` TShirt/Shirt), calças 3D (15, Pants/Shorts), +7 casacos (puffer, couro,
+  paletó...), bandanas, brincos (HatAccessory), grillz (FaceAccessory), relógios (ShouldersAccessory), tatuagens viraram lista
+  própria (no lugar da camisa 2D). Roupa inicial grátis: camisas/calças 2D básicas. Preços de $1.500 (camisa 2D) a $900 mil
+  (grillz de diamante). As listas que já existiam mantiveram a ORDEM (o save guarda o índice): item novo vai no FIM.
+  Camadas: calça 3D Order 2, blusa 3, casaco 5. Todos os ids conferidos (`GetProductInfo`, tipo certo) e vistos em manequins
+  Homem/Mulher. O "grillz de diamante" 82338340697822 era uma MÁSCARA com outro rosto e cor: trocado por 11198617641.
+  Casacos abertos (puffer, couro) mostram o peito sem blusa embaixo (é o modelo).
+- Ícones no mapa: folha `IconesLugares.png` = rbxassetid://105166073883988 com camiseta (15), pena com tinta (16) e colar (17).
+- Testado: 3 lojas montadas sem erro, vendedores atrás do balcão, zona segura "Loja de roupas", menu da loja pelo E e pelo
+  clique (COMPRAR · $4.500), sem dinheiro recusa "Você precisa de $13000 no banco", outra loja recusa "Fale com o vendedor",
+  compra cobra uma vez só, joia não passa pela loja de roupas, 👕 Estilo não deixa vestir casaco não comprado, joias
+  cobraram $260 mil (corrente + grillz de ouro) e apareceram no boneco. NÃO testado: salvar/carregar de verdade (DataStore),
+  celular, 2 jogadores vendo a roupa nova.

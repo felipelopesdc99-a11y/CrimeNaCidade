@@ -9,6 +9,8 @@
 	Coordenadas locais de cada loja: a vitrine fica em z = 0 e o prédio vai para trás (z negativo); x = largura.
 	A frente (+Z local) aponta para a avenida (giro igual ao das casas do gerador).
 ]]
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+
 local Fachadas = {}
 
 local PROF = 22 -- profundidade (igual ao LOJA_PROF do gerador)
@@ -76,6 +78,7 @@ local function texto(parte: BasePart, face: Enum.NormalId, txt: string, corTexto
 	pad.PaddingLeft = UDim.new(0, 12)
 	pad.PaddingRight = UDim.new(0, 12)
 	pad.Parent = t
+	return t
 end
 
 -- número "aleatório" fixo a partir da posição (a mesma loja sempre sai igual)
@@ -142,6 +145,55 @@ local function terreoLoja(m: Instance, base: CFrame, w: number, E, L, x: number,
 	end
 end
 
+-- térreo ABERTO (lojas de visual, Config.LojasVisual): dá para entrar. Paredes, teto, piso "Piso" na altura da
+-- calçada, vitrines "Vidro" dos lados de uma porta aberta no meio, letreiro e toldo na cor da loja. Os móveis, o
+-- balcão e as luzes são postos depois pelo Sistemas/LojasVisual.lua (o modelo guarda Largura/Profundidade/Altura).
+local PORTA = 7
+local function terreoAberto(m: Instance, base: CFrame, w: number, E, L, nome: string, corLoja: Color3?)
+	local meio = w - 2 -- largura de dentro
+	for _, lado in { -1, 1 } do
+		local p = peca(m, base, Vector3.new(1, TERREO, PROF), Vector3.new(lado * (w / 2 - 0.5), TERREO / 2, -PROF / 2), E.parede, E.material)
+		p.Name = "Parede"
+	end
+	peca(m, base, Vector3.new(w, TERREO, 1), Vector3.new(0, TERREO / 2, -PROF + 0.5), E.parede, E.material).Name = "Parede"
+	peca(m, base, Vector3.new(w, 0.8, PROF), Vector3.new(0, TERREO - 0.4, -PROF / 2), Color3.fromRGB(235, 232, 225), Enum.Material.SmoothPlastic).Name = "Teto"
+	peca(m, base, Vector3.new(meio, 0.5, PROF - 1), Vector3.new(0, 0.25, -(PROF - 1) / 2), Color3.fromRGB(205, 200, 190), Enum.Material.Marble).Name = "Piso"
+	-- frente: vitrine dos dois lados da porta + faixa de parede em cima ("Fachada")
+	local vidro = (meio - PORTA) / 2
+	local altoVidro = 9.1
+	for _, lado in { -1, 1 } do
+		local v = peca(m, base, Vector3.new(vidro, altoVidro - 0.5, 0.3), Vector3.new(lado * (PORTA / 2 + vidro / 2), 0.5 + (altoVidro - 0.5) / 2, -0.3),
+			Color3.fromRGB(170, 200, 212), Enum.Material.Glass, { Transparency = 0.6, Reflectance = 0.08 })
+		v.Name = "Vidro"
+		peca(m, base, Vector3.new(0.5, altoVidro, 0.6), Vector3.new(lado * PORTA / 2, altoVidro / 2, -0.3), E.detalhe, Enum.Material.Metal).Name = "Batente"
+		peca(m, base, Vector3.new(vidro, 0.3, 0.5), Vector3.new(lado * (PORTA / 2 + vidro / 2), 0.65, -0.2), E.detalhe, Enum.Material.Metal) -- rodapé
+	end
+	peca(m, base, Vector3.new(w, TERREO - altoVidro, 0.8), Vector3.new(0, (altoVidro + TERREO) / 2, -0.4), E.parede, E.material).Name = "Fachada"
+	local letreiro = peca(m, base, Vector3.new(meio, 2.4, 0.6), Vector3.new(0, TERREO - 1.4, 0.3), L.fundo, Enum.Material.SmoothPlastic)
+	letreiro.Name = "Letreiro"
+	local t = texto(letreiro, Enum.NormalId.Back, nome, L.texto)
+	if corLoja then
+		letreiro.Color = Color3.fromRGB(18, 18, 22)
+		t.TextColor3 = corLoja
+	end
+	local toldo = peca(m, base, Vector3.new(meio + 0.4, 0.25, 3.4), Vector3.new(0, altoVidro + 0.2, 1.7), corLoja or E.toldo, Enum.Material.Fabric, SEM_COLISAO)
+	toldo.CFrame = base * CFrame.new(0, altoVidro + 0.2, 1.7) * CFrame.Angles(math.rad(20), 0, 0)
+end
+
+-- loja de visual que fica nesta fachada (Config.LojasVisual.lojas[id].fachada = x, z da tabela LOJAS)
+local function lojaVisual(x: number, z: number)
+	local LV = Config.LojasVisual
+	if not LV then
+		return nil
+	end
+	for id, loja in LV.lojas do
+		if loja.fachada and math.abs(loja.fachada.X - x) < 1 and math.abs(loja.fachada.Y - z) < 1 then
+			return id, loja
+		end
+	end
+	return nil
+end
+
 -- térreo de PRÉDIO RESIDENCIAL: parede cheia, porta de entrada no meio com marquise e luminária, janelas dos lados
 local function terreoResidencial(m: Instance, base: CFrame, w: number, E, x: number, z: number)
 	peca(m, base, Vector3.new(w, TERREO, PROF), Vector3.new(0, TERREO / 2, -PROF / 2), E.parede, E.material)
@@ -181,7 +233,16 @@ local function montarLoja(dados, pasta: Instance)
 		peca(m, base, Vector3.new(w, altura - TERREO, PROF), Vector3.new(0, TERREO + (altura - TERREO) / 2, -PROF / 2), E.parede, E.material)
 	end
 
-	if nome == "" then
+	local idVisual, visual = lojaVisual(x, z)
+	if visual then
+		m.Name = visual.modelo
+		m:SetAttribute("LojaVisual", idVisual)
+		m:SetAttribute("Largura", w)
+		m:SetAttribute("Profundidade", PROF)
+		m:SetAttribute("Altura", TERREO)
+		m.WorldPivot = base
+		terreoAberto(m, base, w, E, L, visual.nome, visual.cor)
+	elseif nome == "" then
 		terreoResidencial(m, base, w, E, x, z)
 	else
 		terreoLoja(m, base, w, E, L, x, z, nome)

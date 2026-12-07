@@ -12,7 +12,8 @@ from PIL import Image
 
 ORDEM = ["banco", "armas", "joalheria", "posto", "restaurante", "concessionaria", "clube", "lavajato",
          "lavanderia", "receptador", "esconderijo", "pesqueiro", "delegacia", "prisao",
-         "barbearia"]  # barbearia = lorc/scissors (acrescentado direto na folha em 04/12/2026)
+         "barbearia",  # barbearia = lorc/scissors (acrescentado direto na folha em 04/12/2026)
+         "roupas", "tatuagem", "joias"]  # delapouite/t-shirt, lorc/quill-ink, lorc/gem-necklace (07/12/2026)
 CEL, COLS = 128, 4
 pasta = sys.argv[1]
 linhas = (len(ORDEM) + COLS - 1) // COLS

@@ -1,12 +1,16 @@
 --[[
 	TELA INICIAL + PERSONALIZAR PERSONAGEM
-	- Esquerda: abas Corpo (7 corpos, tom de pele) · Cabelo · Rosto · Roupa (camisa, tatuagem e calça) · Estilo (casaco, boné/capuz/máscara, óculos, corrente), com as fotos
+	- Esquerda: abas Corpo (7 corpos, tom de pele) · Cabelo · Rosto · Roupa (3D, 2D, casaco, boné/capuz/máscara, bandana) ·
+	  Tattoo · Joias (óculos, corrente, brinco, grillz, relógio), com as fotos
 	  dos itens do catálogo; "Usar meu avatar do Roblox"; botão JOGAR.
 	- Direita: prévia 3D do boneco girando (arraste para girar). O servidor monta o boneco (Sistemas/Visual.lua).
 	- Menu.personalizar() abre a mesma tela no meio do jogo (app 👕 Estilo do celular), com SALVAR.
 	- BARBEARIA (modo "barbeiro"): o servidor manda o remote "Barbearia" quando o jogador fala com o barbeiro;
 	  a tela abre só com a aba Cabelo e o botão CORTAR · $preço (Visual "cortar"). Quem já tem visual salvo
 	  não troca o cabelo nas outras telas (a aba Cabelo mostra o aviso da barbearia).
+	- LOJAS (modo "loja", Config.LojasVisual): o remote "LojaVisual" abre a tela só com a aba daquela loja; o que não
+	  é do jogador mostra o preço e o botão vira COMPRAR · $total (Visual "comprar"). Fora da loja, item pago que o
+	  jogador não tem aparece com cadeado e não dá para escolher.
 	Os itens estão em Config.Visual.
 ]]
 local Players = game:GetService("Players")
@@ -54,6 +58,29 @@ function Menu.iniciar(gui: ScreenGui)
 	local modo = "entrar"
 	local abaAtual = "Corpo"
 	local precoCorte = 0
+	local LV = Config.LojasVisual
+	local lojaAtual: string? = nil -- id da loja (modo "loja")
+	local comprados = {} -- ["campo:id"] = true
+
+	local function livre(item): boolean
+		return item == nil or item.id == 0 or not item.preco or item.preco <= 0
+	end
+	local function meu(campo: string, item): boolean
+		return livre(item) or comprados[campo .. ":" .. tostring(item.id)] == true
+	end
+	-- quanto custa o que está escolhido nos campos da loja aberta e ainda não é do jogador
+	local function custoLoja(): number
+		local total = 0
+		if lojaAtual then
+			for campo, dono in LV.campos do
+				local item = V[V.campos[campo]][escolha[campo] or 1]
+				if dono == lojaAtual and not meu(campo, item) then
+					total += item.preco
+				end
+			end
+		end
+		return total
+	end
 
 	-- FUNDO escuro + desfoque da cidade
 	local fundo = UI.novo("Frame", {
@@ -93,8 +120,9 @@ function Menu.iniciar(gui: ScreenGui)
 		{ id = "Corpo", icone = "pessoa" },
 		{ id = "Cabelo", icone = "cabelo" },
 		{ id = "Rosto", icone = "rosto" },
-		{ id = "Roupa", icone = "roupa" },
-		{ id = "Estilo", icone = "fogo" }, -- casaco, boné/capuz/máscara, óculos, corrente
+		{ id = "Roupa", icone = "roupa" }, -- roupa 3D e 2D, casaco, boné/capuz/máscara, bandana
+		{ id = "Tattoo", icone = "paleta" },
+		{ id = "Joias", icone = "fogo" }, -- óculos, corrente, brinco, grillz, relógio
 	}
 	local barraAbas = UI.novo("Frame", { Size = UDim2.new(1, -32, 0, 46), Position = UDim2.fromOffset(16, 90), BackgroundTransparency = 1, Parent = cartao })
 	UI.novo("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = barraAbas })
@@ -105,9 +133,9 @@ function Menu.iniciar(gui: ScreenGui)
 			Size = UDim2.new(1 / #ABAS, -5, 1, 0), BackgroundColor3 = C.linha, Text = "", AutoButtonColor = true, Parent = barraAbas,
 		})
 		UI.cantos(b, 10)
-		local ic = UI.icone(a.icone, { Size = UDim2.fromOffset(20, 20), Position = UDim2.new(0, 7, 0.5, -10), ImageColor3 = C.cinza, Parent = b })
+		local ic = UI.icone(a.icone, { Size = UDim2.fromOffset(18, 18), Position = UDim2.new(0, 5, 0.5, -9), ImageColor3 = C.cinza, Parent = b })
 		local tx = UI.texto({
-			Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 30, 0.5, -9), Text = a.id, TextScaled = false, TextSize = 13,
+			Size = UDim2.new(1, -27, 0, 18), Position = UDim2.new(0, 25, 0.5, -9), Text = a.id, TextScaled = false, TextSize = 12,
 			TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.cinza, Parent = b,
 		})
 		botoesAbas[a.id] = { botao = b, icone = ic, texto = tx }
@@ -296,10 +324,14 @@ function Menu.iniciar(gui: ScreenGui)
 		botao.BackgroundColor3 = if sim then Color3.fromRGB(58, 52, 30) else C.linha
 		return s
 	end
+	local textoBotao -- definida abaixo
 	local function escolher(campo: string, valor)
 		escolha[campo] = valor
 		desenharAba()
 		pedirPrevia()
+		if modo == "loja" then
+			textoPrincipal.Text = textoBotao()
+		end
 	end
 	-- grade de itens do catálogo, com a foto de cada um (filtro: só os itens que passam; o "nenhum" sempre entra)
 	local function itens(listaItens, campo: string, filtro: ((any) -> boolean)?)
@@ -323,7 +355,36 @@ function Menu.iniciar(gui: ScreenGui)
 				Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 1, -22), Text = item.nome, TextScaled = false, TextSize = 12,
 				Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd, Parent = b,
 			})
+			-- preço / cadeado (itens pagos de Config.Visual; só nos campos com loja)
+			local lojaDoCampo = LV.campos[campo]
+			local bloqueado = false
+			if lojaDoCampo and not livre(item) then
+				local naLoja = modo == "loja" and lojaDoCampo == lojaAtual
+				if meu(campo, item) then
+					UI.texto({
+						Size = UDim2.fromOffset(22, 18), Position = UDim2.new(1, -24, 0, 4), Text = "✔", TextScaled = false, TextSize = 14,
+						TextColor3 = C.verde, Font = Enum.Font.GothamBlack, Parent = b,
+					})
+				else
+					bloqueado = not naLoja
+					local etiqueta = UI.novo("Frame", {
+						Size = UDim2.new(1, -8, 0, 18), Position = UDim2.fromOffset(4, 66), BackgroundColor3 = Color3.new(0, 0, 0),
+						BackgroundTransparency = 0.3, Parent = b,
+					})
+					UI.cantos(etiqueta, 6)
+					UI.texto({
+						Size = UDim2.new(1, -4, 1, 0), Position = UDim2.fromOffset(2, 0), Text = (if bloqueado then "🔒 " else "") .. UI.dinheiro(item.preco),
+						TextScaled = false, TextSize = 12, TextColor3 = C.amarelo, Font = Enum.Font.GothamBold, Parent = etiqueta,
+					})
+				end
+			end
 			b.MouseButton1Click:Connect(function()
+				if bloqueado then
+					local loja = LV.lojas[lojaDoCampo]
+					subtitulo.Text = ("🔒 %s: à venda na %s (%s no mapa)"):format(item.nome, string.lower(loja.titulo), loja.emoji)
+					subtitulo.TextColor3 = C.amarelo
+					return
+				end
 				escolher(campo, i)
 			end)
 		end
@@ -407,25 +468,34 @@ function Menu.iniciar(gui: ScreenGui)
 			secao("ROSTO")
 			itens(V.rostos, "rosto")
 		elseif abaAtual == "Roupa" then
-			secao("CAMISA")
-			itens(V.camisas, "camisa", function(item)
-				return not item.tatuagem
-			end)
-			secao("TATUAGEM (fica no lugar da camisa)")
-			itens(V.camisas, "camisa", function(item)
-				return item.tatuagem == true
-			end)
-			secao("CALÇA")
-			itens(V.calcas, "calca")
-		else
-			secao("CASACO E MOLETOM (por cima da camisa)")
+			secao("CAMISETA E CAMISA 3D")
+			itens(V.blusas, "blusa")
+			secao("CASACO E MOLETOM (por cima)")
 			itens(V.casacos, "casaco")
+			secao("CALÇA E BERMUDA 3D")
+			itens(V.calcas3d, "calca3d")
+			secao("CAMISA BÁSICA")
+			itens(V.camisas, "camisa")
+			secao("CALÇA BÁSICA")
+			itens(V.calcas, "calca")
 			secao("CABEÇA: BONÉ, GORRO, DURAG, CAPUZ, MÁSCARA")
 			itens(V.chapeus, "chapeu")
-			secao("ÓCULOS E BANDANA NO ROSTO")
+			secao("BANDANA NO ROSTO")
+			itens(V.bandanas, "bandana")
+		elseif abaAtual == "Tattoo" then
+			secao("TATUAGEM (no lugar da camisa básica; o 3D vai por cima)")
+			itens(V.tatuagens, "tatuagem")
+		else
+			secao("ÓCULOS")
 			itens(V.faces, "face")
 			secao("CORRENTE")
 			itens(V.pescocos, "pescoco")
+			secao("BRINCO")
+			itens(V.brincos, "orelha")
+			secao("GRILLZ (DENTES)")
+			itens(V.grillz, "dente")
+			secao("RELÓGIO")
+			itens(V.relogios, "pulso")
 		end
 	end
 
@@ -472,52 +542,66 @@ function Menu.iniciar(gui: ScreenGui)
 		desfoque.Enabled = false
 		UI.janelaAberta("Menu", false)
 	end
-	local function textoBotao(): string
+	function textoBotao(): string
 		if modo == "entrar" then
 			return "JOGAR"
 		elseif modo == "barbeiro" then
 			return ("CORTAR · $%d"):format(precoCorte)
+		elseif modo == "loja" then
+			local custo = custoLoja()
+			return if custo > 0 then "COMPRAR · " .. UI.dinheiro(custo) else "VESTIR"
 		end
 		return "SALVAR"
 	end
-	function abrirTela(novoModo: string)
+	function abrirTela(novoModo: string, loja: string?)
 		modo = novoModo
+		lojaAtual = if modo == "loja" then loja else nil
+		local infoLoja = lojaAtual and LV.lojas[lojaAtual]
 		if modo == "entrar" then
 			tocarMusica()
 		end
 		local barbeiro = modo == "barbeiro"
+		local soUmaAba = if barbeiro then "Cabelo" elseif infoLoja then infoLoja.aba else nil
 		fundo.Visible = true
 		desfoque.Enabled = true
 		UI.janelaAberta("Menu", true)
-		titulo.Text = if barbeiro then "BARBEARIA" else NOME_JOGO
+		titulo.Text = if barbeiro then "BARBEARIA" elseif infoLoja then infoLoja.titulo else NOME_JOGO
 		textoPrincipal.Text = textoBotao()
-		principal.BackgroundColor3 = if barbeiro then C.verde else C.vermelho
+		principal.BackgroundColor3 = if barbeiro or infoLoja then C.verde else C.vermelho
 		principal.Size = if modo == "entrar" then UDim2.new(1, -32, 0, 50) else UDim2.new(1, -158, 0, 50)
 		cancelar.Visible = modo ~= "entrar"
 		subtitulo.TextColor3 = C.cinza
 		subtitulo.Text = if modo == "entrar"
 			then "Monte seu criminoso e entre na cidade"
 			elseif barbeiro then "Escolha o corte e veja na prévia"
+			elseif infoLoja then infoLoja.subtitulo
 			else "Mude o visual do seu personagem"
 		aviso.Visible = modo == "entrar"
-		botaoAvatar.Visible = not barbeiro
-		-- na barbearia só aparece a aba Cabelo
+		botaoAvatar.Visible = soUmaAba == nil
+		-- na barbearia só aparece a aba Cabelo; numa loja, só a aba dela
 		for id, a in botoesAbas do
-			a.botao.Visible = not barbeiro or id == "Cabelo"
+			a.botao.Visible = soUmaAba == nil or id == soUmaAba
 		end
-		if barbeiro then
-			abaAtual = "Cabelo"
+		if soUmaAba then
+			abaAtual = soUmaAba
 		elseif abaAtual == "Cabelo" and player:GetAttribute("TemVisual") then
 			abaAtual = "Corpo"
 		end
 		task.spawn(function()
-			local ok, e = funcVisual:InvokeServer("pegar")
+			local ok, e, lista = funcVisual:InvokeServer("pegar")
 			if ok and typeof(e) == "table" then
 				escolha = e
 			end
-			if barbeiro then
-				escolha.avatar = false -- o corte usa o visual do jogo
+			comprados = {}
+			if typeof(lista) == "table" then
+				for _, k in lista do
+					comprados[k] = true
+				end
 			end
+			if soUmaAba then
+				escolha.avatar = false -- o corte e a loja usam o visual do jogo
+			end
+			textoPrincipal.Text = textoBotao()
 			desenharAba()
 			pedirPrevia()
 		end)
@@ -529,8 +613,21 @@ function Menu.iniciar(gui: ScreenGui)
 			return
 		end
 		ocupado = true
-		textoPrincipal.Text = if modo == "entrar" then "ENTRANDO..." elseif modo == "barbeiro" then "CORTANDO..." else "SALVANDO..."
+		textoPrincipal.Text = if modo == "entrar" then "ENTRANDO..." elseif modo == "barbeiro" then "CORTANDO..."
+			elseif modo == "loja" then "COMPRANDO..." else "SALVANDO..."
 		task.spawn(function()
+			if modo == "loja" then
+				local ok, msg = funcVisual:InvokeServer("comprar", { loja = lojaAtual, escolha = escolha })
+				if ok then
+					fecharTela()
+				else
+					subtitulo.Text = tostring(msg or "Não deu para comprar")
+					subtitulo.TextColor3 = C.vermelho
+					textoPrincipal.Text = textoBotao()
+				end
+				ocupado = false
+				return
+			end
 			if modo == "barbeiro" then
 				local ok, msg = funcVisual:InvokeServer("cortar", escolha)
 				if ok then
@@ -556,6 +653,13 @@ function Menu.iniciar(gui: ScreenGui)
 		remotes:WaitForChild("Barbearia").OnClientEvent:Connect(function(preco)
 			precoCorte = tonumber(preco) or 0
 			abrirTela("barbeiro")
+		end)
+	end)
+	task.spawn(function()
+		remotes:WaitForChild("LojaVisual").OnClientEvent:Connect(function(loja)
+			if typeof(loja) == "string" and LV.lojas[loja] then
+				abrirTela("loja", loja)
+			end
 		end)
 	end)
 	cancelar.MouseButton1Click:Connect(fecharTela)
