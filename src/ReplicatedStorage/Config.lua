@@ -744,14 +744,16 @@ Config.Soco = {
 	-- cotovelo = dobra, pulso = giro do punho em volta do antebraço, tronco = giro da cintura, inclinar = tronco
 	-- para frente. Medidas no boneco: guarda = punhos na frente do queixo; estendido = braço esticado no meio.
 	-- O braço passa de uma pose para outra girando direto (CFrame:Lerp), sem dar volta.
-	guarda = { ombro = { 60, 15, -56 }, cotovelo = 75, pulso = -95 },
-	guarda1p = { ombro = { 45, 0, -44 }, cotovelo = 65, pulso = -90 }, -- só o que você vê em 1ª pessoa (cantos de baixo)
+	-- pulso: com +85 a palma fica para baixo/para dentro e os nós para a frente (Felipe 07/12: "palma da mão pra
+	-- baixo"). Os números antigos (−95 / −165) deixavam a palma para fora/para cima, o punho parecia ao contrário.
+	guarda = { ombro = { 60, 15, -56 }, cotovelo = 75, pulso = 85 },
+	guarda1p = { ombro = { 45, 0, -44 }, cotovelo = 65, pulso = 90 }, -- só o que você vê em 1ª pessoa (cantos de baixo)
 	-- SOCO DE VERDADE: o braço recua (preparo), sai rápido girando o tronco e o punho (palma para baixo),
 	-- segura no ponto do impacto e volta para a guarda. Fases em fração da duração.
 	golpe = {
 		fasePreparo = 0.14, faseEstalo = 0.36, faseSegura = 0.5,
-		preparo = { ombro = { 50, 45, -56 }, cotovelo = 110, pulso = -95, tronco = -12 },
-		estendido = { ombro = { 50, 70, 36 }, cotovelo = 0, pulso = -165, tronco = 25, inclinar = -4 },
+		preparo = { ombro = { 50, 45, -56 }, cotovelo = 110, pulso = 85, tronco = -12 },
+		estendido = { ombro = { 50, 70, 36 }, cotovelo = 0, pulso = 15, tronco = 25, inclinar = -4 },
 		outraMao = 12, -- o outro braço fecha mais a guarda (cotovelo) durante o soco
 	},
 	-- PUNHO CERRADO no lugar da mão (malha "Clenched Fist" da Creator Store, em ServerStorage > Punhos)

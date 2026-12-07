@@ -423,6 +423,10 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
     trocam de sinal). Entre poses o braço gira direto com `CFrame:Lerp` (ângulos de Euler davam voltas estranhas).
     Soco = preparo (recua, tronco −12°) → estalo (sai rápido, braço esticado, tronco +25°, punho vira palma para
     baixo) → segura → volta para a guarda; `duracaoAnimacao = 0.4`. O outro braço fecha a guarda.
+  - **Palma para baixo** (07/12/2026, "punhos ao contrário"): o `pulso` antigo (−95 guarda, −165 soco) deixava a
+    palma para fora/para cima. Agora guarda 85, guarda1p 90, preparo 85, estendido 15 (= +180°): no soco esticado
+    nós para a frente, palma para baixo e polegar para dentro, nas duas mãos (medido pelas juntas e visto em print).
+    Na mão, −Y = nós dos dedos, −Z = polegar, palma = −X na direita e +X na esquerda.
   - Os números foram ACHADOS POR BUSCA no boneco (cadeia LowerTorso → Waist → Shoulder → Elbow → Wrist com os
     C0/C1 das juntas): guarda = punhos na frente do queixo (~0,4 do centro, 1,3 à frente). A antiga
     (ombro 45, fechar −28, cotovelo 115) deixava as mãos AO LADO da cabeça ("mãos para cima"). Para mexer, refaça a busca.
