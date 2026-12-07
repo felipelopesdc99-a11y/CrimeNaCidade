@@ -2505,15 +2505,20 @@ Config.NomeJogo = { pt = "REIS DA CIDADE", en = "KINGS OF THE CITY" }
 -- MÚSICA DA TELA INICIAL (toca só na tela de entrada, para ao clicar JOGAR)
 -- Batidas de rap grátis da loja da Roblox (DistrokidOfficial). Para trocar: ponha outro id de "alternativas".
 Config.MusicaMenu = {
-	id = 74707859574076, -- "Base de Rap Agresivo (EL Gangster)", 3 min 15 s, só batida
+	-- 07/12/2026 (Felipe: "música mais gangster EUA"): G-funk da Costa Oeste dos EUA (anos 90).
+	-- Começa JÁ na tela de carregamento (ReplicatedFirst/TelaCarregamento, que tem o MESMO id escrito lá:
+	-- trocou aqui, troque lá) e continua sem cortar na criação do personagem; some ao apertar JOGAR.
+	id = 98844814917524, -- "Golden Era G-Funk" (4 min 14 s)
 	volume = 0.45,
 	entrada = 2, -- segundos para o som subir
 	saida = 1.5, -- segundos para sumir depois do JOGAR
 	alternativas = {
-		104710949810835, -- Street Kings Rap Beat (1 min 39 s)
-		107558212312864, -- LOS GANGSTER, beat de freestyle (3 min 19 s)
-		128563409090413, -- Rap / Trap Beat (2 min 9 s)
-		92774322259700, -- Rap hip-hop type beat Gomood (2 min 1 s)
+		1842771788, -- "G Funkin" (APM, 2 min 37 s, instrumental)
+		73708280361606, -- "Westwave Legacy" (2 min 28 s)
+		74848802860951, -- "G-Funk Style No. 4" (3 min 35 s)
+		93671724863114, -- "Low and Slow Road" (4 min)
+		1836378522, -- "Gangster" (APM, 4 min 14 s)
+		74707859574076, -- a antiga: "Base de Rap Agresivo (EL Gangster)"
 	},
 }
 

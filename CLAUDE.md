@@ -1522,3 +1522,21 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   compra cobra uma vez só, joia não passa pela loja de roupas, 👕 Estilo não deixa vestir casaco não comprado, joias
   cobraram $260 mil (corrente + grillz de ouro) e apareceram no boneco. NÃO testado: salvar/carregar de verdade (DataStore),
   celular, 2 jogadores vendo a roupa nova.
+
+## Música G-funk, capas e vídeo de divulgação (07/12/2026)
+- Música (Felipe: "mais gangster EUA"): `Config.MusicaMenu.id = 98844814917524` ("Golden Era G-Funk"). Começa JÁ na
+  tela de carregamento (`TelaCarregamento.client.lua` tem o MESMO id em `MUSICA_ID`: trocou num, troque no outro) e o
+  `Menu.lua` continua o mesmo Sound "MusicaMenu" (atributo "Menu"); se ninguém adotar em 25 s ela some.
+- **Capas** em `entregas/Capas/`: `icone_pt/en.png` (512) e `miniatura_1_rua / 2_noite / 3_gangue _pt/_en.png`
+  (1920×1080), título "REIS DA CIDADE"/"KINGS OF THE CITY" com coroa e "ROUBE · DOMINE · REINE". Gerador:
+  `python -X utf8 ferramentas/capas/montar_capas.py <pasta de prints> <saída>` (print `icone_*` = ícone,
+  `miniatura_*` = miniatura; `_d` no fim põe o título à direita).
+- **Vídeo** `video_demo_pt/en.mp4` (32 s, sem som): capa → tiro na AK nos bonecos → posto (mangueira + abastecer,
+  +$35) → joalheria (alarme) → carro com neon a 104 km/h → "JOGUE AGORA NO ROBLOX". Gerador:
+  `python -X utf8 ferramentas/capas/montar_video.py <roteiro.txt> <saída.mp4> <pt|en> [capa.png]`
+  (roteiro: `arquivo.mp4 | início | duração | LEGENDA` por linha; legenda em cima no meio).
+- Como as fotos foram feitas (no Play, some ao parar): "estátua" = clone do boneco com todas as peças ancoradas
+  (sem juntas) posto onde quiser; câmera própria `BindToRenderStep` Scriptable; `video_capture` do MCP grava a 15 fps.
+  Arma de Uzi/Escopeta não vai junto no clone (só o Handle): copiar as peças visíveis da arma pela mão.
+- Onde subir: Creator Hub > o jogo > Configurações > Ícone / Miniaturas (por idioma em Localização). O vídeo vai como
+  miniatura de vídeo (a Roblox pede vídeo aprovado/conta verificada para isso).

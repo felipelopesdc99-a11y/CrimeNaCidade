@@ -11,10 +11,25 @@ local TweenService = game:GetService("TweenService")
 local LocalizationService = game:GetService("LocalizationService")
 local ContentProvider = game:GetService("ContentProvider")
 
+-- música (a mesma do Config.MusicaMenu.id: trocou lá, troque aqui). Toca desde já e o Menu.lua continua com ela
+-- na criação do personagem (procura o Sound "MusicaMenu" no SoundService). Se ninguém pegar, some sozinha.
+local MUSICA_ID = 98844814917524
+local MUSICA_VOLUME = 0.45
+
 local MIN_TEMPO = 3 -- s na tela, no mínimo (dá tempo de ler o nome)
 local MAX_ESPERA = 35 -- s: depois disso sai mesmo sem tudo pronto
 
 local player = Players.LocalPlayer
+
+local SoundService = game:GetService("SoundService")
+local musica = Instance.new("Sound")
+musica.Name = "MusicaMenu"
+musica.SoundId = "rbxassetid://" .. MUSICA_ID
+musica.Looped = true
+musica.Volume = 0
+musica.Parent = SoundService
+musica:Play()
+TweenService:Create(musica, TweenInfo.new(2.5), { Volume = MUSICA_VOLUME }):Play()
 local pt = true
 pcall(function()
 	pt = string.sub(string.lower(LocalizationService.RobloxLocaleId), 1, 2) == "pt"
@@ -260,3 +275,14 @@ end
 TweenService:Create(fundo, info, { BackgroundTransparency = 1 }):Play()
 task.wait(0.7)
 gui:Destroy()
+
+-- a tela de entrada adota a música (atributo "Menu"); quem não for para ela (ex.: renasceu direto) perde a música
+task.delay(25, function()
+	if musica.Parent and not musica:GetAttribute("Menu") then
+		local t = TweenService:Create(musica, TweenInfo.new(2), { Volume = 0 })
+		t.Completed:Connect(function()
+			musica:Destroy()
+		end)
+		t:Play()
+	end
+end)

@@ -513,13 +513,20 @@ function Menu.iniciar(gui: ScreenGui)
 		if not M or musica then
 			return
 		end
-		local som = Instance.new("Sound")
-		som.Name = "MusicaMenu"
-		som.SoundId = "rbxassetid://" .. tostring(M.id)
-		som.Looped = true
-		som.Volume = 0
-		som.Parent = SoundService
-		som:Play()
+		-- a tela de carregamento (ReplicatedFirst) já começou a música: continua com ela, sem cortar
+		local som = SoundService:FindFirstChild("MusicaMenu")
+		if not (som and som:IsA("Sound")) then
+			som = Instance.new("Sound")
+			som.Name = "MusicaMenu"
+			som.SoundId = "rbxassetid://" .. tostring(M.id)
+			som.Looped = true
+			som.Volume = 0
+			som.Parent = SoundService
+		end
+		som:SetAttribute("Menu", true)
+		if not som.IsPlaying then
+			som:Play()
+		end
 		TweenService:Create(som, TweenInfo.new(M.entrada or 2), { Volume = M.volume or 0.45 }):Play()
 		musica = som
 	end
