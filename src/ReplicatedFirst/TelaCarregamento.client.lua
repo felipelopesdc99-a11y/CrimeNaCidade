@@ -28,7 +28,7 @@ local DICAS = {
 		"DIRTY cash drops when you die. Launder it at the laundromat, car wash or club to turn it into BANK money."),
 	T("Comece trabalhando no posto ou no restaurante: é dinheiro limpo e seguro.",
 		"Start by working at the gas station or the restaurant: clean, safe money."),
-	T("Aperte I (ou toque no ícone do celular) para ver mochila, missões, mapa e GPS.",
+	T("Aperte TAB (ou toque no ícone do celular) para ver mochila, missões, mapa e GPS.",
 		"Press I (or tap the phone icon) for your backpack, missions, map and GPS."),
 	T("Nos primeiros 5 minutos você está protegido. Atirar ou assaltar tira a proteção.",
 		"You are protected for your first 5 minutes. Shooting or robbing removes it."),

@@ -4,7 +4,7 @@
 	  peças, montarMochila). Qualquer um pode pegar com E. Some depois de Config.Saque.duracao segundos.
 	- Saque que cai perto (Config.Saque.raioJuntar) de uma mochila que já está no chão ENTRA nela (Felipe,
 	  04/12/2026: "para não ficar acumulando"); o tempo para sumir volta a contar.
-	- Inventário (tecla I): "Usar" (comida, energético) e "Largar" (cai no chão do seu lado).
+	- Inventário (tecla TAB): "Usar" (comida, energético) e "Largar" (cai no chão do seu lado).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

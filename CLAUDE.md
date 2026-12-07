@@ -99,7 +99,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - **Inventário/Celular** (InventarioUI.lua): fechado, é só um **ícone de celular no meio da lateral direita**
   (`IconeCelular`, desenhado com Frames, bolinha vermelha com convite de facção; desde 04/12/2026 — a "ponta" do aparelho
   aparecendo na borda foi tirada, pedido do Felipe). Aberto, o aparelho (320×600) entra deslizando da direita. Abre com
-  **I ou M** (lido por UserInputService e ContextActionService prioridade 100000, com trava de 0,25 s) ou clicando no ícone.
+  **TAB ou M** (desde 07/12/2026; o I não funcionava para o Felipe; o TAB do Roblox abria a lista de jogadores e foi "afundado" pela prioridade; lido por UserInputService e ContextActionService prioridade 100000, com trava de 0,25 s) ou clicando no ícone.
   **ALT segurado solta o mouse** (botão Modal invisível) para clicar. Com o celular aberto a câmera continua girando.
   Linhas dos apps (`linha`/`secao`, 04/12/2026, "melhore para ficar melhor de ler"): letra de TAMANHO FIXO (título 16,
   detalhe 13 claro, seção 13) em vez de TextScaled, texto comprido quebra e o cartão cresce (AutomaticSize); 1 botão
@@ -1414,13 +1414,13 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Testado: rajada de 12 tiros da AK = 12 cápsulas deitadas no chão ~3 studs à direita, somem em ~7 s; AWP soltou a
   cápsula ~0,6 s depois do tiro; print do clarão congelado; sem erro na Saída. Não testado: 2 jogadores, celular.
 
-## Ícones dos itens, navegação do celular e 📸 Flagra (05/12/2026, testado no Play e no simulador de celular)
+## Ícones dos itens e navegação do celular (05/12/2026, testado no Play e no simulador de celular)
 - Pedido do Felipe: "melhora os ícones dos itens do inventário, pode refazer todos; revise a navegação dos apps do
   celular; quero uma rede social dentro do jogo (invente um nome): foto em 3ª ou 1ª pessoa, postar com legenda, seguir
   outros players (mundial, não só no servidor)".
 - **Ícones dos itens**: `ferramentas/assets/icones_itens.py` (lista ITENS = id, desenho do game-icons.net, cor; 159
   entradas: todas as armas, munições, utilitários, peixes, roubados, contrabando, ferramentas, acessórios, Colete, Capacete
-  e os desenhos do Flagra `_camera/_coracao/_mais/_pessoa/_compartilhar`) baixa os PNG, monta a folha
+  (as células 154–158 da folha eram do Flagra e ficaram sem uso)) baixa os PNG, monta a folha
   `entregas/IconesItens.png` (16 colunas × 64 px) e GERA `ReplicatedStorage/IconesItens.lua`
   (`FOLHA = rbxassetid://85998017578824`, `IconesItens.aplicar(img, id)`). Item novo: põe na lista, roda
   `python -I -X utf8 ferramentas/assets/icones_itens.py <pasta de trabalho>`, sobe a folha (upload_image) e troca o FOLHA
@@ -1428,35 +1428,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - **Navegação do celular** (InventarioUI): no toque os botões das linhas ficam 92×40 e o X/voltar maiores; deslizar o
   dedo para a direita dentro de um app volta (TouchSwipe), Backspace no PC também; tocar fora do celular fecha (`foraCelular`).
   App com `iconeItem` usa o desenho da folha de itens (grade e cabeçalho).
-- **📸 Flagra** = rede social (app rosa no celular). `Config.Flagra`, servidor `Sistemas/Flagra.lua` (RemoteFunction
-  `Flagra`: eu, perfil, buscar, feed "explorar"/"seguindo", postar, foto, curtir, apagar, seguir, deixar, modelo;
-  RemoteEvent `FlagraAviso`), cliente `Cliente/Flagra.lua` (câmera + app) e `Cliente/FotoCena.lua`.
-  - MUNDIAL: perfil de cada um no DataStore `Flagra_v1` (chave "u<userId>": seguindo, seguidores, últimos 15 posts,
-    curtidos); feed Explorar = MemoryStore SortedMap `FlagraRecentes_v1` (7 dias, todos os servidores); "Seguindo" filtra
-    os 200 mais recentes por quem você segue; avisos de curtida/seguidor por MessagingService (`FlagraAviso_v1`).
-    Legenda passa pelo filtro de texto da Roblox; quem não pode usar chat posta só a foto. Sem DataStore (Studio sem
-    "acesso às APIs") tudo fica na memória do servidor e o app mostra "⚠ Modo de teste". Os serviços são abertos em
-    `task.spawn` (no Studio o MemoryStore travava o Main e o servidor não subia).
-  - A FOTO: o print de verdade só pode ser enviado com o jogo PUBLICADO (CaptureService: salvar na galeria → permissão
-    → StartUploadCaptureAsync → moderação → assetId; `subirFoto` no cliente, `foto` no servidor). Por isso todo post guarda
-    a CENA (câmera, FOV, hora, até 6 jogadores com posição/giro e o visual do Visual.lua) e quem abre o post MONTA a cena
-    numa ViewportFrame (FotoCena: copia as peças ancoradas do mapa na frente da câmera, até 2.200 no PC / 1.000 no celular;
-    os bonecos o servidor monta com `Visual.modeloDe` e manda por `PlayerGui.FlagraModelos`). Quando o print fica pronto
-    ele substitui a cena. Terreno e carros não aparecem na cena.
-  - MODO CÂMERA: o celular fecha, o HUD some (só cantoneiras, botão branco, 🔄 1ª/3ª e X); atributo `Fotografando`
-    (ArmasCliente, Socos, Utilitarios e ControlesToque ignoram clique/teclas; a arma volta para a barra). PC: clique ou
-    ENTER tira, V troca, Q sai. Toque: arrastar o dedo gira a câmera (`Camera.girarToque`). Depois: prévia + legenda +
-    POSTAR / Tirar outra / Descartar; postado, o celular abre no Perfil.
-  - App: abas Seguindo / Explorar / Perfil, TIRAR FOTO, cartões (rosto, @usuário, tempo, 📍 bairro, foto, legenda,
-    ❤ curtir, Seguir, Apagar com "Certeza?"); só a 1ª foto do feed monta sozinha, as outras "Toque para ver" (no máximo
-    2 cenas montadas). Perfil com contadores e busca por @usuário; tocar no nome abre o perfil de outro (Seguir/Deixar).
-  - Limites: 45 s entre posts, 0,4 s entre curtidas, 1 s entre seguir/deixar, seguir no máximo 200.
-  - Testado (05/12): foto em 1ª e 3ª pessoa no PC (o boneco aparece na cena do post), postar com legenda, perfil,
-    feed, curtir/descurtir, seguir/deixar/perfil de outro, buscar "Roblox", apagar; no simulador (Galaxy A16): app,
-    modo câmera (arrastar girou 30°) e prévia. NÃO testado: DataStore/MemoryStore de verdade, 2 jogadores, foto real
-    (só com o jogo publicado e o questionário de maturidade preenchido).
-  - Testar pelo MCP: o `EscolherTime:FireServer()` pula o JOGAR do menu e a câmera fica Scriptable (arrastar não gira):
-    ponha `workspace.CurrentCamera.CameraType = Custom` num `task.delay` (o execute_luau volta a câmera ao terminar).
+- **📸 Flagra (rede social) foi REMOVIDO** (Felipe, 07/12/2026: "Tira esse app flagra do jogo e de qualquer dados
+  interno"): saíram Config.Flagra, remotes Flagra/FlagraAviso, Sistemas/Flagra.lua, Cliente/Flagra.lua, Cliente/FotoCena.lua,
+  Visual.escolhaDe/modeloDe, o atributo Fotografando e o app do celular. Os DataStore/MemoryStore dele nunca chegaram a
+  existir (o jogo não foi publicado). Testar pelo MCP sem clicar no JOGAR: `EscolherTime:FireServer()` e
+  `workspace.CurrentCamera.CameraType = Custom` num `task.delay`.
 
 ## Pronto para lançar: salvamento, antitrapaça, carregamento e tutorial (05/12/2026, testado no Play)
 - Pedido do Felipe: "quero lançar o jogo... banco de dados, tudo para funcionar 100% online, testes de segurança
@@ -1505,8 +1481,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   este passo" e "Pular tutorial" (toque 2 vezes). Passo "chegar" = 12 studs da BORDA do prédio (GetBoundingBox).
   Atributos TutorialPasso (0 = desligado) / TutorialProgresso; o celular publica `CelularApp`. Salvo em Dados "Tutorial".
   Testado no Play do começo ao fim (trabalho de verdade pelas bombas, tiro com o mouse, caixa, clique no app).
-- `ferramentas/verificar.py`: módulos com o mesmo nome (Flagra/Tutorial do servidor e do cliente) juntam as funções.
+- `ferramentas/verificar.py`: módulos com o mesmo nome (Tutorial do servidor e do cliente) juntam as funções.
 - Entregas: `entregas/GuiaDePublicacao.md` (passo a passo para o Felipe publicar, configurações, questionário,
   criar os itens de Robux, teste, descrição pt/en) e `entregas/PedidosDeImagem_PaginaDoJogo.md` (prompts para o GPT:
-  ícone, 7 miniaturas, imagens da loja, regras da Roblox).
+  ícone, 6 miniaturas, imagens da loja, regras da Roblox).
 - NÃO testado (só com o jogo publicado): DataStore de verdade, ProcessReceipt de verdade, 2 jogadores, celular real.

@@ -231,7 +231,6 @@ function ControlesToque.iniciar()
 		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
 		local vivo = hum ~= nil and hum.Health > 0
 		local janela = player:GetAttribute("UIAberta") == true or player:GetAttribute("CelularAberto") == true
-			or player:GetAttribute("Fotografando") == true
 		local sentado = hum ~= nil and hum.SeatPart ~= nil
 		local armadoMoto = sentado and Camera.armadoNoVeiculo()
 		local mostrar = ligado and vivo and not janela and (not sentado or armadoMoto)

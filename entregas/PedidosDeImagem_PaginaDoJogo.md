@@ -101,15 +101,7 @@ Variação (se quiser testar 2 ícones):
 
 ---
 
-## 8. Miniatura — rede social Flagra (1920 × 1080)
-
-> Crie uma imagem 1920×1080: em primeiro plano, a mão de um boneco estilo Roblox segurando um celular com a tela de
-> uma rede social rosa chamada **"Flagra"** mostrando a foto de um carro com neon e um coração com "128". Ao fundo,
-> desfocado, a cidade à noite. Texto: **"POSTE SEUS FLAGRAS"**. Render 3D estilo Roblox.
-
----
-
-## 9. Imagem quadrada para os itens da loja de Robux (opcional, 512 × 512 cada)
+## 8. Imagem quadrada para os itens da loja de Robux (opcional, 512 × 512 cada)
 
 Peça uma de cada vez, todas com **fundo escuro com raios dourados** e o objeto no centro, render 3D estilo Roblox:
 

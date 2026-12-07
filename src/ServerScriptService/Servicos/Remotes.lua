@@ -23,8 +23,8 @@ if not pasta then
 	pasta.Parent = ReplicatedStorage
 end
 
-local EVENTOS = { "EscolherTime", "Disparar", "Recarregar", "EfeitoTiro", "Prender", "Notificar", "AbrirLoja", "Agachar", "Rolar", "Inventario", "InventarioAcao", "Energia", "DistribuirPonto", "Alerta", "Socar", "Veiculo", "Dev", "Acerto", "Mirar", "Abate", "Acessorio", "Barbearia", "Dano", "Morte", "Guarda", "Utilitario", "Explosao", "Dica", "Buzina", "FlagraAviso", "Tutorial" }
-local FUNCOES = { "Comprar", "Faccao", "Ranking", "Visual", "Imovel", "LojaRobux", "SaqueChao", "Indicacao", "Flagra" }
+local EVENTOS = { "EscolherTime", "Disparar", "Recarregar", "EfeitoTiro", "Prender", "Notificar", "AbrirLoja", "Agachar", "Rolar", "Inventario", "InventarioAcao", "Energia", "DistribuirPonto", "Alerta", "Socar", "Veiculo", "Dev", "Acerto", "Mirar", "Abate", "Acessorio", "Barbearia", "Dano", "Morte", "Guarda", "Utilitario", "Explosao", "Dica", "Buzina", "Tutorial" }
+local FUNCOES = { "Comprar", "Faccao", "Ranking", "Visual", "Imovel", "LojaRobux", "SaqueChao", "Indicacao" }
 
 ------------------------------------------------------------------------ limites
 local PADRAO_EVENTO = { taxa = 15, pico = 30 }
@@ -35,7 +35,6 @@ local LIMITES = {
 	Socar = { taxa = 12, pico = 20 },
 	Agachar = { taxa = 12, pico = 25 },
 	Guarda = { taxa = 10, pico = 20 },
-	Flagra = { taxa = 10, pico = 30 }, -- abrir um post pede o boneco de cada pessoa da foto
 	Comprar = { taxa = 6, pico = 15 },
 }
 local EXPULSAR = 600 -- pedidos ignorados em 60 s (um jogador normal fica em 0)

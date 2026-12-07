@@ -1,7 +1,7 @@
 --[[
 	CELULAR — fechado, só um ÍCONE de celular no meio da lateral direita (pedido do Felipe, 04/12/2026: a
 	"ponta" do aparelho aparecendo na borda ficava ruim). Aberto, o aparelho entra deslizando da direita.
-	Abrir: I ou M, ou clique no ícone (segure ALT para soltar o mouse). No celular/tablet: toque.
+	Abrir: TAB ou M, ou clique no ícone (segure ALT para soltar o mouse). No celular/tablet: toque.
 	Aberto, a câmera continua girando com o mouse; para clicar nos apps, segure ALT.
 	Tela inicial com aplicativos:
 	  🎒 Mochila   — grade de quadradinhos (GradeItens): sujo em pilhas de $5 mil, armas, munição, itens; tocar mostra as ações
@@ -28,7 +28,6 @@ local Niveis = require(ReplicatedStorage:WaitForChild("Niveis"))
 local UI = require(script.Parent.UI)
 local Mapa = require(script.Parent.Mapa)
 local GradeItens = require(script.Parent.GradeItens)
-local Flagra = require(script.Parent.Flagra)
 local IconesItens = require(ReplicatedStorage:WaitForChild("IconesItens"))
 local Menu = require(script.Parent.Menu)
 local TerritoriosCliente = require(script.Parent.TerritoriosCliente)
@@ -136,7 +135,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	if UserInputService.KeyboardEnabled then
 		UI.texto({
 			Size = UDim2.new(1, -20, 0, 13), Position = UDim2.new(0, 10, 1, -31), TextScaled = false, TextSize = 11,
-			Text = "Segure ALT para clicar · I ou M fecha", Font = Enum.Font.GothamMedium, TextColor3 = CINZA, Parent = tela,
+			Text = "Segure ALT para clicar · TAB ou M fecha", Font = Enum.Font.GothamMedium, TextColor3 = CINZA, Parent = tela,
 		})
 	end
 
@@ -1006,7 +1005,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		else
 			secao("⌨ TECLAS")
 			linha("Shift correr · Ctrl deslizar · C agachar", "Correr, deslizar e atirar gastam energia", nil)
-			linha("V câmera · R recarregar · I/M celular", "E interage com balcões e objetos", nil)
+			linha("V câmera · R recarregar · TAB/M celular", "E interage com balcões e objetos", nil)
 			linha("Clique sem arma: soco 👊", "Aperte o número da arma de novo para guardar", nil)
 		end
 	end
@@ -1096,10 +1095,6 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			end },
 		})
 	end
-	-- 📸 FLAGRA (rede social do jogo, Cliente/Flagra.lua): o app desenha na mesma lista dos outros
-	APPS.Flagra = function()
-		Flagra.desenharApp(lista)
-	end
 	local ICONES = {
 		{ id = "Mochila", icone = "mochila", nome = "Mochila", cor = Color3.fromRGB(220, 120, 45) },
 		{ id = "Mapa", icone = "mapa", nome = "Mapa", cor = Color3.fromRGB(40, 170, 120) },
@@ -1110,7 +1105,6 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		{ id = "Ranking", icone = "ranking", nome = "Ranking", cor = Color3.fromRGB(240, 145, 25) },
 		{ id = "Procurados", icone = "alvo", nome = "Procurados", cor = Color3.fromRGB(190, 35, 35) },
 		{ id = "Casa", icone = "casa", nome = "Casa", cor = Color3.fromRGB(200, 150, 50) },
-		{ id = "Flagra", iconeItem = "_camera", nome = "Flagra", cor = Color3.fromRGB(225, 60, 140) },
 		{ id = "Convidar", icone = "pessoa", nome = "Convidar", cor = Color3.fromRGB(35, 165, 95) },
 		{ id = "Guia", icone = "guia", nome = "Guia", cor = Color3.fromRGB(80, 90, 120) },
 		-- apps com "acao" não abrem tela no celular: fazem outra coisa (e fecham o celular)
@@ -1159,7 +1153,6 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		if mapaGrande then
 			mapaGrande.quadro.Parent = nil -- guarda o mapa (não apaga junto com a lista)
 		end
-		Flagra.guardarFotos() -- as fotos montadas do Flagra também (montar de novo é pesado)
 		for _, c in lista:GetChildren() do
 			if c:IsA("GuiObject") then
 				c:Destroy()
@@ -1305,7 +1298,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	-- tecla embaixo (ou "toque" no celular/tablet)
 	local teclaIcone = UI.texto({
 		Size = UDim2.new(1, 0, 0, 12), Position = UDim2.new(0, 0, 1, -13), TextScaled = false, TextSize = 10,
-		Text = "I", Font = Enum.Font.GothamBlack, TextColor3 = AMARELO, ZIndex = 21, Parent = aba,
+		Text = "TAB", Font = Enum.Font.GothamBlack, TextColor3 = AMARELO, ZIndex = 21, Parent = aba,
 	})
 	task.spawn(function() -- celular: não tem tecla, a letra some
 		while teclaIcone.Parent do
@@ -1363,20 +1356,6 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	aba.MouseButton1Click:Connect(function()
 		abrir(true)
 	end)
-	Flagra.ligar({
-		redesenhar = function()
-			if aberto and appAtual == "Flagra" then
-				desenhar()
-			end
-		end,
-		fecharCelular = function()
-			abrir(false)
-		end,
-		abrirCelular = function() -- volta ao app Flagra (saiu da câmera, postou)
-			appAtual = "Flagra"
-			abrir(true)
-		end,
-	})
 
 	-- o ícone do celular aparece quando o jogador entra no jogo (a tela inicial fica limpa)
 	player.CharacterAdded:Connect(function()
@@ -1430,10 +1409,11 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		desenhar()
 	end)
 
-	-- TECLAS I e M. Escutamos de dois jeitos (UserInputService e ContextActionService com prioridade
-	-- máxima) porque o Roblox às vezes "engole" o I (zoom da câmera). O que chegar primeiro vale;
+	-- TECLAS TAB e M (Felipe, 07/12/2026: o I não funcionava, trocou para o TAB; o TAB do Roblox abria a lista de
+	-- jogadores: o ContextActionService com prioridade máxima "afunda" o aperto e só o celular abre).
+	-- Escutamos de dois jeitos (UserInputService e ContextActionService); o que chegar primeiro vale;
 	-- a trava de 0,25 s impede abrir e fechar no mesmo aperto.
-	local TECLAS = { [Enum.KeyCode.I] = true, [Enum.KeyCode.M] = true }
+	local TECLAS = { [Enum.KeyCode.Tab] = true, [Enum.KeyCode.M] = true }
 	local ultimaTecla = 0
 	local function apertouTecla()
 		if UserInputService:GetFocusedTextBox() or not player.Character then
@@ -1455,7 +1435,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			apertouTecla()
 		end
 		return Enum.ContextActionResult.Sink
-	end, false, 100000, Enum.KeyCode.I, Enum.KeyCode.M)
+	end, false, 100000, Enum.KeyCode.Tab, Enum.KeyCode.M)
 
 	-- (no celular/tablet basta tocar no ícone)
 end

@@ -164,11 +164,6 @@ local LISTA = {
 	Empunhadura = { 151, Color3.fromRGB(200, 205, 215) }, -- delapouite/hand-grip
 	Colete = { 152, Color3.fromRGB(120, 170, 255) }, -- skoll/kevlar-vest
 	Capacete = { 153, Color3.fromRGB(120, 170, 255) }, -- delapouite/american-football-helmet
-	_camera = { 154, Color3.fromRGB(255, 255, 255) }, -- delapouite/photo-camera
-	_coracao = { 155, Color3.fromRGB(255, 80, 110) }, -- skoll/hearts
-	_mais = { 156, Color3.fromRGB(255, 255, 255) }, -- zeromancer/heart-plus
-	_pessoa = { 157, Color3.fromRGB(255, 255, 255) }, -- delapouite/person
-	_compartilhar = { 158, Color3.fromRGB(255, 255, 255) }, -- delapouite/share
 }
 
 function IconesItens.de(id: string?)

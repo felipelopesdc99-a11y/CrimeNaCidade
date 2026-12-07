@@ -193,7 +193,7 @@ function Loja.iniciar()
 				return true, ("%s %s no inventário (instale no app Mochila)."):format(info.nome, nomeRaridade(fica))
 			end
 			Inventario.adicionar(player, id, info.pacote or 1)
-			return true, ("%s x%d no inventário (tecla I)."):format(info.nome, info.pacote or 1)
+			return true, ("%s x%d no inventário (tecla TAB)."):format(info.nome, info.pacote or 1)
 		elseif tipo == "veiculo" then
 			local info = Config.Veiculos[id]
 			if Veiculos.tem(player, id) then
@@ -204,7 +204,7 @@ function Loja.iniciar()
 			end
 			Veiculos.adicionar(player, id)
 			task.spawn(Dados.salvar, player)
-			return true, info.nome .. " é seu! Chame pelo app 🚗 Garagem do celular (I)."
+			return true, info.nome .. " é seu! Chame pelo app 🚗 Garagem do celular (TAB)."
 		end
 		return false, "Pedido inválido."
 	end

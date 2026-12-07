@@ -34,7 +34,7 @@ local function podeSocar(): boolean
 	if not hum or hum.Health <= 0 or hum.SeatPart or personagem:FindFirstChildOfClass("Tool") then
 		return false
 	end
-	if player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") or player:GetAttribute("Fotografando") then
+	if player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") then
 		return false
 	end
 	return os.clock() - ultimo >= Config.Soco.intervalo
@@ -94,7 +94,7 @@ local golpeN = 0
 function Socos.golpear(info)
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not info or not hum or hum.Health <= 0 or player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") or player:GetAttribute("Fotografando") then
+	if not info or not hum or hum.Health <= 0 or player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") then
 		return
 	end
 	if os.clock() - ultimoGolpe < info.cadencia or not Movimento.gastar(info.energia or 4) then

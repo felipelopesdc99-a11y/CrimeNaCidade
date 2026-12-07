@@ -933,7 +933,7 @@ Config.GolpesBrancos = {
 Config.ArmaInicial = nil -- ninguém começa armado: compre a pistola com o dinheiro do trabalho
 
 --[[
-	ITENS (aparecem no inventário, tecla I)
+	ITENS (aparecem no inventário, tecla TAB)
 	tipo: "municao" (usada ao recarregar), "roubado" (vende no receptador),
 	      "consumivel" (usa pelo inventário)
 	pacote: quantas unidades vêm numa compra
@@ -1549,29 +1549,6 @@ Config.AntiCheat = {
 	avisarACada = 10, -- escreve na Saída a cada N puxões do mesmo jogador
 }
 
--- 📸 FLAGRA — rede social do celular (Felipe, 05/12/2026: "criar uma rede social dentro do jogo... tirar uma foto em 3ª ou
--- 1ª pessoa e postar com legenda, seguir outros players, mundial"). Servidor: Sistemas/Flagra.lua; cliente: Cliente/Flagra.lua
--- (câmera e app) + Cliente/FotoCena.lua (desenha a foto). MUNDIAL: perfis e posts no DataStore `Flagra_<versao>` e o feed
--- "Explorar" (todo mundo, todos os servidores) num MemoryStore. Sem DataStore (Studio sem acesso às APIs) fica só na memória.
--- A FOTO: toda foto guarda a CENA (câmera, hora e quem aparece com o visual de cada um) e quem vê a foto monta a cena de
--- novo com o mapa (FotoCena). Com o jogo publicado, a foto DE VERDADE (print) também sobe para a Roblox (CaptureService:
--- salvar na galeria → permissão → upload → moderação) e, quando fica pronta, aparece no lugar da cena (`fotoReal`).
-Config.Flagra = {
-	nome = "Flagra",
-	versao = "v1",
-	legendaMax = 120,
-	esperaPostar = 45, -- s entre um post e outro
-	postsNoPerfil = 15, -- posts guardados no perfil de cada um (os mais velhos saem)
-	seguindoMax = 200,
-	recentesDias = 7, -- quanto tempo um post fica no feed Explorar
-	feedMax = 40, -- posts por feed
-	pessoasNaFoto = 6, -- jogadores que aparecem na cena (os mais perto da câmera)
-	distanciaPessoas = 90,
-	fotoReal = true, -- tentar subir o print de verdade (só funciona com o jogo publicado)
-	esperaUpload = 300, -- s esperando a Roblox processar o print
-	cena = { raio = 180, maxPecas = 2200, maxPecasCelular = 1000, modelosCache = 30 },
-}
-
 Config.Indicacoes = {
 	versao = "v1", -- DataStore "Indicacoes_v1" (trocar zera os códigos usados)
 	bonus = 1000, -- $ no banco para os dois
@@ -1744,7 +1721,7 @@ Config.Outdoors = {
 		{ emoji = "🥤", titulo = "BOLHAS COLA", frase = "Gelada de verdade", cor1 = Color3.fromRGB(180, 10, 20), cor2 = Color3.fromRGB(255, 70, 60) },
 		{ emoji = "💪", titulo = "ACADEMIA FORÇA TOTAL", frase = "Primeiro mês grátis", cor1 = Color3.fromRGB(30, 30, 30), cor2 = Color3.fromRGB(255, 200, 0), corTexto = Color3.new(1, 1, 1) },
 		{ emoji = "🏡", titulo = "MORE COMO UM REI", frase = "Mansões e casas para comprar ou alugar", cor1 = Color3.fromRGB(150, 110, 40), cor2 = Color3.fromRGB(240, 200, 90) },
-		{ emoji = "📱", titulo = "CELULAR NOVO", frase = "Aperte I e veja tudo da cidade", cor1 = Color3.fromRGB(60, 40, 140), cor2 = Color3.fromRGB(40, 160, 255) },
+		{ emoji = "📱", titulo = "CELULAR NOVO", frase = "Aperte TAB e veja tudo da cidade", cor1 = Color3.fromRGB(60, 40, 140), cor2 = Color3.fromRGB(40, 160, 255) },
 		{ emoji = "🚗", titulo = "LAVA-JATO BOLHA AZUL", frase = "Seu carro brilhando em minutos", cor1 = Color3.fromRGB(0, 110, 200), cor2 = Color3.fromRGB(120, 220, 255) },
 		{ emoji = "🍕", titulo = "PIZZA DA NONNA", frase = "Entrega em 30 minutos ou é de graça", cor1 = Color3.fromRGB(30, 130, 50), cor2 = Color3.fromRGB(210, 40, 40) },
 	},
@@ -1998,7 +1975,7 @@ Config.Tutorial = {
 			texto = "Ande com W A S D e CORRA segurando SHIFT. Correr gasta ENERGIA (a barra amarela embaixo da vida).",
 			textoToque = "Ande com o direcional (canto esquerdo) e toque em 🏃 para CORRER. Correr gasta ENERGIA (a barra amarela)." },
 		{ id = "celular", tipo = "cliente", titulo = "Seu celular",
-			texto = "Aperte I (ou clique no ícone do celular, na direita da tela). Lá ficam Mochila, Missões, Mapa, GPS, Garagem, Facção e muito mais.",
+			texto = "Aperte TAB (ou clique no ícone do celular, na direita da tela). Lá ficam Mochila, Missões, Mapa, GPS, Garagem, Facção e muito mais.",
 			textoToque = "Toque no ícone do CELULAR, na direita da tela. Lá ficam Mochila, Missões, Mapa, GPS, Garagem, Facção e muito mais." },
 		{ id = "irPosto", tipo = "chegar", lugar = "Posto", titulo = "Vá até o posto",
 			texto = "Siga a LINHA VERMELHA do GPS (no chão e no minimapa) até o Posto de gasolina. Trabalhar é o jeito mais seguro de começar." },

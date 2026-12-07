@@ -139,7 +139,7 @@ function UtilitariosCliente.iniciar(gui: ScreenGui)
 	end
 	UserInputService.InputBegan:Connect(function(input, processado)
 		local id = TECLA[input.KeyCode]
-		if processado or not id or player:GetAttribute("UIAberta") or player:GetAttribute("Fotografando") then
+		if processado or not id or player:GetAttribute("UIAberta") then
 			return
 		end
 		usar(id)

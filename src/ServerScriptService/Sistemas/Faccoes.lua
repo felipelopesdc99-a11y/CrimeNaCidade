@@ -339,7 +339,7 @@ function ACOES.convidar(player: Player, userId)
 	convites[alvo] = convites[alvo] or {}
 	convites[alvo][id] = true
 	publicar(alvo)
-	Remotes.notificar(alvo, ("👥 %s convidou você para a facção %s. Abra o app Facção (I)."):format(player.DisplayName, doc.nome), Remotes.Cores.Amarelo)
+	Remotes.notificar(alvo, ("👥 %s convidou você para a facção %s. Abra o app Facção (TAB)."):format(player.DisplayName, doc.nome), Remotes.Cores.Amarelo)
 	return true, "Convite enviado para " .. alvo.DisplayName .. "."
 end
 

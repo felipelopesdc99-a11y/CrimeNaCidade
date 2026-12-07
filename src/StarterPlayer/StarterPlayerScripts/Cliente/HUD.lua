@@ -90,7 +90,7 @@ function HUD.iniciar(gui: ScreenGui)
 	lblMissao.TextColor3 = Color3.fromRGB(190, 210, 255)
 	lblMissao.TextTruncate = Enum.TextTruncate.AtEnd
 	local dicaTeclas = UI.texto({
-		Size = UDim2.new(1, 0, 0, 14), Text = "I/M celular  ·  ALT solta o mouse", Font = Enum.Font.GothamMedium, TextScaled = false,
+		Size = UDim2.new(1, 0, 0, 14), Text = "TAB/M celular  ·  ALT solta o mouse", Font = Enum.Font.GothamMedium, TextScaled = false,
 		TextSize = 11, TextColor3 = C.cinza, TextXAlignment = ESQ, LayoutOrder = 9, Parent = status,
 	})
 	-- CELULAR (Felipe, 05/12: "tem muita informação na tela no mobile"): painel mais estreito, sem a linha da missão
@@ -363,7 +363,7 @@ function HUD.iniciar(gui: ScreenGui)
 		SortOrder = Enum.SortOrder.LayoutOrder, Parent = avisos,
 	})
 	local contador = 0
-	-- HUD.avisar(texto, cor): o mesmo aviso, chamado de outro script do cliente (ex.: Flagra)
+	-- HUD.avisar(texto, cor): o mesmo aviso, chamado de outro script do cliente (ex.: Tutorial)
 	local function avisar(texto, cor)
 		contador += 1
 		cor = cor or C.texto

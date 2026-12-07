@@ -107,9 +107,6 @@ ITENS = [
     ("Empunhadura", "delapouite/hand-grip", CINZA),
     # proteção (loja de armas)
     ("Colete", "skoll/kevlar-vest", (120, 170, 255)), ("Capacete", "delapouite/american-football-helmet", (120, 170, 255)),
-    # desenhos do app Flagra (rede social do celular), não são itens
-    ("_camera", "delapouite/photo-camera", (255, 255, 255)), ("_coracao", "skoll/hearts", (255, 80, 110)),
-    ("_mais", "zeromancer/heart-plus", (255, 255, 255)), ("_pessoa", "delapouite/person", (255, 255, 255)), ("_compartilhar", "delapouite/share", (255, 255, 255)),
 ]
 CEL, COLS, LADO = 64, 16, 52
 

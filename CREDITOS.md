@@ -29,7 +29,7 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
   police-officer-head), John Colburn (pistol-gun), Skoll (race-car).
   Folha `entregas/IconesLugares.png` (montada por `ferramentas/assets/montar_icones_lugares.py`).
 
-## Ícones dos itens e do Flagra (CC BY 3.0 — crédito obrigatório)
+## Ícones dos itens (CC BY 3.0 — crédito obrigatório)
 - game-icons.net (https://game-icons.net), licença CC BY 3.0, desenhos de Delapouite, Lorc, Skoll, John Colburn,
   Guard13007, Zeromancer, Willdabeast, Sbed, DarkZaitzev e Andy Meneely (o desenho de cada item, com o autor no
   caminho, está na lista ITENS de `ferramentas/assets/icones_itens.py`).
