@@ -20,6 +20,7 @@ local Inventario = require(ServerScriptService.Servicos.Inventario)
 local Estado = require(ServerScriptService.Servicos.Estado)
 local ZonasSeguras = require(ServerScriptService.Sistemas.ZonasSeguras)
 local Eventos = require(ServerScriptService.Servicos.Eventos)
+local Caido = require(ServerScriptService.Sistemas.Caido) -- vida zerada por jogador = caído (Config.Caido)
 
 local Armas = {}
 local montarVariasPecas -- definida mais abaixo
@@ -457,6 +458,33 @@ local function multRaridade(tool: Instance?): number
 	return r and r.dano or 1
 end
 
+-- LISTA DE ABATES + TELA DE MORTE da vítima (quem matou, arma, vida que sobrou nele, distância).
+-- Chamado na morte de verdade: aqui ou na finalização / tiros a mais em quem está caído (Caido.lua).
+local function anunciarAbate(atacante: Player, humanoid: Humanoid, arma: string?)
+	local alvo = Players:GetPlayerFromCharacter(humanoid.Parent)
+	local raizAtacante = atacante.Character and atacante.Character:FindFirstChild("HumanoidRootPart")
+	-- lista de abates (canto da tela de todo mundo): quem matou quem e com o quê
+	local vitima = alvo and alvo.DisplayName or (humanoid.Parent and humanoid.Parent.Name) or "?"
+	-- raridade da arma que matou (a da mão, se for ela mesma; granada/molotov/soco = sem raridade)
+	local naMao = atacante.Character and atacante.Character:FindFirstChildOfClass("Tool")
+	local infoMao = naMao and Config.Armas[naMao:GetAttribute("Arma") or ""]
+	local raridade = if infoMao and arma and (infoMao.nome == arma or naMao:GetAttribute("Arma") == arma)
+		then (naMao:GetAttribute("Raridade") or "comum")
+		else nil
+	Remotes.Abate:FireAllClients(atacante.DisplayName, vitima, arma or "Soco", raridade)
+	if alvo then
+		-- TELA DE MORTE da vítima: quem matou, com o quê, vida que sobrou nele e a distância
+		local humAtacante = atacante.Character and atacante.Character:FindFirstChildOfClass("Humanoid")
+		local raizVitima = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart")
+		local distancia = if raizAtacante and raizVitima then (raizAtacante.Position - raizVitima.Position).Magnitude else nil
+		Remotes.Morte:FireClient(alvo, {
+			nome = atacante.DisplayName, userId = atacante.UserId, arma = arma or "Soco",
+			vida = humAtacante and math.ceil(humAtacante.Health), vidaMax = humAtacante and humAtacante.MaxHealth,
+			distancia = distancia,
+		})
+	end
+end
+
 -- devolve true se o golpe/tiro tirou vida (usado pelo marcador de acerto)
 -- cabeca = acertou a cabeça: quem protege é o CAPACETE; no corpo, o COLETE
 local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, arma: string?, cabeca: boolean?): boolean
@@ -472,6 +500,17 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 	end
 	if not Armas.podeDanificar(atacante, alvo) then
 		return false
+	end
+	if alvo and Caido.esta(humanoid) then
+		-- já está CAÍDO: tiros e golpes a mais tiram da "vida de caído" (sem colete); zerou = morre de verdade
+		local tirouCaido = Caido.ferir(alvo, humanoid, atacante, dano, arma)
+		if tirouCaido > 0 then
+			local ate = workspace:GetServerTimeNow() + Config.Combate.duracao
+			atacante:SetAttribute("EmCombateAte", ate)
+			local raizA = atacante.Character and atacante.Character:FindFirstChild("HumanoidRootPart")
+			Remotes.Dano:FireClient(alvo, raizA and raizA.Position, math.round(tirouCaido))
+		end
+		return tirouCaido > 0
 	end
 
 	if alvo then
@@ -497,8 +536,15 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 
 	humanoid:SetAttribute("UltimoAtacante", atacante.UserId)
 	local antes = humanoid.Health
-	humanoid:TakeDamage(dano) -- respeita o ForceField de spawn
-	local tirou = antes - humanoid.Health
+	-- jogador que ficaria sem vida NÃO morre: fica caído com 1 de vida (Config.Caido)
+	local derrubou = alvo ~= nil and Config.Caido ~= nil and dano >= antes and humanoid.Parent ~= nil
+		and humanoid.Parent:FindFirstChildOfClass("ForceField") == nil
+	if derrubou then
+		humanoid.Health = 1
+	else
+		humanoid:TakeDamage(dano) -- respeita o ForceField de spawn
+	end
+	local tirou = if derrubou then antes else antes - humanoid.Health
 	local raizAtacante = atacante.Character and atacante.Character:FindFirstChild("HumanoidRootPart")
 	if tirou > 0 then
 		-- EM COMBATE: quem bate e quem apanha ficam marcados por um tempo (caveira no HUD)
@@ -510,29 +556,13 @@ local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, a
 			Remotes.Dano:FireClient(alvo, raizAtacante and raizAtacante.Position, math.round(tirou))
 		end
 	end
-	if antes > 0 and humanoid.Health <= 0 then
-		-- lista de abates (canto da tela de todo mundo): quem matou quem e com o quê
-		local vitima = alvo and alvo.DisplayName or (humanoid.Parent and humanoid.Parent.Name) or "?"
-		-- raridade da arma que matou (a da mão, se for ela mesma; granada/molotov/soco = sem raridade)
-		local naMao = atacante.Character and atacante.Character:FindFirstChildOfClass("Tool")
-		local infoMao = naMao and Config.Armas[naMao:GetAttribute("Arma") or ""]
-		local raridade = if infoMao and arma and (infoMao.nome == arma or naMao:GetAttribute("Arma") == arma)
-			then (naMao:GetAttribute("Raridade") or "comum")
-			else nil
-		Remotes.Abate:FireAllClients(atacante.DisplayName, vitima, arma or "Soco", raridade)
-		if alvo then
-			-- TELA DE MORTE da vítima: quem matou, com o quê, vida que sobrou nele e a distância
-			local humAtacante = atacante.Character and atacante.Character:FindFirstChildOfClass("Humanoid")
-			local raizVitima = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart")
-			local distancia = if raizAtacante and raizVitima then (raizAtacante.Position - raizVitima.Position).Magnitude else nil
-			Remotes.Morte:FireClient(alvo, {
-				nome = atacante.DisplayName, userId = atacante.UserId, arma = arma or "Soco",
-				vida = humAtacante and math.ceil(humAtacante.Health), vidaMax = humAtacante and humAtacante.MaxHealth,
-				distancia = distancia,
-			})
-		end
+	if derrubou then
+		-- não morre: fica CAÍDO (30 s, rasteja; morre se for finalizado ou levar mais dano)
+		Caido.derrubar(alvo :: Player, humanoid, atacante, arma)
+	elseif antes > 0 and humanoid.Health <= 0 then
+		anunciarAbate(atacante, humanoid, arma)
 	end
-	return humanoid.Health < antes
+	return derrubou or humanoid.Health < antes
 end
 Armas.aplicarDano = aplicarDano -- granada e molotov (Utilitarios.lua) usam o mesmo caminho do tiro
 
@@ -613,7 +643,8 @@ local function socar(player: Player, maoPedida: any)
 	local personagem = player.Character
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not raiz or not hum or hum.Health <= 0 or Estado.time(player) ~= "Ladroes" then
+	if not raiz or not hum or hum.Health <= 0 or Estado.time(player) ~= "Ladroes" or Caido.esta(hum)
+		or personagem:GetAttribute("Finalizando") then
 		return
 	end
 	-- arma branca na mão: o golpe usa o dano/alcance/tempo dela; arma de fogo na mão: não soca
@@ -709,6 +740,8 @@ end
 
 function Armas.iniciar()
 	Remotes.Socar.OnServerEvent:Connect(socar)
+	-- caído e finalização: usa o mesmo anúncio de abate e as mesmas regras de quem pode ferir quem
+	Caido.iniciar({ anunciar = anunciarAbate, podeDanificar = Armas.podeDanificar })
 	-- mãos vazias = punho cerrado
 	require(script.Parent.Punhos).iniciar()
 
@@ -747,7 +780,7 @@ function Armas.iniciar()
 		local personagem = player.Character
 		local humanoid = personagem:FindFirstChildOfClass("Humanoid")
 		local cabeca = personagem:FindFirstChild("Head")
-		if not humanoid or humanoid.Health <= 0 or not cabeca then
+		if not humanoid or humanoid.Health <= 0 or not cabeca or Caido.esta(humanoid) or personagem:GetAttribute("Finalizando") then
 			return
 		end
 		if tool:GetAttribute("Recarregando") then

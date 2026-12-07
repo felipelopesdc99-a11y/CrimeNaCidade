@@ -1583,3 +1583,37 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   erro; as 27 caixas/baús (3 em cada lojinha 24/7 e casa de penhores) nascem lá dentro; nos 11 becos sobra uma faixa
   livre de 7,6 studs de ponta a ponta (carro passa); prints do posto, da lojinha por dentro, do strip mall, do beco e
   das garagens conferidos. NÃO testado: dirigir um carro de verdade pelo beco, de noite (luzes), celular.
+
+## Caído e finalização (07/12/2026, testado no Play)
+- Pedido do Felipe: "Você fica 30 segundos caído, se ninguém te matar, você pode levantar; o inimigo precisa te finalizar
+  com um golpe especial animado (esmagar a cabeça, tiro na cabeça) ou dar mais alguns tiros". `Config.Caido`.
+- `Sistemas/Caido.lua` (servidor, iniciado no `Armas.iniciar` com callbacks `anunciar`/`podeDanificar` — não dá
+  require no Armas): em `Armas.aplicarDano`, dano de JOGADOR que zeraria a vida de outro jogador (sem ForceField) deixa
+  a vida em 1 e chama `Caido.derrubar`: atributos no personagem `Caido`, `CaidoAte`, `CaidoVida`/`CaidoVidaMax`
+  (45: "vida de caído", colete não protege), solta a arma, sai do banco, ProximityPrompt **"Finalizar"** (E, 0,6 s,
+  alcance 7, vermelho) no HumanoidRootPart. Laço de 0,1 s: vida presa em 1, continua "em combate" (não entra em zona
+  segura), sem arma/banco; passou `tempo` (30 s) = levanta com `vidaAoLevantar` (30%) da vida.
+- Mais dano de jogador num caído → `Caido.ferir` (tira da vida de caído; zerou = morre). **Morte de verdade** =
+  `UltimoAtacante` + `anunciarAbate` (lista de abates + tela de morte) + `Health = 0`: o Humanoid.Died de sempre faz
+  o resto (mochila no chão, XP, missões, ranking/territórios, recompensa, Kit Revanche). Queda, afogamento, molotov
+  em si mesmo e morte sem atacante matam direto. Zona segura/proteção inicial: `podeDanificar` já barra.
+- **Finalização** (pelo que o finalizador tem na mão): arma de fogo = `tiro` (execução, `VistaArma.tiroDeOutro` no
+  impacto), arma branca = `golpe` (agacha e usa o golpe da própria arma: GolpeBranco), mãos vazias/estilingue = `pisao`
+  (som + poeira). O servidor ancora a vítima (`SendoFinalizado`), põe o finalizador no lugar e escreve no personagem
+  dele `Finalizando` (tipo), `FinalizandoEm`, `FinalizarAlvo` (cabeça), `FinalizarImpacto`; no impacto mata (se quem
+  finaliza morreu/caiu no meio, cancela e a vítima continua caída). Lista de abates: nome da arma ou "Pisão".
+- Poses (`ReplicatedStorage/Finalizacao.lua`, chamado pelo Poses.lua): caído = deitado de bruços pela junta Root,
+  rastejando (braços e pernas alternando pela velocidade); finalizador = pisão (perna sobe e desce), tiro (braço por IK
+  apontando para a cabeça, coice), golpe (tronco inclinado por cima do golpe da arma).
+- Cliente `Cliente/FinalizacaoCliente.lua` (iniciado no `Combate.iniciar`): tela vermelha "VOCÊ ESTÁ CAÍDO" com
+  contagem e barra da vida de caído, plaquinha "CAÍDO 23s" em cima dos outros, botões E desligados e sem sentar
+  enquanto caído, câmera por `Camera.forcar(f)` (caído: por trás e de cima; finalização: de cinema girando, para os
+  dois), efeitos do impacto para todo mundo. Movimento: caído rasteja a `velocidade` 2,6, sem pular/correr/rolar;
+  Socos, ArmasCliente, Utilitarios e Itens recusam ação de quem está caído/finalizando.
+- `Camera.forcar` põe `camera.Focus` 8 studs à frente: sem isso o Roblox acha que é 1ª pessoa e esconde corpo e arma.
+- Testado no Play (07/12): derrubar (deita, 2,6 de velocidade, tela, E desligado), levantar em 30 s com vida 31,
+  tiros a mais (45 → 25 → morte com tela de morte, Kit Revanche e lista de abates), pisão, execução com a Glock
+  ("Finalizou Boneco!", "[Glock]") e golpe com a Katana num boneco de treino (fingindo ser jogador), e
+  `aplicarDano` 30 + 500 = caído com vida 1. NÃO testado: 2 jogadores de verdade (ver o outro caído/finalizando),
+  celular (ControlesToque não esconde os botões quando caído), print da câmera de cinema (o Studio parou de desenhar).
+  Sair do jogo caído não larga a mochila (combat log, pendente).

@@ -428,8 +428,8 @@ function Utilitarios.iniciar()
 		local personagem = player.Character
 		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
 		local cabeca = personagem and personagem:FindFirstChild("Head") :: BasePart?
-		if not info or not hum or hum.Health <= 0 or not cabeca or hum.SeatPart then
-			return
+		if not info or not hum or hum.Health <= 0 or not cabeca or hum.SeatPart or personagem:GetAttribute("Caido") then
+			return -- (caído não usa nada: Config.Caido)
 		end
 		if Inventario.qtd(player, id) < 1 then
 			Remotes.notificar(player, ("Você não tem %s (loja de armas)."):format(info.nome), Remotes.Cores.Vermelho)

@@ -452,8 +452,8 @@ function Itens.iniciar()
 		end
 		local personagem = player.Character
 		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-		if not hum or hum.Health <= 0 then
-			return
+		if not hum or hum.Health <= 0 or personagem:GetAttribute("Caido") then
+			return -- caído (Config.Caido) não come, não pega nem larga nada
 		end
 
 		if acao == "usar" and tipo == "item" then

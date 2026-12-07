@@ -45,6 +45,9 @@ local aproxVeiculo = 0 -- 0 a 1: mirando pilotando, a câmera chega perto do omb
 local yaw, pitch = 0, 0
 -- dirigindo: câmera atrás do veículo; o mouse olha em volta e ela volta sozinha para trás do carro
 local dirigindoAntes = false
+-- CÂMERA FORÇADA (caído e finalização: Cliente/FinalizacaoCliente). A função devolve o CFrame da câmera ou nil.
+local cameraForcada: ((number) -> CFrame?)? = nil
+local forcadaAntes = false
 local orbitaYaw, orbitaPitch = 0, 0
 local ultimoMouseVeiculo = 0
 local camVeiculo: CFrame? = nil
@@ -132,7 +135,12 @@ function Camera.abrirMira(px: number)
 end
 
 function Camera.emPrimeiraPessoa(): boolean
-	return primeiraPessoa
+	return primeiraPessoa and not forcadaAntes
+end
+
+-- liga/desliga a câmera forçada (f(dt) devolve o CFrame; nil = câmera normal)
+function Camera.forcar(f: ((number) -> CFrame?)?)
+	cameraForcada = f
 end
 
 local function bancoDoVeiculo(): VehicleSeat?
@@ -158,8 +166,8 @@ function Camera.primeiraDirigindo(): boolean
 end
 
 function Camera.alternar()
-	if not player.Character then
-		return
+	if not player.Character or forcadaAntes then
+		return -- (caído/finalizando: câmera forçada)
 	end
 	if bancoDoVeiculo() then
 		-- dentro do veículo o V troca só a câmera de direção (a de andar volta igual ao sair)
@@ -290,6 +298,34 @@ function Camera.iniciar(gui: ScreenGui)
 	RunService:BindToRenderStep("CameraFPS", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		local personagem, raiz, hum = componentes()
 		local jogando = raiz ~= nil and hum ~= nil and hum.Health > 0
+
+		-- CÂMERA FORÇADA (caído / finalização): por cima de tudo, mostra o corpo inteiro, mouse solto
+		local forcada = if jogando and cameraForcada then cameraForcada(dt) else nil
+		if forcada then
+			if not forcadaAntes then
+				forcadaAntes = true
+				player.CameraMode = Enum.CameraMode.Classic
+			end
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = forcada
+			-- o "foco" longe da câmera: senão o Roblox acha que é 1ª pessoa e esconde o corpo e a arma
+			camera.Focus = forcada * CFrame.new(0, 0, -8)
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			UserInputService.MouseIconEnabled = true
+			UserInputService.MouseIcon = ""
+			mira.Visible = false
+			for _, d in personagem:GetDescendants() do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					d.LocalTransparencyModifier = 0
+				end
+			end
+			return
+		elseif forcadaAntes then
+			forcadaAntes = false
+			if jogando then
+				aplicarModo() -- volta ao modo de câmera de antes (1ª ou 3ª pessoa)
+			end
+		end
 
 		-- mirando, o mouse gira menos (proporcional ao zoom). MouseDeltaSensitivity vale para a câmera do Roblox
 		-- (1ª pessoa) e para o GetMouseDelta da 3ª pessoa

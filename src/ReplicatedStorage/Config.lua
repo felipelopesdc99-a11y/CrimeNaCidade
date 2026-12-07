@@ -29,6 +29,40 @@ Config.Combate = {
 	corProtecao = Color3.fromRGB(60, 160, 255), -- contorno do boneco durante a proteção de quando nasce
 }
 
+--[[
+	CAÍDO E FINALIZAÇÃO (Sistemas/Caido.lua, ReplicatedStorage/Finalizacao.lua, Cliente/FinalizacaoCliente.lua).
+	Pedido do Felipe (07/12/2026): "Você fica 30 segundos caído, se ninguém te matar, você pode levantar; o inimigo
+	precisa te finalizar com um golpe especial animado ou dar mais alguns tiros".
+	- Vida zerada POR OUTRO JOGADOR = caído (não morre): deita, rasteja devagar, sem arma, contagem na tela.
+	- Mais tiros/golpes tiram da `vidaCaido` (colete não protege); zerou = morre.
+	- Quem chega perto segura E: finalização animada escolhida pelo que tem na mão (arma de fogo = tiro na cabeça,
+	  arma branca = golpe de cima para baixo, mãos vazias/estilingue = pisão). Sem sangue (regras da Roblox).
+	- Passou `tempo` sem ninguém finalizar = levanta com `vidaAoLevantar` da vida máxima.
+	- A morte de verdade (tela de morte, mochila no chão, recompensa, lista de abates, missões, ranking) só acontece
+	  na finalização ou nos tiros a mais. Queda, afogamento e morte sem atacante continuam matando direto.
+]]
+Config.Caido = {
+	tempo = 30, -- segundos caído; ninguém finalizou = levanta
+	vidaCaido = 45, -- "vida de caído": tiros e golpes a mais tiram daqui (sem colete/capacete)
+	vidaAoLevantar = 0.3, -- fração da vida máxima ao levantar
+	velocidade = 2.6, -- rastejando (studs/s)
+	quedaQuadril = 0.95, -- o quadril desce quase até o chão (o boneco fica deitado)
+	alturaCorpo = 0.55, -- centro do quadril acima do chão, deitado
+	finalizar = {
+		distancia = 7, -- alcance do E
+		segurar = 0.6, -- segundos segurando o E
+		distanciaMax = 10, -- o servidor confere de novo (folga do ping)
+	},
+	-- cada tipo: duracao (s), impacto (s depois do início: é quando morre)
+	tipos = {
+		pisao = { nome = "Pisão", duracao = 1.8, impacto = 0.95, som = "rbxassetid://109316755832781", volume = 1.3, tom = 0.7 },
+		tiro = { nome = "Execução", duracao = 1.7, impacto = 0.85, distancia = 3.2 },
+		golpe = { nome = "Golpe final", duracao = 1.9, preparo = 0.35 }, -- o impacto vem do golpe da arma (GolpeBranco)
+	},
+	camera = { distancia = 10, altura = 5.5, lado = 3 }, -- câmera de cinema durante a finalização
+	cameraCaido = { distancia = 9, altura = 6.5 }, -- câmera de quem está caído (por trás e de cima)
+}
+
 -- Salário que cada policial recebe periodicamente
 Config.SalarioPolicia = 100
 Config.IntervaloSalario = 60

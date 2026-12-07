@@ -31,8 +31,8 @@ end
 local function podeSocar(): boolean
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not hum or hum.Health <= 0 or hum.SeatPart or personagem:FindFirstChildOfClass("Tool") then
-		return false
+	if not hum or hum.Health <= 0 or hum.SeatPart or personagem:FindFirstChildOfClass("Tool") or personagem:GetAttribute("Caido") or personagem:GetAttribute("Finalizando") then
+		return false -- (caído ou finalizando alguém: Config.Caido)
 	end
 	if player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") then
 		return false
@@ -59,7 +59,7 @@ end
 function Socos.alternarPunhos()
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not hum or hum.Health <= 0 or hum.SeatPart then
+	if not hum or hum.Health <= 0 or hum.SeatPart or personagem:GetAttribute("Caido") or personagem:GetAttribute("Finalizando") then
 		return
 	end
 	if personagem:FindFirstChildOfClass("Tool") then
@@ -94,7 +94,7 @@ local golpeN = 0
 function Socos.golpear(info)
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not info or not hum or hum.Health <= 0 or player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") then
+	if not info or not hum or hum.Health <= 0 or player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") or personagem:GetAttribute("Caido") or personagem:GetAttribute("Finalizando") then
 		return
 	end
 	if os.clock() - ultimoGolpe < info.cadencia or not Movimento.gastar(info.energia or 4) then

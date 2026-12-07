@@ -305,6 +305,8 @@ function Combate.iniciar(gui: ScreenGui)
 
 	-- oferta do kit barato de Robux quando morre (Cliente/OfertaMorte.lua, Config.OfertaMorte)
 	task.spawn(require(script.Parent.OfertaMorte).iniciar)
+	-- caído e finalização (Cliente/FinalizacaoCliente.lua, Config.Caido)
+	task.spawn(require(script.Parent.FinalizacaoCliente).iniciar)
 
 	local proximaBarreira = 0
 	RunService.RenderStepped:Connect(function()

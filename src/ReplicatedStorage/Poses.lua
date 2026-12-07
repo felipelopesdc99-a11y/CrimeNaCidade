@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local PoseArma = require(ReplicatedStorage:WaitForChild("PoseArma"))
 local GolpeBranco = require(ReplicatedStorage:WaitForChild("GolpeBranco"))
+local Finalizacao = require(ReplicatedStorage:WaitForChild("Finalizacao")) -- caído e finalização (Config.Caido)
 
 local Poses = {}
 local rad = math.rad
@@ -171,6 +172,9 @@ local function aplicarPilotando(personagem: Model): boolean
 end
 
 function Poses.aplicar(personagem: Model, agora: number)
+	if Finalizacao.aplicarCaido(personagem, agora) then
+		return -- caído: deitado/rastejando, nada mais
+	end
 	if aplicarPilotando(personagem) then
 		-- dirigindo: nada de soco nem agachar; na moto/bicicleta com arma de fogo o braço aponta a arma (Config.TiroVeiculo)
 		PoseArma.aplicarVeiculo(personagem)
@@ -183,6 +187,8 @@ function Poses.aplicar(personagem: Model, agora: number)
 	PoseArma.aplicar(personagem, rolando)
 	-- arma branca: pose de segurar e o golpe de verdade (Config.GolpesBrancos)
 	GolpeBranco.aplicar(personagem, agora, rolando)
+	-- finalizando quem está caído (pisão, tiro na cabeça, golpe): por cima de tudo
+	Finalizacao.aplicarFinalizador(personagem, agora)
 end
 
 function aplicarPernas(personagem: Model, agora: number, rolando: boolean, progresso: number)
@@ -232,6 +238,10 @@ end
 
 -- quanto o quadril desce (fração da altura normal do quadril)
 function Poses.quedaQuadril(personagem: Model, agora: number): number
+	local caido = Finalizacao.quedaQuadril(personagem)
+	if caido then
+		return caido
+	end
 	if Poses.rolando(personagem, agora) then
 		return 0.6
 	elseif personagem:GetAttribute("Agachado") == true then

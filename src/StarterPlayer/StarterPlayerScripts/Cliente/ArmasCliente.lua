@@ -200,8 +200,8 @@ local function disparar()
 	local personagem = player.Character
 	local cabeca = personagem and personagem:FindFirstChild("Head")
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
-	if not info or not cabeca or not hum or hum.Health <= 0 then
-		return
+	if not info or not cabeca or not hum or hum.Health <= 0 or personagem:GetAttribute("Caido") or personagem:GetAttribute("Finalizando") then
+		return -- (caído ou finalizando alguém: Config.Caido)
 	end
 	if tool:GetAttribute("Recarregando") then
 		return

@@ -57,6 +57,13 @@ local function setAgachado(valor: boolean)
 	remotes:WaitForChild("Agachar"):FireServer(valor)
 end
 
+-- caído (rasteja) ou numa finalização (parado): sem rolar, agachar, deslizar nem correr (Config.Caido)
+local function travadoCaido(): boolean
+	local c = player.Character
+	return c ~= nil and (c:GetAttribute("Caido") == true or c:GetAttribute("Finalizando") ~= nil
+		or c:GetAttribute("SendoFinalizado") == true)
+end
+
 -- valores com o bônus do nível do personagem (energia, fôlego, velocidade)
 local function energiaMaxima(): number
 	return M.energiaMax * Niveis.fator(player, "energia")
@@ -83,7 +90,7 @@ function Movimento.rolar()
 	local personagem = player.Character
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
-	if not hum or not raiz or hum.Health <= 0 then
+	if not hum or not raiz or hum.Health <= 0 or travadoCaido() then
 		return
 	end
 	if rolando or os.clock() - ultimaRolagem < M.rolagemDuracao + M.rolagemEspera then
@@ -140,7 +147,7 @@ function Movimento.deslizar(doCtrl: boolean?): boolean
 	local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
 	local D = M.deslizar
-	if not hum or not raiz or deslizando or rolando or hum.FloorMaterial == Enum.Material.Air then
+	if not hum or not raiz or deslizando or rolando or hum.FloorMaterial == Enum.Material.Air or travadoCaido() then
 		return false
 	end
 	if os.clock() - ultimoDeslize < D.espera or not Movimento.gastar(D.custo) then
@@ -200,7 +207,7 @@ function Movimento.correndoToque(): boolean
 end
 
 function Movimento.alternarAgachar()
-	if rolando or deslizando then
+	if rolando or deslizando or travadoCaido() then
 		return
 	end
 	-- correndo: em vez de agachar parado, desliza
@@ -318,6 +325,21 @@ function Movimento.iniciar(gui: ScreenGui)
 		local personagem = player.Character
 		local hum = personagem and personagem:FindFirstChildOfClass("Humanoid")
 		if not hum or hum.Health <= 0 then
+			return
+		end
+
+		-- CAÍDO: rasteja devagar; FINALIZANDO ou sendo finalizado: parado (Config.Caido)
+		if travadoCaido() then
+			local caido = personagem:GetAttribute("Caido") == true
+			hum.WalkSpeed = if caido and personagem:GetAttribute("SendoFinalizado") ~= true then Config.Caido.velocidade else 0
+			if hum:GetStateEnabled(Enum.HumanoidStateType.Jumping) then
+				hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+			end
+			if caido and agachado then
+				setAgachado(false)
+			end
+			velAtual = 0
+			player:SetAttribute("Correndo", false)
 			return
 		end
 
