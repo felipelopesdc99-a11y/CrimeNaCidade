@@ -4,7 +4,8 @@
 	- tecla numa "tampa" branca (E, F...; no controle mostra o botão; no celular vira um botão de tocar);
 	- ação em negrito e o lugar embaixo; cor de destaque conforme a ação (verde = dinheiro/trabalho,
 	  vermelho = crime, amarelo = dinheiro sujo, azul = loja/outros);
-	- segurando a tecla, a tampa enche com a cor (mostra quanto falta); ao terminar, pisca.
+	- segurando a tecla, a tampa fica na cor da ação e a BARRA DE AÇÃO horizontal (BarraAcao.lua) carrega no meio da
+	  tela com o nome e os segundos (Felipe 07/12/2026: "barra horizontal... em vez da barra vertical"); ao terminar, pisca.
 	- Vários botões no mesmo lugar (ex.: esconderijo E guardar / F pegar) ficam empilhados.
 	A lógica continua no servidor: aqui é só a aparência (Style = Custom).
 	Cor própria: ponha o atributo "Cor" (Color3) no ProximityPrompt.
@@ -14,6 +15,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local TweenService = game:GetService("TweenService")
 
 local UI = require(script.Parent.UI)
+local BarraAcao = require(script.Parent.BarraAcao)
 
 local player = Players.LocalPlayer
 local Prompts = {}
@@ -90,16 +92,13 @@ local function mostrar(prompt: ProximityPrompt, tipo: Enum.ProximityPromptInputT
 	local borda = UI.borda(cartao, cor, 0.25, 2)
 	local escala = UI.novo("UIScale", { Scale = 0.6, Parent = cartao })
 
-	-- tampa da tecla (enche de cor enquanto segura)
+	-- tampa da tecla (fica na cor da ação enquanto segura; o tempo aparece na BarraAcao)
+	local BRANCO_TAMPA = Color3.fromRGB(245, 246, 250)
 	local tampa = UI.novo("Frame", {
-		Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = Color3.fromRGB(245, 246, 250),
+		Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = BRANCO_TAMPA,
 		ClipsDescendants = true, Parent = cartao,
 	})
 	UI.cantos(tampa, 11)
-	local enche = UI.novo("Frame", {
-		Size = UDim2.fromScale(1, 0), Position = UDim2.fromScale(0, 1), AnchorPoint = Vector2.new(0, 1),
-		BackgroundColor3 = cor, BorderSizePixel = 0, Parent = tampa,
-	})
 	local letra = UI.texto({
 		Size = UDim2.fromScale(1, 1), Text = tecla(prompt, tipo), Font = Enum.Font.GothamBlack,
 		TextColor3 = C.fundo, TextScaled = false, TextSize = 24, ZIndex = 2, Parent = tampa,
@@ -141,25 +140,21 @@ local function mostrar(prompt: ProximityPrompt, tipo: Enum.ProximityPromptInputT
 		objeto.Text = prompt.ObjectText
 	end)
 
-	-- segurar: a tampa enche no tempo do HoldDuration
-	local enchendo = nil
+	-- segurar: barra horizontal com o tempo do HoldDuration (BarraAcao) e a tampa na cor da ação
 	ligar(prompt.PromptButtonHoldBegan, function()
-		if enchendo then
-			enchendo:Cancel()
-		end
-		enche.Size = UDim2.fromScale(1, 0)
-		enchendo = TweenService:Create(enche, TweenInfo.new(math.max(prompt.HoldDuration, 0.05), Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 1) })
-		enchendo:Play()
+		tampa.BackgroundColor3 = cor
 		letra.TextColor3 = Color3.new(1, 1, 1)
+		if prompt.HoldDuration > 0.05 then
+			BarraAcao.comecar(prompt, prompt.ActionText, prompt.HoldDuration, cor)
+		end
 	end)
 	ligar(prompt.PromptButtonHoldEnded, function()
-		if enchendo then
-			enchendo:Cancel()
-		end
-		TweenService:Create(enche, TweenInfo.new(0.15), { Size = UDim2.fromScale(1, 0) }):Play()
+		tampa.BackgroundColor3 = BRANCO_TAMPA
 		letra.TextColor3 = C.fundo
+		BarraAcao.parar(prompt, false) -- (se já terminou, o Triggered chegou antes e isto não faz nada)
 	end)
 	ligar(prompt.Triggered, function()
+		BarraAcao.parar(prompt, true)
 		borda.Transparency = 0
 		TweenService:Create(escala, TweenInfo.new(0.08), { Scale = 1.08 }):Play()
 		task.delay(0.1, function()
@@ -205,7 +200,10 @@ local function mostrar(prompt: ProximityPrompt, tipo: Enum.ProximityPromptInputT
 			bb:Destroy()
 		end)
 	end
-	ligar(prompt.PromptHidden, fechar)
+	ligar(prompt.PromptHidden, function()
+		BarraAcao.parar(prompt, false)
+		fechar()
+	end)
 	ligar(prompt.AncestryChanged, function()
 		if not prompt:IsDescendantOf(workspace) then
 			fechar()

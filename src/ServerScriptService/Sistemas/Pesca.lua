@@ -62,6 +62,7 @@ local function recolher(player: Player)
 	end
 	if player.Parent then
 		player:SetAttribute("ObjetivoTexto", nil)
+		player:SetAttribute("AcaoTexto", nil) -- tira a barra de ação (Cliente/BarraAcao.lua)
 	end
 end
 
@@ -210,7 +211,12 @@ local function aoClicar(player: Player, tool: Tool)
 			TweenService:Create(topo, TweenInfo.new(0.18, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { CFrame = topo.CFrame - Vector3.new(0, 0.6, 0) }):Play()
 		end
 		-- bônus "mordida" do Pescador: mais tempo para puxar
-		task.delay(cfg.mordida + Niveis.bonusProfissao("Pesca", "mordida", nivel), function()
+		local janela = cfg.mordida + Niveis.bonusProfissao("Pesca", "mordida", nivel)
+		-- barra horizontal no meio da tela com o tempo que falta para puxar (Cliente/BarraAcao.lua)
+		player:SetAttribute("AcaoTotal", janela)
+		player:SetAttribute("AcaoAte", workspace:GetServerTimeNow() + janela)
+		player:SetAttribute("AcaoTexto", "🐟 MORDEU! Clique para puxar")
+		task.delay(janela, function()
 			local ainda = linhas[player]
 			if ainda and ainda.lance == lance and ainda.estado == "mordendo" then
 				recolher(player)

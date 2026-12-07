@@ -3,7 +3,7 @@
 	- Teclas: G granada · T molotov · H bandagem · B blindagem (apertar de novo cancela bandagem/blindagem).
 	- Quadradinhos no canto de baixo à direita com a quantidade de cada um (só aparecem os que você tem);
 	  clicar/tocar no quadradinho também usa (celular).
-	- Barra "🩹 Usando bandagem..." no meio da tela enquanto o servidor marca UsandoUtil/UsandoAte.
+	- Barra "🩹 Usando bandagem..." (BarraAcao, a barra horizontal de toda ação) enquanto o servidor marca UsandoUtil/UsandoAte.
 	- Explosão (remote "Explosao"): a câmera treme e o seu boneco é empurrado se estiver perto.
 ]]
 local Players = game:GetService("Players")
@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
+local BarraAcao = require(script.Parent.BarraAcao)
 local InventarioUI = require(script.Parent.InventarioUI)
 
 local player = Players.LocalPlayer
@@ -145,38 +146,36 @@ function UtilitariosCliente.iniciar(gui: ScreenGui)
 		usar(id)
 	end)
 
-	-- BARRA DE "USANDO" ----------------------------------------------------------------------
-	local caixa = UI.painel({
-		Name = "UsandoUtil", Size = UDim2.fromOffset(320, 44), Position = UDim2.new(0.5, 0, 0.7, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5), Visible = false, Parent = gui,
-	})
-	local rotulo = UI.texto({
-		Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 4), Text = "", TextScaled = false, TextSize = 15,
-		Font = Enum.Font.GothamBold, Parent = caixa,
-	})
-	local fundo = UI.novo("Frame", {
-		Size = UDim2.new(1, -16, 0, 8), Position = UDim2.fromOffset(8, 29), BackgroundColor3 = Color3.fromRGB(40, 42, 55),
-		BorderSizePixel = 0, Parent = caixa,
-	})
-	UI.cantos(fundo, 4)
-	local enche = UI.novo("Frame", {
-		Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 230, 120), BorderSizePixel = 0, Parent = fundo,
-	})
-	UI.cantos(enche, 4)
-	RunService.RenderStepped:Connect(function()
+	-- BARRA DE "USANDO": a mesma barra horizontal das outras ações (BarraAcao.lua) ---------------------
+	local DONO = "utilitario"
+	local function lerUsando()
 		local id = player:GetAttribute("UsandoUtil")
 		local ate = player:GetAttribute("UsandoAte")
 		if not id or not ate or not U[id] then
-			caixa.Visible = false
+			BarraAcao.parar(DONO, false)
 			return
 		end
-		caixa.Visible = true
 		local info = Config.Itens[id]
-		local falta = math.max(0, ate - workspace:GetServerTimeNow())
-		rotulo.Text = ("%s Usando %s...  [%s] cancela"):format(info.emoji, string.lower(info.nome), U.teclas[id])
-		enche.Size = UDim2.fromScale(1 - falta / U[id].tempo, 1)
-		enche.BackgroundColor3 = if id == "Blindagem" then Color3.fromRGB(100, 170, 255) else Color3.fromRGB(110, 230, 120)
+		local cor = if id == "Blindagem" then Color3.fromRGB(100, 170, 255) else Color3.fromRGB(110, 230, 120)
+		BarraAcao.ate(DONO, ("%s Usando %s · [%s] cancela"):format(info.emoji, string.lower(info.nome), U.teclas[id]), ate, U[id].tempo, cor)
+	end
+	local terminouEm = 0
+	player:GetAttributeChangedSignal("UsandoUtil"):Connect(function()
+		-- terminou no tempo (e não cancelou): a barra pisca cheia
+		if not player:GetAttribute("UsandoUtil") and BarraAcao.ativa(DONO) and os.clock() >= terminouEm then
+			BarraAcao.parar(DONO, true)
+			return
+		end
+		lerUsando()
 	end)
+	player:GetAttributeChangedSignal("UsandoAte"):Connect(function()
+		local ate = player:GetAttribute("UsandoAte")
+		if typeof(ate) == "number" then
+			terminouEm = os.clock() + (ate - workspace:GetServerTimeNow()) - 0.15
+		end
+		lerUsando()
+	end)
+	lerUsando()
 
 	-- EXPLOSÃO: tremor e empurrão --------------------------------------------------------------
 	local tremorFim, tremorForca = 0, 0

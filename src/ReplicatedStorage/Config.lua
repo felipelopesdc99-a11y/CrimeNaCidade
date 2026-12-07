@@ -1652,6 +1652,15 @@ Config.Indicacoes = {
 	mensagemConvite = "Vem jogar comigo! Nós dois ganhamos $1.000 no banco.",
 }
 
+-- BARRA DE AÇÃO (Cliente/BarraAcao.lua; Felipe 07/12/2026: barra horizontal que carrega com o tempo da ação, no lugar
+-- da tecla que enchia de baixo para cima). Segurar E/F, bandagem/blindagem, pesca (a boia afundou).
+Config.BarraAcao = {
+	largura = 360, -- px (no celular o HUD inteiro encolhe junto)
+	altura = 0.72, -- posição na tela (0 = topo, 1 = embaixo)
+	tempoConcluido = 0.35, -- s que a barra cheia fica na tela depois de terminar
+	esperaAposFim = 1.5, -- s depois do fim sem ninguém avisar: some sozinha
+}
+
 -- DICAS para quem está começando (Sistemas/Dicas.lua + Cliente/DicaMira.lua).
 -- "mira": atirando SEM mirar (sem o botão direito), aparece um aviso meio transparente dizendo que mirando o tiro
 -- é mais preciso. Só no PRIMEIRO DIA desde a 1ª vez que o jogador entrou, no máximo `maxVezes` vezes, e o
