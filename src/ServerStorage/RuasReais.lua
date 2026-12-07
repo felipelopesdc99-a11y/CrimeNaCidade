@@ -434,7 +434,9 @@ local function trocarLuzes(cidade: Instance, pasta: Folder)
 				local e1, e2 = (cf * CFrame.new(0, 0, h)).Position, (cf * CFrame.new(0, 0, -h)).Position
 				local dir = direcaoRua(cf.Position)
 				local base = if (e1 - e2):Dot(dir) < 0 then e1 else e2
-				posteCobra(pasta, Vector3.new(base.X, chao.Y, base.Z), { dir })
+				if not naRuazinha(base) then -- (a base pode cair na boca de um beco mesmo com o modelo fora dele)
+					posteCobra(pasta, Vector3.new(base.X, chao.Y, base.Z), { dir })
+				end
 			end
 			local pai = d.Parent
 			d:Destroy()
@@ -662,6 +664,10 @@ local function fio(pai, a0: Attachment, a1: Attachment, dist: number, fino: bool
 	b.Transparency = NumberSequence.new(0)
 	b.Parent = pai
 end
+
+-- usados também pelo ServerStorage/Becos.lua (postes de madeira com fios nos becos)
+RuasReais.posteMadeira = posteMadeira
+RuasReais.fio = fio
 
 local function montarPostesMadeira(ruas, pasta: Folder, excluir: { Instance })
 	local params = OverlapParams.new()

@@ -424,6 +424,167 @@ for rz in sorted(DUPLAS_H):
         fileira(False, rz, lado, -LIM + 4, LIM - 4, 0.1, (2, 3, 3, 4))
 print('lojas: %d em %d fileiras' % (len(lojas), len(calcadas)))
 
+# ===================================================================================================================
+# COMÉRCIO DE ESQUINA E BECOS ESTILO EUA (07/12/2026, pedido do Felipe: "alguns becos estreitos onde só passa 1 carro
+# e moto conectando ruas igual nos EUA tem... mais parecido com o estilo de cidade dos EUA, posto de gasolinas, lojas").
+# Tudo DEPOIS das fileiras de lojas (as lojas e as LojasVisual não mudam de lugar) e ANTES das casas (as casas desviam).
+# Sorteio próprio (rng_eua): não mexe no random do resto.
+rng_eua = random.Random(2026)
+
+# --- POSTOS e STRIP MALLS (montados por ServerStorage/ComercioEUA.lua) ---
+# Lote na esquina de duas ruas grandes, encostado na calçada das duas. Espaço do lote: canto (x, z) junto do
+# cruzamento, u = ao longo da rua da FRENTE (para longe do cruzamento), v = para dentro do lote (longe da rua da frente).
+POSTO_L, POSTO_D = 80, 66      # posto: cobertura com bombas na frente, loja de conveniência no fundo
+STRIP_L, STRIP_D = 104, 70     # strip mall: estacionamento na frente, fileira de 5 lojinhas de 1 andar no fundo
+N_POSTOS, N_STRIPS = 4, 5
+NOMES_POSTO = ["REI GAS", "EAGLE FUEL", "SUNSET GAS", "STAR FUEL", "ROTA 99"]
+NOMES_STRIP = ["PLAZA DO SOL", "OAK PLAZA", "PALM CENTER", "CITY PLAZA", "MAPLE SQUARE", "EAST PLAZA"]
+comercios = []      # (tipo, cx, cz, ux, uz, vx, vz, L, D, nome)
+comercios_mapa = [] # retângulos (para o desenho de teste)
+_esquinas = []
+for rx in RUAS_V:
+    for rz in RUAS_H:
+        for sx in (1, -1):
+            for sz in (1, -1):
+                _esquinas.append((rx, rz, sx, sz))
+rng_eua.shuffle(_esquinas)
+def _lote_esquina(rx, rz, sx, sz, L, D):
+    mfv, mfh = meia_faixa(rx, DUPLAS_V), meia_faixa(rz, DUPLAS_H)
+    cx, cz = rx + sx * mfv, rz + sz * mfh
+    # frente para a rua mais larga (empate: a leste-oeste)
+    if mfh >= mfv:
+        u, v = (sx, 0), (0, sz)
+    else:
+        u, v = (0, sz), (sx, 0)
+    x1, z1 = cx + u[0] * L + v[0] * D, cz + u[1] * L + v[1] * D
+    r = (min(cx, x1), max(cx, x1), min(cz, z1), max(cz, z1))
+    return cx, cz, u, v, r
+def _longe(x, z, lista, dist):
+    return all((x - a) ** 2 + (z - b) ** 2 >= dist ** 2 for a, b in lista)
+_pos_postos, _pos_strips = [], []
+for tipo, L, D, n_max, nomes in (("posto", POSTO_L, POSTO_D, N_POSTOS, NOMES_POSTO), ("strip", STRIP_L, STRIP_D, N_STRIPS, NOMES_STRIP)):
+    n = 0
+    for (rx, rz, sx, sz) in _esquinas:
+        if n >= n_max:
+            break
+        cx, cz, u, v, r = _lote_esquina(rx, rz, sx, sz, L, D)
+        mx, mz = (r[0] + r[1]) / 2, (r[2] + r[3]) / 2
+        if not livre((r[0] + 0.5, r[1] - 0.5, r[2] + 0.5, r[3] - 0.5)):
+            continue
+        if not (_longe(mx, mz, _pos_postos, 380 if tipo == "posto" else 160) and _longe(mx, mz, _pos_strips, 160 if tipo == "posto" else 330)):
+            continue
+        ocupado.append(r)
+        comercios_mapa.append(r)
+        (_pos_postos if tipo == "posto" else _pos_strips).append((mx, mz))
+        comercios.append((tipo, round(cx, 2), round(cz, 2), u[0], u[1], v[0], v[1], L, D, nomes[n % len(nomes)]))
+        predios_mapa.append((round(mx, 1), round(mz, 1), round(r[1] - r[0], 1), round(r[3] - r[2], 1), 1))
+        n += 1
+print('comércio de esquina: %d postos, %d strip malls' % (len(_pos_postos), len(_pos_strips)))
+
+# --- BECOS (montados por ServerStorage/Becos.lua) ---
+# Ruela de 12 studs (só passa 1 carro ou moto) ATRÁS das casas de uma rua, ligando as duas ruas que cruzam o
+# quarteirão. Cerca dos dois lados (madeira, alambrado ou muro), garagens com portão virado para o beco onde sobra
+# quintal, caçambas, lixo e postes de madeira com fios. Entra no MapaCidade.ruasBairro (mapa do celular e abre a guia
+# da calçada das ruas grandes onde ele encosta).
+MEIA_BECO = 6
+FUNDO_LOTE = 42     # até onde vai o lote de uma casa, contado da beira da rua (RECUO 15 + casa até 24 + 3)
+N_BECOS = 14
+GAR_W, GAR_D = 12, 22   # cada vaga de garagem (largura ao longo do beco, profundidade)
+LINHAS_H = [(-ANEL, MEIA_BAIRRO)] + [(z, meia_faixa(z, DUPLAS_H)) for z in RUAS_H] + [(ANEL, MEIA_BAIRRO)]
+LINHAS_V = [(-ANEL, MEIA_BAIRRO)] + [(x, meia_faixa(x, DUPLAS_V)) for x in RUAS_V] + [(ANEL, MEIA_BAIRRO)]
+becos = []       # (vertical 0/1, c, a, b, ladoCasas) · c = centro; a..b = de uma rua à outra; ladoCasas = lado das casas
+garagens = []    # (x, z, giro, vagas) · x, z = meio da fileira; o portão olha para o beco
+cercas = []      # (x0, x1, z0, z1, tipo) · linha da cerca (uma das medidas é 0); tipo 1 madeira, 2 alambrado, 3 muro
+becos_mapa = []
+_quarteiroes = [(i, j) for i in range(len(LINHAS_V) - 1) for j in range(len(LINHAS_H) - 1)]
+rng_eua.shuffle(_quarteiroes)
+# casas das ruazinhas de bairro (que não estão em LINHAS_H/V) ainda não foram postas: o beco e as garagens não
+# podem entrar na faixa delas (senão a ruazinha fica sem casas de um lado)
+_ZONAS_RUAZINHA = []
+for (_vb, _cb, _ab, _bb, _anel) in RUAS_BAIRRO:
+    if not _anel:
+        _f = MEIA_BAIRRO + FUNDO_LOTE
+        _ZONAS_RUAZINHA.append((_cb - _f, _cb + _f, _ab, _bb) if _vb else (_ab, _bb, _cb - _f, _cb + _f))
+def _fora_ruazinhas(r):
+    return all(r[1] <= z[0] or r[0] >= z[1] or r[3] <= z[2] or r[2] >= z[3] for z in _ZONAS_RUAZINHA)
+def _ret_beco(vert, c, a, b, folga):
+    return (c - folga, c + folga, a, b) if vert else (a, b, c - folga, c + folga)
+for (i, j) in _quarteiroes:
+    if len(becos) >= N_BECOS:
+        break
+    (x0, mx0), (x1, mx1) = LINHAS_V[i], LINHAS_V[i + 1]
+    (z0, mz0), (z1, mz1) = LINHAS_H[j], LINHAS_H[j + 1]
+    opcoes = []
+    # vert = False: beco leste-oeste (centro em z) atrás das casas das ruas z0/z1, de x0 até x1
+    for vert, (p0, m0), (p1, m1), (q0, n0), (q1, n1) in ((False, (z0, mz0), (z1, mz1), (x0, mx0), (x1, mx1)),
+                                                          (True, (x0, mx0), (x1, mx1), (z0, mz0), (z1, mz1))):
+        vao = (p1 - m1 - FUNDO_LOTE) - (p0 + m0 + FUNDO_LOTE)  # entre os fundos das duas fileiras de casas
+        if vao < 2 * MEIA_BECO + 4:
+            continue
+        a, b = q0 + n0, q1 - n1
+        for lado in (1, -1):
+            c = (p0 + m0 + FUNDO_LOTE + 2 + MEIA_BECO) if lado == 1 else (p1 - m1 - FUNDO_LOTE - 2 - MEIA_BECO)
+            opcoes.append((b - a, vert, c, a, b, lado, vao - (2 * MEIA_BECO + 4)))
+    opcoes.sort(key=lambda o: (-o[0], o[5]))  # o mais comprido primeiro (beco corre ao longo do lado maior)
+    for (comp, vert, c, a, b, lado, sobra) in opcoes:
+        if comp < 100 or not livre(_ret_beco(vert, c, a + 0.5, b - 0.5, MEIA_BECO + 1.5)) or not _fora_ruazinhas(_ret_beco(vert, c, a, b, MEIA_BECO + 1.5)):
+            continue
+        ocupado.append(_ret_beco(vert, c, a, b, MEIA_BECO + 1.5))
+        asf = _ret_beco(vert, c, a, b, MEIA_BECO)
+        becos_mapa.append(asf)
+        ruas_bairro_mapa.append(asf)
+        # lado = 1: o beco fica logo atrás das casas da rua de coordenada menor (as casas ficam no lado -1 dele)
+        becos.append((1 if vert else 0, round(c, 2), round(a, 2), round(b, 2), -lado))
+        # garagens do lado sem casa (o quintal que sobra entre o beco e a outra fileira), longe das esquinas
+        gars = []
+        if sobra >= GAR_D + 3:
+            t = a + FUNDO_LOTE + 6 + rng_eua.choice([0, 8, 16])
+            while t < b - FUNDO_LOTE - 6:
+                k = rng_eua.choice([2, 3, 3, 4])
+                L = k * GAR_W
+                if t + L > b - FUNDO_LOTE - 6:
+                    break
+                s0 = c + lado * (MEIA_BECO + 1.5)          # beira do beco do lado das garagens
+                s1 = s0 + lado * GAR_D
+                r = ((min(s0, s1), max(s0, s1), t, t + L) if vert else (t, t + L, min(s0, s1), max(s0, s1)))
+                if livre(r) and _fora_ruazinhas(r):
+                    ocupado.append(r)
+                    meio_t, meio_s = t + L / 2, (s0 + s1) / 2
+                    x, z = (meio_s, meio_t) if vert else (meio_t, meio_s)
+                    # giro do CFrame: a FRENTE (−Z local) olha para o beco (direção +lado no eixo da largura)
+                    giro = (90 if lado == 1 else -90) if vert else (0 if lado == 1 else 180)
+                    garagens.append((round(x, 2), round(z, 2), giro, k))
+                    gars.append((t, t + L))
+                    predios_mapa.append((round(x, 1), round(z, 1), round(r[1] - r[0], 1), round(r[3] - r[2], 1), 3))
+                    t += L + rng_eua.choice([14, 24, 36, 50])
+                else:
+                    t += 8
+        # cercas: dos dois lados, da calçada do bairro até a outra ponta; abre onde tem garagem
+        ini, fim = a + 6, b - 6
+        for s in (1, -1):
+            linha = c + s * (MEIA_BECO + 0.6)
+            cortes = gars if s == lado else []
+            pedacos, t0 = [], ini
+            for (g0, g1) in sorted(cortes):
+                if g0 > t0:
+                    pedacos.append((t0, g0))
+                t0 = max(t0, g1)
+            if fim > t0:
+                pedacos.append((t0, fim))
+            for (q0_, q1_) in pedacos:
+                # trechos de 18 a 40 studs com um tipo cada (madeira, alambrado ou muro)
+                tq = q0_
+                while tq < q1_ - 2:
+                    tam = min(q1_ - tq, rng_eua.choice([18, 24, 30, 40]))
+                    tipo = rng_eua.choice([1, 1, 2, 2, 3])
+                    if vert:
+                        cercas.append((round(linha, 2), round(linha, 2), round(tq, 2), round(tq + tam, 2), tipo))
+                    else:
+                        cercas.append((round(tq, 2), round(tq + tam, 2), round(linha, 2), round(linha, 2), tipo))
+                    tq += tam
+        break
+print('becos: %d, garagens: %d fileiras, cercas: %d trechos' % (len(becos), len(garagens), len(cercas)))
+
 RECUO = 15         # da beira da rua até a frente da casa (calçada + gramado)
 casas_eua = []     # (x, z, giro, largura, profundidade, andares, estilo, garagem) · x, z = centro da casa
 CASAS_GRANDES = [n for n in CASAS if n in ("casa-canada-1", "casa-canada-2", "casa-palm")]
@@ -540,6 +701,12 @@ for (vert, c, a, b, anel) in RUAS_BAIRRO:
     while t < b - 10:
         lado = 1 if i % 2 == 0 else -1
         s_ = MEIA_BAIRRO + 1.3
+        px, pz = (c + lado * s_, t) if vert else (t, c + lado * s_)
+        # não põe poste na boca de um beco
+        if any(r[0] - 2 <= px <= r[1] + 2 and r[2] - 2 <= pz <= r[3] + 2 for r in becos_mapa):
+            t += 48
+            i += 1
+            continue
         if vert:
             add("light-square", round(c + lado * s_, 2), round(t, 2), 90 if lado == 1 else -90)
         else:
@@ -710,6 +877,26 @@ L.append('-- bairro: { tipo, x, z, giro, tamanhoX, tamanhoZ } · 1 calçada, 2 e
 L.append('local EXTRAS_BAIRRO = {')
 for eb in extras_bairro:
     L.append('	{ %s, %s, %s, %s, %s, %s },' % eb)
+L.append('}')
+L.append('-- postos e strip malls de esquina (montados por ServerStorage.ComercioEUA): { tipo, cantoX, cantoZ, uX, uZ, vX, vZ, comprimento, fundo, nome }')
+L.append('local COMERCIOS = {')
+for co in comercios:
+    L.append('	{ "%s", %s, %s, %s, %s, %s, %s, %s, %s, "%s" },' % co)
+L.append('}')
+L.append('-- becos (montados por ServerStorage.Becos): { vertical, centro, de, ate, ladoCasas }')
+L.append('local BECOS = {')
+for bc in becos:
+    L.append('	{ %s, %s, %s, %s, %s },' % bc)
+L.append('}')
+L.append('-- garagens dos becos: { x, z, giro, vagas }')
+L.append('local GARAGENS = {')
+for gg in garagens:
+    L.append('	{ %s, %s, %s, %s },' % gg)
+L.append('}')
+L.append('-- cercas dos becos: { x0, x1, z0, z1, tipo } · 1 madeira, 2 alambrado, 3 muro')
+L.append('local CERCAS = {')
+for cc in cercas:
+    L.append('	{ %s, %s, %s, %s, %s },' % cc)
 L.append('}')
 L.append('-- parque: { xmin, xmax, zmin, zmax, quadraX, quadraZ } (montado por ServerStorage.Parque)')
 L.append('local PARQUE = { %s, %s, %s, %s, %s, %s }' % (PARQUE + (round(QUADRA[0], 1), round(QUADRA[1], 1))))
@@ -896,6 +1083,24 @@ function MontarCidade.montar(verAgora: boolean?)
 		end)
 		if not ok then
 			warn("[Cidade] Erro ao montar as casas: " .. tostring(erro))
+		end
+	end
+	local ComercioEUA = ServerStorage:FindFirstChild("ComercioEUA")
+	if ComercioEUA then
+		local ok, erro = pcall(function()
+			require(ComercioEUA).montar(COMERCIOS, pasta)
+		end)
+		if not ok then
+			warn("[Cidade] Erro ao montar os postos e strip malls: " .. tostring(erro))
+		end
+	end
+	local Becos = ServerStorage:FindFirstChild("Becos")
+	if Becos then
+		local ok, erro = pcall(function()
+			require(Becos).montar(BECOS, GARAGENS, CERCAS, pasta)
+		end)
+		if not ok then
+			warn("[Cidade] Erro ao montar os becos: " .. tostring(erro))
 		end
 	end
 	local Parque = ServerStorage:FindFirstChild("Parque")

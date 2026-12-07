@@ -686,6 +686,11 @@ Config.Caixas = {
 		Barraco = { caixas = 1, baus = 1, dinheiro = { 20, 90 }, alturaRaio = 6,
 			itens = { "BotijaoGas", "TVTubo", "Ventilador", "Latinhas", { id = "CelularPirata", qtd = 2 }, { id = "TenisReplica", qtd = 2 },
 				"CaixaSomParedao", { id = "Municao9mm", qtd = 10 }, "CorrentePrata", "DolaresEscondidos" } },
+		-- 07/12/2026: lojinha "24/7" dos postos de esquina e a casa de penhores dos strip malls (ServerStorage/ComercioEUA.lua)
+		Conveniencia = { caixas = 2, baus = 1, dinheiro = { 30, 100 },
+			itens = { "Cafe", "Rosquinha", "Latinhas", "Fone", "Celular", "RadioCarro", "CartaoCombustivel" } },
+		Penhores = { caixas = 2, baus = 1, dinheiro = { 40, 140 },
+			itens = { "AnelPrata", "Brinco", "RadioVelho", "Videogame", "CorrenteOuro", "JoiasVovo", "ColecaoMoedas", "Relogio", "QuadroRaro" } },
 	},
 	-- chance de cada raridade (%): comum = 95% de tudo que sai; o resto dividido entre as outras.
 	-- Se o lugar não tiver item daquela raridade, cai para a de baixo.

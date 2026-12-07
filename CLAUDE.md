@@ -1523,6 +1523,41 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   cobraram $260 mil (corrente + grillz de ouro) e apareceram no boneco. NÃO testado: salvar/carregar de verdade (DataStore),
   celular, 2 jogadores vendo a roupa nova.
 
+## Música G-funk, becos, postos e strip malls estilo EUA (07/12/2026)
+- Pedido do Felipe: "música inicial mais gangster EUA na tela de carregamento/criação de personagens, alguns becos
+  estreitos onde só passa 1 carro e moto conectando ruas igual nos EUA... posto de gasolinas, lojas, dê uma repaginada".
+- **Música**: `Config.MusicaMenu.id = 98844814917524` ("Golden Era G-Funk", 4 min 14 s). Começa JÁ na
+  `ReplicatedFirst/TelaCarregamento` (que tem o MESMO id escrito em `MUSICA_ID`: trocou num, troque no outro), o
+  `Menu.lua` reaproveita o Sound "MusicaMenu" do SoundService (atributo "Menu") e ela some ao apertar JOGAR. Se o menu
+  não abrir em 25 s depois da tela de carregamento, ela some sozinha. `alternativas` = outras batidas conferidas.
+- **Gerador** (`gerar_cidade.py`, bloco depois das fileiras de lojas, sorteio próprio `rng_eua` — a tabela LOJAS não muda):
+  - `COMERCIOS`: lote na ESQUINA de duas ruas grandes, encostado nas duas calçadas. 4 postos (`POSTO_L/D` 80 × 66,
+    nomes `NOMES_POSTO`) e 5 strip malls (104 × 70, `NOMES_STRIP`), espalhados (posto a 380+ de outro posto).
+    Espaço do lote: canto junto do cruzamento, u = ao longo da rua da frente (a mais larga), v = para dentro.
+  - `BECOS`: ruela de 12 studs (`MEIA_BECO` 6) logo atrás das casas de uma rua (`FUNDO_LOTE` 42), ligando as duas ruas
+    que cruzam o quarteirão; até `N_BECOS`. Fica fora da faixa das casas das ruazinhas de bairro (`_ZONAS_RUAZINHA`).
+    Entra no `MapaCidade.ruasBairro` (mapa do celular; o RuasReais abre a guia da calçada e tira poste da boca dele).
+    `GARAGENS` (fileira de 2–4 portões de enrolar virados para o beco) só onde sobra quintal do lado SEM casas;
+    `CERCAS` dos dois lados (madeira, alambrado, muro), abertas nas garagens.
+  - Resultado: 4 postos, 5 strip malls, 11 becos (quase todos nas faixas de fora, entre a rua de fora e o anel),
+    1 fileira de garagens, 119 trechos de cerca, 292 casas.
+- **`ServerStorage/Becos.lua`**: asfalto escuro com canaleta de concreto no meio e remendos; do lado das casas latões,
+  até 2 caçambas pichadas com sacos de lixo, caixas em palete, pneus, poças; postes de madeira com fios
+  (`RuasReais.posteMadeira`/`RuasReais.fio`, exportados) e uma luz amarela a cada 2 (tag "LuzNoite"). Pichação com
+  Font PermanentMarker em muros, cercas e portões. Tudo encostado na beira: no meio sobram ~8,5 studs.
+- **`ServerStorage/ComercioEUA.lua`**:
+  - Posto: chão de concreto no nível da calçada, cobertura branca com faixa e nome da bandeira, 3 ilhas × 2 bombas,
+    painéis de luz embaixo (LuzNoite), placa alta de preço "REGULAR $3.xx" na esquina, gelo, calibrador, vagas, caçamba
+    e a **lojinha "24/7 MART" que dá para entrar** (Model `Conveniencia_<nome>`: Piso + Visual, tag "LugarSaque",
+    TipoSaque "Conveniencia" → `Config.Caixas.tipos.Conveniencia`).
+  - Strip mall: estacionamento com vagas e travas, calçada, 5 lojinhas de 1 andar (letreiro aceso, toldo, vitrine
+    escura com prateleiras, nomes em `LOJINHAS`), torre com o nome do centro, placa alta com os inquilinos, 2 postes de
+    luz. Uma das lojinhas é a **casa de penhores aberta** (`Penhores_<nome>`, grade na vitrine, guitarras, TVs, vitrine
+    de joias; TipoSaque "Penhores" → `Config.Caixas.tipos.Penhores`).
+  - Carros parados = cópias (ancoradas, sem banco) dos carros de `Workspace.Posto.Visual.CarrosClientes`, se existirem.
+  - Lugar com saque: cobertura, toldo e letreiros ficam FORA do `Visual` (o Saque.lua procura na caixa do Visual e só
+    aceita ponto com o teto do Visual em cima). Teto a 11 do piso (o raio do chão começa 8 acima do Piso).
+
 ## Música G-funk, capas e vídeo de divulgação (07/12/2026)
 - Música (Felipe: "mais gangster EUA"): `Config.MusicaMenu.id = 98844814917524` ("Golden Era G-Funk"). Começa JÁ na
   tela de carregamento (`TelaCarregamento.client.lua` tem o MESMO id em `MUSICA_ID`: trocou num, troque no outro) e o
@@ -1540,3 +1575,11 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Arma de Uzi/Escopeta não vai junto no clone (só o Handle): copiar as peças visíveis da arma pela mão.
 - Onde subir: Creator Hub > o jogo > Configurações > Ícone / Miniaturas (por idioma em Localização). O vídeo vai como
   miniatura de vídeo (a Roblox pede vídeo aprovado/conta verificada para isso).
+- Cuidados: a tag "LugarSaque" só depois de o modelo estar no Workspace (o Saque.lua procura o chão com raios assim que
+  a tag chega; antes disso dava "Sem espaço livre"). O RuasReais pula o poste curvo cuja BASE cai num beco (6 caíam na
+  boca deles) e o gerador não põe poste das ruazinhas na boca de um beco. Texto de placa com TextScaled: para não
+  quebrar a linha use espaço que não quebra (`\u{A0}`); `TextWrapped = false` deixa o texto minúsculo.
+- Testado no Play (07/12/2026): 4 postos, 5 strip malls, 11 becos (~1.260 peças) e o comércio (~3.900 peças) montam sem
+  erro; as 27 caixas/baús (3 em cada lojinha 24/7 e casa de penhores) nascem lá dentro; nos 11 becos sobra uma faixa
+  livre de 7,6 studs de ponta a ponta (carro passa); prints do posto, da lojinha por dentro, do strip mall, do beco e
+  das garagens conferidos. NÃO testado: dirigir um carro de verdade pelo beco, de noite (luzes), celular.
