@@ -1296,6 +1296,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   e o tiro é uma pedrinha voando com rastro cinza (`rastroPedra`, `pedraVoando` no ArmasCliente) em vez do traço de bala.
 - Preços de `Config.Visual` acima de $20 mil comprimidos (`20000 × (p/20000)^0,6`): relógio de $650 mil → $160 mil,
   grillz de diamante $900 mil → $195 mil; até $20 mil não mudou.
+- Depois (07/12, "diminui preço de todas as roupas uns 50%"): tudo da LOJA DE ROUPAS pela metade (camisas, calças,
+  blusas, calças 3D, casacos, chapéus, bandanas; arredondado a $50). Joias e tatuagens não mudaram nessa vez.
 
 ## Física de jogo dos carros: suspensão por raio (04/12/2026, testado no Play)
 - Pedido do Felipe: "qualquer relevo ele acaba empacando... precisa se comportar mais como um carro de jogo".
