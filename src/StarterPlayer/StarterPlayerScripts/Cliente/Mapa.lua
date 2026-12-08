@@ -643,7 +643,7 @@ function Mapa.iniciar(gui: ScreenGui)
 					textoPlaca.Text = ("%s %d m"):format(Mapa.destino.nome, m)
 				end
 			elseif not Mapa.destino and not chegou then
-				linhaGps.Text = if UI.toque() then "" else "🗺 GPS: marque no app Mapa"
+				linhaGps.Text = if UI.compacto() then "" else "🗺 GPS: marque no app Mapa"
 			end
 			v.redesenharDinamicos()
 			for _, g in grandes do

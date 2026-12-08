@@ -90,6 +90,13 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 	end
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(posicionarBotao)
 	posicionarBotao()
+	-- celular / tela baixa: botão menor (acompanha o HUD compacto, mas não fica pequeno demais para o dedo)
+	local escalaBotao = UI.novo("UIScale", { Parent = botao })
+	local function escalarBotao()
+		escalaBotao.Scale = if UI.compacto() then math.max(UI.escalaHUD(), 0.72) else 1
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(escalarBotao)
+	escalarBotao()
 	UI.borda(botao, Color3.fromRGB(255, 240, 180), 0.1, 2)
 	local brilho = UI.novo("UIGradient", {
 		Color = ColorSequence.new({

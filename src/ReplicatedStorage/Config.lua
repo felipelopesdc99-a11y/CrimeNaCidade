@@ -1629,10 +1629,11 @@ Config.Mochila = {
 -- Botões (Cliente/ControlesToque.lua): posição e tamanho medidos em "pulos" (o botão de pular do Roblox, que muda de
 -- tamanho com a tela), a partir do centro dele: { dx, dy, tamanho }. dy negativo = para cima.
 Config.Toque = {
-	alturaReferencia = 545, -- tela com esta altura (px) ou mais = HUD do tamanho do PC
+	alturaCompacta = 560, -- tela mais baixa que isso (px) usa o HUD compacto mesmo com mouse (celular no emulador)
+	alturaReferencia = 680, -- HUD compacto: escala = altura da tela ÷ isto (era 545; 08/12: "mais espaço de visão")
 	larguraPainel = 200, -- painel de dinheiro e barras no celular (PC: 252/270); colete/capacete zerados somem
-	escalaMinima = 0.62, -- celular pequeno (Galaxy A06/A16: 338 px de altura)
-	minimapa = 150, -- tamanho do minimapa no celular (no PC: Config.Mapa.minimapa)
+	escalaMinima = 0.5, -- celular pequeno (Galaxy A06/A16: 338 px de altura); era 0,62
+	minimapa = 130, -- tamanho do minimapa no celular (era 150) (no PC: Config.Mapa.minimapa)
 	margemMinimapa = 12, -- distância do minimapa até a borda direita
 	unidadeMin = 56, unidadeMax = 84, -- limites do "pulo" (no tablet o pulo do Roblox é enorme)
 	sensibilidade = 0.0065, -- giro da câmera (radianos por pixel) arrastando o dedo no botão ATIRAR

@@ -270,7 +270,7 @@ function Camera.iniciar(gui: ScreenGui)
 	traco(UDim2.fromOffset(2, 2), UDim2.fromScale(0.5, 0.5))
 
 	-- BOTÃO / INDICADOR da câmera (canto superior direito, embaixo do minimapa e longe da ponta do celular)
-	local celular = UI.toque()
+	local celular = UI.compacto()
 	local tamMinimapa, margemMinimapa = UI.minimapa()
 	local indicador = UI.botao({
 		Name = "TrocarCamera", Size = UDim2.fromOffset(tamMinimapa + 8, 32),

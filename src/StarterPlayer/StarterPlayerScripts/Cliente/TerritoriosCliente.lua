@@ -117,7 +117,7 @@ function TerritoriosCliente.iniciar(gui: ScreenGui)
 		-- não fica em cima do aviso verde de zona segura
 		pilula.Position = UDim2.new(0.5, 0, 0, if player:GetAttribute("ZonaSegura") then 52 else 12)
 		-- celular: só a linha de cima (bairro e dono); o resto está no app Facção
-		local toque = UI.toque()
+		local toque = UI.compacto()
 		detalhe.Visible = not toque
 		pilula.Size = if toque then UDim2.fromOffset(250, 26) else UDim2.fromOffset(330, 40)
 		titulo.TextTruncate = Enum.TextTruncate.AtEnd

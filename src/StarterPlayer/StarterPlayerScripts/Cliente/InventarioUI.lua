@@ -78,7 +78,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	local escala = UI.novo("UIScale", { Parent = corpo })
 	local function ajustarEscala()
 		local altura = UI.tamanhoTela().Y -- (no celular o HUD já encolhe: ver UI.escalaHUD)
-		local margem = if UI.toque() then 16 else 60 -- celular: o aparelho ocupa a altura toda (letra maior)
+		local margem = if UI.compacto() then 16 else 60 -- celular: o aparelho ocupa a altura toda (letra maior)
 		escala.Scale = math.clamp((altura - margem) / ALTURA, 0.55, 1)
 	end
 	-- aberto: inteiro na tela · fechado: escondido inteiro para fora da borda direita (só o ícone fica)
@@ -1146,7 +1146,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 		end
 		-- NAVEGAÇÃO (Felipe, 05/12: "revise quais apps do celular pode melhorar em questão de navegação"):
 		-- no toque os botões ficam do tamanho do dedo (≥ 40 px) e o X / voltar maiores
-		local toque = UI.toque()
+		local toque = UI.compacto()
 		LARG_BOTAO, ALT_BOTAO = if toque then 92 else 78, if toque then 40 else 30
 		fechar.Size = if toque then UDim2.fromOffset(44, 30) else UDim2.fromOffset(30, 22)
 		fechar.Position = if toque then UDim2.new(1, -54, 0, 3) else UDim2.new(1, -42, 0, 6)
@@ -1326,7 +1326,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	})
 	task.spawn(function() -- celular: não tem tecla, a letra some
 		while teclaIcone.Parent do
-			teclaIcone.Visible = not UI.toque()
+			teclaIcone.Visible = not UI.compacto()
 			task.wait(1)
 		end
 	end)
@@ -1368,7 +1368,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	function abrir(valor: boolean)
 		aberto = valor
 		modalCelular.Visible = valor
-		foraCelular.Visible = valor and UI.toque()
+		foraCelular.Visible = valor and UI.compacto()
 		UI.janelaAberta("Celular", valor)
 		aba.Visible = not valor and player.Character ~= nil
 		player:SetAttribute("CelularAberto", valor)

@@ -224,8 +224,18 @@ function UI.toque(): boolean
 	return UIS.TouchEnabled and not UIS.KeyboardEnabled
 end
 
+-- HUD COMPACTO (08/12/2026, Felipe: "arrumar essa HUD nos celulares... dar mais espaço de visão"): vale com tela de
+-- toque OU tela baixa (celular no emulador do Studio, janela pequena), mesmo com mouse e teclado
+function UI.compacto(): boolean
+	if UI.toque() then
+		return true
+	end
+	local T = require(game:GetService("ReplicatedStorage"):WaitForChild("Config")).Toque
+	return workspace.CurrentCamera.ViewportSize.Y < (T.alturaCompacta or 0)
+end
+
 function UI.escalaHUD(): number
-	if not UI.toque() then
+	if not UI.compacto() then
 		return 1
 	end
 	local T = require(game:GetService("ReplicatedStorage"):WaitForChild("Config")).Toque
@@ -236,7 +246,7 @@ end
 -- tamanho do minimapa e a distância dele até a borda direita (Mapa.lua e o botão da câmera embaixo dele)
 function UI.minimapa(): (number, number)
 	local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
-	if UI.toque() then
+	if UI.compacto() then
 		return Config.Toque.minimapa, Config.Toque.margemMinimapa
 	end
 	return Config.Mapa.minimapa, 60
@@ -244,7 +254,7 @@ end
 
 function UI.tamanhoTela(): Vector2
 	local tela = workspace.CurrentCamera.ViewportSize
-	if UI.toque() then
+	if UI.compacto() then
 		-- a barra do Roblox no alto (GetGuiInset) também tira espaço; no PC as janelas já contam com isso
 		local inset = game:GetService("GuiService"):GetGuiInset()
 		tela -= Vector2.new(0, inset.Y)

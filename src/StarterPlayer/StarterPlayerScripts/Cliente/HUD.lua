@@ -99,7 +99,7 @@ function HUD.iniciar(gui: ScreenGui)
 	local toqueAntes = nil
 	task.spawn(function()
 		while dicaTeclas.Parent do
-			local toque = UI.toque()
+			local toque = UI.compacto()
 			if toque ~= toqueAntes then
 				toqueAntes = toque
 				dicaTeclas.Visible = not toque
@@ -125,7 +125,7 @@ function HUD.iniciar(gui: ScreenGui)
 	function atualizarAtributos()
 		local limite = player:GetAttribute("MaxBolsa") or Config.Assalto.maxBolsa or 0
 		local sujo = UI.dinheiro(player:GetAttribute("Bolsa") or 0)
-		lblBolsa.Text = if limite > 0 and not UI.toque() then ("%s  /  %s sujo"):format(sujo, UI.dinheiro(limite)) else ("%s sujo"):format(sujo)
+		lblBolsa.Text = if limite > 0 and not UI.compacto() then ("%s  /  %s sujo"):format(sujo, UI.dinheiro(limite)) else ("%s sujo"):format(sujo)
 	end
 	player:GetAttributeChangedSignal("Bolsa"):Connect(atualizarAtributos)
 	player:GetAttributeChangedSignal("MaxBolsa"):Connect(atualizarAtributos)
@@ -133,7 +133,7 @@ function HUD.iniciar(gui: ScreenGui)
 	local function atualizarMissao()
 		local m = Config.Missoes[player:GetAttribute("MissaoIndice") or 1]
 		local p = player:GetAttribute("MissaoProgresso") or 0
-		lblMissao.Parent.Visible = m ~= nil and not UI.toque()
+		lblMissao.Parent.Visible = m ~= nil and not UI.compacto()
 		if m then
 			local prog = if m.meta >= 100 then ("$%d/$%d"):format(p, m.meta) else ("%d/%d"):format(p, m.meta)
 			lblMissao.Text = ("%s (%s)"):format(m.titulo, prog)
@@ -162,7 +162,7 @@ function HUD.iniciar(gui: ScreenGui)
 	local barras = UI.painel({ Name = "Barras", Size = UDim2.fromOffset(270, 127), Position = UDim2.new(0, 12, 1, -139), Parent = gui })
 	-- celular: o canto de baixo à esquerda é do direcional do dedo; as barras vão para baixo do painel de dinheiro
 	local function posicaoBarras()
-		if UI.toque() then
+		if UI.compacto() then
 			local escala = UI.escalaHUD()
 			local base = (status.AbsolutePosition.Y + status.AbsoluteSize.Y - gui.AbsolutePosition.Y) / escala
 			barras.Position = UDim2.fromOffset(12, base + 6)
@@ -334,7 +334,7 @@ function HUD.iniciar(gui: ScreenGui)
 		bEnergia.cheio.BackgroundColor3 = if cansado then COR_CANSADO else COR_ENERGIA
 		bEnergia.icone.ImageColor3 = if cansado then COR_CANSADO else COR_ENERGIA
 		bEnergia.txt.Text = tostring(math.floor(energia))
-		arrumarBarras(UI.toque())
+		arrumarBarras(UI.compacto())
 
 		local protegidoAte = player:GetAttribute("ProtegidoAte")
 		local restante = protegidoAte and protegidoAte - workspace:GetServerTimeNow()

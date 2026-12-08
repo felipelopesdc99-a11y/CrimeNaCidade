@@ -1733,3 +1733,17 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - **Ícones**: na Mochila do celular e no saque do chão (GradeItens) a arma usa a FOTO 3D do modelo de verdade
   (ViewportFrame) antes do desenho da folha IconesItens. A loja continua com o desenho (o cliente não tem a Tool).
 - Lugar limpo: pastas de importação apagadas; varredura achou 117 scripts, todos os de `src/` (nenhum escondido).
+
+## HUD compacto também por tamanho de tela (08/12/2026, testado no simulador de iPhone 14)
+- Felipe mandou prints do emulador de celular com o HUD do PC em tamanho cheio ("não dá nem pra ver o jogo... precisa
+  dar mais espaço de visão"). Causa: o HUD compacto só ligava com `PreferredInput == Touch`, e no emulador de iPhone
+  do Studio o PreferredInput é **Gamepad** até o primeiro toque.
+- `UI.compacto()` = tela de toque OU altura da tela < `Config.Toque.alturaCompacta` (560). Tudo que é LAYOUT usa
+  `UI.compacto()` (escala do HUD, minimapa, painel/barras, barra de armas, DEV, botão da câmera, pílula do bairro,
+  celular, menu, mapa); o que é CONTROLE de toque continua em `UI.toque()` (ControlesToque, texto do tutorial
+  `textoToque`, munição no botão AÇÃO, Desempenho).
+- Mais visão: `alturaReferencia` 545 → 680 e `escalaMinima` 0,62 → 0,5 (iPhone 14 deitado = 388 px → HUD a 0,57),
+  minimapa 150 → 130. Cartão do tutorial no compacto vai para a coluna da esquerda, embaixo das barras, com 250 de
+  largura (antes ficava no alto, no meio da tela). Botão 💎 LOJA da barra do Roblox encolhe junto (mínimo 0,72).
+- Simulador pelo MCP: `StudioDeviceSimulatorService:SetDeviceAsync("iphone_14")` no modo Edição antes do Play;
+  `StopSimulationAsync()` desliga.

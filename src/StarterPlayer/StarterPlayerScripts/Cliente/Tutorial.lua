@@ -23,6 +23,7 @@ local T = Config.Tutorial
 local Tutorial = {}
 
 local LARG = 310
+local LARG_COMPACTO = 250 -- celular / tela baixa
 
 -- passo "info" na tela do meio (boneco parado) só com Config.Tutorial.telaCheia; senão é o cartão com botão
 local function telaCheia(passo): boolean
@@ -229,16 +230,31 @@ function Tutorial.iniciar(gui: ScreenGui)
 	end)
 
 	local function posicionar()
-		if UI.toque() then
-			cartao.AnchorPoint = Vector2.new(0.5, 0)
-			cartao.Position = UDim2.new(0.5, 0, 0, 44)
+		if UI.compacto() then
+			-- celular (08/12: "dar mais espaço de visão"): na coluna da esquerda, embaixo das barras de vida, e mais
+			-- estreito; o meio da tela fica livre
+			local barras = gui:FindFirstChild("Barras")
+			local escala = UI.escalaHUD()
+			local base = if barras then (barras.AbsolutePosition.Y + barras.AbsoluteSize.Y - gui.AbsolutePosition.Y) / escala + 6 else 200
+			cartao.AnchorPoint = Vector2.new(0, 0)
+			cartao.Position = UDim2.fromOffset(12, base)
+			cartao.Size = UDim2.fromOffset(LARG_COMPACTO, 0)
 		else
+			cartao.Size = UDim2.fromOffset(LARG, 0)
 			cartao.AnchorPoint = Vector2.new(0, 0.5)
 			cartao.Position = UDim2.new(0, 12, 0.5, -20)
 		end
 	end
 	posicionar()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(posicionar)
+	task.spawn(function()
+		local barras = gui:WaitForChild("Barras", 10)
+		if barras then
+			barras:GetPropertyChangedSignal("AbsolutePosition"):Connect(posicionar)
+			barras:GetPropertyChangedSignal("AbsoluteSize"):Connect(posicionar)
+			posicionar()
+		end
+	end)
 
 	local passoAtual = 0
 	local gpsMarcado = nil
