@@ -1617,3 +1617,29 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `aplicarDano` 30 + 500 = caído com vida 1. NÃO testado: 2 jogadores de verdade (ver o outro caído/finalizando),
   celular (ControlesToque não esconde os botões quando caído), print da câmera de cinema (o Studio parou de desenhar).
   Sair do jogo caído não larga a mochila (combat log, pendente).
+
+## Revisão geral, antifarm do tutorial, recibos de Robux e câmera de capô (07/12/2026, testado no Play)
+- Pedido do Felipe: "teste todas as funções do jogo e do celular... tutorial, compra de armas e carros, database,
+  principalmente se a LOJA de ROBUX está protegida de hacks e se o aluguel funciona (item de 1 minuto)".
+- **Loja de Robux contra hack** (testado no Play): ação inválida, argumento nil/tabela/número infinito/texto de 100 mil
+  letras/tabela muito funda = "Pedido inválido." ou barrado pelo Remotes; 50 pedidos seguidos = 20 passam e 30 barrados;
+  item inexistente e item exclusivo pela loja normal recusados; o cliente não consegue disparar o sinal de compra. No jogo
+  publicado só o ProcessReceipt / PromptGamePassPurchaseFinished (servidor) entregam; id 0 = "Em breve".
+- **Aluguel de 1 minuto** (AK Dourada, Hipercarro Dourado com o carro NA RUA, XP 2×, Bolsa, Mansão VIP): alugar 7 dias
+  pela loja (modo teste) → `LojaRobux.definirAluguel(p, passe, os.time() + 60)` num Script temporário → ~1,5 min depois
+  tudo saiu (arma da barra e do inventário, carro da rua e da garagem, atributos, mansão). Chamar o carro vencido = "Você
+  não tem esse veículo"; morrer e renascer não devolve nada.
+- **Recibos de Robux também no save principal** (Dados "RecibosLoja", `LojaRobux.carregarRecibos` chamado no Times):
+  antes, se o save da loja falhasse depois do save principal e o jogador trocasse de servidor, a compra podia ser
+  entregue de novo. `jaRecebido` olha os dois. (Não dá para testar no Studio sem DataStore.)
+- **Tutorial sem farm** (`Tutorial.lua`): o presente (Glock + 30 balas) sai UMA vez na vida (`presente`) e o prêmio de
+  cada passo só uma vez (`pago` = último passo pago); "reiniciar" só para quem já terminou. Testado: 1ª vez +$300 e
+  +30 balas; 3× Refazer + pular tudo = nada a mais. Save antigo: quem já passou do presente fica com `presente = true`.
+- Compras testadas: Glock, munição, colete e AWP na loja de armas; SUV na concessionária; recusa longe do balcão, sem
+  dinheiro, item de outra loja, carro repetido e o Hipercarro Dourado (só Robux). Os 12 apps do celular abrem sem erro.
+- **Câmera de capô** (Felipe: "visão em primeira pessoa no carro dourado está toda ruim"): os carros da Creator Store são
+  só a casca (sem painel/assoalho) e nos olhos do motorista se via através deles (rodas, neon, pedaços pretos).
+  Agora, na 1ª pessoa num CARRO (`Pose = "carro"` no banco), a câmera fica no meio do carro, `capoFrente` (2,5) studs à
+  frente da cabeça e `capoAltura` (0,75) acima da lataria ali (medida 1 vez por carro em `Camera.lua posicaoCapo`, com
+  CanQuery ligado só no cliente durante os raios), o boneco some só para quem dirige e o olhar vai até `olharMaxCarro`
+  (75°). Moto e bicicleta continuam nos olhos. Conferido em print: Hipercarro Dourado, Sedã Velho, Picape e Muscle 67.

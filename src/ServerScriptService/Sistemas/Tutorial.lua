@@ -5,7 +5,9 @@
 	- Atributos no jogador: TutorialPasso (0 = desligado) e TutorialProgresso.
 	- Passos "evento" contam pelo Eventos (trabalho, boneco, caixa...); "chegar" o servidor confere a distância;
 	  "info" e "cliente" o cliente avisa pelo remote Tutorial ("ok" / "cliente", id) — só valem no passo certo.
-	- Salvo em Dados "Tutorial" = { passo, progresso, feito, premiado }.
+	- Salvo em Dados "Tutorial" = { passo, progresso, feito, premiado, presente, pago }.
+	- ANTI-FARM (07/12/2026): o presente (Glock + balas) sai UMA vez na vida (`presente`) e o prêmio de cada passo
+	  só uma vez (`pago` = último passo já pago). Antes dava para "Refazer" + "Pular passo" em loop e ganhar balas.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,7 +23,16 @@ local Armas = require(ServerScriptService.Sistemas.Armas)
 
 local T = Config.Tutorial
 local Tutorial = {}
-local estado = {} -- [Player] = { passo, progresso, feito, premiado }
+local estado = {} -- [Player] = { passo, progresso, feito, premiado, presente, pago }
+
+-- índice do passo que dá o presente (para saves antigos, que não tinham o campo `presente`)
+local PASSO_PRESENTE = math.huge
+for i, passo in T.passos do
+	if passo.presente then
+		PASSO_PRESENTE = i
+		break
+	end
+end
 
 local function publicar(player: Player)
 	local e = estado[player]
@@ -78,7 +89,8 @@ local function comecarPasso(player: Player)
 	if not passo then
 		return
 	end
-	if passo.presente and not e.premiado then
+	if passo.presente and not e.premiado and not e.presente then
+		e.presente = true -- uma vez na vida (Refazer/Pular passo não dão de novo)
 		darPresente(player, passo.presente)
 	end
 end
@@ -110,7 +122,8 @@ local function avancar(player: Player, pulou: boolean?)
 		return
 	end
 	local passo = T.passos[e.passo]
-	if passo and passo.premio and not pulou and not e.premiado then
+	if passo and passo.premio and not pulou and not e.premiado and e.passo > (e.pago or 0) then
+		e.pago = e.passo -- cada passo paga uma vez só
 		if passo.premio.dinheiro and passo.premio.dinheiro > 0 then
 			Dados.addDinheiro(player, passo.premio.dinheiro)
 		end
@@ -137,10 +150,13 @@ function Tutorial.carregar(player: Player, salvo, temSave: boolean)
 			feito = salvo.feito == true,
 			premiado = salvo.premiado == true,
 		}
+		-- saves antigos (sem os campos): já recebeu o que vem antes do passo em que parou
+		e.presente = if salvo.presente ~= nil then salvo.presente == true else (e.premiado or e.feito or e.passo > PASSO_PRESENTE)
+		e.pago = math.floor(tonumber(salvo.pago) or (if e.premiado or e.feito then #T.passos else e.passo - 1))
 	elseif temSave then
-		e = { passo = 1, progresso = 0, feito = true, premiado = true } -- já jogava antes do tutorial existir
+		e = { passo = 1, progresso = 0, feito = true, premiado = true, presente = true, pago = #T.passos } -- já jogava antes do tutorial existir
 	else
-		e = { passo = 1, progresso = 0, feito = false, premiado = false } -- jogador novo
+		e = { passo = 1, progresso = 0, feito = false, premiado = false, presente = false, pago = 0 } -- jogador novo
 	end
 	estado[player] = e
 	publicar(player)
@@ -192,7 +208,7 @@ function ACOES.pular(player: Player)
 end
 function ACOES.reiniciar(player: Player)
 	local e = estado[player]
-	if e then
+	if e and e.feito then -- só refaz quem já terminou ou pulou (app 📖 Guia)
 		e.passo, e.progresso, e.feito = 1, 0, false
 		publicar(player)
 	end
@@ -201,7 +217,7 @@ end
 function Tutorial.iniciar()
 	Dados.registrar("Tutorial", function(player)
 		local e = estado[player]
-		return e and { passo = e.passo, progresso = e.progresso, feito = e.feito, premiado = e.premiado } or nil
+		return e and { passo = e.passo, progresso = e.progresso, feito = e.feito, premiado = e.premiado, presente = e.presente, pago = e.pago } or nil
 	end)
 	Eventos.ouvir(aoEvento)
 	Remotes.Tutorial.OnServerEvent:Connect(function(player, acao, arg)

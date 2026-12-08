@@ -2312,6 +2312,10 @@ Config.DirigirPrimeiraPessoa = {
 	frente = 0.35, -- studs à frente do centro da cabeça
 	altura = 0.25,
 	voltar = 1.5,
+	-- CARRO = câmera de capô (os modelos são só a casca: de dentro dava para ver através deles)
+	capoFrente = 2.5, -- studs à frente da cabeça do motorista
+	capoAltura = 0.75, -- acima da lataria naquele ponto
+	olharMaxCarro = 75, -- graus para cada lado (mais que isso veria o carro "oco" por dentro)
 }
 
 Config.Veiculos = {

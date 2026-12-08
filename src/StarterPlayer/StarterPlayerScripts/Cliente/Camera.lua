@@ -161,6 +161,59 @@ function Camera.armadoNoVeiculo(): boolean
 	return info ~= nil and info.tipo ~= "branca"
 end
 
+-- CÂMERA DE CAPÔ (1ª pessoa no CARRO, 07/12/2026: "visão em primeira pessoa no carro dourado está toda ruim").
+-- Os carros da Creator Store são só a casca de fora (sem painel/assoalho): nos olhos do motorista dava para ver
+-- através deles (rodas, neon, pedaços pretos). Agora a câmera fica no meio do carro, `capoFrente` studs à frente
+-- da cabeça e `capoAltura` acima da lataria ali (medida uma vez por carro com raios para baixo), e o boneco some.
+local capoCache = setmetatable({}, { __mode = "k" }) -- [modelo] = Vector3 no espaço do banco (false = não deu)
+
+local function posicaoCapo(assento: BasePart, cabeca: BasePart): Vector3?
+	local modelo = assento.Parent
+	if not modelo then
+		return nil
+	end
+	local salvo = capoCache[modelo]
+	if salvo ~= nil then
+		return salvo or nil
+	end
+	local DP = Config.DirigirPrimeiraPessoa
+	local partes, antes = {}, {}
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 0.95 and d ~= assento and d.Name ~= "Neon" then
+			table.insert(partes, d)
+			antes[d] = d.CanQuery
+			d.CanQuery = true -- só aqui (no cliente) e só durante a medida: as peças do carro não entram em raios
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = partes
+	local base = assento.CFrame
+	local cf = modelo:GetBoundingBox()
+	local meio = base:PointToObjectSpace(cf.Position).X
+	local olhos = base:PointToObjectSpace(cabeca.Position)
+	local z = olhos.Z - DP.capoFrente -- a frente do banco é −Z
+	local topo
+	for _, x in { meio - 1, meio, meio + 1 } do
+		local de = base:PointToWorldSpace(Vector3.new(x, 14, z))
+		local h = workspace:Raycast(de, base:VectorToWorldSpace(Vector3.new(0, -28, 0)), params)
+		if h then
+			topo = math.max(topo or -math.huge, base:PointToObjectSpace(h.Position).Y)
+		end
+	end
+	for d, v in antes do
+		d.CanQuery = v
+	end
+	local y = math.max(olhos.Y + DP.altura, (topo or -math.huge) + DP.capoAltura)
+	local pos = if topo then Vector3.new(meio, y, z) else nil
+	capoCache[modelo] = pos or false
+	return pos
+end
+
+local function capoAtivo(assento: BasePart?): boolean
+	return primeiraDirigindo and assento ~= nil and assento:GetAttribute("Pose") == "carro"
+end
+
 function Camera.primeiraDirigindo(): boolean
 	return primeiraDirigindo and bancoDoVeiculo() ~= nil
 end
@@ -379,7 +432,7 @@ function Camera.iniciar(gui: ScreenGui)
 				orbitaYaw -= d.X
 				orbitaPitch = math.clamp(orbitaPitch - d.Y, pitchMin, pitchMax)
 				if olhos then
-					local m = math.rad(DP.olharMax)
+					local m = math.rad(if capoAtivo(assento) then DP.olharMaxCarro else DP.olharMax)
 					orbitaYaw = math.clamp(orbitaYaw, -m, m)
 				end
 			end
@@ -396,7 +449,9 @@ function Camera.iniciar(gui: ScreenGui)
 			if olhos and cabeca then
 				-- 1ª PESSOA: nos olhos do motorista (a cabeça fica escondida só para ele, mais abaixo)
 				local giro = CFrame.Angles(0, yawCarro + orbitaYaw, 0) * CFrame.Angles(orbitaPitch, 0, 0)
-				local pos = cabeca.Position + Vector3.new(0, DP.altura, 0) + olhar * DP.frente
+				local capo = if capoAtivo(assento) then posicaoCapo(assento, cabeca) else nil
+				local pos = if capo then assento.CFrame:PointToWorldSpace(capo)
+					else cabeca.Position + Vector3.new(0, DP.altura, 0) + olhar * DP.frente
 				camera.CFrame = CFrame.new(pos) * giro
 				camVeiculo = nil
 			elseif armadoVeiculo then
@@ -533,7 +588,8 @@ function Camera.iniciar(gui: ScreenGui)
 					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio or daArma)
 					-- 1ª pessoa dirigindo: só a cabeça e os acessórios somem (o corpo segura o guidão/volante)
 					if jogando and dirigindo and primeiraDirigindo then
-						esconder = d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head") or acessorio
+						-- carro (câmera de capô): o boneco inteiro some; moto/bike: só a cabeça (o corpo segura o guidão)
+						esconder = capoAtivo(bancoDoVeiculo()) or d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head") or acessorio
 					end
 					d.LocalTransparencyModifier = if esconder then 1 else 0
 				end

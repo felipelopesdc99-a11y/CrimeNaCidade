@@ -25,6 +25,7 @@ local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 local Dicas = require(ServerScriptService.Sistemas.Dicas)
 local Indicacoes = require(ServerScriptService.Sistemas.Indicacoes)
 local Tutorial = require(ServerScriptService.Sistemas.Tutorial)
+local LojaRobux = require(ServerScriptService.Sistemas.LojaRobux)
 
 local Times = {}
 Times.objetos = {}
@@ -128,6 +129,7 @@ local function aoEntrar(player: Player)
 	Acessorios.carregar(player, salvo and salvo.Acessorios)
 	Imoveis.carregar(player, salvo and salvo.Imovel) -- casa/mansão do Bairro Nobre (nasce nela)
 	Indicacoes.carregar(player, salvo) -- código de amigo / convite (sem esperar o DataStore)
+	LojaRobux.carregarRecibos(player, salvo and salvo.RecibosLoja) -- cópia dos recibos de Robux (nunca entrega 2x)
 	Tutorial.carregar(player, salvo and salvo.Tutorial, salvo ~= nil) -- 🎓 tutorial guiado (só para quem é novo)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)

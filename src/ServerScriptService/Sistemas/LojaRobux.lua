@@ -493,8 +493,42 @@ local function aplicarProduto(player: Player, item): string
 	return "Compra recebida."
 end
 
-local function jaRecebido(d, recibo: string): boolean
-	return table.find(d.recibos, recibo) ~= nil
+-- Cópia dos recibos no save PRINCIPAL (Dados "RecibosLoja"): se a gravação do DataStore da loja falhar depois
+-- do save principal e o jogador trocar de servidor, o outro servidor ainda sabe que aquela compra já foi entregue.
+local recibosSave = {} -- [Player] = { id, ... } (lido do save principal pelo Times)
+
+function LojaRobux.carregarRecibos(player: Player, lista)
+	local l = {}
+	if typeof(lista) == "table" then
+		for _, r in lista do
+			if typeof(r) == "string" then
+				table.insert(l, r)
+			end
+		end
+	end
+	recibosSave[player] = l
+end
+
+local function jaRecebido(d, recibo: string, player: Player?): boolean
+	if table.find(d.recibos, recibo) ~= nil then
+		return true
+	end
+	local l = player and recibosSave[player]
+	return l ~= nil and table.find(l, recibo) ~= nil
+end
+
+local function recibosParaSalvar(player: Player)
+	local d = dados[player]
+	local l = table.clone(recibosSave[player] or {})
+	for _, r in (d and d.recibos) or {} do
+		if not table.find(l, r) then
+			table.insert(l, r)
+		end
+	end
+	while #l > MAX_RECIBOS do
+		table.remove(l, 1)
+	end
+	return l
 end
 
 local function guardarRecibo(d, recibo: string)
@@ -531,7 +565,7 @@ local function processarRecibo(info)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local recibo = tostring(info.PurchaseId)
-	if not jaRecebido(d, recibo) then
+	if not jaRecebido(d, recibo, player) then
 		local ok, msg = pcall(aplicarProduto, player, item)
 		if not ok then
 			warn("[LojaRobux] erro ao entregar " .. item.chave .. ": " .. tostring(msg))
@@ -832,9 +866,15 @@ function LojaRobux.iniciar()
 	for _, p in Players:GetPlayers() do
 		task.spawn(aoEntrar, p)
 	end
+	Dados.registrar("RecibosLoja", recibosParaSalvar)
 	Players.PlayerRemoving:Connect(function(p)
 		salvar(p)
 		dados[p] = nil
+		task.delay(30, function() -- o save principal monta o pacote na saída; depois disso pode limpar
+			if not p.Parent then
+				recibosSave[p] = nil
+			end
+		end)
 	end)
 	game:BindToClose(function()
 		local faltam = 0
