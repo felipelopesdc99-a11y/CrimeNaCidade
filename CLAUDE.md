@@ -131,6 +131,11 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 - **Queda de dano com a distância** (`Config.QuedaDano` + `Config.quedaDano(arma, dist)`, usado em Armas.lua): por arma,
   dano cheio até `inicio`, cai em linha até `minimo` em `fim`. Glock 35→150 studs até 40%, escopeta 15→70 até 15%,
   AK 70→280 até 55%, Sniper/AWP quase nada (85%/90% só depois de 900/1100). Antes: só depois da metade do alcance.
+  **07/12/2026** (Felipe: "Uzi quase não dá dano de um pouco longe, 2 e 4 no HS" + "aumenta um pouco o dano das armas"):
+  dano base de TODAS as armas de fogo +25% (Glock 16, Beretta 14, Revólver 30, Deagle 36, Escopeta 8 por chumbo, Cano
+  Serrado 8, Uzi 8, MP5 10, AK 13, Sniper 65, AWP 92, Estilingue 10) e queda bem menor: pistolas 60→220 até 55%, Uzi
+  60→220 até 50%, MP5 70→250 até 55%, AK 120→400 até 70%, revólver/Deagle até 65%; escopetas continuam de perto.
+  Uzi a 150 studs: 5,8 (cabeça 10,4); antes 2,1 (3,8). Armas brancas não mudaram.
 - **Lugares**: Banco (cofre, exige arma na mão), Joalheria (6 vitrines, exige arma na mão), Posto (trabalho: abastecer carro),
   Restaurante (trabalho: cozinhar e servir), Loja de armas, Conveniência, Lava-jato, Lavanderia, Clube, Esconderijo, Receptador.
   Delegacia e Prisão existem no mapa mas estão desativadas.

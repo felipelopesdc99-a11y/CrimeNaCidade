@@ -300,7 +300,7 @@ Config.Capacete = {
 Config.Armas = {
 	Pistola = {
 		nome = "Glock",
-		dano = 13, cadencia = 0.36, automatica = false, pente = 12, recarga = 1.4,
+		dano = 16, cadencia = 0.36, automatica = false, pente = 12, recarga = 1.4,
 		alcance = 300, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 600, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
 		modelo = "Pistol_1", comprimento = 1.2, giroModelo = 180,
@@ -312,7 +312,7 @@ Config.Armas = {
 	},
 	Escopeta = {
 		nome = "Escopeta 12",
-		dano = 6, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
+		dano = 8, cadencia = 0.9, automatica = false, pente = 6, recarga = 2.4,
 		alcance = 120, espalhamento = 6, projeteis = 8, multCabeca = 1.5,
 		preco = 25000, cor = "Reddish brown", ordem = 2, municao = "Cartucho12",
 		modelo = "Shotgun_1", comprimento = 3.3, giroModelo = 180,
@@ -322,7 +322,7 @@ Config.Armas = {
 	},
 	Submetralhadora = {
 		nome = "Uzi",
-		dano = 6, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
+		dano = 8, cadencia = 0.07, automatica = true, pente = 25, recarga = 1.8,
 		alcance = 200, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 35000, cor = "Dark grey", ordem = 3, municao = "Municao9mm",
 		modelo = "SubmachineGun_1", comprimento = 2.1, giroModelo = 180,
@@ -334,7 +334,7 @@ Config.Armas = {
 	},
 	Fuzil = {
 		nome = "AK-47",
-		dano = 10, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
+		dano = 13, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 100000, cor = "Black", ordem = 4, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
@@ -350,7 +350,7 @@ Config.Armas = {
 	AKDourada = {
 		nome = "AK-47 Dourada",
 		soRobux = true, naoCai = true, dourada = true, raridadeFixa = "lendario",
-		dano = 10, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
+		dano = 13, cadencia = 0.11, automatica = true, pente = 30, recarga = 2.2,
 		alcance = 500, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 0, cor = "Bright yellow", ordem = 4.5, municao = "Municao556",
 		modelo = "AK47_Real", comprimento = 3.0, giroModelo = 0, -- modelo realista (13 peças) da Creator Store (8974619704)
@@ -364,7 +364,7 @@ Config.Armas = {
 	-- ===== ARMAS DE FOGO NOVAS (03/12/2026) =====
 	Beretta = {
 		nome = "Beretta 9mm",
-		dano = 11, cadencia = 0.3, automatica = false, pente = 15, recarga = 1.4,
+		dano = 14, cadencia = 0.3, automatica = false, pente = 15, recarga = 1.4,
 		alcance = 280, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 2500, cor = "Dark stone grey", ordem = 5, municao = "Municao9mm",
 		modelo = "Pistol_2", comprimento = 1.2, giroModelo = 180,
@@ -374,7 +374,7 @@ Config.Armas = {
 	},
 	Revolver = {
 		nome = "Revólver .38",
-		dano = 24, cadencia = 0.6, automatica = false, pente = 6, recarga = 2.2,
+		dano = 30, cadencia = 0.6, automatica = false, pente = 6, recarga = 2.2,
 		alcance = 320, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 6000, cor = "Dark stone grey", ordem = 6, municao = "Municao45",
 		modelo = "Revolver_1", comprimento = 1.35, giroModelo = 180,
@@ -385,7 +385,7 @@ Config.Armas = {
 	},
 	DesertEagle = {
 		nome = "Desert Eagle",
-		dano = 29, cadencia = 0.55, automatica = false, pente = 7, recarga = 2.0,
+		dano = 36, cadencia = 0.55, automatica = false, pente = 7, recarga = 2.0,
 		alcance = 340, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 18000, cor = "Medium stone grey", ordem = 7, municao = "Municao45",
 		modelo = "Pistol_1", comprimento = 1.6, giroModelo = 180,
@@ -395,7 +395,7 @@ Config.Armas = {
 	},
 	CanoSerrado = {
 		nome = "Cano Serrado",
-		dano = 6, cadencia = 0.45, automatica = false, pente = 2, recarga = 2.0,
+		dano = 8, cadencia = 0.45, automatica = false, pente = 2, recarga = 2.0,
 		alcance = 70, espalhamento = 9, projeteis = 8, multCabeca = 1.5,
 		preco = 9000, cor = "Reddish brown", ordem = 8, municao = "Cartucho12",
 		modelo = "Shotgun_SawedOff", comprimento = 2.2, giroModelo = 180,
@@ -406,7 +406,7 @@ Config.Armas = {
 	},
 	MP5 = {
 		nome = "MP5",
-		dano = 8, cadencia = 0.08, automatica = true, pente = 30, recarga = 2.0,
+		dano = 10, cadencia = 0.08, automatica = true, pente = 30, recarga = 2.0,
 		alcance = 230, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 55000, cor = "Dark grey", ordem = 9, municao = "Municao9mm",
 		modelo = "SubmachineGun_2", comprimento = 2.6, giroModelo = 180,
@@ -418,7 +418,7 @@ Config.Armas = {
 	},
 	Sniper = {
 		nome = "Sniper .308",
-		dano = 52, cadencia = 1.5, automatica = false, pente = 5, recarga = 3.0,
+		dano = 65, cadencia = 1.5, automatica = false, pente = 5, recarga = 3.0,
 		alcance = 1000, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
 		preco = 150000, cor = "Black", ordem = 10, municao = "Municao762",
 		modelo = "AssaultRifle2_1", comprimento = 3.8, giroModelo = 180,
@@ -434,7 +434,7 @@ Config.Armas = {
 	-- (`ferrolho`: espera, duração e som) e volta a mirar sozinha se o botão direito continua apertado.
 	AWP = {
 		nome = "AWP",
-		dano = 74, cadencia = 1.6, automatica = false, pente = 5, recarga = 3.4,
+		dano = 92, cadencia = 1.6, automatica = false, pente = 5, recarga = 3.4,
 		alcance = 1200, espalhamento = 0, projeteis = 1, multCabeca = 2.5,
 		preco = 350000, cor = "Olive", ordem = 10.5, municao = "Municao338",
 		modelo = "AWP", comprimento = 4.0, giroModelo = 0,
@@ -449,7 +449,7 @@ Config.Armas = {
 	},
 	Estilingue = {
 		nome = "Estilingue",
-		dano = 8, cadencia = 0.9, automatica = false, pente = 1, recarga = 0.6,
+		dano = 10, cadencia = 0.9, automatica = false, pente = 1, recarga = 0.6,
 		alcance = 120, espalhamento = 0, projeteis = 1, multCabeca = 1.5,
 		preco = 100, cor = "Brown", ordem = 11, municao = "Pedras",
 		construir = "estilingue", comprimento = 1.0, -- montado por código (forquilha + elástico)
@@ -543,20 +543,21 @@ Config.EfeitosTiro = {
 	Sniper e AWP quase não caem. Arma sem linha aqui usa `padrao`.
 ]]
 Config.QuedaDano = {
-	padrao = { inicio = 40, fim = 160, minimo = 0.4 },
-	Pistola = { inicio = 35, fim = 150, minimo = 0.4 }, -- Glock
-	Beretta = { inicio = 40, fim = 160, minimo = 0.4 },
-	Revolver = { inicio = 50, fim = 200, minimo = 0.5 },
-	DesertEagle = { inicio = 55, fim = 220, minimo = 0.5 },
-	Escopeta = { inicio = 15, fim = 70, minimo = 0.15 }, -- chumbo espalha: de longe quase não machuca
-	CanoSerrado = { inicio = 10, fim = 50, minimo = 0.1 },
-	Submetralhadora = { inicio = 30, fim = 140, minimo = 0.35 }, -- Uzi
-	MP5 = { inicio = 40, fim = 170, minimo = 0.4 },
-	Fuzil = { inicio = 70, fim = 280, minimo = 0.55 }, -- AK-47
-	AKDourada = { inicio = 70, fim = 280, minimo = 0.55 },
+	-- 07/12/2026 (Felipe: "Uzi quase não dá dano de um pouco longe, 2 e 4 no HS"): começa a cair mais longe e cai menos
+	padrao = { inicio = 60, fim = 220, minimo = 0.55 },
+	Pistola = { inicio = 60, fim = 220, minimo = 0.55 }, -- Glock
+	Beretta = { inicio = 60, fim = 220, minimo = 0.55 },
+	Revolver = { inicio = 80, fim = 280, minimo = 0.65 },
+	DesertEagle = { inicio = 90, fim = 300, minimo = 0.65 },
+	Escopeta = { inicio = 25, fim = 90, minimo = 0.25 }, -- chumbo espalha: continua arma de perto
+	CanoSerrado = { inicio = 15, fim = 60, minimo = 0.15 },
+	Submetralhadora = { inicio = 60, fim = 220, minimo = 0.5 }, -- Uzi
+	MP5 = { inicio = 70, fim = 250, minimo = 0.55 },
+	Fuzil = { inicio = 120, fim = 400, minimo = 0.7 }, -- AK-47
+	AKDourada = { inicio = 120, fim = 400, minimo = 0.7 },
 	Sniper = { inicio = 200, fim = 900, minimo = 0.85 },
 	AWP = { inicio = 250, fim = 1100, minimo = 0.9 },
-	Estilingue = { inicio = 20, fim = 90, minimo = 0.4 },
+	Estilingue = { inicio = 30, fim = 110, minimo = 0.5 },
 }
 
 -- fração do dano que chega a `dist` studs (1 = dano cheio)
