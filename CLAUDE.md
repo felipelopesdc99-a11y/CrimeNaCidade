@@ -1801,3 +1801,23 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   MP5 `cadencia` 0,095; armas brancas aparecem na 1ª pessoa (`GolpesBrancos.repouso1p`): desde 08/12
   ("mais pra direita como as armas") no canto de baixo à direita, `mao {0.55, 0.34, -0.3}`, `ponta {0.05, 0.8, -0.6}`
   (o `ponta` troca a direção do estilo); conferido em print com katana, faca de combate e marreta.
+
+## Capas estilo 2, vídeo novo e página do jogo (08/12/2026)
+- Pedido do Felipe: capas "inspiradas" nas 3 que ele mandou (jogos de cidade do Roblox: 1 personagem de perto
+  apontando a arma, fundo desfocado quente, título enorme branco inclinado com contorno preto e a 2ª palavra numa
+  faixa vermelha). SUBSTITUI as capas de 07/12 (que foram para `entregas/Capas/v1_antigas/`).
+- `entregas/PaginaDoJogo.md`: título "Reis da Cidade [BETA]" e descrição em pt/en/es (até 1000 letras, escrita
+  "humana"). `entregas/PedidosDeImagem_PaginaDoJogo.md`: prompts para o GPT no estilo novo, anexando os prints de
+  `entregas/Capas/referencia_gpt/` como referência do personagem. A regra "não apontar arma para a câmera" é de
+  OUTRA plataforma, não da Roblox.
+- `montar_capas.py` estilo 2 (padrão; `--estilo1` = o antigo): `palavra`, `inclinar`, `faixa_vermelha`, `titulo2`,
+  `tratar2`. FOCO por print = (x, y[, zoom]); sufixo `_t` no nome do print = título no alto (sem a pílula),
+  `_d` = à direita. `python -X utf8 ferramentas/capas/montar_capas.py entregas/Capas/prints_v2 entregas/Capas`.
+- Prints em `entregas/Capas/prints_v2/`, tirados no Play com "estátuas" (clone do boneco ancorado, arma copiada à mão),
+  câmera Scriptable própria, luz/névoa/DepthOfField/ColorCorrection/SunRays SÓ no cliente. Receita do "apontando
+  para a câmera": Desert Eagle, pose de pistola com `cabo {0.1, 0.35, -0.4}`, pitch 0,05, estátua girada +27°, câmera
+  a 4,45 da cabeça, FOV 60. O Studio só desenha o 3D com a janela NA FRENTE (clicar nela pelo computer-use; NÃO usar
+  open_application, abre um 2º Studio).
+- Vídeo `video_demo_pt/en.mp4` (42,6 s, sem som): capa → câmera chegando no personagem ao pôr do sol → tiro → posto →
+  joalheria → carro neon → noite com o hipercarro → gangue no Bairro Nobre → "JOGUE AGORA NO ROBLOX" (no alto).
+  Legendas do `montar_video.py` agora no estilo 2 (faixa vermelha). Clipes ficam fora do repositório.

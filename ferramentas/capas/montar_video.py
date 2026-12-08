@@ -22,7 +22,8 @@ TRANS = 0.4  # segundos de transição entre as cenas
 
 def legenda_png(texto, caminho):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    t = mc.texto_capa(texto, 115, extrusao=mc.VERMELHO)
+    # estilo das capas novas: letra branca grossa inclinada numa faixa vermelha
+    t = mc.faixa_vermelha(mc.inclinar(mc.palavra(texto, 96))).rotate(2, expand=True, resample=Image.BICUBIC)
     esc = min(1.0, 1100 / t.width)
     t = t.resize((int(t.width * esc), int(t.height * esc)), Image.LANCZOS)
     # em cima, no meio, logo abaixo da pílula do bairro: não cobre o personagem nem o HUD de baixo
@@ -34,7 +35,8 @@ def cartela(capa, caminho, texto_extra=None):
     img = Image.open(capa).convert("RGBA").resize((W, H), Image.LANCZOS)
     if texto_extra:
         fx = mc.faixa(texto_extra, 96)
-        img.alpha_composite(fx, ((W - fx.width) // 2, H - fx.height - 70))
+        # no alto, no meio: embaixo já tem a pílula "ROUBE · DOMINE · REINE" da capa
+        img.alpha_composite(fx, ((W - fx.width) // 2, 60))
     img.convert("RGB").save(caminho)
 
 
