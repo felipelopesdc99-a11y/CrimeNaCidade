@@ -197,6 +197,9 @@ local function montarDoModelo3D(nome: string): Tool?
 		if info.inverter then
 			giro = CFrame.Angles(math.rad(180), 0, 0) * giro
 		end
+		if info.giroEixo then -- gira em volta do cabo (lâmina virada para o outro lado)
+			giro = CFrame.Angles(0, math.rad(info.giroEixo), 0) * giro
+		end
 		m.CFrame = handle.CFrame * CFrame.new(0, L * 0.32, 0) * giro
 		m.Parent = tool
 		local soldaB = Instance.new("WeldConstraint")

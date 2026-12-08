@@ -47,9 +47,58 @@ local function efeitoBase(): Part
 	return p
 end
 
-local function desenharRastro(origem: Vector3, fim: Vector3, cor: Color3?)
+-- ESTILINGUE (`rastroPedra` na arma): uma pedrinha voa até o ponto, com rastro curto cinza (não é bala)
+local function pedraVoando(origem: Vector3, fim: Vector3)
+	local dist = (fim - origem).Magnitude
+	local pedra = Instance.new("Part")
+	pedra.Shape = Enum.PartType.Ball
+	pedra.Size = Vector3.new(0.28, 0.28, 0.28)
+	pedra.Color = Color3.fromRGB(110, 105, 98)
+	pedra.Material = Enum.Material.Slate
+	pedra.Anchored = true
+	pedra.CanCollide = false
+	pedra.CanQuery = false
+	pedra.CanTouch = false
+	pedra.CastShadow = false
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, 0.1, 0)
+	a0.Parent = pedra
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -0.1, 0)
+	a1.Parent = pedra
+	local rastro = Instance.new("Trail")
+	rastro.Attachment0 = a0
+	rastro.Attachment1 = a1
+	rastro.Lifetime = 0.12
+	rastro.Color = ColorSequence.new(Color3.fromRGB(190, 180, 165))
+	rastro.Transparency = NumberSequence.new(0.45, 1)
+	rastro.LightEmission = 0
+	rastro.FaceCamera = true
+	rastro.Parent = pedra
+	pedra.CFrame = CFrame.new(origem)
+	pedra.Parent = workspace.CurrentCamera
+	local duracao = math.clamp(dist / 160, 0.05, 0.6) -- ~160 studs/s
+	local arco = math.min(dist * 0.03, 2.5) -- sobe um pouquinho no meio
+	local t0 = os.clock()
+	local con
+	con = game:GetService("RunService").RenderStepped:Connect(function()
+		local k = math.min((os.clock() - t0) / duracao, 1)
+		pedra.CFrame = CFrame.new(origem:Lerp(fim, k) + Vector3.new(0, math.sin(k * math.pi) * arco, 0))
+		if k >= 1 then
+			con:Disconnect()
+			rastro.Enabled = false
+			Debris:AddItem(pedra, 0.15)
+		end
+	end)
+end
+
+local function desenharRastro(origem: Vector3, fim: Vector3, cor: Color3?, info: any?)
 	local dist = (fim - origem).Magnitude
 	if dist < 0.2 then
+		return
+	end
+	if info and info.rastroPedra then
+		pedraVoando(origem, fim)
 		return
 	end
 	local p = efeitoBase()
@@ -277,7 +326,7 @@ local function disparar()
 	for i, dir in direcoes do
 		local r = resultados[i]
 		local fim = if r then r.Position else origem + dir * info.alcance
-		desenharRastro(inicio, fim)
+		desenharRastro(inicio, fim, nil, info)
 		if r then
 			VistaArma.impacto(r.Instance, r.Position, r.Normal, true)
 		end
@@ -454,8 +503,9 @@ function ArmasCliente.iniciar(gui: ScreenGui)
 			return
 		end
 		local inicio = pontoCano(tool)
+		local infoOutro = Config.Armas[tool:GetAttribute("Arma") or ""]
 		for _, fim in pairs(acertos) do
-			desenharRastro(inicio, fim, Color3.fromRGB(255, 190, 90))
+			desenharRastro(inicio, fim, Color3.fromRGB(255, 190, 90), infoOutro)
 			if typeof(fim) == "Vector3" then
 				VistaArma.impacto(nil, fim, nil, false)
 			end

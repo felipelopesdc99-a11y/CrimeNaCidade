@@ -1283,6 +1283,19 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   `Socos.lua ventoBranco`; `acerto.lamina`/`acerto.contundente` no servidor, no corpo de quem apanhou). Créditos em CREDITOS.md.
 - Teste/print: atributo `GolpeCongelar` (0..1) no personagem trava o golpe naquele momento; `GolpeVar` escolhe a variante.
   Para testar dano pelo MCP: `hum.AutoRotate = false` e forçar o CFrame do HRP num RenderStep (a câmera vira o boneco).
+- **Revisão arma por arma (07/12/2026, pedido do Felipe, testado no Play)**: `inverter = true` em Faca de cozinha, Pá,
+  Cassetete e Machete (o cabo ficava na ponta de cima); **`giroEixo`** novo (graus em volta do cabo, em
+  `montarDoModelo3D`): Machadinha −90 e Machadinha tática +90 (a lâmina ficava de lado); **`fioInvertido`** novo no
+  `fioDaArma` (malha de peça única: o centro fica no cabo e o lado do fio sai errado): Machado de bombeiro. Conferido
+  medindo por raio de que lado está a lâmina larga e se ela vai NA FRENTE do movimento até o impacto (as 3 batem com o fio).
+  Repouso do estilo `taco` (taco e pá) baixo e à direita (antes o cabo cruzava o rosto); `info.repouso` na arma passa
+  por cima do estilo. Tamanhos: faca de cozinha 1,7, adaga 1,25, kunai 1,15, faca de combate 1,35, taco 2,4.
+  Brancas mais lentas e com menos dano (ex.: Katana 22 a cada 0,75 s, Marreta 26 / 1,45 s); armas de fogo −8%.
+  MP5 e Sniper seguram mais baixo na 3ª pessoa (`lado = { giro, cabo }` na arma). **Estilingue**: na 1ª pessoa o
+  tamanho é medido pelo maior lado (`vistaMedida = "maior"`, o "Y" é fino para a frente e a escala batia no máximo)
+  e o tiro é uma pedrinha voando com rastro cinza (`rastroPedra`, `pedraVoando` no ArmasCliente) em vez do traço de bala.
+- Preços de `Config.Visual` acima de $20 mil comprimidos (`20000 × (p/20000)^0,6`): relógio de $650 mil → $160 mil,
+  grillz de diamante $900 mil → $195 mil; até $20 mil não mudou.
 
 ## Física de jogo dos carros: suspensão por raio (04/12/2026, testado no Play)
 - Pedido do Felipe: "qualquer relevo ele acaba empacando... precisa se comportar mais como um carro de jogo".

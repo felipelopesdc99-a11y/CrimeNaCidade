@@ -369,14 +369,17 @@ local function montar(): boolean
 	-- a arma da visão é uma cópia em ESCALA PRÓPRIA (só você vê). Cada modelo veio de um tamanho (a sniper e a Desert
 	-- Eagle são enormes), então a escala sai do comprimento da arma inteira (coronha até a ponta) para todas do mesmo
 	-- tipo ficarem do mesmo tamanho na tela: Config.Mira.tamanhoVista (longa / pistola, em studs) ou `tamanhoVista` na arma.
+	-- `vistaMedida = "maior"` na arma: mede o maior lado (estilingue é um "Y" em pé, fino para a frente)
 	local zMin, zMax = math.huge, -math.huge
+	local minimo, maximo = Vector3.one * math.huge, -Vector3.one * math.huge
 	local function medir(p: BasePart)
 		local rel = handle.CFrame:ToObjectSpace(p.CFrame)
 		for _, sx in { -1, 1 } do
 			for _, sy in { -1, 1 } do
 				for _, sz in { -1, 1 } do
-					local z = (rel * (p.Size * Vector3.new(sx, sy, sz) / 2)).Z
-					zMin, zMax = math.min(zMin, z), math.max(zMax, z)
+					local ponto = rel * (p.Size * Vector3.new(sx, sy, sz) / 2)
+					zMin, zMax = math.min(zMin, ponto.Z), math.max(zMax, ponto.Z)
+					minimo, maximo = minimo:Min(ponto), maximo:Max(ponto)
 				end
 			end
 		end
@@ -391,6 +394,10 @@ local function montar(): boolean
 	end
 	local tamanhos = Config.Mira.tamanhoVista
 	local alvo = info.tamanhoVista or (tamanhos and (if (info.apoio or 0) > 0.1 then tamanhos.longa else tamanhos.pistola))
+	if info.vistaMedida == "maior" then
+		local lados = maximo - minimo
+		zMin, zMax = 0, math.max(lados.X, lados.Y, lados.Z)
+	end
 	local k = if alvo and zMax > zMin then math.clamp(alvo / (zMax - zMin), 0.3, 1.5) else (Config.Mira.escalaVista or 1)
 	kVista = k
 	local function encolher(cf: CFrame): CFrame

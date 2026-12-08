@@ -98,8 +98,8 @@ local function suave(x: number): number
 end
 
 -- pose do golpe no momento t (0..1): descanso -> quadros -> descanso; acelera chegando no impacto
-local function poseNoTempo(estilo, variante, t: number)
-	local rep = pronto(estilo.repouso)
+local function poseNoTempo(estilo, variante, t: number, repouso: any?)
+	local rep = pronto(repouso or estilo.repouso) -- a arma pode ter o próprio descanso (Config.Armas[x].repouso)
 	local lista = variante.quadros
 	local antT, antQ = 0, rep
 	for i, q in lista do
@@ -167,6 +167,11 @@ local function fioDaArma(tool: Tool, handle: BasePart)
 	local c = handle.CFrame:PointToObjectSpace(m.Position)
 	local lado = Vector3.new(c.X, 0, c.Z):Dot(e)
 	if lado < 0 then
+		e = -e
+	end
+	-- machado com ponta atrás (bombeiro, machadinhas): a conta acima pode achar o lado errado
+	local infoArma = Config.Armas[tool:GetAttribute("Arma") or ""]
+	if infoArma and infoArma.fioInvertido then
 		e = -e
 	end
 	f = { e = e, certo = math.abs(lado) > 0.12 }
@@ -266,7 +271,7 @@ function GolpeBranco.aplicar(personagem: Model, agora: number, rolando: boolean)
 			t = (agora - inicio) / d
 		end
 	end
-	local P = if t >= 0 and t < 1 then poseNoTempo(estilo, variante, t) else pronto(estilo.repouso)
+	local P = if t >= 0 and t < 1 then poseNoTempo(estilo, variante, t, info.repouso) else pronto(info.repouso or estilo.repouso)
 
 	-- tronco: gira e inclina; a cabeça volta a olhar para a frente
 	j.waist.Transform = CFrame.Angles(-rad(P.inclinar), rad(P.tronco), 0)
