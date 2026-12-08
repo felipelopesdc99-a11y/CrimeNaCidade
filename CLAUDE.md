@@ -87,7 +87,8 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   `ArmasCliente.pontoDaMira` usa o raio do cursor (ViewportPointToRay). 1ª pessoa continua travada. Corpo visível em 1ª pessoa (só cabeça/acessórios escondidos).
   Mira desenhada numa ScreenGui com IgnoreGuiInset (centro exato).
 - **Movimento** (Movimento.lua): Shift corre (gasta energia), **Ctrl = cambalhota** (04/12/2026: "da mesma distância" do deslize = ~18 studs: `rolagemVelocidade` 33 × `rolagemDuracao` 0,55; o deslize ficou no correndo + C),
-  **C agacha** (mais lento, recuo ×0,6). Poses de agachar/rolar/soco feitas por código em `Poses.lua`
+  **C agacha** (mais lento, recuo ×0,6). **Atirar com o Ctrl apertado** (07/12/2026): o Roblox NÃO dispara o `Tool.Activated` no clique com
+  Ctrl segurado; o ArmasCliente aciona a ferramenta da mão (`tool:Activate()`/`Deactivate()`) nesse caso (testado: Glock e rajada da Uzi). Poses de agachar/rolar/soco feitas por código em `Poses.lua`
   (Motor6D.Transform no Stepped, aplicadas no servidor também para o hitbox). Faltam animações de verdade (Animation Editor).
   Shift Lock padrão desligado (`DevEnableMouseLock = false`).
 - **Armas** (Armas.lua servidor / ArmasCliente.lua): tiro hitscan validado no servidor (munição, cadência, origem perto da cabeça).

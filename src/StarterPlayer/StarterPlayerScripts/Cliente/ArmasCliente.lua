@@ -416,9 +416,33 @@ function ArmasCliente.iniciar(gui: ScreenGui)
 		aoPersonagem(player.Character)
 	end
 
+	-- Ctrl segurado (cambalhota): o Roblox NÃO dispara o Tool.Activated no clique com Ctrl apertado
+	-- (conferido no Play, 07/12/2026). Aí acionamos a ferramenta na mão nós mesmos, como o botão ATIRAR do celular.
+	local acionadaComCtrl: Tool? = nil
+	local function ctrlApertado()
+		return UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
+	end
 	UserInputService.InputBegan:Connect(function(input, processado)
-		if not processado and input.KeyCode == Enum.KeyCode.R then
+		if processado then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.R then
 			ArmasCliente.recarregar()
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 and ctrlApertado() then
+			local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+			if tool and not tool.ManualActivationOnly then
+				acionadaComCtrl = tool
+				tool:Activate()
+			end
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and acionadaComCtrl then
+			local tool = acionadaComCtrl
+			acionadaComCtrl = nil
+			if tool.Parent == player.Character then
+				tool:Deactivate()
+			end
 		end
 	end)
 
