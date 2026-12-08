@@ -1821,3 +1821,10 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
 - Vídeo `video_demo_pt/en.mp4` (42,6 s, sem som): capa → câmera chegando no personagem ao pôr do sol → tiro → posto →
   joalheria → carro neon → noite com o hipercarro → gangue no Bairro Nobre → "JOGUE AGORA NO ROBLOX" (no alto).
   Legendas do `montar_video.py` agora no estilo 2 (faixa vermelha). Clipes ficam fora do repositório.
+- **Estilo 3** (08/12/2026, Felipe: "muito agressivo e parecendo muito IA, quero mais de boa", com mais capas de
+  referência): cena com historinha e humor, luz de dia, bonecos clássicos do Roblox, arma apontada para outro boneco
+  e o nome PEQUENO no canto de baixo à esquerda (palavra de cima branca, de baixo vermelha, contorno preto). É o padrão
+  do `montar_capas.py` (`logo3`, `tratar3` quase sem mexer na cor; `--estilo2` = o anterior; `--logo` grava só o logo
+  em `entregas/Capas/logo/logo_pt/en.png`; imagem com outro nome vira ícone se for quadrada). Os pedidos ao GPT foram
+  reescritos assim (8 cenas: rolê com 2 carros, assalto à conveniência, lavagem na máquina de lavar, pescaria, posto,
+  briga de bairro, barbearia) e pedem a imagem SEM texto: eu ponho o logo.

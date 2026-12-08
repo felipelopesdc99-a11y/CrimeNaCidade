@@ -3,8 +3,11 @@ Monta as CAPAS da página do jogo (ícone 512x512 e miniaturas 1920x1080) a part
 Estilo das capas dos jogos de cidade mais jogados: personagem grande com arma, cores fortes, título gordo
 com contorno preto e sombra 3D colorida, levemente inclinado, e uma coroa (o jogo é "Reis da Cidade").
 
-Uso:  python -X utf8 ferramentas/capas/montar_capas.py <pasta_prints> <pasta_saida> [--estilo1]
-(sem --estilo1 = ESTILO 2, o das capas de 08/12/2026: letreiro inclinado com faixa vermelha embaixo)
+Uso:  python -X utf8 ferramentas/capas/montar_capas.py <pasta_prints> <pasta_saida> [--estilo1 | --estilo2]
+      python -X utf8 ferramentas/capas/montar_capas.py <pasta> --logo   (só o logo transparente, pt e en)
+Padrão = ESTILO 3 (08/12/2026): a imagem quase sem mexer e o logo pequeno no canto de baixo à esquerda.
+--estilo2 = letreiro grande inclinado com faixa vermelha; --estilo1 = o primeiro (07/12).
+Imagens com outro nome (as do GPT) viram ícone se forem quadradas e miniatura se não.
 Na pasta de prints (PNG/JPG), os nomes dizem o uso:
   icone_*.png      -> vira ícone (corta quadrado no centro do personagem: veja FOCO)
   miniatura_*.png  -> vira miniatura 16:9 (nome terminado em _d = título à direita; _t = título no alto)
@@ -340,9 +343,67 @@ def fazer_miniatura2(fundo, lang, saida, foco=(0.5, 0.5), lado="esquerda", topo=
         base.alpha_composite(fx, (x + (t.width - fx.width) // 2, y + t.height + 12))
     base.convert("RGB").save(saida, quality=95)
 
+
+# ---------- ESTILO 3 (08/12/2026): "mais de boa", igual às capas de referência do Felipe ----------
+# A imagem é a cena; o nome do jogo fica PEQUENO num canto (palavra de cima branca, de baixo vermelha, contorno
+# preto, um pouco inclinado), cor quase sem mexer e sem vinheta.
+
+def logo3(lang, largura=1200, coroa_peq=True):
+    l1, l2 = TITULOS[lang]
+    cima = inclinar(palavra(l1, 260, contorno=0.13))
+    baixo = inclinar(palavra(l2, 330, cor=(236, 34, 40), contorno=0.13))
+    W = max(cima.width, baixo.width)
+    cr = coroa(int(cima.height * 0.45)) if coroa_peq else None
+    y0 = int(cr.height * 0.55) if cr else 0
+    H = y0 + cima.height + baixo.height
+    bloco = Image.new("RGBA", (W + 20, H + 20), (0, 0, 0, 0))
+    if cr:
+        bloco.alpha_composite(cr, (int(cima.width * 0.06), 0))
+    bloco.alpha_composite(baixo, (0, y0 + cima.height - int(baixo.height * 0.2)))
+    bloco.alpha_composite(cima, (int(baixo.height * 0.05), y0))
+    bloco = bloco.crop(bloco.getbbox()).rotate(4, resample=Image.BICUBIC, expand=True)
+    esc = largura / bloco.width
+    return bloco.resize((largura, int(bloco.height * esc)), Image.LANCZOS)
+
+
+def tratar3(img):
+    """Quase nada: só um pouco de nitidez e cor (a cena tem de parecer natural)."""
+    img = img.convert("RGB")
+    img = ImageEnhance.Contrast(img).enhance(1.03)
+    img = ImageEnhance.Color(img).enhance(1.06)
+    return ImageEnhance.Sharpness(img).enhance(1.2)
+
+
+def fazer_icone3(fundo, lang, saida, foco=(0.5, 0.5)):
+    base = tratar3(cortar(fundo, 1, foco)).resize((1024, 1024), Image.LANCZOS).convert("RGBA")
+    lg = logo3(lang, 470)
+    base.alpha_composite(lg, (28, 1024 - lg.height - 24))
+    base.convert("RGB").resize((512, 512), Image.LANCZOS).save(saida, quality=95)
+
+
+def fazer_miniatura3(fundo, lang, saida, foco=(0.5, 0.5), lado="esquerda", topo=False):
+    base = tratar3(cortar(fundo, 16 / 9, foco)).resize((1920, 1080), Image.LANCZOS).convert("RGBA")
+    lg = logo3(lang, 560)
+    x = 40 if lado == "esquerda" else 1920 - lg.width - 40
+    y = 36 if topo else 1080 - lg.height - 36
+    base.alpha_composite(lg, (x, y))
+    base.convert("RGB").save(saida, quality=95)
+
+
+def salvar_logos(pasta):
+    os.makedirs(pasta, exist_ok=True)
+    for lang in TITULOS:
+        logo3(lang, 1200).save(os.path.join(pasta, f"logo_{lang}.png"))
+
+
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     estilo1 = "--estilo1" in sys.argv
+    estilo2 = "--estilo2" in sys.argv
+    if "--logo" in sys.argv:  # só os arquivos do logo (fundo transparente)
+        salvar_logos(args[0])
+        print("logos em", args[0])
+        sys.exit()
     entrada, saida = args[0], args[1]
     os.makedirs(saida, exist_ok=True)
     cores = [VERMELHO, (30, 110, 230), (140, 40, 200), (230, 120, 0)]
@@ -357,12 +418,18 @@ if __name__ == "__main__":
         for lang in TITULOS:
             destino = os.path.join(saida, f"{base}_{lang}.png")
             lado = "direita" if base.endswith("_d") else "esquerda"
-            if base.startswith("icone"):
+            tipo = "icone" if base.startswith("icone") else "miniatura" if base.startswith("miniatura") else                 ("icone" if abs(img.width / img.height - 1) < 0.15 else "miniatura")  # imagem do GPT: pela proporção
+            if not estilo1 and not estilo2:
+                if tipo == "icone":
+                    fazer_icone3(img, lang, destino, foco)
+                else:
+                    fazer_miniatura3(img, lang, destino, foco, lado, base.endswith("_t"))
+            elif tipo == "icone":
                 if estilo1:
                     fazer_icone(img, lang, destino, foco, cor)
                 else:
                     fazer_icone2(img, lang, destino, foco)
-            elif base.startswith("miniatura"):
+            else:
                 if estilo1:
                     fazer_miniatura(img, lang, destino, foco, lado, cor)
                 else:

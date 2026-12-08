@@ -1,125 +1,148 @@
 # Pedidos de imagem para o GPT — página do jogo "Reis da Cidade"
 
-Estilo novo (08/12/2026), inspirado nas capas que o Felipe mandou: **um personagem só, bem perto da câmera,
-apontando a pistola para quem olha, fundo desfocado e colorido (pôr do sol, palmeiras, luzes), e o nome do jogo
-ENORME embaixo, em letras grossas inclinadas, com a 2ª palavra numa faixa vermelha.**
+Estilo 3 (08/12/2026), pedido do Felipe: "o nosso tá muito agressivo e parecendo muito IA, quero mais de boa", com
+as capas de outros jogos de cidade como referência. O que essas capas fazem:
+
+- **Uma cena com uma historinha e um pouco de humor**, não pose de pôster: o caixa assustado com as mãos para cima, o
+  faxineiro passando pano enquanto o ladrão passa, o cara pescando de bandana, o cara contando dinheiro na frente da
+  loja com 2 carros.
+- **Luz de dia normal** (céu azul, sol de tarde) ou luz quente de dentro da loja. Nada de noite escura, neon, fumaça,
+  faísca, explosão ou brilho exagerado.
+- **Bonecos do Roblox "de verdade"**: blocos de plástico fosco, rosto simples desenhado (sobrancelha e boca mostrando
+  a emoção), cabelo e boné de acessório. Nada de pele com poro, músculo ou cara realista.
+- **A arma aparece, mas apontada para outro boneco ou segurada para baixo**, quase nunca para quem olha.
+- **O nome do jogo pequeno, num canto** (quase sempre embaixo à esquerda): palavra de cima branca, palavra de baixo
+  vermelha, contorno preto, um pouco inclinado. O resto da imagem é a cena.
+- Poucas coisas na imagem, câmera na altura dos olhos, fácil de entender num relance.
 
 ## Como usar
 
-1. Abra o ChatGPT (modelo que gera imagem) e **anexe 2 ou 3 prints do jogo** como referência do personagem:
-   os prints que eu tirei estão em `entregas/Capas/referencia_gpt/` (o boneco de jaqueta vermelha, óculos, dente de
-   ouro e corrente). Assim o GPT desenha um boneco parecido com o do jogo, e não um boneco qualquer.
-2. Cole o bloco **"Contexto"** e depois peça **uma imagem de cada vez** (copie o bloco do pedido).
-3. Não gostou de algo? Peça "faça de novo, mas ..." mudando só aquilo.
-4. **Confira o texto**: o GPT às vezes erra letras. Se errar o nome, peça a imagem SEM texto e me mande: eu ponho o
-   título por cima com o mesmo letreiro das capas que eu fiz (fica igual em todas).
+1. Abra o ChatGPT (modelo que gera imagem) e **anexe 2 prints do jogo** de `entregas/Capas/referencia_gpt/` para ele
+   copiar a roupa do personagem principal.
+2. Cole o bloco **"Contexto"** uma vez e depois **um pedido de cada vez**.
+3. **Peça SEM texto** (já está escrito nos pedidos). O GPT erra letra e cada imagem sairia com um letreiro diferente.
+   Eu ponho o logo do jogo no canto, igual em todas: os arquivos prontos do logo estão em `entregas/Capas/logo/`.
+4. Ficou com cara de IA (brilho demais, fumaça, cara realista)? Peça: "mais simples, luz de dia normal, cores menos
+   saturadas, sem efeitos, bonecos do Roblox de plástico com rosto simples".
 
 ---
 
 ## O que a Roblox deixa e não deixa
 
-- **Ícone**: quadrado, 512 × 512 (pode gerar 1024 × 1024, a Roblox diminui). Aparece minúsculo na lista: o rosto, a
-  arma e o nome têm de dar para entender num relance.
+- **Ícone**: quadrado, 512 × 512 (pode gerar 1024 × 1024, a Roblox diminui). Aparece pequeno na lista: o rosto e a
+  ideia têm de dar para entender num relance.
 - **Miniaturas**: 1920 × 1080 (16:9), até 10. A 1ª é a que mais aparece.
-- **Não pode**: sangue, drogas, dinheiro de verdade (nota de Real ou Dólar), marca real (logo de carro, loja), logo
-  da Roblox, botão falso ("CLIQUE AQUI"), "Robux grátis", pessoa real, personagem de outro jogo, e mostrar coisa que
-  o jogo não tem.
-- Arma apontada para a câmera: as capas de referência fazem isso e estão na Roblox, então pode. (A regra contra isso
-  é de outra plataforma, não da Roblox.)
+- **Não pode**: sangue, drogas, dinheiro de verdade (nota de Real ou Dólar com rosto), marca real (logo de carro,
+  salgadinho, refrigerante, loja), logo da Roblox, botão falso ("CLIQUE AQUI"), "Robux grátis", pessoa real,
+  personagem de outro jogo, e mostrar coisa que o jogo não tem. Tudo o que está nos pedidos abaixo existe no jogo.
 
 ---
 
 ## Contexto (cole isto primeiro)
 
-> Vou te pedir imagens para a página de um jogo do Roblox chamado **"Reis da Cidade"** (em inglês "Kings of the
-> City"). É um jogo de crime numa cidade americana: avenidas largas, palmeiras, postes, lojas de tijolo, casas de
-> madeira, um bairro nobre com mansões. Os personagens são **bonecos do Roblox** (estilo R15, corpo de blocos
-> arredondados, cabeça redonda e rosto simples). Os prints em anexo mostram o personagem principal: pele escura,
-> touca preta (durag), óculos escuros, dente de ouro, corrente de ouro grossa, jaqueta acolchoada vermelha e preta.
-> Estilo das imagens: **render 3D estilo capa de jogo do Roblox**, iluminação forte de cinema, cores saturadas,
-> fundo desfocado (profundidade de campo), bem nítido no personagem. O nome do jogo sempre em **letras gigantes,
-> grossas, brancas, levemente inclinadas, com contorno preto grosso e sombra 3D vermelha**, na parte de baixo da
-> imagem; a 2ª palavra numa faixa vermelha. Uma **pequena coroa dourada** em cima do título. Nada de sangue, drogas,
-> marcas reais, dinheiro real ou logo da Roblox.
+> Vou te pedir imagens para a página de um jogo do Roblox chamado "Reis da Cidade". É um jogo de cidade americana
+> ensolarada: avenidas largas com palmeiras, casas de madeira com gramado, postos de gasolina, lojinhas, um lago.
+> Os personagens são **bonecos clássicos do Roblox**: corpo de blocos de plástico fosco, cabeça redonda, **rosto
+> simples desenhado** mostrando a emoção, cabelo e roupa de acessório. Os prints em anexo mostram o personagem
+> principal: pele escura, durag preta, óculos escuros, dente de ouro, corrente de ouro, jaqueta acolchoada vermelha e
+> preta, calça jeans larga e tênis.
+> Estilo: **render 3D limpo, igual às capas de jogo do Roblox**, luz de dia natural e suave, cores vivas mas não
+> exageradas, fundo um pouco desfocado, cena simples com uma situação engraçada. **Sem fumaça, faíscas, neon, brilhos,
+> lens flare, noite escura ou efeitos.** **Sem nenhum texto, letreiro ou logo na imagem** (deixe o canto de baixo à
+> esquerda mais vazio: eu ponho o nome do jogo depois). Nada de sangue, marcas reais, dinheiro real ou logo da Roblox.
 
 ---
 
 ## 1. Ícone (quadrado)
 
-> Crie o ÍCONE do jogo, quadrado 1024×1024. O personagem dos prints, do peito para cima, bem perto, **apontando uma
-> pistola preta para a câmera** com o braço esticado (a pistola grande em primeiro plano, um pouco desfocada), cara
-> séria e confiante. Fundo: rua de cidade americana ao pôr do sol, céu laranja e rosa, palmeiras e postes,
-> TOTALMENTE desfocado. Luz de contorno laranja no personagem. Embaixo, ocupando a largura toda: "REIS DA" pequeno em
-> branco e "CIDADE" enorme em branco numa faixa vermelha inclinada, com uma coroinha dourada em cima.
-
-Versão em inglês: troque o texto por "KINGS OF" / "THE CITY".
-
-Variação de noite (para testar qual chama mais clique):
-
-> Mesmo ícone, mas à noite: rua molhada com luzes de neon roxas e vermelhas desfocadas atrás, e o reflexo de um
-> carro esportivo com neon roxo embaixo.
+> Crie o ícone do jogo, quadrado 1024×1024, sem texto. O personagem dos prints, do peito para cima, de frente,
+> sorrindo de canto e mostrando o dente de ouro, segurando um maço de dinheiro verde inventado (nota genérica, sem
+> rosto) abanado como um leque perto do rosto. Fundo: rua ensolarada com palmeiras e casas, céu azul, desfocado.
+> Luz de fim de tarde suave.
 
 ---
 
-## 2. Miniatura principal (1920 × 1080)
+## 2. Miniatura principal — o rolê (1920 × 1080)
 
-> Crie uma imagem 1920×1080. À direita, o personagem dos prints, da cintura para cima, apontando a pistola para a
-> câmera. Atrás dele, à esquerda e desfocados, 3 amigos da gangue (bonecos Roblox com moletom, boné, bandana) e um
-> carro esportivo preto com neon roxo embaixo, numa avenida com palmeiras ao pôr do sol. À esquerda, em cima do fundo
-> desfocado, o título "REIS DA / CIDADE" gigante como no ícone, e embaixo dele uma faixa preta pequena com
-> "ROUBE · DOMINE · REINE".
-
----
-
-## 3. Miniatura — assalto à joalheria (1920 × 1080)
-
-> Crie uma imagem 1920×1080 de dentro de uma joalheria com vitrines de vidro quebradas e luz vermelha de alarme
-> piscando. Dois bonecos Roblox de máscara (gorro preto) e luvas enchendo uma bolsa preta com relógios e colares de
-> ouro. Um deles olha para a câmera segurando uma pistola. Texto grande: "ROUBE TUDO" (inglês: "ROB IT ALL").
+> Imagem 1920×1080, sem texto. Dia de sol num estacionamento de uma loja de conveniência "24/7" (sem marca real). No
+> meio, o personagem dos prints, de pé, contando um maço de dinheiro inventado, com cara de satisfeito. Dos dois lados
+> dele, dois carros esportivos parados de frente (um dourado e um vermelho, sem logo de marca). Céu azul com nuvens,
+> palmeiras atrás. Câmera na altura do peito, um pouco de baixo.
 
 ---
 
-## 4. Miniatura — guerra de facções (1920 × 1080)
+## 3. Miniatura — assalto à conveniência (1920 × 1080)
 
-> Crie uma imagem 1920×1080 de duas gangues de bonecos Roblox frente a frente no meio de uma avenida à noite: a da
-> esquerda de vermelho, a da direita de azul, armas na mão, carros com neon parados atrás de cada uma. No alto, uma
-> coroa dourada gigante brilhando entre as duas. Texto: "DOMINE OS BAIRROS" (inglês: "TAKE THE CITY").
-
----
-
-## 5. Miniatura — carros e motos (1920 × 1080)
-
-> Crie uma imagem 1920×1080 à noite numa rua molhada que reflete as luzes: um **hipercarro dourado** em destaque,
-> do lado um muscle car com neon azul embaixo e uma moto esportiva com neon rosa. O personagem dos prints encostado no
-> carro dourado, braços cruzados. Nenhum logo de marca real. Texto: "CARROS COM NEON" (inglês: "NEON RIDES").
+> Imagem 1920×1080, sem texto. Dentro de uma lojinha de conveniência com prateleiras de salgadinhos e refrigerantes
+> inventados (embalagens coloridas sem marca real). Atrás do balcão, o caixa (boneco Roblox de boné e avental verde)
+> com as duas mãos para cima e cara de assustado, suando. Em primeiro plano, à direita, de costas e meio cortado, o
+> personagem dos prints apontando uma pistola preta para o caixa. Luz branca de loja, clima engraçado, não violento.
 
 ---
 
-## 6. Miniatura — caído e finalização (1920 × 1080)
+## 4. Miniatura — lavagem de dinheiro (1920 × 1080)
 
-> Crie uma imagem 1920×1080: um boneco Roblox caído de bruços no asfalto, rastejando, e outro de pé em cima dele
-> apontando a pistola para baixo, visto de baixo, contra a luz dos postes à noite. Sem sangue. Texto: "30 SEGUNDOS
-> PRA LEVANTAR" (inglês: "30 SECONDS TO GET UP").
+> Imagem 1920×1080, sem texto. Uma lavanderia de bairro com fileira de máquinas de lavar. O personagem dos prints,
+> tranquilo, enfiando maços de dinheiro verde inventado numa máquina de lavar aberta, com notas girando lá dentro.
+> Do lado, a atendente da lavanderia (boneca Roblox de avental) olhando de boca aberta, segurando um cesto de roupa.
+> Luz de dia entrando pela vitrine. Engraçado.
 
 ---
 
-## 7. Itens da loja de Robux (quadrado, opcional)
+## 5. Miniatura — pescaria no lago (1920 × 1080)
 
-Uma de cada vez, todas com **fundo escuro com raios dourados** e o objeto no meio, render 3D estilo Roblox:
+> Imagem 1920×1080, sem texto. Beira de um lago com píer de madeira e palmeiras, dia de sol. Um boneco Roblox de
+> bandana no rosto e regata branca, sentado numa cadeira de praia, puxando a vara de pescar com um peixe dourado
+> grande pendurado na linha. Do lado, um amigo dormindo numa cadeira debaixo de um guarda-sol listrado, com uma
+> pistola no colo. Água azul calma, luz de fim de tarde.
 
-- "Mansão VIP": mansão branca com faixa dourada e coroa em cima.
-- "Hipercarro Dourado": carro esportivo todo dourado, de lado, brilhando.
-- "AK-47 Dourada": fuzil dourado de lado.
-- "VIP": um diamante azul com uma coroa dourada em cima e "1.5x".
-- "Bolsa grande": bolsa preta aberta cheia de maços de dinheiro **inventado** (nota verde genérica com uma coroa,
-  sem rosto e sem ser de país nenhum).
-- "Kit Revanche": pistola, colete à prova de balas e caixas de munição arrumados numa mesa.
+---
+
+## 6. Miniatura — trabalho no posto (1920 × 1080)
+
+> Imagem 1920×1080, sem texto. Posto de gasolina americano de dia, cobertura branca e bombas. O personagem dos prints
+> de boné e colete de frentista, abastecendo um carro popular velho e sorrindo para a câmera com um polegar para cima.
+> Dentro do carro, um boneco Roblox de bandana e óculos escuros esperando, com cara de impaciente, braço para fora da
+> janela. Céu azul, placa de preço da gasolina ao fundo (sem marca).
+
+---
+
+## 7. Miniatura — briga de bairro (1920 × 1080)
+
+> Imagem 1920×1080, sem texto. Rua de bairro americano de dia, casas de tijolo e madeira com gramado, palmeiras.
+> Em primeiro plano, de costas e de lado, um boneco Roblox de camiseta branca atirando com um fuzil (cápsulas voando).
+> Lá no fundo da rua, dois bonecos de outra gangue (roupa vermelha) atirando de volta, escondidos atrás de um carro.
+> Sem sangue. Céu azul, luz de tarde.
+
+---
+
+## 8. Miniatura — barbearia (1920 × 1080)
+
+> Imagem 1920×1080, sem texto. Barbearia de bairro com piso xadrez, espelhos e cartazes de cortes de cabelo. O
+> personagem dos prints sentado na cadeira de barbeiro, coberto com a capa, olhando o espelho. O barbeiro (boneco
+> Roblox de bigode e avental) cortando o cabelo com uma máquina, e uma pistola em cima da bancada ao lado dos pentes.
+> Um cliente esperando no banco lendo revista. Luz quente de dentro da loja.
+
+---
+
+## 9. Itens da loja de Robux (quadrado, opcional)
+
+Uma de cada vez, **sem texto**, render 3D limpo estilo Roblox, **fundo liso de uma cor clara com um degradê suave**
+(sem raios, sem brilho exagerado), o objeto no meio:
+
+- Mansão VIP: mansão branca moderna com piscina e uma coroa dourada pequena no telhado.
+- Hipercarro Dourado: carro esportivo dourado, de lado (sem logo de marca).
+- AK-47 Dourada: fuzil dourado de lado.
+- VIP: um diamante azul com uma coroa dourada pequena em cima.
+- Bolsa grande: bolsa preta aberta com maços de dinheiro verde inventado.
+- Kit Revanche: pistola, colete à prova de balas e caixas de munição arrumados numa mesa de madeira.
 
 ---
 
 ## Depois de gerar
 
-1. Confira: tamanho certo, nada da lista do "não pode", texto escrito certo.
-2. Salve na pasta `entregas/Capas/gpt/` (ou me mande aqui) que eu ajusto o tamanho e, se precisar, ponho o título.
-3. O ícone e as miniaturas vão no **Creator Hub > seu jogo > Configurações > Ícone / Miniaturas**; para inglês e
-   espanhol, em **Localização** (cada idioma pode ter as suas).
+1. Confira: sem texto, nada da lista do "não pode", bonecos com cara de Roblox.
+2. Salve em `entregas/Capas/gpt/` (ou me mande aqui). Eu ajusto o tamanho e ponho o logo no canto, em português e
+   em inglês: `python -X utf8 ferramentas/capas/montar_capas.py entregas/Capas/gpt <saída>`.
+3. O ícone e as miniaturas vão no **Creator Hub > seu jogo > Configurações > Ícone / Miniaturas**. Para inglês e
+   espanhol, use **Localização** (cada idioma pode ter as suas).
