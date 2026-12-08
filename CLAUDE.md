@@ -1840,6 +1840,12 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   clássica); no clone de um NPC o sinal do giro do braço é o contrário do clone do jogador; `screen_capture` às vezes
   trava e o relógio do dia anda (prenda a hora a cada 8 s); `Terrain.Decoration = false` no cliente; os marcadores
   dos lugares (`PlayerGui.Marcador_*`) voltam sozinhos: apague-os no cliente antes do print.
+- **Capas DEFINITIVAS do GPT** (08/12/2026): originais sem texto em `entregas/Capas/gpt/` (ícone + 7 miniaturas:
+  assalto, barbearia, briga, lavagem, pesca, posto, rolê); com o logo (`montar_capas.py entregas/Capas/gpt
+  entregas/Capas`) = `entregas/Capas/icone_sorriso_pt/en.png` e `miniatura_*_pt/en.png`. As feitas com prints foram
+  para `provisorias_prints/`. Imagens da loja de Robux (sem logo, 512×512) em `entregas/Capas/gpt_loja/`
+  (ak47_dourada, bolsa_grande, hipercarro_dourado, kit_revanche, mansao_vip, vip). Cuidado: a fachada da loja no
+  fundo do rolê e da lavagem tem listras verde/laranja/vermelha parecidas com uma rede real de conveniência (sem logo).
 
 ## Pronto para lançar 2: sem DEV, sem bonecos, nome no jogo, peixes (08/12/2026, testado no Play)
 - Pedido do Felipe: "libera para escolher um nome ingame, tira o painel dev... tira os 3 bonecos de treino, deixa o
