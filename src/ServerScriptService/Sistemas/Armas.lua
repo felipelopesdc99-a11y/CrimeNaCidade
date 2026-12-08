@@ -329,6 +329,60 @@ Armas.enfeitar = nil :: ((Player, string, Tool) -> ())?
 -- e esta remonta as armas que usam um acessório que mudou de raridade (Loja)
 Armas.acessorioMudou = nil :: ((Player, string) -> ())?
 
+-- DURABILIDADE (Config.Durabilidade, guardada no Inventario): atributos da Tool para a barra/Mochila e o cliente
+-- Durabilidade = fração que sobra (0..1, de 1 em 1%), Consertos, Quebrada (não atira/golpeia até consertar)
+function Armas.marcarDurabilidade(player: Player, tool: Tool, nome: string)
+	if Config.armaInquebravel(nome) then
+		tool:SetAttribute("Durabilidade", nil)
+		return
+	end
+	local frac, consertos = Inventario.durabilidade(player, nome)
+	tool:SetAttribute("Durabilidade", math.ceil(frac * 100) / 100)
+	tool:SetAttribute("Consertos", consertos)
+	tool:SetAttribute("Quebrada", if frac <= 0 then true else nil)
+end
+
+local avisoQuebrada = {} -- [Player] = os.clock() do último aviso de arma quebrada
+
+-- arma quebrada: avisa (no máximo a cada 3 s) e devolve true (não deixa usar)
+local function estaQuebrada(player: Player, tool: Tool): boolean
+	if not tool:GetAttribute("Quebrada") then
+		return false
+	end
+	if not avisoQuebrada[player] or os.clock() - avisoQuebrada[player] > 3 then
+		avisoQuebrada[player] = os.clock()
+		Remotes.notificar(player, "🔧 Arma QUEBRADA: conserte na loja de armas (aba 🔧 Consertar).", Remotes.Cores.Vermelho)
+	end
+	return true
+end
+
+-- gasta 1 uso da arma da mão (tiro ou golpe que acertou) e avisa quando está acabando / quebrou / acabou de vez
+local function gastarUso(player: Player, tool: Tool)
+	local nome = tool:GetAttribute("Arma")
+	if not nome or Config.armaInquebravel(nome) then
+		return
+	end
+	local antes = tool:GetAttribute("Durabilidade") or 1
+	local estado = Inventario.gastar(player, nome, 1)
+	local info = Config.Armas[nome]
+	local nomeArma = info and info.nome or nome
+	if estado == "acabou" then
+		Remotes.notificar(player, ("💥 Sua %s quebrou DE VEZ (já tinha sido consertada %d vezes)."):format(
+			nomeArma, Config.Durabilidade.maxConsertos), Remotes.Cores.Vermelho)
+		Armas.tirarFerramenta(player, nome)
+		return
+	end
+	Armas.marcarDurabilidade(player, tool, nome)
+	local agora = tool:GetAttribute("Durabilidade") or 1
+	if estado == "quebrada" and antes > 0 then
+		local _, consertos = Inventario.durabilidade(player, nome)
+		Remotes.notificar(player, ("🔧 Sua %s QUEBROU! Conserte na loja de armas (consertos: %d de %d)."):format(
+			nomeArma, consertos, Config.Durabilidade.maxConsertos), Remotes.Cores.Vermelho)
+	elseif antes > Config.Durabilidade.aviso and agora <= Config.Durabilidade.aviso then
+		Remotes.notificar(player, ("⚠ Sua %s está gasta (%d%%). Conserte na loja de armas."):format(nomeArma, math.floor(agora * 100)), Remotes.Cores.Amarelo)
+	end
+end
+
 function Armas.criarArma(nome: string, player: Player?): Tool
 	local info = Config.Armas[nome]
 	local tool = obterModelo(nome) or criarPlaceholder(nome, info.cor)
@@ -340,6 +394,9 @@ function Armas.criarArma(nome: string, player: Player?): Tool
 	tool:SetAttribute("Raridade", info.raridadeFixa or (if player then Inventario.raridade(player, nome) else "comum"))
 	-- arma ALUGADA (loja de Robux): fim do aluguel (os.time() do servidor) para a barra/Mochila mostrar a contagem
 	tool:SetAttribute("VenceEm", if player then Inventario.venceEm(player, nome) else nil)
+	if player then
+		Armas.marcarDurabilidade(player, tool, nome)
+	end
 	if info.dourada then
 		-- exclusiva de Robux: a arma inteira em ouro polido
 		for _, d in tool:GetDescendants() do
@@ -683,6 +740,9 @@ local function socar(player: Player, maoPedida: any)
 	if tool and not branca then
 		return
 	end
+	if branca and estaQuebrada(player, tool) then
+		return
+	end
 	local dano = if branca then branca.dano * multRaridade(tool) else Config.Soco.dano
 	local alcance = if branca then branca.alcance else Config.Soco.alcance
 	local intervalo = if branca then branca.cadencia else Config.Soco.intervalo
@@ -765,6 +825,9 @@ local function socar(player: Player, maoPedida: any)
 	end
 	if acertou then
 		Remotes.Acerto:FireClient(player, false, matou, math.round(total), ponto) -- marcador e número de dano
+		if branca and tool.Parent then
+			gastarUso(player, tool) -- durabilidade: arma branca gasta quando acerta
+		end
 	end
 end
 
@@ -817,7 +880,7 @@ function Armas.iniciar()
 			return
 		end
 		local municao = tool:GetAttribute("Municao") or 0
-		if municao <= 0 then
+		if municao <= 0 or estaQuebrada(player, tool) then
 			return
 		end
 		local agora = os.clock()
@@ -843,6 +906,7 @@ function Armas.iniciar()
 
 		ultimoTiro[tool] = agora
 		tool:SetAttribute("Municao", municao - 1)
+		gastarUso(player, tool) -- durabilidade (Config.Durabilidade)
 		if Estado.encerrarProtecao(player) then
 			Remotes.notificar(player, "Você atirou: sua proteção acabou.", Remotes.Cores.Amarelo)
 		end

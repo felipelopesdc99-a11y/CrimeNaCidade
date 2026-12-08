@@ -97,6 +97,47 @@ local function suave(x: number): number
 	return x * x * (3 - 2 * x)
 end
 
+-- 1ª PESSOA (08/12/2026, Felipe: "armas brancas precisam de mais visibilidade, subir um pouco algumas que não estão
+-- visíveis"): só para o PRÓPRIO jogador com a câmera na cabeça, o descanso sobe e vem para a frente
+-- (Config.GolpesBrancos.repouso1p, ou `repouso1p` na arma). Os outros jogadores e o servidor continuam com o normal.
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local deslocados = setmetatable({}, { __mode = "k" })
+local function emPrimeiraPessoa(personagem: Model): boolean
+	if not RunService:IsClient() or Players.LocalPlayer.Character ~= personagem then
+		return false
+	end
+	local cabeca = personagem:FindFirstChild("Head")
+	local cam = workspace.CurrentCamera
+	return cabeca ~= nil and cam ~= nil and (cam.CFrame.Position - cabeca.Position).Magnitude < 1.5
+end
+local function repousoDe(personagem: Model, info, estilo)
+	local base = info.repouso or estilo.repouso
+	if not emPrimeiraPessoa(personagem) then
+		return base
+	end
+	local d = info.repouso1p or G.repouso1p
+	if not d then
+		return base
+	end
+	local porBase = deslocados[base]
+	if not porBase then
+		porBase = setmetatable({}, { __mode = "k" })
+		deslocados[base] = porBase
+	end
+	local c = porBase[d]
+	if not c then
+		c = table.clone(base)
+		local m = base.mao or { 0, 0, 0 }
+		c.mao = { m[1] + (d.mao[1] or 0), m[2] + (d.mao[2] or 0), m[3] + (d.mao[3] or 0) }
+		if d.ponta then
+			c.ponta = d.ponta
+		end
+		porBase[d] = c
+	end
+	return c
+end
+
 -- pose do golpe no momento t (0..1): descanso -> quadros -> descanso; acelera chegando no impacto
 local function poseNoTempo(estilo, variante, t: number, repouso: any?)
 	local rep = pronto(repouso or estilo.repouso) -- a arma pode ter o próprio descanso (Config.Armas[x].repouso)
@@ -271,7 +312,8 @@ function GolpeBranco.aplicar(personagem: Model, agora: number, rolando: boolean)
 			t = (agora - inicio) / d
 		end
 	end
-	local P = if t >= 0 and t < 1 then poseNoTempo(estilo, variante, t, info.repouso) else pronto(info.repouso or estilo.repouso)
+	local rep = repousoDe(personagem, info, estilo)
+	local P = if t >= 0 and t < 1 then poseNoTempo(estilo, variante, t, rep) else pronto(rep)
 
 	-- tronco: gira e inclina; a cabeça volta a olhar para a frente
 	j.waist.Transform = CFrame.Angles(-rad(P.inclinar), rad(P.tronco), 0)

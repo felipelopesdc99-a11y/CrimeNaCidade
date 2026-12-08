@@ -270,7 +270,7 @@ local function revirar(player: Player, ehBau: boolean, lugar, posicao: Vector3?)
 	for _ = 1, regra.sorteios do
 		local achado = if pools then sortearDoLugar(lugar, pools) else { id = sortear(regra.premios), qtd = 1 }
 		if achado == "dinheiro" then
-			local valor = rng:NextInteger(lugar.dinheiro[1], lugar.dinheiro[2])
+			local valor = Config.ganhoVip(player, rng:NextInteger(lugar.dinheiro[1], lugar.dinheiro[2])) -- VIP +50%
 			Estado.setBolsa(player, Estado.getBolsa(player) + valor) -- dinheiro SUJO
 			table.insert(achados, ("💵 $%d sujo"):format(valor))
 		elseif achado then
@@ -415,7 +415,7 @@ local function montarCofre(predio: Model, chao: BasePart)
 		end
 		cheio = false
 		atualizar()
-		local valor = rng:NextInteger(S.cofre.valor[1], S.cofre.valor[2])
+		local valor = Config.ganhoVip(player, rng:NextInteger(S.cofre.valor[1], S.cofre.valor[2])) -- VIP +50%
 		Estado.setBolsa(player, Estado.getBolsa(player) + valor) -- pode passar do limite da bolsa: é uma bolada
 		Estado.encerrarProtecao(player)
 		Estado.marcarProcurado(player)

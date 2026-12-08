@@ -184,7 +184,7 @@ local function vender(player: Player, info, posicao: Vector3)
 		local qtd = Inventario.qtd(player, id)
 		if qtd > 0 then
 			tinha = true
-			local preco = precoUnidade(id, info.multiplicador)
+			local preco = Config.ganhoVip(player, precoUnidade(id, info.multiplicador)) -- VIP ganha 50% a mais
 			local cabe = math.min(qtd, (espaco - total) // math.max(1, preco))
 			if cabe > 0 then
 				local tirou = Inventario.tirar(player, id, cabe)

@@ -302,6 +302,30 @@ function BarraArmas.iniciar(gui: ScreenGui)
 					Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(200, 204, 220), Parent = slot,
 				})
 			end
+			-- DURABILIDADE (Config.Durabilidade): barrinha embaixo do espaço; vermelha quando está acabando ou quebrada
+			if tool:GetAttribute("Durabilidade") ~= nil then
+				local fundoDur = UI.novo("Frame", {
+					Size = UDim2.new(1, -16, 0, 3), Position = UDim2.new(0, 8, 1, -4), BackgroundColor3 = Color3.fromRGB(20, 20, 26),
+					BorderSizePixel = 0, ZIndex = 3, Parent = slot,
+				})
+				local barraDur = UI.novo("Frame", { BorderSizePixel = 0, ZIndex = 3, Parent = fundoDur })
+				local quebrada = UI.texto({
+					Size = UDim2.new(1, -8, 0, 16), Position = UDim2.fromOffset(4, 32), Text = "🔧 QUEBRADA", TextScaled = false,
+					TextSize = 12, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 90, 90), ZIndex = 4, Parent = slot,
+				})
+				local function atualizarDur()
+					local f = math.clamp(tool:GetAttribute("Durabilidade") or 1, 0, 1)
+					barraDur.Size = UDim2.fromScale(f, 1)
+					barraDur.BackgroundColor3 = if f <= Config.Durabilidade.aviso then Color3.fromRGB(235, 70, 60)
+						elseif f <= 0.5 then Color3.fromRGB(240, 190, 60) else Color3.fromRGB(110, 220, 120)
+					quebrada.Visible = tool:GetAttribute("Quebrada") == true
+				end
+				atualizarDur()
+				local con = tool:GetAttributeChangedSignal("Durabilidade"):Connect(atualizarDur)
+				slot.Destroying:Connect(function()
+					con:Disconnect()
+				end)
+			end
 			slot.MouseButton1Click:Connect(function()
 				equiparOuGuardar(tool)
 			end)

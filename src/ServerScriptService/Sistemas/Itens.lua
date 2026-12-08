@@ -64,7 +64,9 @@ end
 local function juntar(destino, c)
 	destino.sujo += c.sujo
 	destino.raridades = destino.raridades or {}
+	destino.uso = destino.uso or {}
 	local rars = c.raridades or {}
+	local usos = c.uso or {} -- desgaste de cada arma (durabilidade) vai junto com ela
 	for id, n in c.itens do
 		destino.itens[id] = (destino.itens[id] or 0) + n
 		if rars[id] and nivelRaridade(rars[id]) > nivelRaridade(destino.raridades[id]) then
@@ -75,10 +77,12 @@ local function juntar(destino, c)
 		if table.find(destino.armas, nome) then
 			if nivelRaridade(rars[nome]) > nivelRaridade(destino.raridades[nome]) then
 				destino.raridades[nome] = rars[nome]
+				destino.uso[nome] = usos[nome]
 			end
 		else
 			table.insert(destino.armas, nome)
 			destino.raridades[nome] = rars[nome]
+			destino.uso[nome] = usos[nome]
 		end
 	end
 end
@@ -234,8 +238,9 @@ local function pegarArma(player: Player, cont, nome: string): string?
 		if not melhorou then
 			return nil
 		end
+		Inventario.definirUso(player, nome, cont.uso and cont.uso[nome]) -- trocou pela do chão: o desgaste é o dela
 		Armas.recriarArma(player, nome) -- a ferramenta na mão passa a ter a raridade nova
-	elseif Inventario.adicionarArma(player, nome, rar) then
+	elseif Inventario.adicionarArma(player, nome, rar, cont.uso and cont.uso[nome]) then
 		Armas.darArma(player, nome)
 	else
 		return nil
@@ -309,6 +314,7 @@ function Itens.criarSaque(posicao: Vector3, c)
 		return
 	end
 	c.raridades = c.raridades or {}
+	c.uso = c.uso or {}
 	-- já tem mochila perto? o saque novo entra nela (não fica empilhando mochila)
 	local perto = mochilaPerto(posicao)
 	if perto then
@@ -420,7 +426,7 @@ function Itens.aoMorrer(player: Player, posicao: Vector3?)
 		end
 	end
 	if posicao then
-		Itens.criarSaque(posicao, { sujo = sujo, itens = inv.itens, armas = caem, raridades = inv.raridades })
+		Itens.criarSaque(posicao, { sujo = sujo, itens = inv.itens, armas = caem, raridades = inv.raridades, uso = inv.uso })
 	end
 	if sujo > 0 or next(inv.itens) or #caem > 0 then
 		Remotes.notificar(player, "Você morreu e deixou tudo que carregava no chão. Só o banco está seguro.", Remotes.Cores.Vermelho)
@@ -520,9 +526,10 @@ function Itens.iniciar()
 				Remotes.notificar(player, "Essa arma é exclusiva: não dá para largar.", Remotes.Cores.Amarelo)
 			elseif tipo == "arma" and Config.Armas[id] and Inventario.temArma(player, id) then
 				local rar = Inventario.raridade(player, id)
+				local uso = Inventario.uso(player, id)
 				Inventario.removerArma(player, id)
 				Armas.tirarFerramenta(player, id)
-				Itens.criarSaque(pos, { sujo = 0, itens = {}, armas = { id }, raridades = { [id] = rar } })
+				Itens.criarSaque(pos, { sujo = 0, itens = {}, armas = { id }, raridades = { [id] = rar }, uso = { [id] = uso } })
 			elseif tipo == "sujo" then
 				-- id = quanto largar (pilha de $5 mil do celular); sem número = tudo
 				local sujo = Estado.getBolsa(player)

@@ -182,3 +182,67 @@ DROGARIA	DRUGSTORE	DROGUERÍA
 %s (%d/%d)	%s (%d/%d)	%s (%d/%d)
 %s: %d%%	%s: %d%%	%s: %d%%
 %s $%d	%s $%d	%s $%d
+# --- 08/12/2026: abas da loja de armas, caixas, durabilidade, VIP, servidores VIP, quickscope
+Pistolas	Pistols	Pistolas
+Automáticas	Automatics	Automáticas
+Escopetas	Shotguns	Escopetas
+Snipers	Snipers	Francotiradores
+Brancas	Melee	Armas blancas
+Caixas	Crates	Cajas
+Munição	Ammo	Munición
+Equipamento	Gear	Equipo
+Consertar	Repair	Reparar
+Produtos	Products	Productos
+Chances	Odds	Probabilidades
+Nova	New	Nueva
+Sem conserto	Can't repair	Sin reparación
+QUEBRADA	BROKEN	ROTA
+⚡ QUICKSCOPE!	⚡ QUICKSCOPE!	⚡ ¡QUICKSCOPE!
+SERVIDOR VIP	VIP SERVER	SERVIDOR VIP
+SAIR DO SERVIDOR VIP	LEAVE VIP SERVER	SALIR DEL SERVIDOR VIP
+1 MÊS	1 MONTH	1 MES
+1 ANO 🎁	1 YEAR 🎁	1 AÑO 🎁
+Caixa de Rua	Street Crate	Caja Callejera
+Caixa do Crime	Crime Crate	Caja del Crimen
+Caixa do Chefe	Boss Crate	Caja del Jefe
+Brancas baratas.	Cheap melee weapons.	Armas blancas baratas.
+Brancas melhores.	Better melee weapons.	Mejores armas blancas.
+Brancas top (até Katana).	Top melee (up to Katana).	Armas blancas top (hasta Katana).
+Conserto de armas	Weapon repair	Reparación de armas
+Conserte as suas armas gastas.	Repair your worn weapons.	Repara tus armas gastadas.
+Durabilidade %d%% · consertos %d de %d%s	Durability %d%% · repairs %d of %d%s	Durabilidad %d%% · reparaciones %d de %d%s
+%d%% arma branca · %d%% arma de fogo · %s	%d%% melee · %d%% firearm · %s	%d%% arma blanca · %d%% arma de fuego · %s
+%s %s · chances	%s %s · odds	%s %s · probabilidades
+Depois da arma, a raridade é sorteada como numa compra normal. Se já tiver a arma, fica a melhor.	After the weapon, the rarity is rolled like a normal purchase. If you already have the weapon, you keep the better one.	Después del arma, la rareza se sortea como en una compra normal. Si ya tienes el arma, te quedas con la mejor.
+%s · 🔧 %d%% (consertos %d de %d)	%s · 🔧 %d%% (repairs %d of %d)	%s · 🔧 %d%% (reparaciones %d de %d)
+Você não tem essa arma.	You don't have that weapon.	No tienes esa arma.
+Essa arma nunca gasta.	This weapon never wears out.	Esta arma nunca se desgasta.
+Essa arma está nova.	This weapon is like new.	Esta arma está como nueva.
+Essa arma já foi consertada %d vezes: não tem mais conserto.	This weapon was already repaired %d times: it can't be repaired anymore.	Esta arma ya fue reparada %d veces: ya no tiene reparación.
+Essa arma não tem mais conserto.	This weapon can't be repaired anymore.	Esta arma ya no tiene reparación.
+🔧 %s consertada (conserto %d de %d).	🔧 %s repaired (repair %d of %d).	🔧 %s reparada (reparación %d de %d).
+🔧 Arma QUEBRADA: conserte na loja de armas (aba 🔧 Consertar).	🔧 BROKEN weapon: repair it at the gun shop (🔧 Repair tab).	🔧 Arma ROTA: repárala en la armería (pestaña 🔧 Reparar).
+💥 Sua %s quebrou DE VEZ (já tinha sido consertada %d vezes).	💥 Your %s broke FOR GOOD (it had already been repaired %d times).	💥 Tu %s se rompió PARA SIEMPRE (ya había sido reparada %d veces).
+🔧 Sua %s QUEBROU! Conserte na loja de armas (consertos: %d de %d).	🔧 Your %s BROKE! Repair it at the gun shop (repairs: %d of %d).	🔧 ¡Tu %s se ROMPIÓ! Repárala en la armería (reparaciones: %d de %d).
+⚠ Sua %s está gasta (%d%%). Conserte na loja de armas.	⚠ Your %s is worn (%d%%). Repair it at the gun shop.	⚠ Tu %s está gastada (%d%%). Repárala en la armería.
+%s %s: saiu %s %s!	%s %s: you got %s %s!	%s %s: ¡salió %s %s!
+🎁 %s tirou %s numa %s!	🎁 %s got %s from a %s!	🎁 ¡%s sacó %s de una %s!
+Saiu %s: a sua agora é %s!	You got %s: yours is now %s!	Salió %s: ¡la tuya ahora es %s!
+Saiu %s %s (você já tinha: ficou a %s).	You got %s %s (you already had it: kept the %s one).	Salió %s %s (ya la tenías: te quedas con la %s).
+Saiu %s %s! Já está na sua barra.	You got %s %s! It's already in your hotbar.	¡Salió %s %s! Ya está en tu barra.
+💎 %s ativo por %d dias + brinde entregue (armas, proteção, munição e $%d no banco)!	💎 %s active for %d days + bonus delivered (weapons, protection, ammo and $%d in the bank)!	💎 ¡%s activo por %d días + regalo entregado (armas, protección, munición y $%d en el banco)!
+Só para quem tem o VIP (loja 💎).	Only for VIP owners (💎 shop).	Solo para quien tiene VIP (tienda 💎).
+Você já está num servidor VIP.	You're already on a VIP server.	Ya estás en un servidor VIP.
+Os servidores VIP só funcionam com o jogo publicado.	VIP servers only work in the published game.	Los servidores VIP solo funcionan con el juego publicado.
+Já estamos te levando, espere um pouco.	We're already taking you there, wait a moment.	Ya te estamos llevando, espera un poco.
+Não deu para entrar no servidor VIP agora. Tente de novo.	Couldn't join the VIP server right now. Try again.	No se pudo entrar al servidor VIP ahora. Inténtalo de nuevo.
+💎 Indo para um SERVIDOR VIP...	💎 Going to a VIP SERVER...	💎 Yendo a un SERVIDOR VIP...
+Você já está num servidor normal.	You're already on a normal server.	Ya estás en un servidor normal.
+Voltando para um servidor normal...	Going back to a normal server...	Volviendo a un servidor normal...
+💎 Este é um SERVIDOR VIP. Compre o VIP na loja 💎 para jogar aqui. Levando você para um servidor normal...	💎 This is a VIP SERVER. Buy VIP in the 💎 shop to play here. Taking you to a normal server...	💎 Este es un SERVIDOR VIP. Compra el VIP en la tienda 💎 para jugar aquí. Llevándote a un servidor normal...
+Servidor só para VIPs. Entre de novo pelo jogo.	VIP-only server. Join again through the game.	Servidor solo para VIPs. Entra de nuevo desde el juego.
+💎 Você está num SERVIDOR VIP: só jogadores VIP aqui.	💎 You're on a VIP SERVER: only VIP players here.	💎 Estás en un SERVIDOR VIP: solo jugadores VIP aquí.
++50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000.	+50% XP and +50% money on EVERYTHING (jobs, missions, crates, safes, robberies, sales), 💎 on your name and access to VIP SERVERS. The 1-year plan comes with a bonus: EPIC AK-47 and Desert Eagle, rare vest and helmet, ammo and $500,000.	+50% de XP y +50% de dinero en TODO (trabajos, misiones, cajas, cajas fuertes, robos, ventas), 💎 en el nombre y acceso a los SERVIDORES VIP. El plan de 1 año trae regalo: AK-47 y Desert Eagle ÉPICAS, chaleco y casco raros, munición y $500.000.
+Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 7 dias.	VIP Mansion + Golden Hypercar + Golden AK-47 + VIP + Big bag for 7 days.	Mansión VIP + Hiperauto Dorado + AK-47 Dorada + VIP + Bolsa grande por 7 días.
+Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 30 dias.	VIP Mansion + Golden Hypercar + Golden AK-47 + VIP + Big bag for 30 days.	Mansión VIP + Hiperauto Dorado + AK-47 Dorada + VIP + Bolsa grande por 30 días.
+Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande PARA SEMPRE.	VIP Mansion + Golden Hypercar + Golden AK-47 + VIP + Big bag FOREVER.	Mansión VIP + Hiperauto Dorado + AK-47 Dorada + VIP + Bolsa grande PARA SIEMPRE.

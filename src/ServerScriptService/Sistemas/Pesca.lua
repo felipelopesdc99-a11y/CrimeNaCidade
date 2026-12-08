@@ -328,6 +328,7 @@ local function vender(player: Player)
 		Remotes.notificar(player, "🐟 Você não tem peixe. Pegue a vara de pescar e clique perto da água do lago.", Remotes.Cores.Amarelo)
 		return
 	end
+	total = Config.ganhoVip(player, total) -- VIP ganha 50% a mais
 	Dados.addDinheiro(player, total)
 	Ranking.ganho(player, total)
 	Missoes.registrar(player, "trabalho", 1)

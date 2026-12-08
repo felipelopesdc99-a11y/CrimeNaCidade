@@ -64,6 +64,9 @@ local BRACOS = {
 	UpperTorso = true, LowerTorso = true, -- o tronco tapava a arma: com arma na mão em 1ª pessoa só as pernas aparecem
 }
 
+-- partes do corpo escondidas em 1ª pessoa (além da cabeça)
+local SEM_CORPO_1P = { UpperTorso = true, LowerTorso = true, LeftUpperArm = true, RightUpperArm = true }
+
 local function janelaAberta(): boolean
 	return player:GetAttribute("UIAberta") == true
 end
@@ -581,10 +584,19 @@ function Camera.iniciar(gui: ScreenGui)
 			for _, d in personagem:GetDescendants() do
 				if d:IsA("BasePart") or d:IsA("Decal") then
 					-- o tronco de cima também some: no boneco novo o "pescoço" dele aparecia embaixo da tela
-					local naCabeca = d.Name == "Head" or d.Name == "UpperTorso" or (d.Parent ~= nil and d.Parent.Name == "Head")
-					-- colete/capacete (Protecao.lua) também somem: tapariam a visão
-					local acessorio = d:FindFirstAncestorOfClass("Accessory") ~= nil or d:GetAttribute("Protecao") == true
-					local daArma = vistaArma and (BRACOS[d.Name] == true or d:FindFirstAncestorOfClass("Tool") ~= nil)
+					-- (Felipe, 08/12/2026: "dá para ver o corpo meio bugado"): olhando para baixo apareciam a cintura
+					-- oca e os "tocos" dos ombros: cintura e braço de cima somem também (antebraço, mão e pernas ficam)
+					local naCabeca = d.Name == "Head" or SEM_CORPO_1P[d.Name] == true or (d.Parent ~= nil and d.Parent.Name == "Head")
+					-- colete/capacete (Protecao.lua) e acessórios também somem: tapariam a visão.
+					-- Ficam: calça/sapato 3D (pernas) e o que está no pulso (relógio, Visual.lua marca "NoPulso")
+					local dono = d:FindFirstAncestorOfClass("Accessory")
+					local tipoAc = dono and dono.AccessoryType
+					local deixar = dono ~= nil and (dono:GetAttribute("NoPulso") ~= nil or tipoAc == Enum.AccessoryType.Pants
+						or tipoAc == Enum.AccessoryType.Shorts or tipoAc == Enum.AccessoryType.LeftShoe
+						or tipoAc == Enum.AccessoryType.RightShoe)
+					local acessorio = (dono ~= nil and not deixar) or d:GetAttribute("Protecao") == true
+					local daArma = vistaArma and (BRACOS[d.Name] == true or d:FindFirstAncestorOfClass("Tool") ~= nil
+						or (dono ~= nil and dono:GetAttribute("NoPulso") ~= nil))
 					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio or daArma)
 					-- 1ª pessoa dirigindo: só a cabeça e os acessórios somem (o corpo segura o guidão/volante)
 					if jogando and dirigindo and primeiraDirigindo then

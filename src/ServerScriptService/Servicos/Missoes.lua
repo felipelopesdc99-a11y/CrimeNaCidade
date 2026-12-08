@@ -42,12 +42,13 @@ function Missoes.registrar(player: Player, tipo: string, quantidade: number)
 	end
 	e.progresso = math.min(missao.meta, e.progresso + math.floor(quantidade))
 	if e.progresso >= missao.meta then
-		if missao.dinheiro > 0 then
-			Dados.addDinheiro(player, missao.dinheiro)
-			Ranking.ganho(player, missao.dinheiro)
+		local dinheiro = Config.ganhoVip(player, missao.dinheiro) -- VIP ganha 50% a mais
+		if dinheiro > 0 then
+			Dados.addDinheiro(player, dinheiro)
+			Ranking.ganho(player, dinheiro)
 		end
 		Personagem.ganhar(player, missao.xp)
-		local premio = if missao.dinheiro > 0 then ("+$%d no banco e +%d XP"):format(missao.dinheiro, missao.xp) else ("+%d XP"):format(missao.xp)
+		local premio = if dinheiro > 0 then ("+$%d no banco e +%d XP"):format(dinheiro, missao.xp) else ("+%d XP"):format(missao.xp)
 		Remotes.notificar(player, ("📋 Missão completa: %s! %s"):format(missao.titulo, premio), Remotes.Cores.Verde)
 		e.indice += 1
 		e.progresso = 0

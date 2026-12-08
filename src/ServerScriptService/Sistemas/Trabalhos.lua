@@ -87,6 +87,7 @@ local function pagar(player: Player, base: number, trabalho: string)
 		Inventario.adicionar(player, "Marmita", 1)
 		table.insert(extras, "🍱 levou uma Marmita")
 	end
+	valor = Config.ganhoVip(player, valor) -- VIP ganha 50% a mais
 	Dados.addDinheiro(player, valor)
 	Ranking.ganho(player, valor)
 	local nome = H.nomes[trabalho]

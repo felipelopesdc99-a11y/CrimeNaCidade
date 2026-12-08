@@ -4,7 +4,7 @@
 	por 1 hora"). Lista e preços em Config.LojaRobux; a tela é Cliente/LojaRobuxUI.lua (botão 💎 LOJA).
 
 	- GAME PASSES (Config.LojaRobux.passes): valem para sempre. Conferidos com UserOwnsGamePassAsync ao entrar e
-	  quando a compra termina (PromptGamePassPurchaseFinished). Efeitos: atributos PassVIP / PassXP2 / PassBolsa /
+	  quando a compra termina (PromptGamePassPurchaseFinished). Efeitos: atributos PassVIP (1,5× XP e dinheiro) / PassBolsa /
 	  PassSemRatos (lidos por Etiquetas, Personagem e Assalto), carro exclusivo (Veiculos.adicionar), Mansão VIP
 	  (Imoveis.darPorRobux) e arma exclusiva (devolvida a cada vez que nasce, se perdeu).
 	- DEVELOPER PRODUCTS (Config.LojaRobux.produtos): ProcessReceipt. Cada recibo é guardado (DataStore
@@ -34,6 +34,7 @@ local Imoveis = require(ServerScriptService.Sistemas.Imoveis)
 local Faccoes = require(ServerScriptService.Sistemas.Faccoes)
 local Armas = require(ServerScriptService.Sistemas.Armas)
 local Protecao = require(ServerScriptService.Sistemas.Protecao)
+local ServidoresVip = require(ServerScriptService.Sistemas.ServidoresVip)
 
 local L = Config.LojaRobux
 local LojaRobux = {}
@@ -72,6 +73,7 @@ for _, p in L.passes do
 		local prod = {
 			chave = ("%s_%dd"):format(p.chave, op.dias), nome = ("%s (%d dias)"):format(p.nome, op.dias),
 			robux = op.robux, id = op.id, efeito = "aluguel", de = p, dias = op.dias,
+			brinde = op.brinde, -- VIP anual: armas, proteção, munição e dinheiro entregues junto
 		}
 		porChave[prod.chave] = prod
 		if prod.id and prod.id > 0 then
@@ -402,6 +404,34 @@ local function alugar(player: Player, passe, dias: number): number
 	return ate
 end
 
+-- pacote de armas (efeito "pacote" e brinde do VIP anual): armas, itens, colete/capacete e dinheiro no banco
+local function entregarPacote(player: Player, pac)
+	for _, arma in pac.armas or {} do
+		if Config.Armas[arma] then
+			if Inventario.adicionarArma(player, arma, pac.raridade) then
+				Armas.darArma(player, arma) -- vai para a barra na hora (antes só aparecia ao renascer)
+			else
+				Armas.recriarArma(player, arma) -- já tinha na barra: a raridade pode ter melhorado
+				Armas.darArma(player, arma) -- tinha só na mochila do celular (sem a ferramenta): vai para a barra
+			end
+		end
+	end
+	for id, pacotes in pac.itens or {} do
+		local info = Config.Itens[id]
+		if info then
+			Inventario.adicionar(player, id, pacotes * (info.pacote or 1))
+		end
+	end
+	for tipo, raridade in pac.protecao or {} do -- colete/capacete (fica o melhor que já tiver)
+		Protecao.equipar(player, tipo, raridade)
+	end
+	if (pac.dinheiro or 0) > 0 then
+		Dados.addDinheiro(player, pac.dinheiro)
+	end
+	Inventario.enviar(player)
+	task.spawn(Dados.salvar, player)
+end
+
 -- entrega um produto; devolve uma mensagem para o jogador
 local function aplicarProduto(player: Player, item): string
 	local d = dados[player]
@@ -426,31 +456,16 @@ local function aplicarProduto(player: Player, item): string
 		d.vagasPendentes += 1
 		return "👥 Vaga guardada: entra na sua facção assim que você for líder de uma (" .. tostring(msg) .. ")"
 	elseif efeito == "pacote" then
-		for _, arma in item.armas or {} do
-			if Config.Armas[arma] then
-				if Inventario.adicionarArma(player, arma, item.raridade) then
-					Armas.darArma(player, arma) -- vai para a barra na hora (antes só aparecia ao renascer)
-				else
-					Armas.recriarArma(player, arma) -- já tinha na barra: a raridade pode ter melhorado
-					Armas.darArma(player, arma) -- tinha só na mochila do celular (sem a ferramenta): vai para a barra
-				end
-			end
-		end
-		for id, pacotes in item.itens or {} do
-			local info = Config.Itens[id]
-			if info then
-				Inventario.adicionar(player, id, pacotes * (info.pacote or 1))
-			end
-		end
-		for tipo, raridade in item.protecao or {} do -- colete/capacete (fica o melhor que já tiver)
-			Protecao.equipar(player, tipo, raridade)
-		end
-		Inventario.enviar(player)
-		task.spawn(Dados.salvar, player)
+		entregarPacote(player, item)
 		return ("🔫 %s entregue na sua mochila!"):format(item.nome)
 	elseif efeito == "aluguel" then
 		local passe = item.de
 		local ate = alugar(player, passe, item.dias)
+		if item.brinde then -- só o plano anual do VIP
+			entregarPacote(player, item.brinde)
+			return ("💎 %s ativo por %d dias + brinde entregue (armas, proteção, munição e $%d no banco)!"):format(
+				passe.nome, math.ceil((ate - os.time()) / DIA), item.brinde.dinheiro or 0)
+		end
 		return ("💎 Aluguel de %s ativo! Faltam %d dias."):format(passe.nome, math.ceil((ate - os.time()) / DIA))
 	elseif efeito == "kit" then
 		-- a mansão primeiro: se ela não der, nada é entregue (a Roblox tenta o recibo de novo depois)
@@ -700,8 +715,17 @@ function ACOES.info(player: Player)
 	end
 	return true, {
 		possui = tem, alugados = alugados, xpAte = d.xpAte, protecaoAte = d.protecaoAte, agora = os.time(), teste = TESTE,
-		precos = precoReal,
+		precos = precoReal, servidorVip = ServidoresVip.ehVip(),
 	}
+end
+
+-- SERVIDORES VIP (Sistemas/ServidoresVip.lua): entrar num servidor só de VIPs / voltar para um normal
+function ACOES.servidorVip(player: Player)
+	return ServidoresVip.entrar(player)
+end
+
+function ACOES.sairVip(player: Player)
+	return ServidoresVip.sair(player)
 end
 
 function ACOES.comprar(player: Player, chaveItem)
@@ -826,23 +850,9 @@ local function aoEntrar(player: Player)
 	end)
 end
 
--- VIP: salário no banco enquanto joga
-local function salarioVip()
-	while true do
-		task.wait(30)
-		for _, p in Players:GetPlayers() do
-			local d = dados[p]
-			if d and p:GetAttribute("PassVIP") and os.clock() - d.vipUltimo >= L.vip.intervalo then
-				d.vipUltimo = os.clock()
-				Dados.addDinheiro(p, L.vip.salario)
-				Remotes.notificar(p, ("💎 Salário VIP: +$%d no banco."):format(L.vip.salario), Remotes.Cores.Verde)
-			end
-		end
-	end
-end
-
 function LojaRobux.iniciar()
 	task.spawn(conferirIds)
+	ServidoresVip.iniciar()
 	MarketplaceService.ProcessReceipt = processarRecibo
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passeId, comprou)
 		local item = passePorId[passeId]
@@ -890,7 +900,6 @@ function LojaRobux.iniciar()
 			task.wait(0.2)
 		end
 	end)
-	task.spawn(salarioVip)
 	task.spawn(function()
 		while true do
 			task.wait(30)

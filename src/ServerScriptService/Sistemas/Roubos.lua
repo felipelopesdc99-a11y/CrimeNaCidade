@@ -111,7 +111,7 @@ local function iniciarReceptador(van: BasePart, nome: string?)
 			return Config.Itens[a].valor > Config.Itens[b].valor
 		end)
 		for _, id in ids do
-			local valor = Config.Itens[id].valor
+			local valor = Config.ganhoVip(player, Config.Itens[id].valor) -- VIP ganha 50% a mais
 			local cabe = math.min(Inventario.qtd(player, id), (espaco - total) // valor)
 			if cabe > 0 then
 				total += Inventario.tirar(player, id, cabe) * valor

@@ -3,7 +3,7 @@
 Gerado por `ferramentas/loja_robux.py catalogo` a partir do `Config.LojaRobux`. Cada item precisa existir no
 Creator Hub com o MESMO preço. A `chave` é como o jogo acha o item; o `id` é o número que o Creator Hub dá.
 
-Total: **6 game passes** (compra única) e **29 developer products** (compra repetida).
+Total: **6 game passes** (compra única) e **27 developer products** (compra repetida).
 
 ## Game passes (Creator Hub > Monetização > Passes)
 
@@ -12,7 +12,7 @@ Total: **6 game passes** (compra única) e **29 developer products** (compra rep
 | MansaoVIP | Mansão VIP | 4999 | — | Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela. |
 | CarroOuro | Hipercarro Dourado | 2499 | — | O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux. |
 | AKDourada | AK-47 Dourada | 1999 | — | AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre. |
-| XP2 | XP em dobro | 1499 | — | Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×). |
+| VIP | VIP | 16699 | — | +50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000. |
 | Bolsa | Bolsa grande | 449 | — | Carrega o DOBRO de dinheiro sujo nos assaltos. |
 | SemRatos | Esconderijo blindado | 349 | — | Os ratos nunca mais comem o dinheiro guardado no esconderijo. |
 
@@ -26,8 +26,8 @@ Total: **6 game passes** (compra única) e **29 developer products** (compra rep
 | CarroOuro_30d | Hipercarro Dourado (30 dias) | 799 | — | Aluguel de 30 dias: O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux. |
 | AKDourada_7d | AK-47 Dourada (7 dias) | 299 | — | Aluguel de 7 dias: AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre. |
 | AKDourada_30d | AK-47 Dourada (30 dias) | 649 | — | Aluguel de 30 dias: AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre. |
-| XP2_7d | XP em dobro (7 dias) | 129 | — | Aluguel de 7 dias: Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×). |
-| XP2_30d | XP em dobro (30 dias) | 279 | — | Aluguel de 30 dias: Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×). |
+| VIP_30d | VIP (30 dias) | 499 | — | Aluguel de 30 dias: +50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000. |
+| VIP_365d | VIP (365 dias) | 4999 | — | Aluguel de 365 dias: +50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000. |
 | Bolsa_7d | Bolsa grande (7 dias) | 79 | — | Aluguel de 7 dias: Carrega o DOBRO de dinheiro sujo nos assaltos. |
 | Bolsa_30d | Bolsa grande (30 dias) | 179 | — | Aluguel de 30 dias: Carrega o DOBRO de dinheiro sujo nos assaltos. |
 | Dinheiro25k | $25.000 | 79 | — | $25.000 direto no seu banco (dinheiro limpo). |
@@ -35,8 +35,6 @@ Total: **6 game passes** (compra única) e **29 developer products** (compra rep
 | Dinheiro500k | $500.000 | 799 | — | $500.000 direto no seu banco (dinheiro limpo). |
 | Dinheiro2M | $2.000.000 | 2499 | — | $2.000.000 direto no seu banco (dinheiro limpo). |
 | Dinheiro6M | $6.000.000 | 4999 | — | $6.000.000 direto no seu banco (dinheiro limpo). |
-| XP1h | XP 2× por 1 hora | 79 | — | Dobra todo XP por 1 hora (o tempo soma se comprar de novo). |
-| XP6h | XP 2× por 6 horas | 299 | — | Dobra todo XP por 6 horas jogando ou não. |
 | Protecao1h | Inventário protegido 1 hora | 129 | — | Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo). |
 | Vaga | +1 vaga na facção | 249 | — | Mais um membro na sua facção (só o líder). Passa do limite de 10: até 15. |
 | KitRevanche | Kit Revanche | 79 | — | Glock e Cano Serrado RAROS + colete + munição. Volte para a briga! |
@@ -44,8 +42,8 @@ Total: **6 game passes** (compra única) e **29 developer products** (compra rep
 | PacoteMedio | Pacote Médio | 499 | — | Uzi RARA + colete + 6 pacotes de 9mm. |
 | PacotePesado | Pacote Pesado | 799 | — | AK-47 ÉPICA + colete + 5 pacotes de 5.56. |
 | PacoteSniper | Pacote Sniper | 1299 | — | AWP LENDÁRIA + 4 pacotes de .338. |
-| Kit7 | Kit Rei da Cidade · 7 dias | 1099 | — | Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 7 dias. |
-| Kit30 | Kit Rei da Cidade · 30 dias | 2499 | — | Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 30 dias. |
-| KitPermanente | Kit Rei da Cidade · Para sempre | 7999 | — | Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande PARA SEMPRE. |
+| Kit7 | Kit Rei da Cidade · 7 dias | 1099 | — | Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 7 dias. |
+| Kit30 | Kit Rei da Cidade · 30 dias | 2499 | — | Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 30 dias. |
+| KitPermanente | Kit Rei da Cidade · Para sempre | 7999 | — | Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande PARA SEMPRE. |
 | Casa | Casa no Bairro Nobre | 799 | — | Uma casa comprada (não alugada) para nascer, guardar dinheiro e decorar. |
 | Mansao | Mansão no Bairro Nobre | 1999 | — | Mansão comprada com piscina, garagem para 2 e cofre de $1 milhão. |

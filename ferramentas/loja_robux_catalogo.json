@@ -86,31 +86,31 @@
   },
   {
    "tipo": "passe",
-   "chave": "XP2",
-   "nome": "XP em dobro",
-   "descricao": "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
-   "robux": 1499,
+   "chave": "VIP",
+   "nome": "VIP",
+   "descricao": "+50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000.",
+   "robux": 16699,
    "id": 0
   },
   {
    "tipo": "produto",
-   "chave": "XP2_7d",
-   "nome": "XP em dobro (7 dias)",
-   "descricao": "Aluguel de 7 dias: Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
-   "robux": 129,
+   "chave": "VIP_30d",
+   "nome": "VIP (30 dias)",
+   "descricao": "Aluguel de 30 dias: +50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000.",
+   "robux": 499,
    "id": 0,
-   "aluguelDe": "XP2",
-   "dias": 7
+   "aluguelDe": "VIP",
+   "dias": 30
   },
   {
    "tipo": "produto",
-   "chave": "XP2_30d",
-   "nome": "XP em dobro (30 dias)",
-   "descricao": "Aluguel de 30 dias: Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×).",
-   "robux": 279,
+   "chave": "VIP_365d",
+   "nome": "VIP (365 dias)",
+   "descricao": "Aluguel de 365 dias: +50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000.",
+   "robux": 4999,
    "id": 0,
-   "aluguelDe": "XP2",
-   "dias": 30
+   "aluguelDe": "VIP",
+   "dias": 365
   },
   {
    "tipo": "passe",
@@ -190,22 +190,6 @@
   },
   {
    "tipo": "produto",
-   "chave": "XP1h",
-   "nome": "XP 2× por 1 hora",
-   "descricao": "Dobra todo XP por 1 hora (o tempo soma se comprar de novo).",
-   "robux": 79,
-   "id": 0
-  },
-  {
-   "tipo": "produto",
-   "chave": "XP6h",
-   "nome": "XP 2× por 6 horas",
-   "descricao": "Dobra todo XP por 6 horas jogando ou não.",
-   "robux": 299,
-   "id": 0
-  },
-  {
-   "tipo": "produto",
    "chave": "Protecao1h",
    "nome": "Inventário protegido 1 hora",
    "descricao": "Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo).",
@@ -264,7 +248,7 @@
    "tipo": "produto",
    "chave": "Kit7",
    "nome": "Kit Rei da Cidade · 7 dias",
-   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 7 dias.",
+   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 7 dias.",
    "robux": 1099,
    "id": 0
   },
@@ -272,7 +256,7 @@
    "tipo": "produto",
    "chave": "Kit30",
    "nome": "Kit Rei da Cidade · 30 dias",
-   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 30 dias.",
+   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 30 dias.",
    "robux": 2499,
    "id": 0
   },
@@ -280,7 +264,7 @@
    "tipo": "produto",
    "chave": "KitPermanente",
    "nome": "Kit Rei da Cidade · Para sempre",
-   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande PARA SEMPRE.",
+   "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande PARA SEMPRE.",
    "robux": 7999,
    "id": 0
   },

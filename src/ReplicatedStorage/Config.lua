@@ -90,9 +90,15 @@ Config.Assalto = {
 }
 
 -- Movimento: correr com Shift gasta energia
+-- Felipe (08/12/2026): "deixa o boneco um pouco mais rápido nativamente no servidor e com um pulo mais rápido":
+-- andar 16 → 18, correr 26 → 29 (o servidor já põe o WalkSpeed ao nascer: Times.lua). PULO: mesma altura, mas
+-- sobe e desce mais rápido (`pulo.gravidade` × a gravidade só no boneco no ar, Cliente/Movimento.lua): ~0,44 s no ar (era 0,54).
 Config.Movimento = {
-	velocidadeNormal = 16,
-	velocidadeCorrida = 26,
+	velocidadeNormal = 18,
+	velocidadeCorrida = 29,
+	-- `altura` é a da conta (JumpPower = raiz de 2·g·gravidade·altura); o Roblox pula ~45% acima disso. Medido no Play
+	-- (08/12/2026): 5,2 → sobe 7,6 studs em 0,23 s; o pulo padrão do Roblox subia 7,3 em 0,27 s.
+	pulo = { altura = 5.2, gravidade = 1.5 },
 	energiaMax = 100,
 	gastoPorSegundo = 12, -- ~8 s de corrida com a barra cheia
 	recargaPorSegundo = 9, -- era 16 (Felipe 04/12: "energia tem que demorar um pouco mais pra subir"): 0 → 100 em ~11 s
@@ -108,7 +114,7 @@ Config.Movimento = {
 	rolagemEspera = 0.5, -- segundos depois que uma rolagem acaba até poder rolar de novo
 
 	-- Agachar (C): mais lento, mira mais firme
-	velocidadeAgachado = 8,
+	velocidadeAgachado = 9,
 	alturaCameraAgachado = 0, -- extra na câmera (0 = só o corpo abaixa, a câmera acompanha)
 	recuoAgachado = 0.6, -- agachado, o recuo cai para 60%
 
@@ -118,7 +124,7 @@ Config.Movimento = {
 	fatorLado = 0.9, -- andando de lado: 90%
 	fatorTras = 0.72, -- andando para trás: 72% (e não dá para correr para trás nem de lado)
 	puloCusto = 8, -- energia por pulo
-	puloEspera = 0.6, -- segundos entre um pulo e outro (sem "pula-pula")
+	puloEspera = 0.45, -- segundos entre um pulo e outro (sem "pula-pula"; era 0,6)
 	aterrissagem = { lenta = 0.6, tempo = 0.25 }, -- ao cair no chão anda a 60% por 0,25 s
 	-- DESLIZAR: correndo, aperte C -> desliza agachado e vai freando
 	deslizar = { velocidade = 34, final = 10, duracao = 0.7, custo = 15, espera = 1.2 },
@@ -305,7 +311,7 @@ Config.Armas = {
 		preco = 600, cor = "Dark stone grey", ordem = 1, municao = "Municao9mm",
 		modelo = "Real_Glock", comprimento = 1.2, giroModelo = 0,
 		-- como segura (ver "COMO A ARMA É SEGURADA" abaixo)
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.62, -0.8, -1.55 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.1, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.64, -0.97, -1.6 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.1, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, chute = 0.7, capsula = 0.6, espalhamentoQuadril = 0.6, tremor = 0.5,
 		-- som: tiro de pistola "meia distância" (menos seco). Outras opções: 140323511940486, 92011177452282
 		som = "rbxassetid://73444384934536", volume = 0.45, tom = 1, somDuracao = 1.3,
@@ -368,7 +374,7 @@ Config.Armas = {
 		alcance = 280, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 2500, cor = "Dark stone grey", ordem = 5, municao = "Municao9mm",
 		modelo = "Real_Beretta", comprimento = 1.25, giroModelo = 0,
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.62, -0.8, -1.55 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.1, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.63, -0.9, -1.58 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.1, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 0.6, espalhamentoQuadril = 0.7, tremor = 0.4,
 		som = "rbxassetid://73444384934536", volume = 0.42, tom = 1.12, somDuracao = 1.1,
 	},
@@ -378,7 +384,7 @@ Config.Armas = {
 		alcance = 320, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 6000, cor = "Dark stone grey", ordem = 6, municao = "Municao45",
 		modelo = "Real_Revolver", comprimento = 1.3, giroModelo = 0,
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.62, -0.8, -1.55 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.15, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.63, -0.9, -1.58 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.15, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.2, espalhamentoQuadril = 0.9, tremor = 0.9,
 		semCapsula = true, -- revólver de verdade não joga a cápsula fora (fica no tambor)
 		som = "rbxassetid://3102797479", volume = 0.42, tom = 1.1, somDuracao = 1.4,
@@ -389,7 +395,7 @@ Config.Armas = {
 		alcance = 340, espalhamento = 0, projeteis = 1, multCabeca = 2,
 		preco = 18000, cor = "Medium stone grey", ordem = 7, municao = "Municao45",
 		modelo = "Real_Deagle", comprimento = 1.5, giroModelo = 0,
-		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.62, -0.8, -1.55 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.2, miraDist = 1.5, zoom = 58,
+		mundo = { 0.2, 0.45, -1.45 }, vista = { 0.63, -0.9, -1.58 }, vistaGiro = { 2, 12, -5 }, tamanhoVista = 1.2, miraDist = 1.5, zoom = 58,
 		apoio = 0.02, apoioLado = -0.12, capsula = 0.6, chute = 1.6, espalhamentoQuadril = 1.2, tremor = 1.2,
 		som = "rbxassetid://3102797479", volume = 0.3, tom = 0.95, somDuracao = 1.6,
 	},
@@ -406,7 +412,7 @@ Config.Armas = {
 	},
 	MP5 = {
 		nome = "MP5",
-		dano = 9, cadencia = 0.08, automatica = true, pente = 30, recarga = 2.0,
+		dano = 9, cadencia = 0.095, automatica = true, pente = 30, recarga = 2.0,
 		alcance = 230, espalhamento = 0, projeteis = 1, multCabeca = 1.8,
 		preco = 55000, cor = "Dark grey", ordem = 9, municao = "Municao9mm",
 		modelo = "Real_MP5", comprimento = 2.4, giroModelo = 0,
@@ -444,6 +450,9 @@ Config.Armas = {
 		apoio = 0.32, capsula = 1.1, chute = 2.4, espalhamentoQuadril = 10, tremor = 2.6,
 		acessoriosFixos = { mira = "Luneta" }, zoomLuneta = 10, lunetaPropria = true, -- o modelo já tem luneta
 		ferrolho = { atraso = 0.25, tempo = 0.95, som = "rbxassetid://99473608044731", volume = 0.7, tom = 1 },
+		-- QUICKSCOPE (Felipe, 08/12/2026): a luneta abre quase na hora (`zoom` = rapidez do zoom; o normal é 16) e a
+		-- mira já é precisa no instante em que abre. Abate até `janela` s depois de abrir a luneta = "⚡ QUICKSCOPE!".
+		quickscope = { zoom = 45, janela = 0.45 },
 		-- coice (pedido do Felipe, 05/12/2026: "precisa ter recoil após cada tiro, a mira subindo um pouco"): mirando
 		-- cada tiro sobe ~2° na luneta (vertical × Config.Mira.recuo, 1/5 da tela com zoom 10) e desce sozinho em ~0,6 s
 		recuo = { vertical = 4, horizontal = 0.6, maximo = 10, recuperacao = 3.5 },
@@ -640,8 +649,9 @@ Config.Mira = {
 	-- (2ª versão, Felipe: "fica mais de lado mostrando mais a arma"): ladoArma era 1,2; distanciaMax = mais longe que a
 	-- câmera vai com arma na mão (a rodinha continua aproximando)
 	camera3p = { ladoArma = 2.0, ladoPorDistancia = 0.1, distanciaMax = 9 },
-	energiaTiro = 6, -- semiautomáticas (pistolas, escopetas, sniper). Era 2; ×3 (Felipe 04/12: "atirar tem que gastar bem mais energia")
-	energiaTiroAutomatica = 2.5, -- automáticas (era 0,8): um pente da AK (30) gasta 75 de 100; ~23 de energia por segundo atirando
+	-- Felipe (08/12/2026): "atirar gasta um pouco menos de estamina": 6 → 4,5 e 2,5 → 1,8
+	energiaTiro = 4.5, -- semiautomáticas (pistolas, escopetas, sniper). Era 2; ×3 (Felipe 04/12: "atirar tem que gastar bem mais energia")
+	energiaTiroAutomatica = 1.8, -- automáticas (era 0,8): um pente da AK (30) gasta 75 de 100; ~23 de energia por segundo atirando
 	espalhamento = 0.6, -- escopeta mirando espalha 60%
 	somAcerto = "rbxassetid://138148057831879", -- "tic" do marcador de acerto (hitmarker)
 	somRecarga = "rbxassetid://139048584127232",
@@ -831,6 +841,9 @@ Config.Soco = {
 ]]
 Config.GolpesBrancos = {
 	fracaoCadencia = 0.92,
+	-- 1ª pessoa (só para quem segura, câmera na cabeça): o descanso sobe/vem para a frente para a arma aparecer na tela
+	-- (mao = {lado, cima, frente negativa} em "braços"; `repouso1p` na arma passa por cima)
+	repouso1p = { mao = { -0.1, 0.32, -0.25 } },
 	duracaoMin = 0.3,
 	duracaoMax = 1.3,
 	estilos = {
@@ -1138,6 +1151,8 @@ Config.Lojas = {
 			{ tipo = "item", id = "MiraHolo" }, { tipo = "item", id = "Luneta" }, { tipo = "item", id = "Silenciador" },
 			{ tipo = "item", id = "PenteEstendido" }, { tipo = "item", id = "Empunhadura" },
 			{ tipo = "item", id = "Granada" }, { tipo = "item", id = "Molotov" }, { tipo = "item", id = "Bandagem" }, { tipo = "item", id = "Blindagem" },
+			{ tipo = "caixa", id = "CaixaRua" }, { tipo = "caixa", id = "CaixaCrime" }, { tipo = "caixa", id = "CaixaChefe" },
+			{ tipo = "conserto" }, -- aba 🔧 Consertar (Config.Durabilidade)
 		},
 	},
 	BalcaoConveniencia = {
@@ -1187,6 +1202,118 @@ function Config.precoLoja(lojaId: string?, preco: number): number
 	local loja = lojaId and Config.Lojas[lojaId]
 	local mult = loja and loja.multiplicador or 1
 	return math.floor(preco * mult + 0.5)
+end
+
+-- tipo de arma (abas da loja, durabilidade): pistolas / automaticas / escopetas / snipers / brancas
+function Config.categoriaArma(id: string): string
+	local a = Config.Armas[id]
+	if not a then
+		return "pistolas"
+	elseif a.tipo == "branca" then
+		return "brancas"
+	elseif (a.projeteis or 1) > 1 then
+		return "escopetas"
+	elseif a.municao == "Municao762" or a.municao == "Municao338" then
+		return "snipers"
+	elseif a.automatica then
+		return "automaticas"
+	end
+	return "pistolas"
+end
+
+--[[
+	DURABILIDADE DAS ARMAS (Felipe, 08/12/2026: "as armas irem quebrando ou sumirem, ter algum lugar para consertar,
+	mas depois de alguns consertos ela simplesmente quebrar por muito uso (AK-47 dourada comprada por Robux não se
+	perde... as do pacote caem normalmente)"). Cada tiro/golpe gasta 1 uso (`usos` por tipo; `durabilidade` na arma
+	passa por cima). Acabou: a arma fica QUEBRADA (não atira/golpeia) até consertar na loja de armas (aba 🔧 Consertar,
+	`precoConserto` × preço da arma). Quem já foi consertada `maxConsertos` vezes e quebra de novo some para sempre.
+	Exclusivas de Robux (`naoCai`/`raridadeFixa`/sem preço) nunca gastam. O desgaste vai junto quando a arma cai no chão.
+]]
+Config.Durabilidade = {
+	-- Felipe (08/12/2026): "armas não devem quebrar muito rápido, devem durar um bom tempo por enquanto".
+	-- Tiros (ou golpes que acertam) até quebrar: Glock ~ 250 pentes, AK ~ 330 pentes, AWP ~ 160 pentes.
+	usos = { pistolas = 3000, automaticas = 10000, escopetas = 1500, snipers = 800, brancas = 2500 },
+	maxConsertos = 3,
+	precoConserto = 0.2, -- 20% do preço da arma
+	precoMinimo = 50,
+	aviso = 0.15, -- avisa quando passa a ter menos que isso
+}
+
+function Config.armaInquebravel(id: string): boolean
+	local a = Config.Armas[id]
+	return not a or a.naoCai == true or a.raridadeFixa ~= nil or (a.preco or 0) <= 0
+end
+
+function Config.durabilidadeMax(id: string): number
+	local a = Config.Armas[id]
+	return (a and a.durabilidade) or Config.Durabilidade.usos[Config.categoriaArma(id)] or 500
+end
+
+function Config.precoConserto(id: string): number
+	local a = Config.Armas[id]
+	local D = Config.Durabilidade
+	return math.max(D.precoMinimo, math.floor((a and a.preco or 0) * D.precoConserto / 10 + 0.5) * 10)
+end
+
+--[[
+	CAIXAS DE ARMAS na loja de armas (Felipe, 08/12/2026: "caixas que dá pra comprar na loja de armas, com elas dá
+	grandes chances de vir arma branca e uma pequena chance de vir arma (porcentagens tipo 5% dividido de acordo com a
+	arma mais barata até mais cara)"). `fogo` = % de vir arma de fogo; o resto é arma branca. Dentro de cada grupo a
+	chance de cada arma é proporcional a 1 / preço^`curva` (a mais barata sai mais, a mais cara quase nunca).
+	`brancasMin`/`brancasMax` = faixa de preço das brancas daquela caixa. A arma ainda sorteia a raridade normal
+	(Config.RaridadeCompra); se já tiver a arma, fica a melhor. As chances aparecem na loja (botão "Chances").
+]]
+Config.CaixasArmas = {
+	curva = 0.5,
+	foraDoSorteio = { Estilingue = true, AKDourada = true }, -- estilingue é brinquedo; a dourada é só de Robux
+	CaixaRua = { nome = "Caixa de Rua", emoji = "📦", preco = 1500, fogo = 5, brancasMax = 2000,
+		desc = "Brancas baratas." },
+	CaixaCrime = { nome = "Caixa do Crime", emoji = "🎁", preco = 6000, fogo = 8, brancasMin = 500, brancasMax = 8000,
+		desc = "Brancas melhores." },
+	CaixaChefe = { nome = "Caixa do Chefe", emoji = "💼", preco = 20000, fogo = 12, brancasMin = 2000,
+		desc = "Brancas top (até Katana)." },
+}
+
+-- chances de uma caixa: lista { { arma, chance (%) } } da maior chance para a menor (servidor sorteia, loja mostra)
+local cacheChances = {}
+function Config.chancesCaixa(caixaId: string)
+	if cacheChances[caixaId] then
+		return cacheChances[caixaId]
+	end
+	local C = Config.CaixasArmas
+	local caixa = C[caixaId]
+	if type(caixa) ~= "table" then
+		return {}
+	end
+	local fogo, brancas = {}, {}
+	for id, a in Config.Armas do
+		if (a.preco or 0) > 0 and not C.foraDoSorteio[id] then
+			if a.tipo == "branca" then
+				if a.preco >= (caixa.brancasMin or 0) and a.preco <= (caixa.brancasMax or math.huge) then
+					table.insert(brancas, id)
+				end
+			else
+				table.insert(fogo, id)
+			end
+		end
+	end
+	local lista = {}
+	local function dividir(ids, total)
+		local soma = 0
+		for _, id in ids do
+			soma += 1 / Config.Armas[id].preco ^ C.curva
+		end
+		for _, id in ids do
+			table.insert(lista, { arma = id, chance = total * (1 / Config.Armas[id].preco ^ C.curva) / soma })
+		end
+	end
+	dividir(brancas, 100 - caixa.fogo)
+	dividir(fogo, caixa.fogo)
+	table.sort(lista, function(x, y)
+		return x.chance > y.chance
+	end)
+	cacheChances[caixaId] = lista
+	return lista
 end
 
 --[[
@@ -2496,7 +2623,10 @@ end
 ]]
 Config.LojaRobux = {
 	testeNoStudio = true,
-	vip = { salario = 15000, intervalo = 1200 }, -- VIP ganha $15.000 no banco a cada 20 min online
+	-- VIP (Felipe, 08/12/2026): "VIP agora 1.5xp 1.5dinheiro todas atividades" (o XP em dobro saiu da loja).
+	-- `xp` multiplica todo XP; `dinheiro` multiplica o dinheiro GANHO em atividades (trabalhos, missões, caixas, cofres,
+	-- banco, receptador, contrabando, pesca, recompensa) — Config.ganhoVip. Lavar/guardar/pegar do chão não multiplica.
+	vip = { xp = 1.5, dinheiro = 1.5 },
 	passes = {
 		{ chave = "MansaoVIP", nome = "Mansão VIP", robux = 4999, id = 0, aba = "exclusivos", emoji = "🏰", efeito = "imovel", imovel = "mansaoVip",
 			aluguel = { { dias = 7, robux = 599, id = 0 }, { dias = 30, robux = 1499, id = 0 } },
@@ -2507,12 +2637,18 @@ Config.LojaRobux = {
 		{ chave = "AKDourada", nome = "AK-47 Dourada", robux = 1999, id = 0, aba = "exclusivos", emoji = "🔫", efeito = "arma", arma = "AKDourada", raridade = "lendario",
 			aluguel = { { dias = 7, robux = 299, id = 0 }, { dias = 30, robux = 649, id = 0 } },
 			desc = "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre." },
-		-- VIP saiu da loja (Felipe, 04/12/2026: "tira esse VIP, depois vejo outra coisa"); o código do efeito "vip" ficou.
-		-- Felipe (04/12/2026): "coloca um boost de xp permanente mais caro" e depois "xp 2x permanente, 3x não":
-		-- o XP em dobro PARA SEMPRE ficou mais caro (era 699); os aluguéis de 7 e 30 dias continuam baratos.
-		{ chave = "XP2", nome = "XP em dobro", robux = 1499, id = 0, aba = "exclusivos", emoji = "⭐", efeito = "xp2",
-			aluguel = { { dias = 7, robux = 129, id = 0 }, { dias = 30, robux = 279, id = 0 } },
-			desc = "Todo XP ganho vale o dobro. Soma com o bônus de 1 hora (4×)." },
+		-- VIP (Felipe, 08/12/2026: "29,90 reais por mes ou 299,90 anual ou 999,90 permanente (ganha algumas armas, dinheiro
+		-- como recompensa, apenas o pacote anual)"). Em Robux: o menor pacote oficial no Brasil é 500 Robux por R$ 29,90
+		-- (~R$ 0,06 cada) → mês 499, ano 4.999, para sempre 16.699. NÃO renova sozinho (é compra de Robux, não assinatura).
+		-- `brinde` = entregue junto (como um pacote) só no plano anual. `rotulo` = texto do botão.
+		{ chave = "VIP", nome = "VIP", robux = 16699, id = 0, aba = "exclusivos", emoji = "💎", efeito = "vip",
+			aluguel = {
+				{ dias = 30, robux = 499, id = 0, rotulo = "1 MÊS" },
+				{ dias = 365, robux = 4999, id = 0, rotulo = "1 ANO 🎁",
+					brinde = { armas = { "Fuzil", "DesertEagle" }, raridade = "epico", dinheiro = 500000,
+						itens = { Municao556 = 5, Municao45 = 5 }, protecao = { Colete = "raro", Capacete = "raro" } } },
+			},
+			desc = "+50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000." },
 		{ chave = "Bolsa", nome = "Bolsa grande", robux = 449, id = 0, aba = "exclusivos", emoji = "👜", efeito = "bolsa",
 			aluguel = { { dias = 7, robux = 79, id = 0 }, { dias = 30, robux = 179, id = 0 } },
 			desc = "Carrega o DOBRO de dinheiro sujo nos assaltos." },
@@ -2525,10 +2661,7 @@ Config.LojaRobux = {
 		{ chave = "Dinheiro500k", nome = "$500.000", robux = 799, id = 0, aba = "dinheiro", emoji = "💰", efeito = "dinheiro", valor = 500000, selo = "+100%" },
 		{ chave = "Dinheiro2M", nome = "$2.000.000", robux = 2499, id = 0, aba = "dinheiro", emoji = "💰", efeito = "dinheiro", valor = 2000000, selo = "MAIS VENDIDO" },
 		{ chave = "Dinheiro6M", nome = "$6.000.000", robux = 4999, id = 0, aba = "dinheiro", emoji = "🏦", efeito = "dinheiro", valor = 6000000, selo = "MELHOR VALOR" },
-		{ chave = "XP1h", nome = "XP 2× por 1 hora", robux = 79, id = 0, aba = "boosts", emoji = "⭐", efeito = "xpTempo", segundos = 3600,
-			desc = "Dobra todo XP por 1 hora (o tempo soma se comprar de novo)." },
-		{ chave = "XP6h", nome = "XP 2× por 6 horas", robux = 299, id = 0, aba = "boosts", emoji = "🌟", efeito = "xpTempo", segundos = 21600,
-			desc = "Dobra todo XP por 6 horas jogando ou não." },
+		-- XP 2× por 1 h / 6 h SAÍRAM (Felipe, 08/12/2026: "tirar esse xp dobrado"). O VIP dá +50% de XP.
 		{ chave = "Protecao1h", nome = "Inventário protegido 1 hora", robux = 129, id = 0, aba = "boosts", emoji = "🛡", efeito = "protecaoTempo", segundos = 3600,
 			desc = "Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo)." },
 		{ chave = "Vaga", nome = "+1 vaga na facção", robux = 249, id = 0, aba = "boosts", emoji = "👥", efeito = "vaga",
@@ -2556,20 +2689,37 @@ Config.LojaRobux = {
 		-- cada um (soma no prazo que já tiver); sem `dias` = PARA SEMPRE (fica salvo no DataStore da loja, conta como dono).
 		-- A tela mostra a soma avulsa riscada e o % de desconto.
 		{ chave = "Kit7", nome = "Kit Rei da Cidade · 7 dias", robux = 1099, id = 0, aba = "kits", emoji = "👑", efeito = "kit", dias = 7,
-			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "XP2", "Bolsa" },
-			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 7 dias." },
+			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "VIP", "Bolsa" },
+			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 7 dias." },
 		{ chave = "Kit30", nome = "Kit Rei da Cidade · 30 dias", robux = 2499, id = 0, aba = "kits", emoji = "👑", efeito = "kit", dias = 30,
-			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "XP2", "Bolsa" },
-			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande por 30 dias." },
+			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "VIP", "Bolsa" },
+			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 30 dias." },
 		{ chave = "KitPermanente", nome = "Kit Rei da Cidade · Para sempre", robux = 7999, id = 0, aba = "kits", emoji = "👑", efeito = "kit",
-			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "XP2", "Bolsa" }, selo = "MELHOR VALOR",
-			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + XP em dobro + Bolsa grande PARA SEMPRE." },
+			passes = { "MansaoVIP", "CarroOuro", "AKDourada", "VIP", "Bolsa" }, selo = "MELHOR VALOR",
+			desc = "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande PARA SEMPRE." },
 		{ chave = "Casa", nome = "Casa no Bairro Nobre", robux = 799, id = 0, aba = "pacotes", emoji = "🏡", efeito = "imovel", imovel = "casa",
 			desc = "Uma casa comprada (não alugada) para nascer, guardar dinheiro e decorar." },
 		{ chave = "Mansao", nome = "Mansão no Bairro Nobre", robux = 1999, id = 0, aba = "pacotes", emoji = "🏛", efeito = "imovel", imovel = "mansao",
 			desc = "Mansão comprada com piscina, garagem para 2 e cofre de $1 milhão." },
 	},
 }
+
+-- SERVIDORES VIP (Sistemas/ServidoresVip.lua): servidores reservados só para quem tem o VIP.
+Config.ServidoresVip = {
+	mapa = "ServidoresVIP_v1", -- MemoryStore com os servidores VIP abertos
+	folga = 2, -- vagas deixadas livres (amigos entrando junto)
+	validade = 90, -- s sem notícia = o servidor fechou
+	intervalo = 20, -- s entre as atualizações do servidor VIP
+	esperaConferir = 20, -- s depois do save carregar para conferir se quem entrou é VIP
+}
+
+-- VIP: dinheiro ganho numa atividade × Config.LojaRobux.vip.dinheiro (1,5) para quem tem o VIP (atributo PassVIP).
+function Config.ganhoVip(player, valor: number): number
+	if player and player:GetAttribute("PassVIP") then
+		return math.floor(valor * (Config.LojaRobux.vip.dinheiro or 1) + 0.5)
+	end
+	return valor
+end
 
 -- NOME DO JOGO (pedido do Felipe, 04/12/2026): quem joga com o Roblox em português vê "pt", o resto vê "en".
 Config.NomeJogo = { pt = "REIS DA CIDADE", en = "KINGS OF THE CITY" }

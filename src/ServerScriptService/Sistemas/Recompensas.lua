@@ -73,6 +73,7 @@ local function aoMorrer(vitima: Player, assassino: Player?)
 			if mesmaFaccao(assassino, vitima) then
 				Remotes.notificar(assassino, "Recompensa não paga: ele é da sua facção", Remotes.Cores.Vermelho)
 			else
+				valor = Config.ganhoVip(assassino, valor) -- VIP ganha 50% a mais
 				Dados.addDinheiro(assassino, valor)
 				Remotes.notificarTodos(("💰 %s pegou a recompensa de $%d pela cabeça de %s"):format(
 					assassino.DisplayName, valor, vitima.DisplayName), Remotes.Cores.Amarelo)

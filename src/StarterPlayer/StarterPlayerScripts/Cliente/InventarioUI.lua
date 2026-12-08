@@ -351,6 +351,12 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			if falta then
 				detalhe = ("ALUGADA %s · %s"):format(falta, detalhe)
 			end
+			if not Config.armaInquebravel(s.id) then
+				-- DURABILIDADE (Config.Durabilidade): quanto sobra e quantos consertos já teve
+				local u = d.uso and d.uso[s.id]
+				local f = math.clamp(1 - (if u then u.g else 0) / Config.durabilidadeMax(s.id), 0, 1)
+				detalhe = ("%s · 🔧 %d%% (consertos %d de %d)"):format(detalhe, math.ceil(f * 100), if u then u.c else 0, Config.Durabilidade.maxConsertos)
+			end
 			local nome = s.id
 			table.insert(botoes, { rotulo = "Pegar", cor = VERDE, acao = function()
 				-- põe a arma na mão (útil com mais de 8 armas: a barra só mostra 8)

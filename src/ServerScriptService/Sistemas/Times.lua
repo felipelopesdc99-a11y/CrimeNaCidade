@@ -73,6 +73,11 @@ end
 
 local function aoPersonagem(player: Player, personagem: Model)
 	local humanoid = personagem:WaitForChild("Humanoid") :: Humanoid
+	-- velocidade e pulo de base já no servidor (o Cliente/Movimento ajusta correr/agachar/nível a cada quadro)
+	local M = Config.Movimento
+	humanoid.WalkSpeed = M.velocidadeNormal
+	humanoid.UseJumpPower = true
+	humanoid.JumpPower = math.sqrt(2 * workspace.Gravity * M.pulo.gravidade * M.pulo.altura)
 	-- (colete/capacete: somem ao morrer, em Protecao.lua; ao entrar no jogo voltam os salvos)
 	Inventario.enviar(player) -- garante que a tela do inventário está em dia
 	if Estado.time(player) ~= "Presos" then

@@ -35,6 +35,22 @@ local function descreverProduto(p)
 		local v = Config.Veiculos[p.id]
 		local emoji = if v.tipo == "moto" then "🏍" elseif v.tipo == "bike" then "🚲" else "🚗"
 		return emoji, v.nome, ("Vel. máx %d km/h · fica salvo na Garagem"):format(v.velocidade), v.preco, Color3.fromRGB(110, 60, 170)
+	elseif p.tipo == "conserto" then
+		-- uma linha por arma do jogador (montada no `montar`): durabilidade e consertos
+		local a = p.id and Config.Armas[p.id]
+		if not a then
+			return "🔧", "Conserto de armas", "Conserte as suas armas gastas.", 0, Color3.fromRGB(90, 90, 100)
+		end
+		local u = InventarioUI.dados.uso and InventarioUI.dados.uso[p.id]
+		local max = Config.durabilidadeMax(p.id)
+		local frac = math.clamp(1 - (if u then u.g else 0) / max, 0, 1)
+		local consertos = if u then u.c else 0
+		return "🔧", a.nome or p.id, ("Durabilidade %d%% · consertos %d de %d%s"):format(math.ceil(frac * 100), consertos,
+			Config.Durabilidade.maxConsertos, if frac <= 0 then " · QUEBRADA" else ""), Config.precoConserto(p.id), Color3.fromRGB(90, 90, 100)
+	elseif p.tipo == "caixa" then
+		local cx = Config.CaixasArmas[p.id]
+		return cx.emoji, cx.nome, ("%d%% arma branca · %d%% arma de fogo · %s"):format(100 - cx.fogo, cx.fogo, cx.desc),
+			cx.preco, Color3.fromRGB(170, 120, 40)
 	elseif p.tipo == "capacete" then
 		local C = Config.Capacete
 		return "⛑", "Capacete tático", ("Protege a CABEÇA: %d pontos (comum) até %d (lendário). Some ao morrer."):format(
@@ -46,9 +62,43 @@ local function descreverProduto(p)
 	end
 end
 
+-- ABAS da loja (Felipe, 08/12/2026: "coloca na ordem de estilo do item na hora de comprar na loja de armas")
+local ABAS = {
+	{ id = "pistolas", nome = "🔫 Pistolas" },
+	{ id = "automaticas", nome = "💥 Automáticas" },
+	{ id = "escopetas", nome = "🧨 Escopetas" },
+	{ id = "snipers", nome = "🎯 Snipers" },
+	{ id = "brancas", nome = "🔪 Brancas" },
+	{ id = "caixas", nome = "🎁 Caixas" },
+	{ id = "municao", nome = "🔶 Munição" },
+	{ id = "equipamento", nome = "🦺 Equipamento" },
+	{ id = "conserto", nome = "🔧 Consertar" },
+	{ id = "outros", nome = "🛒 Produtos" },
+}
+
+local function categoria(p): string
+	if p.tipo == "arma" then
+		return Config.categoriaArma(p.id)
+	elseif p.tipo == "conserto" then
+		return "conserto"
+	elseif p.tipo == "caixa" then
+		return "caixas"
+	elseif p.tipo == "colete" or p.tipo == "capacete" then
+		return "equipamento"
+	elseif p.tipo == "item" then
+		local t = Config.Itens[p.id] and Config.Itens[p.id].tipo
+		if t == "municao" then
+			return "municao"
+		elseif t == "acessorio" or t == "utilitario" then
+			return "equipamento"
+		end
+	end
+	return "outros"
+end
+
 -- produtos que SORTEIAM raridade na compra
 local function sorteiaRaridade(p): boolean
-	return p.tipo == "arma" or p.tipo == "colete" or p.tipo == "capacete"
+	return p.tipo == "caixa" or p.tipo == "arma" or p.tipo == "colete" or p.tipo == "capacete"
 		or (p.tipo == "item" and Config.Itens[p.id] and Config.Itens[p.id].tipo == "acessorio")
 end
 
@@ -118,6 +168,16 @@ function LojaUI.iniciar(gui: ScreenGui)
 			elseif loja and loja.pagaSujo then "Paga com o dinheiro sujo (o que faltar sai do banco)" else "Paga com o dinheiro do banco"
 	end
 
+	-- barra de abas (só aparece quando a loja tem mais de um tipo de produto)
+	local barraAbas = UI.novo("ScrollingFrame", {
+		Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3,
+		ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(),
+		ScrollBarImageColor3 = C.borda, Visible = false, Parent = conteudo,
+	})
+	UI.novo("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = barraAbas,
+	})
+	local abaAtual = nil
 	local lista = UI.novo("ScrollingFrame", {
 		Size = UDim2.new(1, 0, 1, -40), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5,
 		ScrollBarImageColor3 = C.borda, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = conteudo,
@@ -127,6 +187,55 @@ function LojaUI.iniciar(gui: ScreenGui)
 	local status = UI.texto({
 		Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -28), Text = "", TextScaled = false, TextSize = 16, Parent = conteudo,
 	})
+
+	-- quadro com TODAS as chances de uma caixa de armas
+	local quadroCaixa = UI.novo("Frame", {
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.fundo or Color3.fromRGB(20, 22, 30), BorderSizePixel = 0,
+		Visible = false, ZIndex = 20, Parent = conteudo,
+	})
+	UI.cantos(quadroCaixa, 10)
+	local tituloCaixa = UI.texto({
+		Size = UDim2.new(1, -130, 0, 26), Position = UDim2.fromOffset(8, 4), Text = "", TextScaled = false, TextSize = 17,
+		TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21, Parent = quadroCaixa,
+	})
+	local voltarCaixa = UI.botao({
+		Size = UDim2.fromOffset(110, 30), Position = UDim2.new(1, -116, 0, 2), Text = "Voltar", ZIndex = 21, Parent = quadroCaixa,
+	})
+	local listaCaixa = UI.novo("ScrollingFrame", {
+		Size = UDim2.new(1, 0, 1, -40), Position = UDim2.fromOffset(0, 38), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 5, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ZIndex = 21, Parent = quadroCaixa,
+	})
+	UI.novo("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder, Parent = listaCaixa })
+	voltarCaixa.MouseButton1Click:Connect(function()
+		quadroCaixa.Visible = false
+	end)
+	local function mostrarChances(caixaId: string)
+		for _, c in listaCaixa:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local cx = Config.CaixasArmas[caixaId]
+		tituloCaixa.Text = ("%s %s · chances"):format(cx.emoji, cx.nome)
+		for i, e in Config.chancesCaixa(caixaId) do
+			local a = Config.Armas[e.arma]
+			local fogo = a.tipo ~= "branca"
+			local txt = if e.chance >= 1 then ("%.1f%%"):format(e.chance) elseif e.chance >= 0.1 then ("%.2f%%"):format(e.chance)
+				else ("%.3f%%"):format(e.chance)
+			local l = UI.texto({
+				Size = UDim2.new(1, -12, 0, 22), Text = ("%s %s  —  %s"):format(if fogo then "🔫" else "🔪", a.nome or e.arma, txt:gsub("%.", ",")),
+				TextScaled = false, TextSize = 14, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left,
+				TextColor3 = if fogo then Color3.fromRGB(255, 200, 90) else C.texto, LayoutOrder = i, ZIndex = 21, Parent = listaCaixa,
+			})
+			UI.novo("UIPadding", { PaddingLeft = UDim.new(0, 8), Parent = l })
+		end
+		UI.texto({
+			Size = UDim2.new(1, -12, 0, 34), Text = "Depois da arma, a raridade é sorteada como numa compra normal. Se já tiver a arma, fica a melhor.",
+			TextScaled = false, TextSize = 12, Font = Enum.Font.GothamMedium, TextWrapped = true, TextColor3 = C.cinza,
+			LayoutOrder = 999, ZIndex = 21, Parent = listaCaixa,
+		})
+		quadroCaixa.Visible = true
+	end
 
 	local function montar(lojaId: string)
 		for _, c in lista:GetChildren() do
@@ -149,9 +258,86 @@ function LojaUI.iniciar(gui: ScreenGui)
 			end
 		end
 		atualizarSaldo()
+		quadroCaixa.Visible = false
+		-- abas: só os tipos que esta loja vende; produtos da aba atual em ordem de preço
+		local temCat = {}
+		local nCat = 0
+		for _, p in loja.produtos do
+			local c = categoria(p)
+			if not temCat[c] then
+				temCat[c] = true
+				nCat += 1
+			end
+		end
+		for _, b in barraAbas:GetChildren() do
+			if b:IsA("GuiObject") then
+				b:Destroy()
+			end
+		end
+		local comAbas = nCat > 1
+		barraAbas.Visible = comAbas
+		lista.Position = UDim2.fromOffset(0, if comAbas then 40 else 0)
+		lista.Size = UDim2.new(1, 0, 1, if comAbas then -80 else -40)
+		if comAbas and (not abaAtual or not temCat[abaAtual]) then
+			for _, a in ABAS do
+				if temCat[a.id] then
+					abaAtual = a.id
+					break
+				end
+			end
+		end
+		if comAbas then
+			for i, a in ABAS do
+				if temCat[a.id] then
+					local b = UI.botao({
+						Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, Text = a.nome, LayoutOrder = i,
+						BackgroundColor3 = if a.id == abaAtual then cor else C.linha, Parent = barraAbas,
+					})
+					UI.novo("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), Parent = b })
+					UI.novo("UITextSizeConstraint", { MaxTextSize = 14, MinTextSize = 14, Parent = b })
+					b.TextScaled = false
+					b.TextSize = 14
+					b.MouseButton1Click:Connect(function()
+						abaAtual = a.id
+						montar(lojaId)
+					end)
+				end
+			end
+		end
+		local produtos = {}
+		for _, p in loja.produtos do
+			if p.tipo == "conserto" and not p.id then
+				-- aba Consertar: uma linha por arma do jogador que gasta
+				if not comAbas or abaAtual == "conserto" then
+					for _, arma in InventarioUI.dados.armas or {} do
+						if not Config.armaInquebravel(arma) then
+							table.insert(produtos, { tipo = "conserto", id = arma })
+						end
+					end
+				end
+			elseif not comAbas or categoria(p) == abaAtual then
+				table.insert(produtos, p)
+			end
+		end
+		if comAbas and abaAtual == "conserto" then
+			-- Consertar: as mais gastas primeiro
+			local function gasto(p)
+				local u = InventarioUI.dados.uso and InventarioUI.dados.uso[p.id]
+				return (if u then u.g else 0) / Config.durabilidadeMax(p.id)
+			end
+			table.sort(produtos, function(x, y)
+				return gasto(x) > gasto(y)
+			end)
+		elseif comAbas then
+			table.sort(produtos, function(x, y)
+				local _, _, _, px = descreverProduto(x)
+				local _, _, _, py = descreverProduto(y)
+				return px < py
+			end)
+		end
 		-- quadro das CHANCES de raridade (a Roblox exige mostrar as chances de sorteio)
 		local temSorteio = false
-		for _, p in loja.produtos do
+		for _, p in produtos do
 			temSorteio = temSorteio or sorteiaRaridade(p)
 		end
 		if temSorteio then
@@ -181,7 +367,7 @@ function LojaUI.iniciar(gui: ScreenGui)
 				TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = quadroChances,
 			})
 		end
-		for i, p in loja.produtos do
+		for i, p in produtos do
 			local emoji, nome, desc, preco, corItem = descreverProduto(p)
 			preco = Config.precoLoja(lojaId, preco) -- mercado negro: mais caro
 			local atual = if sorteiaRaridade(p) then raridadeAtual(p) else nil
@@ -204,28 +390,48 @@ function LojaUI.iniciar(gui: ScreenGui)
 				img:Destroy()
 				UI.texto({ Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.15), Text = emoji, Parent = quadro })
 			end
+			local larg = if p.tipo == "caixa" then -276 else -200 -- a caixa tem o botão "Chances" a mais
 			local rotuloNome = UI.texto({
-				Size = UDim2.new(1, -200, 0, 22), Position = UDim2.fromOffset(68, 10), Text = nome, TextScaled = false, TextSize = 17,
+				Size = UDim2.new(1, larg, 0, 22), Position = UDim2.fromOffset(68, 10), Text = nome, TextScaled = false, TextSize = 17,
 				TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = linha,
 			})
 			if Ratual and atual ~= "comum" then
 				rotuloNome.TextColor3 = Ratual.cor
 			end
 			UI.texto({
-				Size = UDim2.new(1, -200, 0, 28), Position = UDim2.fromOffset(68, 33), Text = desc, Font = Enum.Font.GothamMedium,
+				Size = UDim2.new(1, larg, 0, 28), Position = UDim2.fromOffset(68, 33), Text = desc, Font = Enum.Font.GothamMedium,
 				TextScaled = false, TextSize = 12, TextWrapped = true, TextColor3 = C.cinza, TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Top, Parent = linha,
 			})
 			-- arma que já tem: dá para comprar de novo (sorteia outra raridade); lendária não precisa
 			local jaTem = (p.tipo == "veiculo" and jaTemVeiculo(p.id)) or (p.tipo == "arma" and atual == "lendario")
+			local rotuloFeito = if p.tipo == "arma" then "Lendária" else "Já tem"
+			if p.tipo == "conserto" then
+				local u = InventarioUI.dados.uso and InventarioUI.dados.uso[p.id]
+				if not u or u.g <= 0 then
+					jaTem, rotuloFeito = true, "Nova"
+				elseif u.c >= Config.Durabilidade.maxConsertos then
+					jaTem, rotuloFeito = true, "Sem conserto"
+				end
+			end
 			local deNovo = p.tipo == "arma" and atual ~= nil and not jaTem
 			local comprar = UI.botao({
 				Size = UDim2.fromOffset(116, 40), Position = UDim2.new(1, -126, 0.5, -20),
 				BackgroundColor3 = if jaTem then Color3.fromRGB(70, 74, 92) elseif deNovo then Color3.fromRGB(120, 70, 190) else C.verde,
-				Text = if jaTem then (if p.tipo == "arma" then "Lendária" else "Já tem") elseif deNovo then "🎲 " .. UI.dinheiro(preco) else UI.dinheiro(preco),
+				Text = if jaTem then rotuloFeito elseif deNovo then "🎲 " .. UI.dinheiro(preco) else UI.dinheiro(preco),
 				Parent = linha,
 			})
 			UI.novo("UITextSizeConstraint", { MaxTextSize = 18, Parent = comprar })
+			if p.tipo == "caixa" then
+				local ver = UI.botao({
+					Size = UDim2.fromOffset(70, 40), Position = UDim2.new(1, -202, 0.5, -20), BackgroundColor3 = Color3.fromRGB(70, 74, 92),
+					Text = "Chances", Parent = linha,
+				})
+				UI.novo("UITextSizeConstraint", { MaxTextSize = 14, Parent = ver })
+				ver.MouseButton1Click:Connect(function()
+					mostrarChances(p.id)
+				end)
+			end
 			comprar.MouseButton1Click:Connect(function()
 				local ok, msg = remotes.Comprar:InvokeServer(lojaId, p.tipo, p.id)
 				status.Text = msg or ""

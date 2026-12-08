@@ -400,7 +400,171 @@ function ACOES.cortar(player: Player, e)
 	return true, msg
 end
 
+-- RELÓGIO NO PULSO (Felipe, 08/12/2026: "relógio está bugando no braço"): o relógio do catálogo é acessório de
+-- OMBRO, preso no tronco. Quando o braço mexe (arma, soco, poses) ele ficava parado no ar onde o pulso estava.
+-- Aqui todo acessório pequeno que fica no antebraço/mão com o boneco em pé é soldado na peça do braço.
+local PECAS_PULSO = { "LeftHand", "RightHand", "LeftLowerArm", "RightLowerArm" }
+
+local function relacaoJunta(j: Instance): CFrame?
+	-- onde a Part1 fica em relação à Part0, sem a animação (Transform)
+	if j:IsA("Motor6D") then
+		return j.C0 * j.C1:Inverse()
+	elseif j:IsA("AnimationConstraint") and j.Attachment0 and j.Attachment1 then
+		return j.Attachment0.CFrame * j.Attachment1.CFrame:Inverse()
+	end
+	return nil
+end
+
+-- CFrame de repouso de cada peça em relação ao UpperTorso (subindo pelas juntas até ele)
+local function repousoNoTronco(personagem: Model, peca: BasePart): CFrame?
+	local tronco = personagem:FindFirstChild("UpperTorso")
+	local cf = CFrame.identity
+	local atual = peca
+	for _ = 1, 6 do
+		if atual == tronco then
+			return cf
+		end
+		local junta
+		for _, j in personagem:GetDescendants() do
+			if (j:IsA("Motor6D") and j.Part1 == atual)
+				or (j:IsA("AnimationConstraint") and j.Attachment1 and j.Attachment1.Parent == atual
+					and j.Attachment0 and j.Attachment0.Parent and j.Attachment0.Parent:IsA("BasePart")) then
+				junta = j
+				break
+			end
+		end
+		if not junta then
+			return nil
+		end
+		local rel = relacaoJunta(junta)
+		local pai = if junta:IsA("Motor6D") then junta.Part0 else junta.Attachment0.Parent
+		if not rel or not pai then
+			return nil
+		end
+		cf = rel * cf
+		atual = pai
+	end
+	return nil
+end
+
+local function prenderNoPulso(personagem: Model, acessorio: Accessory)
+	local alca = acessorio:FindFirstChild("Handle")
+	if not (alca and alca:IsA("BasePart")) then
+		return
+	end
+	if acessorio.AccessoryType == Enum.AccessoryType.Hat or acessorio.AccessoryType == Enum.AccessoryType.Hair
+		or acessorio.AccessoryType == Enum.AccessoryType.Face then
+		return
+	end
+	if alca.Size.Magnitude > 3 then
+		return -- grande demais para ser relógio/pulseira
+	end
+	-- o Roblox prende o acessório com "AccessoryRigidConstraint" (RigidConstraint entre 2 Attachments) ou,
+	-- no jeito antigo, com o Weld "AccessoryWeld"
+	local solda
+	local t0 = os.clock()
+	while os.clock() - t0 < 5 and acessorio.Parent == personagem do
+		solda = alca:FindFirstChild("AccessoryRigidConstraint") or alca:FindFirstChild("AccessoryWeld")
+		if solda then
+			break
+		end
+		task.wait(0.1)
+	end
+	if not solda or acessorio.Parent ~= personagem then
+		return
+	end
+	local base, attCorpo -- peça do corpo onde está preso e (rígido) o Attachment do lado do corpo
+	if solda:IsA("RigidConstraint") then
+		local a0, a1 = solda.Attachment0, solda.Attachment1
+		if not (a0 and a1) then
+			return
+		end
+		attCorpo = if a0.Parent == alca then a1 else a0
+		base = attCorpo.Parent
+	elseif solda:IsA("Weld") then
+		base = solda.Part1
+	end
+	if not (base and base:IsA("BasePart")) then
+		return
+	end
+	local baseNoTronco = repousoNoTronco(personagem, base)
+	if not baseNoTronco then
+		return
+	end
+	local alcaNoTronco
+	if attCorpo then
+		local attAlca = if solda.Attachment0 == attCorpo then solda.Attachment1 else solda.Attachment0
+		alcaNoTronco = baseNoTronco * attCorpo.CFrame * attAlca.CFrame:Inverse()
+	else
+		-- Part0.CFrame * C0 = Part1.CFrame * C1  →  alça = base * C1 * C0⁻¹
+		alcaNoTronco = baseNoTronco * solda.C1 * solda.C0:Inverse()
+	end
+	local melhor, melhorCF, melhorD = nil, nil, math.huge
+	for _, nome in PECAS_PULSO do
+		local peca = personagem:FindFirstChild(nome)
+		if peca and peca:IsA("BasePart") and peca ~= base then
+			local cf = repousoNoTronco(personagem, peca)
+			if cf then
+				local local_ = cf:PointToObjectSpace(alcaNoTronco.Position)
+				local folga = peca.Size / 2 + Vector3.new(0.6, 0.6, 0.6)
+				if math.abs(local_.X) <= folga.X and math.abs(local_.Y) <= folga.Y and math.abs(local_.Z) <= folga.Z
+					and local_.Magnitude < melhorD then
+					melhor, melhorCF, melhorD = peca, cf, local_.Magnitude
+				end
+			end
+		end
+	end
+	if not melhor then
+		return
+	end
+	if attCorpo then
+		-- Attachment novo no braço, no mesmo lugar (em repouso) do Attachment do tronco
+		local novo = Instance.new("Attachment")
+		novo.Name = "PulsoAcessorio"
+		novo.CFrame = melhorCF:Inverse() * baseNoTronco * attCorpo.CFrame
+		novo.Parent = melhor
+		if solda.Attachment0 == attCorpo then
+			solda.Attachment0 = novo
+		else
+			solda.Attachment1 = novo
+		end
+	else
+		local w = Instance.new("Weld")
+		w.Name = "SoldaPulso"
+		w.Part0 = melhor
+		w.Part1 = alca
+		w.C0 = melhorCF:Inverse() * alcaNoTronco
+		w.Parent = alca
+		solda:Destroy()
+	end
+	acessorio:SetAttribute("NoPulso", melhor.Name)
+end
+
+local function vigiarPulso(personagem: Model)
+	local function ver(filho)
+		if filho:IsA("Accessory") then
+			task.spawn(prenderNoPulso, personagem, filho)
+		end
+	end
+	for _, f in personagem:GetChildren() do
+		ver(f)
+	end
+	personagem.ChildAdded:Connect(ver)
+end
+
 function Visual.iniciar()
+	Players.PlayerAdded:Connect(function(player)
+		player.CharacterAdded:Connect(vigiarPulso)
+		if player.Character then
+			vigiarPulso(player.Character)
+		end
+	end)
+	for _, player in Players:GetPlayers() do
+		player.CharacterAdded:Connect(vigiarPulso)
+		if player.Character then
+			vigiarPulso(player.Character)
+		end
+	end
 	Dados.registrar("Visual", function(player)
 		local e = escolhas[player]
 		if not e then

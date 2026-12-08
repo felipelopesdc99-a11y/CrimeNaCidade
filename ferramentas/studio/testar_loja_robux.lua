@@ -61,7 +61,7 @@ local function conferir(item, antes): (boolean, string)
 	elseif e == "vip" then
 		return p:GetAttribute("PassVIP") == true, "PassVIP"
 	elseif e == "xp2" then
-		return p:GetAttribute("PassXP2") == true, "PassXP2"
+		return p:GetAttribute("PassVIP") == true, "PassVIP"
 	elseif e == "bolsa" then
 		return p:GetAttribute("PassBolsa") == true, "PassBolsa"
 	elseif e == "ratos" then

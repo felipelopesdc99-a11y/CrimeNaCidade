@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
@@ -172,6 +173,7 @@ end
 
 -- ESPALHAMENTO DO QUADRIL ("bloom"): cresce andando, correndo, pulando e atirando seguido; volta sozinho
 local bloomTiros = 0 -- graus que vieram dos tiros seguidos
+local tiroQuick = 0 -- os.clock() do último tiro de AWP dado logo depois de abrir a luneta (quickscope)
 local ultimoCorrendo = 0
 local tremorV, tremorH = 0, 0 -- tremida da câmera (volta a zero, não muda a mira)
 
@@ -263,7 +265,7 @@ local function disparar()
 		return -- no carro não atira (só na moto e na bicicleta)
 	end
 	local agora = os.clock()
-	if (tool:GetAttribute("Municao") or 0) <= 0 then
+	if (tool:GetAttribute("Municao") or 0) <= 0 or tool:GetAttribute("Quebrada") then -- quebrada: só o "clic" (Durabilidade)
 		if agora - ultimoTiro >= info.cadencia then
 			ultimoTiro = agora
 			local s = Instance.new("Sound")
@@ -320,6 +322,10 @@ local function disparar()
 	tremorV += t
 	tremorH += t * (math.random() * 2 - 1) * 0.6
 	VistaArma.disparou(tool, info) -- clarão, som, cápsula e coice da arma
+	-- QUICKSCOPE: tiro dado logo depois de abrir a luneta (se matar, aparece o aviso)
+	if info.quickscope then
+		tiroQuick = if VistaArma.tempoMirando() <= info.quickscope.janela then os.clock() else 0
+	end
 
 	-- efeito local imediato: rastro, faísca e marca na parede, "sangue" no boneco
 	local inicio = VistaArma.pontoCano() or pontoCano(tool)
@@ -403,6 +409,31 @@ local function observar(container: Instance)
 	container.ChildAdded:Connect(preparar)
 end
 
+-- "⚡ QUICKSCOPE!" grande no meio da tela por 1,5 s (abate com a AWP logo depois de abrir a luneta)
+local function avisoQuickscope(gui: ScreenGui)
+	local t = Instance.new("TextLabel")
+	t.Name = "Quickscope"
+	t.AnchorPoint = Vector2.new(0.5, 0.5)
+	t.Position = UDim2.fromScale(0.5, 0.32)
+	t.Size = UDim2.fromOffset(420, 70)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBlack
+	t.Text = "⚡ QUICKSCOPE!"
+	t.TextSize = 46
+	t.TextColor3 = Color3.fromRGB(255, 215, 70)
+	t.TextStrokeTransparency = 0.2
+	t.ZIndex = 50
+	t.Parent = gui
+	local escala = Instance.new("UIScale")
+	escala.Scale = 1.6
+	escala.Parent = t
+	TweenService:Create(escala, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.delay(1.2, function()
+		TweenService:Create(t, TweenInfo.new(0.3), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	end)
+	Debris:AddItem(t, 1.6)
+end
+
 function ArmasCliente.iniciar(gui: ScreenGui)
 	remotes = ReplicatedStorage:WaitForChild("Remotes")
 	mouse.TargetFilter = workspace.CurrentCamera -- ignora os efeitos
@@ -411,6 +442,10 @@ function ArmasCliente.iniciar(gui: ScreenGui)
 	-- marcador de acerto: o servidor confirma que o tiro tirou vida
 	remotes:WaitForChild("Acerto").OnClientEvent:Connect(function(cabeca, matou, dano, ponto)
 		VistaArma.marcarAcerto(cabeca == true, matou == true)
+		if matou == true and os.clock() - tiroQuick < 1.5 then
+			tiroQuick = 0
+			avisoQuickscope(gui)
+		end
 		if typeof(dano) == "number" and typeof(ponto) == "Vector3" then
 			VistaArma.numeroDano(dano, ponto, cabeca == true)
 		end

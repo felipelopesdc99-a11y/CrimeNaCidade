@@ -1747,3 +1747,54 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   largura (antes ficava no alto, no meio da tela). Botão 💎 LOJA da barra do Roblox encolhe junto (mínimo 0,72).
 - Simulador pelo MCP: `StudioDeviceSimulatorService:SetDeviceAsync("iphone_14")` no modo Edição antes do Play;
   `StopSimulationAsync()` desliga.
+
+## VIP novo, servidores VIP, durabilidade, caixas de armas, abas da loja, pulo e quickscope (08/12/2026, testado no Play)
+SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e VIP.
+- **XP em dobro saiu de vez** (passe XP2, aluguéis XP2_7d/30d e os boosts XP 2× 1 h / 6 h: "tirar esse xp dobrado").
+  O atributo `XPBoostAte` ainda é lido no Personagem.lua, mas nada mais o liga.
+- **VIP** (Felipe: "1.5 xp, 1.5 dinheiro em todas atividades", "R$ 29,90 por mês, 299,90 anual, 999,90 permanente, brinde só no
+  anual, tudo em Robux"): `Config.LojaRobux.vip = { xp = 1.5, dinheiro = 1.5 }`. 500 Robux ≈ R$ 29,90 → **1 MÊS 499**,
+  **1 ANO 🎁 4.999** (aluguel de 365 dias com `brinde`: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e
+  $500.000), **PARA SEMPRE 16.699** (game pass). Não renova sozinho. XP: `Personagem` × `vip.xp` com `PassVIP`.
+  Dinheiro: `Config.ganhoVip(player, valor)` em Missões, Trabalhos, Pesca, Recompensas, cofre do banco (Assalto),
+  Contrabando, Roubos e Saque (caixas e cofres). O salário de $15.000 a cada 20 min SAIU. Os kits usam "VIP" no lugar de "XP2".
+  Aluguel com `rotulo` = texto do botão; o `loja_robux.py` agora lê opção de aluguel com mais campos e em várias linhas.
+  Catálogo: 33 itens (6 passes + 27 produtos).
+- **Servidores VIP exclusivos** (`Sistemas/ServidoresVip.lua` + `Config.ServidoresVip`; botão "🌐 SERVIDOR VIP" no cartão
+  do VIP da loja 💎, ações `servidorVip`/`sairVip` do remote LojaRobux): TeleportService com `TeleportOptions.ReservedServerId`
+  (GUID; o mesmo id cai no mesmo servidor; `ReserveServerAsync` está obsoleto). Os servidores VIP abertos ficam num
+  MemoryStore sorted map (`mapa`, publicam a lotação a cada `intervalo` s, somem ao fechar); entra no que tem vaga
+  (`folga`) ou cria outro. Quem entra sem VIP é levado para um servidor normal (`ForcePublicServer`) depois de
+  `esperaConferir` s. **Só funciona com o jogo publicado** (no Studio avisa "Os servidores VIP só funcionam com o jogo publicado.").
+- **Durabilidade das armas** (Felipe: "armas irem quebrando... consertar na loja... depois de alguns consertos quebra de vez";
+  "devem durar um bom tempo por enquanto"): `Config.Durabilidade` (usos por categoria: pistolas 3.000, automáticas 10.000,
+  escopetas 1.500, snipers 800, brancas 2.500 golpes que acertam; `maxConsertos` 3; conserto = 20% do preço, mínimo $50;
+  aviso abaixo de 15%). `Config.categoriaArma/armaInquebravel/durabilidadeMax/precoConserto`. Inquebrável = `naoCai`,
+  `raridadeFixa` ou sem preço (AK Dourada). Inventário: campo `uso = { [arma] = { g = gastos, c = consertos } }`
+  (`Inventario.durabilidade/uso/definirUso/gastar/consertar`), cai junto na mochila do chão. Quebrada = não atira (só o
+  "clic") e não bate; quebrar com 3 consertos = some ("💥 quebrou DE VEZ"). Tool: atributos Durabilidade/Consertos/Quebrada
+  (`Armas.marcarDurabilidade`) → barrinha na barra de armas, "🔧 QUEBRADA", e "🔧 X%" na Mochila.
+- **Loja de armas com abas** (pedido "ordem de estilo do item"): LojaUI `ABAS` = Pistolas, Automáticas, Escopetas, Snipers,
+  Brancas, Caixas, Munição, Equipamento, Consertar, Produtos; cada aba em ordem de preço. **Consertar**: uma linha por arma
+  do jogador (as mais gastas primeiro), produto `{ tipo = "conserto" }` na BalcaoLoja.
+- **Caixas de armas** (pedido "grandes chances de arma branca e pequena de arma de fogo, ~5% dividido da mais barata à mais
+  cara"): `Config.CaixasArmas` (CaixaRua $1.500 fogo 5% · CaixaCrime $6.000 fogo 8% · CaixaChefe $20.000 fogo 12%; faixa de
+  preço das brancas; `curva` 0,5 = a chance de cada arma cai com o preço) e `Config.chancesCaixa(id)` (lista com %, soma 100).
+  Botão "Chances" na linha mostra a tabela (exigência da Roblox para sorteio). Depois da arma a raridade é sorteada como numa
+  compra; se já tinha, fica a melhor. Arma de fogo tirada avisa o servidor todo.
+- **Movimento** (pedido "um pouco mais rápido nativamente no servidor, pulo mais rápido"): andar 18, correr 29, agachado 9;
+  Times.lua põe WalkSpeed/JumpPower ao nascer. **Pulo**: `pulo = { altura = 5.2, gravidade = 1.5 }` → `UseJumpPower` e
+  JumpPower = raiz(2·g·gravidade·altura) + VectorForce "GravidadeExtra" no HumanoidRootPart (só no ar, não sentado/caído).
+  Medido: sobe 7,6 em 0,23 s (o padrão do Roblox: 7,3 em 0,27 s); aceleração no ar conferida = 1,5 g.
+- **Energia do tiro** menor: `energiaTiro` 4,5 e `energiaTiroAutomatica` 1,8.
+- **Quickscope da AWP** (`Config.Armas.AWP.quickscope = { zoom = 45, janela = 0.45 }`): a luneta abre em ~0,1 s
+  (atributo `MiraRapidez` lido pelo Movimento) e abate com tiro dado até 0,45 s depois de abrir mostra "⚡ QUICKSCOPE!".
+- **1ª pessoa sem "corpo bugado"** (Camera.lua `SEM_CORPO_1P`): além da cabeça somem UpperTorso, LowerTorso e os braços
+  de cima (olhando para baixo apareciam a cintura oca e os tocos dos ombros). Ficam pernas, antebraços e mãos; acessórios
+  de calça/sapato 3D e o relógio continuam aparecendo.
+- **Relógio no pulso** (Visual.lua `prenderNoPulso`): o relógio do catálogo é acessório de OMBRO preso no tronco e ficava
+  parado no ar quando o braço mexia. Todo acessório pequeno que em repouso fica no antebraço/mão tem o Attachment do
+  `AccessoryRigidConstraint` trocado por um "PulsoAcessorio" na peça do braço (ou, no jeito antigo, o AccessoryWeld vira
+  Weld "SoldaPulso"). Atributo `NoPulso` no acessório. Conferido: na guarda o relógio acompanha o antebraço.
+- Armas mais baixas na 1ª pessoa: Glock `vista {0.64, -0.97, -1.6}`, Beretta/Revólver/Deagle `{0.63, -0.9, -1.58}`;
+  MP5 `cadencia` 0,095; armas brancas aparecem na 1ª pessoa (`GolpesBrancos.repouso1p`).

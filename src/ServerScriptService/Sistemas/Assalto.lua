@@ -80,7 +80,7 @@ local function iniciarCofre(cofre: BasePart)
 		end
 		assaltando[player] = true
 		cofre:SetAttribute("Estoque", 0)
-		local valor = math.random(minimo, maximo)
+		local valor = Config.ganhoVip(player, math.random(minimo, maximo)) -- VIP ganha 50% a mais
 		Estado.setBolsa(player, Estado.getBolsa(player) + valor) -- passa do limite da bolsa: é a bolada do banco
 		Ranking.ganho(player, valor)
 		Ranking.crime(player, cofre.Position, "banco") -- influência da facção no bairro (Territorios)

@@ -28,7 +28,8 @@ CATALOGO = RAIZ / "ferramentas" / "loja_robux_catalogo.json"
 TABELA = RAIZ / "entregas" / "LojaRobux_Itens.md"
 
 RE_ITEM = re.compile(r'\{ chave = "(\w+)",.*?\bid = (\d+)')
-RE_ALUGUEL = re.compile(r"\{ dias = (\d+), robux = (\d+), id = (\d+) \}")
+# (sem o "}" no fim: a opção pode ter mais campos, ex. rotulo/brinde, e ocupar várias linhas)
+RE_ALUGUEL = re.compile(r"\{ dias = (\d+), robux = (\d+), id = (\d+)")
 
 
 def ler_config() -> list[str]:
@@ -51,7 +52,7 @@ def ids_do_config(linhas: list[str]) -> dict[str, int]:
         if m:
             atual = m.group(1)
             ids[atual] = int(m.group(2))
-        if "aluguel = {" in l and atual:
+        if atual:
             for dias, _robux, id_ in RE_ALUGUEL.findall(l):
                 ids[f"{atual}_{dias}d"] = int(id_)
     return ids
@@ -95,8 +96,7 @@ def catalogo_do_config() -> dict:
             d = RE_DESC.search(l)
             if d:
                 atual["descricao"] = re.sub(r"\s+", " ", d.group(1))
-            if "aluguel = {" in l:
-                alugueis = RE_ALUGUEL.findall(l)
+            alugueis += RE_ALUGUEL.findall(l)
     fechar()
     for i in itens:
         i.pop("_efeito", None)
@@ -177,13 +177,13 @@ def preencher(caminho: str) -> None:
             if atual in novos:
                 linhas[n] = re.sub(r"\bid = \d+", f"id = {novos[atual]}", l, count=1)
                 feitos.add(atual)
-        if "aluguel = {" in l and atual:
+        if atual:
 
             def troca(mm: re.Match) -> str:
                 chave = f"{atual}_{mm.group(1)}d"
                 if chave in novos:
                     feitos.add(chave)
-                    return f"{{ dias = {mm.group(1)}, robux = {mm.group(2)}, id = {novos[chave]} }}"
+                    return f"{{ dias = {mm.group(1)}, robux = {mm.group(2)}, id = {novos[chave]}"
                 return mm.group(0)
 
             linhas[n] = RE_ALUGUEL.sub(troca, linhas[n])

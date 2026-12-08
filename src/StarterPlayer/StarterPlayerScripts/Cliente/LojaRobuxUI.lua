@@ -41,10 +41,19 @@ local function somaAvulsa(kit): number
 	for _, chave in kit.passes or {} do
 		local p = PASSE[chave]
 		if p and kit.dias then
+			-- opção de aluguel com os mesmos dias; sem ela (VIP só tem 1 mês/1 ano), a menor opção proporcional
+			local igual, menor = nil, nil
 			for _, op in p.aluguel or {} do
 				if op.dias == kit.dias then
-					total += op.robux
+					igual = op
+				elseif not menor or op.dias < menor.dias then
+					menor = op
 				end
+			end
+			if igual then
+				total += igual.robux
+			elseif menor then
+				total += math.floor(menor.robux * kit.dias / menor.dias + 0.5)
 			end
 		elseif p then
 			total += p.robux
@@ -238,6 +247,28 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 			UI.cantos(s, 6)
 			UI.texto({ Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = item.selo, Parent = s })
 		end
+		-- SERVIDORES VIP: quem tem o VIP (comprado ou alugado) entra num servidor só de VIPs (ou volta para um normal)
+		if item.efeito == "vip" and (tem or alugadoAte) then
+			local dentro = info and info.servidorVip
+			local bs = UI.botao({
+				Size = UDim2.fromOffset(170, 24), Position = UDim2.new(1, -178, 0, 8),
+				BackgroundColor3 = if dentro then C.borda else Color3.fromRGB(150, 90, 210),
+				Text = if dentro then "🏙 SAIR DO SERVIDOR VIP" else "🌐 SERVIDOR VIP", Parent = f,
+			})
+			bs.MouseButton1Click:Connect(function()
+				if ocupado then
+					return
+				end
+				ocupado = true
+				local ok, okResp, msg = pcall(function()
+					return remote:InvokeServer(if dentro then "sairVip" else "servidorVip")
+				end)
+				ocupado = false
+				if ok and okResp and msg then
+					bs.Text = msg
+				end
+			end)
+		end
 		-- um botão de compra (item = o que o servidor recebe: só a chave importa)
 		local function botaoCompra(compra, rotulo: string?, robux: number, id: number?, tamanho: UDim2, posicao: UDim2, corBase: Color3)
 			local emBreve = (not id or id <= 0) and not (info and info.teste)
@@ -268,7 +299,7 @@ function LojaRobuxUI.iniciar(gui: ScreenGui)
 			local n = #item.aluguel
 			for i, op in item.aluguel do
 				botaoCompra(
-					{ chave = ("%s_%dd"):format(item.chave, op.dias) }, ("%d DIAS"):format(op.dias), op.robux, op.id,
+					{ chave = ("%s_%dd"):format(item.chave, op.dias) }, op.rotulo or ("%d DIAS"):format(op.dias), op.robux, op.id,
 					UDim2.new(1 / n, -10 - 10 / n, 0, 30), UDim2.new((i - 1) / n, 10 - (i - 1) * 10 / n, 1, -78),
 					Color3.fromRGB(60, 130, 200)
 				)

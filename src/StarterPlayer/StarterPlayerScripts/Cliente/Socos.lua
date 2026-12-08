@@ -97,6 +97,14 @@ function Socos.golpear(info)
 	if not info or not hum or hum.Health <= 0 or player:GetAttribute("UIAberta") or player:GetAttribute("Rolando") or personagem:GetAttribute("Caido") or personagem:GetAttribute("Finalizando") then
 		return
 	end
+	local tool = personagem:FindFirstChildOfClass("Tool")
+	if tool and tool:GetAttribute("Quebrada") then
+		if os.clock() - ultimoGolpe > 1 then
+			ultimoGolpe = os.clock()
+			ReplicatedStorage.Remotes.Socar:FireServer(1) -- o servidor só avisa que está quebrada (Durabilidade)
+		end
+		return
+	end
 	if os.clock() - ultimoGolpe < info.cadencia or not Movimento.gastar(info.energia or 4) then
 		return
 	end

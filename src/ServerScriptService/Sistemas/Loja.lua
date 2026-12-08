@@ -25,7 +25,7 @@ local function vende(lojaId: string, tipo: string, id: string?): boolean
 		return false
 	end
 	for _, p in loja.produtos do
-		if p.tipo == tipo and (tipo == "colete" or tipo == "capacete" or p.id == id) then
+		if p.tipo == tipo and (tipo == "colete" or tipo == "capacete" or tipo == "conserto" or p.id == id) then
 			return true
 		end
 	end
@@ -194,6 +194,70 @@ function Loja.iniciar()
 			end
 			Inventario.adicionar(player, id, info.pacote or 1)
 			return true, ("%s x%d no inventário (tecla TAB)."):format(info.nome, info.pacote or 1)
+		elseif tipo == "conserto" then
+			-- CONSERTO (Config.Durabilidade): id = arma do jogador; volta a 100% e conta +1 conserto
+			if not id or not Config.Armas[id] or not Inventario.temArma(player, id) then
+				return false, "Você não tem essa arma."
+			end
+			if Config.armaInquebravel(id) then
+				return false, "Essa arma nunca gasta."
+			end
+			local frac, consertos = Inventario.durabilidade(player, id)
+			if frac >= 1 then
+				return false, "Essa arma está nova."
+			end
+			if consertos >= Config.Durabilidade.maxConsertos then
+				return false, "Essa arma não tem mais conserto."
+			end
+			if not cobrar(player, Config.precoConserto(id)) then
+				return false, semDinheiro
+			end
+			Inventario.consertar(player, id)
+			Armas.recriarArma(player, id) -- a ferramenta volta a 100% (mantém as balas)
+			task.spawn(Dados.salvar, player)
+			local nome = Config.Armas[id].nome or id
+			return true, ("🔧 %s consertada (conserto %d de %d)."):format(nome, consertos + 1, Config.Durabilidade.maxConsertos)
+		elseif tipo == "caixa" then
+			-- CAIXA DE ARMAS: sorteia a arma (Config.chancesCaixa) e depois a raridade, como numa compra
+			local caixa = Config.CaixasArmas[id]
+			if type(caixa) ~= "table" then
+				return false, "Pedido inválido."
+			end
+			if not cobrar(player, caixa.preco) then
+				return false, semDinheiro
+			end
+			local lista = Config.chancesCaixa(id)
+			local n = Random.new():NextNumber(0, 100)
+			local arma = lista[#lista] and lista[#lista].arma
+			for _, e in lista do
+				n -= e.chance
+				if n <= 0 then
+					arma = e.arma
+					break
+				end
+			end
+			local info = Config.Armas[arma]
+			local nome = info.nome or arma
+			local sorteio = Inventario.sortearRaridade()
+			local fogo = info.tipo ~= "branca"
+			Remotes.notificar(player, ("%s %s: saiu %s %s!"):format(caixa.emoji, caixa.nome, nome, nomeRaridade(sorteio)),
+				if fogo or sorteio ~= "comum" then (Config.Raridades[sorteio] or Config.Raridades.comum).cor else Remotes.Cores.Verde)
+			if fogo then
+				Remotes.notificarTodos(("🎁 %s tirou %s numa %s!"):format(player.DisplayName, nome, caixa.nome), Remotes.Cores.Amarelo)
+			end
+			if Inventario.temArma(player, arma) then
+				local fica, melhorou = Inventario.definirRaridade(player, arma, sorteio)
+				if melhorou then
+					Armas.recriarArma(player, arma)
+				end
+				task.spawn(Dados.salvar, player)
+				return true, if melhorou then ("Saiu %s: a sua agora é %s!"):format(nome, nomeRaridade(fica))
+					else ("Saiu %s %s (você já tinha: ficou a %s)."):format(nome, nomeRaridade(sorteio), nomeRaridade(fica))
+			end
+			Inventario.adicionarArma(player, arma, sorteio)
+			Armas.darArma(player, arma)
+			task.spawn(Dados.salvar, player)
+			return true, ("Saiu %s %s! Já está na sua barra."):format(nome, nomeRaridade(sorteio))
 		elseif tipo == "veiculo" then
 			local info = Config.Veiculos[id]
 			if Veiculos.tem(player, id) then

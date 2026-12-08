@@ -220,7 +220,34 @@ end
 -- pulo com energia e espera; pouso freia e afunda a câmera
 local function ligarPulo(personagem: Model)
 	local hum = personagem:WaitForChild("Humanoid") :: Humanoid
+	-- PULO MAIS RÁPIDO (Config.Movimento.pulo): gravidade extra só no boneco quando está no ar e o impulso do pulo
+	-- maior na mesma proporção → a mesma altura, mas sobe e desce mais depressa
+	local P = M.pulo
+	hum.UseJumpPower = true
+	hum.JumpPower = math.sqrt(2 * workspace.Gravity * P.gravidade * P.altura)
+	local raiz = personagem:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+	local forca: VectorForce? = nil
+	if raiz and P.gravidade > 1 then
+		local anexo = raiz:FindFirstChild("RootAttachment") or Instance.new("Attachment", raiz)
+		forca = Instance.new("VectorForce")
+		forca.Name = "GravidadeExtra"
+		forca.Attachment0 = anexo
+		forca.RelativeTo = Enum.ActuatorRelativeTo.World
+		forca.ApplyAtCenterOfMass = true
+		forca.Enabled = false
+		forca.Parent = raiz
+	end
+	local function noAr(estado): boolean
+		return estado == Enum.HumanoidStateType.Jumping or estado == Enum.HumanoidStateType.Freefall
+	end
 	hum.StateChanged:Connect(function(_, novo)
+		if forca and raiz then
+			local ligar = noAr(novo) and hum.SeatPart == nil and not personagem:GetAttribute("Caido")
+			if ligar then
+				forca.Force = Vector3.new(0, -raiz.AssemblyMass * workspace.Gravity * (P.gravidade - 1), 0)
+			end
+			forca.Enabled = ligar
+		end
 		if novo == Enum.HumanoidStateType.Jumping then
 			ultimoPulo = os.clock()
 			energia = math.max(0, energia - M.puloCusto)
@@ -427,7 +454,7 @@ function Movimento.iniciar(gui: ScreenGui)
 		local rapidezFov = 8
 		if mirando then
 			alvoFov = player:GetAttribute("MiraFov") or alvoFov -- zoom da arma ao mirar
-			rapidezFov = 16
+			rapidezFov = player:GetAttribute("MiraRapidez") or 16 -- AWP: quickscope (Config.Armas.AWP.quickscope)
 		end
 		camera.FieldOfView += (alvoFov - camera.FieldOfView) * math.min(1, dt * rapidezFov)
 	end)

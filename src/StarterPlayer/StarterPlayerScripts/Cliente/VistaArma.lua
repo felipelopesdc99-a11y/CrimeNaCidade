@@ -49,6 +49,7 @@ local caboAtual: CFrame? = nil
 local mirandoBotao = false
 local mirandoToque = false
 local mirando = false
+local miraDesde = 0 -- os.clock() de quando começou a mirar (quickscope)
 local tMira, tSacar, tRecarga, tCorrida = 0, 0, 0, 0
 local chuteZ, chuteRot, chuteRoll = 0, 0, 0
 -- MOLAS (estilo dos jogos de tiro do Roblox): a arma atrasa ao girar a câmera, passa um pouco do ponto e volta;
@@ -531,6 +532,11 @@ function VistaArma.mirando(): boolean
 	return mirando
 end
 
+-- há quanto tempo está mirando (quickscope); grande se não está
+function VistaArma.tempoMirando(): number
+	return if mirando then os.clock() - miraDesde else math.huge
+end
+
 function VistaArma.ferrolhando(): boolean
 	return ferrolhando()
 end
@@ -840,9 +846,14 @@ local function atualizar(dt: number)
 	if mirarAgora ~= mirando then
 		mirando = mirarAgora
 		player:SetAttribute("Mirando", mirando)
+		if mirando then
+			miraDesde = os.clock()
+		end
 	end
 	if info then
 		player:SetAttribute("MiraFov", (ferramenta and ferramenta:GetAttribute("ZoomMira")) or info.zoom or 60)
+		-- AWP (quickscope): o zoom da luneta abre quase na hora (Cliente/Movimento lê a rapidez)
+		player:SetAttribute("MiraRapidez", info.quickscope and info.quickscope.zoom or nil)
 	end
 	tMira = suave(tMira, if mirando then 1 else 0, 1 / (Config.Mira.tempo * 0.35), dt)
 

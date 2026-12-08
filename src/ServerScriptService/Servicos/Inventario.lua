@@ -7,6 +7,7 @@
 	- vence: { [nomeDaArma] = os.time() do fim }  (arma ALUGADA na loja de Robux; sem entrada = para sempre).
 	  O prazo é do servidor e fica salvo junto: arma vencida não carrega do save, temArma dá false e
 	  limparVencidas tira da mochila — com o jogador online ou offline, em qualquer ordem.
+	- uso: { [nomeDaArma] = { g = usos gastos, c = consertos } }  (DURABILIDADE, Config.Durabilidade; sem entrada = nova)
 	- dinheiro sujo fica no atributo "Bolsa" do jogador (ver Estado)
 	Tudo isso cai no chão quando o jogador morre. Só o dinheiro do BANCO é seguro.
 ]]
@@ -33,7 +34,7 @@ local function ordemRaridade(r: string?): number
 end
 
 function Inventario.criar(player: Player, salvo)
-	local itens, armas, raridades, vence = {}, {}, {}, {}
+	local itens, armas, raridades, vence, uso = {}, {}, {}, {}, {}
 	local agora = os.time()
 	if salvo then
 		for nome, fim in salvo.vence or {} do
@@ -52,6 +53,11 @@ function Inventario.criar(player: Player, salvo)
 				table.insert(armas, nome)
 			end
 		end
+		for nome, u in salvo.uso or {} do
+			if Config.Armas[nome] and type(u) == "table" and typeof(u.g) == "number" and typeof(u.c) == "number" then
+				uso[nome] = { g = math.max(0, math.floor(u.g)), c = math.max(0, math.floor(u.c)) }
+			end
+		end
 		for id, r in salvo.raridades or {} do
 			if typeof(r) == "string" and Config.Raridades[r] and r ~= "comum" and (Config.Armas[id] or Config.Itens[id]) then
 				raridades[id] = r
@@ -63,7 +69,12 @@ function Inventario.criar(player: Player, salvo)
 			vence[nome] = nil
 		end
 	end
-	dados[player] = { itens = itens, armas = armas, raridades = raridades, vence = vence }
+	for nome in uso do
+		if not table.find(armas, nome) then
+			uso[nome] = nil
+		end
+	end
+	dados[player] = { itens = itens, armas = armas, raridades = raridades, vence = vence, uso = uso }
 	Inventario.enviar(player)
 end
 
@@ -77,13 +88,17 @@ function Inventario.exportar(player: Player)
 	if not d then
 		return nil
 	end
-	return { itens = copiar(d.itens), armas = copiar(d.armas), raridades = copiar(d.raridades), vence = copiar(d.vence) }
+	local uso = {}
+	for nome, u in d.uso do
+		uso[nome] = { g = u.g, c = u.c }
+	end
+	return { itens = copiar(d.itens), armas = copiar(d.armas), raridades = copiar(d.raridades), vence = copiar(d.vence), uso = uso }
 end
 
 function Inventario.enviar(player: Player)
 	local d = dados[player]
 	if d then
-		Remotes.Inventario:FireClient(player, { itens = d.itens, armas = d.armas, raridades = d.raridades, vence = d.vence })
+		Remotes.Inventario:FireClient(player, { itens = d.itens, armas = d.armas, raridades = d.raridades, vence = d.vence, uso = d.uso })
 	end
 end
 
@@ -203,7 +218,8 @@ function Inventario.limparVencidas(player: Player): { string }
 end
 
 -- raridade = a da arma que chegou (compra, saque do chão); se já tem a arma, só melhora a raridade
-function Inventario.adicionarArma(player: Player, nome: string, raridade: string?): boolean
+-- `uso` = desgaste que a arma já tinha ({g, c}; arma pega do chão). nil = nova.
+function Inventario.adicionarArma(player: Player, nome: string, raridade: string?, uso): boolean
 	local d = dados[player]
 	if not d or not Config.Armas[nome] then
 		return false
@@ -215,6 +231,83 @@ function Inventario.adicionarArma(player: Player, nome: string, raridade: string
 	table.insert(d.armas, nome)
 	raridade = Config.Armas[nome].raridadeFixa or raridade -- exclusiva de Robux já vem com a raridade dela
 	d.raridades[nome] = if raridade and raridade ~= "comum" and Config.Raridades[raridade] then raridade else nil
+	d.uso[nome] = if type(uso) == "table" and (uso.g or 0) + (uso.c or 0) > 0 then { g = uso.g or 0, c = uso.c or 0 } else nil
+	Inventario.enviar(player)
+	return true
+end
+
+---------------------------------------------------------------- DURABILIDADE (Config.Durabilidade)
+-- fração que sobra (0..1), consertos feitos, usos no máximo
+function Inventario.durabilidade(player: Player, nome: string): (number, number, number)
+	local d = dados[player]
+	local max = Config.durabilidadeMax(nome)
+	local u = d and d.uso[nome]
+	if not u or Config.armaInquebravel(nome) then
+		return 1, (u and u.c) or 0, max
+	end
+	return math.clamp(1 - u.g / max, 0, 1), u.c, max
+end
+
+-- desgaste para levar junto (largar/morrer); nil = nova
+function Inventario.uso(player: Player, nome: string)
+	local d = dados[player]
+	local u = d and d.uso[nome]
+	return u and { g = u.g, c = u.c }
+end
+
+function Inventario.definirUso(player: Player, nome: string, uso)
+	local d = dados[player]
+	if d and table.find(d.armas, nome) then
+		d.uso[nome] = if type(uso) == "table" then { g = uso.g or 0, c = uso.c or 0 } else nil
+	end
+end
+
+-- gasta `n` usos. Devolve "ok", "quebrada" (acabou agora ou já estava: precisa consertar) ou "acabou"
+-- (já tinha sido consertada o máximo de vezes: a arma some do inventário).
+function Inventario.gastar(player: Player, nome: string, n: number): string
+	local d = dados[player]
+	if not d or not table.find(d.armas, nome) or Config.armaInquebravel(nome) then
+		return "ok"
+	end
+	local max = Config.durabilidadeMax(nome)
+	local u = d.uso[nome]
+	if not u then
+		u = { g = 0, c = 0 }
+		d.uso[nome] = u
+	end
+	if u.g >= max then
+		return "quebrada"
+	end
+	u.g = math.min(max, u.g + n)
+	if u.g < max then
+		return "ok"
+	end
+	if u.c >= Config.Durabilidade.maxConsertos then
+		Inventario.removerArma(player, nome)
+		return "acabou"
+	end
+	Inventario.enviar(player)
+	return "quebrada"
+end
+
+-- conserto na loja de armas: volta a 100% e conta +1 conserto. false = não precisa / não pode mais
+function Inventario.consertar(player: Player, nome: string): (boolean, string?)
+	local d = dados[player]
+	if not d or not table.find(d.armas, nome) then
+		return false, "Você não tem essa arma."
+	end
+	if Config.armaInquebravel(nome) then
+		return false, "Essa arma nunca gasta."
+	end
+	local u = d.uso[nome]
+	if not u or u.g <= 0 then
+		return false, "Essa arma está nova."
+	end
+	if u.c >= Config.Durabilidade.maxConsertos then
+		return false, ("Essa arma já foi consertada %d vezes: não tem mais conserto."):format(u.c)
+	end
+	u.g = 0
+	u.c += 1
 	Inventario.enviar(player)
 	return true
 end
@@ -228,6 +321,7 @@ function Inventario.removerArma(player: Player, nome: string): boolean
 	table.remove(d.armas, i)
 	d.raridades[nome] = nil
 	d.vence[nome] = nil
+	d.uso[nome] = nil
 	Inventario.enviar(player)
 	return true
 end
@@ -236,11 +330,11 @@ end
 function Inventario.esvaziar(player: Player)
 	local d = dados[player]
 	if not d then
-		return { itens = {}, armas = {}, raridades = {} }
+		return { itens = {}, armas = {}, raridades = {}, uso = {} }
 	end
-	local conteudo = { itens = d.itens, armas = d.armas, raridades = d.raridades }
+	local conteudo = { itens = d.itens, armas = d.armas, raridades = d.raridades, uso = d.uso }
 	-- o prazo das alugadas fica com o DONO (a arma exclusiva volta para ele no Itens.lua e continua vencendo)
-	dados[player] = { itens = {}, armas = {}, raridades = {}, vence = d.vence }
+	dados[player] = { itens = {}, armas = {}, raridades = {}, vence = d.vence, uso = {} }
 	Inventario.enviar(player)
 	return conteudo
 end
