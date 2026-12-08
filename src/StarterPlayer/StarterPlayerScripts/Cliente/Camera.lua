@@ -58,14 +58,8 @@ local distanciaAtual = DISTANCIA -- segue a alvo suavemente
 local travadoTerceira = false -- 3ª pessoa: mouse travado agora (mirando ou girando com o botão direito)
 local aproximar = 0 -- 0 a 1: mirando (botão direito) em 3ª pessoa a câmera chega mais perto do ombro
 local extraLado = 0 -- 3ª pessoa com arma na mão: a câmera vai mais para a direita (Config.Mira.camera3p)
-local BRACOS = {
-	RightUpperArm = true, RightLowerArm = true, RightHand = true,
-	LeftUpperArm = true, LeftLowerArm = true, LeftHand = true,
-	UpperTorso = true, LowerTorso = true, -- o tronco tapava a arma: com arma na mão em 1ª pessoa só as pernas aparecem
-}
-
--- partes do corpo escondidas em 1ª pessoa (além da cabeça)
-local SEM_CORPO_1P = { UpperTorso = true, LowerTorso = true, LeftUpperArm = true, RightUpperArm = true }
+-- em 1ª pessoa só isso do corpo aparece (e só com a guarda levantada ou ferramenta na mão)
+local BRACO_1P = { LeftLowerArm = true, RightLowerArm = true, LeftHand = true, RightHand = true }
 
 local function janelaAberta(): boolean
 	return player:GetAttribute("UIAberta") == true
@@ -568,9 +562,11 @@ function Camera.iniciar(gui: ScreenGui)
 			camera.CameraType = Enum.CameraType.Custom
 		end
 
-		-- CORPO VISÍVEL: o Roblox esconde o personagem inteiro em 1ª pessoa.
-		-- Aqui mostramos braços, tronco e pernas (como em FPS); só cabeça e acessórios ficam escondidos
-		-- para não tapar a visão. Em 3ª pessoa aparece tudo.
+		-- CORPO EM 1ª PESSOA (Felipe, 08/12/2026: "feio de olhar, dando pra ver as pernas e o dorso meio invisível"):
+		-- o boneco inteiro some, como nos jogos de tiro. Só os ANTEBRAÇOS e as MÃOS aparecem, e só quando estão
+		-- em uso: guarda dos punhos (soco também levanta a guarda) ou segurando uma ferramenta que não tem a cópia
+		-- da câmera (arma branca, vara de pescar...). Com arma de fogo a VistaArma mostra a cópia dos braços.
+		-- Em 3ª pessoa aparece tudo.
 		if personagem then
 			-- minha própria etiqueta "05 | Nick": some em 1ª pessoa (ficaria flutuando na frente da câmera)
 			local cabeca = personagem:FindFirstChild("Head")
@@ -579,29 +575,32 @@ function Camera.iniciar(gui: ScreenGui)
 				-- (com arma na moto também some: ficava bem em cima da mira)
 				etiqueta.Enabled = if dirigindo then not primeiraDirigindo and not armadoVeiculo else not primeiraPessoa
 			end
-			-- com arma na mão em 1ª pessoa, os braços e a arma de verdade somem: aparece a cópia presa à câmera (VistaArma)
 			local vistaArma = player:GetAttribute("VistaArma") == true
+			local ferramenta = personagem:FindFirstChildOfClass("Tool")
+			local bracosAVista = not vistaArma and (personagem:GetAttribute("Guarda") == true or ferramenta ~= nil)
+			local capo = jogando and dirigindo and primeiraDirigindo and capoAtivo(bancoDoVeiculo())
 			for _, d in personagem:GetDescendants() do
 				if d:IsA("BasePart") or d:IsA("Decal") then
-					-- o tronco de cima também some: no boneco novo o "pescoço" dele aparecia embaixo da tela
-					-- (Felipe, 08/12/2026: "dá para ver o corpo meio bugado"): olhando para baixo apareciam a cintura
-					-- oca e os "tocos" dos ombros: cintura e braço de cima somem também (antebraço, mão e pernas ficam)
-					local naCabeca = d.Name == "Head" or SEM_CORPO_1P[d.Name] == true or (d.Parent ~= nil and d.Parent.Name == "Head")
-					-- colete/capacete (Protecao.lua) e acessórios também somem: tapariam a visão.
-					-- Ficam: calça/sapato 3D (pernas) e o que está no pulso (relógio, Visual.lua marca "NoPulso")
+					-- de que parte do corpo isso faz parte (o punho cerrado fica dentro da mão; o relógio tem "NoPulso")
 					local dono = d:FindFirstAncestorOfClass("Accessory")
-					local tipoAc = dono and dono.AccessoryType
-					local deixar = dono ~= nil and (dono:GetAttribute("NoPulso") ~= nil or tipoAc == Enum.AccessoryType.Pants
-						or tipoAc == Enum.AccessoryType.Shorts or tipoAc == Enum.AccessoryType.LeftShoe
-						or tipoAc == Enum.AccessoryType.RightShoe)
-					local acessorio = (dono ~= nil and not deixar) or d:GetAttribute("Protecao") == true
-					local daArma = vistaArma and (BRACOS[d.Name] == true or d:FindFirstAncestorOfClass("Tool") ~= nil
-						or (dono ~= nil and dono:GetAttribute("NoPulso") ~= nil))
-					local esconder = jogando and primeiraPessoa and not dirigindo and (naCabeca or acessorio or daArma)
-					-- 1ª pessoa dirigindo: só a cabeça e os acessórios somem (o corpo segura o guidão/volante)
-					if jogando and dirigindo and primeiraDirigindo then
-						-- carro (câmera de capô): o boneco inteiro some; moto/bike: só a cabeça (o corpo segura o guidão)
-						esconder = capoAtivo(bancoDoVeiculo()) or d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head") or acessorio
+					local daFerramenta = d:FindFirstAncestorOfClass("Tool") ~= nil
+					local membro = if dono then dono:GetAttribute("NoPulso")
+						elseif d.Parent == personagem then d.Name
+						elseif d.Parent and d.Parent.Parent == personagem then d.Parent.Name
+						else nil
+					local esconder = false
+					if jogando and primeiraPessoa and not dirigindo then
+						if daFerramenta then
+							esconder = vistaArma -- a arma de verdade some: aparece a cópia presa à câmera
+						else
+							esconder = not (bracosAVista and BRACO_1P[membro or ""] == true)
+						end
+					elseif jogando and dirigindo and primeiraDirigindo then
+						-- carro (câmera de capô): o boneco inteiro some; moto/bike: só a cabeça e os acessórios
+						-- (o corpo segura o guidão)
+						local naCabeca = d.Name == "Head" or (d.Parent ~= nil and d.Parent.Name == "Head")
+						esconder = capo or naCabeca or (dono ~= nil and dono:GetAttribute("NoPulso") == nil)
+							or d:GetAttribute("Protecao") == true
 					end
 					d.LocalTransparencyModifier = if esconder then 1 else 0
 				end

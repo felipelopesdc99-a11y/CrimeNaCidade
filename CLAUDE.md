@@ -1789,9 +1789,10 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
 - **Energia do tiro** menor: `energiaTiro` 4,5 e `energiaTiroAutomatica` 1,8.
 - **Quickscope da AWP** (`Config.Armas.AWP.quickscope = { zoom = 45, janela = 0.45 }`): a luneta abre em ~0,1 s
   (atributo `MiraRapidez` lido pelo Movimento) e abate com tiro dado até 0,45 s depois de abrir mostra "⚡ QUICKSCOPE!".
-- **1ª pessoa sem "corpo bugado"** (Camera.lua `SEM_CORPO_1P`): além da cabeça somem UpperTorso, LowerTorso e os braços
-  de cima (olhando para baixo apareciam a cintura oca e os tocos dos ombros). Ficam pernas, antebraços e mãos; acessórios
-  de calça/sapato 3D e o relógio continuam aparecendo.
+- **1ª pessoa limpa** (Camera.lua, 2ª versão — Felipe: "feio de olhar, dando pra ver as pernas e o dorso meio invisível"):
+  o boneco INTEIRO some na 1ª pessoa, como nos jogos de tiro. Só antebraços e mãos (`BRACO_1P`, + punho cerrado e relógio)
+  aparecem, e só com a guarda levantada (`Guarda`) ou ferramenta sem cópia na câmera (arma branca, vara). Arma de fogo =
+  cópia da VistaArma (o corpo todo some). Conferido em print: olhando para baixo (nada), guarda (2 punhos), Katana, AK.
 - **Relógio no pulso** (Visual.lua `prenderNoPulso`): o relógio do catálogo é acessório de OMBRO preso no tronco e ficava
   parado no ar quando o braço mexia. Todo acessório pequeno que em repouso fica no antebraço/mão tem o Attachment do
   `AccessoryRigidConstraint` trocado por um "PulsoAcessorio" na peça do braço (ou, no jeito antigo, o AccessoryWeld vira
