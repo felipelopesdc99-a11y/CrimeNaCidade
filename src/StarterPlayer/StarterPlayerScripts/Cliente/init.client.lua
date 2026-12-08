@@ -7,6 +7,9 @@ pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 end)
 
+local Idioma = require(script.Idioma)
+task.spawn(Idioma.iniciar) -- traduz todas as telas e placas (pt / en / es)
+
 local UI = require(script.UI)
 local HUD = require(script.HUD)
 local Menu = require(script.Menu)

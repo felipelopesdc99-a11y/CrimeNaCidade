@@ -1643,3 +1643,34 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   frente da cabeça e `capoAltura` (0,75) acima da lataria ali (medida 1 vez por carro em `Camera.lua posicaoCapo`, com
   CanQuery ligado só no cliente durante os raios), o boneco some só para quem dirige e o olhar vai até `olharMaxCarro`
   (75°). Moto e bicicleta continuam nos olhos. Conferido em print: Hipercarro Dourado, Sedã Velho, Picape e Muscle 67.
+
+## Idiomas: português, inglês e espanhol (07/12/2026, testado no Play)
+- Pedido do Felipe: "tudo em inglês e em português: nome dos lugares, ícones, botões do celular... e outras línguas
+  mais jogadas". O texto do jogo continua ESCRITO EM PORTUGUÊS no código; a tradução é feita na tela, no cliente.
+- `ReplicatedStorage/Traducao.lua`: `Traducao.t(texto, idioma?)`. Dicionários em `ReplicatedStorage/Idiomas/en.lua` e
+  `es.lua` (chave = texto em pt), **GERADOS** por `python -I -X utf8 ferramentas/traducoes.py` a partir das planilhas
+  `ferramentas/traducoes/*.tsv` (colunas pt / en / es; `\n` = quebra de linha; es vazio = usa o en). NÃO edite os .lua
+  dos idiomas à mão. `python -I -X utf8 ferramentas/traducoes.py faltando` lista textos do src sem tradução.
+  - Moldes: chave com `%s`/`%d`/`%.1f` vira padrão ("Nível %d de %d" → "Level %d of %d"); as partes `%s` são traduzidas
+    também; `{1}{2}` no valor troca a ordem ("%s, %d de %s" → "{1}, {3} {2}"). O gerador avisa se o número de `%` não bate.
+  - Procura: igual → sem maiúsculas (devolve EM MAIÚSCULAS se o original era) → moldes → pedaços entre marcas rich text →
+    pedaços separados por "\n", " · ", " | ", " — " → sem emoji/símbolos nas pontas → sem o que vem antes da 1ª letra.
+    Molde que não muda nada passa para o próximo. Inglês: "$1.234.567" vira "$1,234,567".
+  - Nomes de pessoas (NPCs, jogadores), pichações e marcas em inglês não são traduzidos (não estão nas planilhas).
+- `Cliente/Idioma.lua` (iniciado no topo do init): vigia TODO TextLabel/TextButton (`Text`) e TextBox
+  (`PlaceholderText`) do PlayerGui e do workspace (letreiros, placas, etiquetas). Guarda o texto original em pt e troca
+  pela tradução; quando o script muda o texto, traduz de novo; trocar de idioma retraduz tudo. Atributo `SemTraducao`
+  num objeto = não traduz. Ignora as telas do Roblox (Chat, BubbleChat). **CUIDADO**: código que COMPARA o texto de um
+  label (`if label.Text == "..."`) quebra em outro idioma — guarde o estado numa variável (feito no Mapa e no SaqueChaoUI).
+- Idioma do jogador: atributo `Idioma` ("pt"/"en"/"es") escolhido no app 📖 Guia (seção 🌐 IDIOMA, remote `Idioma`,
+  `Sistemas/IdiomaJogador.lua`, salvo em Dados "Idioma"); sem escolha = idioma do Roblox (`LocalizationService.RobloxLocaleId`):
+  pt → português, es → espanhol, qualquer outro → inglês. A tela de carregamento (ReplicatedFirst) tem os 3 idiomas escritos
+  nela mesma. O nome do jogo vem de `Config.NomeJogo` (o dicionário traduz "REIS DA CIDADE").
+- **Texto novo no jogo**: escreva em pt como sempre e ponha a linha na planilha (06_botoes_palavras.tsv serve para tudo),
+  rode o gerador e sincronize Traducao/Idiomas. No Studio, `Traducao.faltando` junta o que apareceu na tela sem tradução:
+  LocalScript temporário no PlayerGui com `for s in require(game.ReplicatedStorage.Traducao).faltando do print(s) end`
+  (o require do execute_luau é outra cópia). **Outro idioma** (ex.: francês): nova coluna nas planilhas + o código no
+  `traducoes.py` e em `Traducao.IDIOMAS`.
+- Testado no Play: HUD, tutorial, celular (12 apps), Guia trocando pt → en → es pelo botão, letreiros das lojas
+  (PIZZARIA → PIZZERIA), missões "First job (0/3)", skills, tabela do comprador de contrabando. 1.602 textos.
+  NÃO testado: num servidor publicado com o Roblox em inglês/espanhol de verdade, celular de verdade.

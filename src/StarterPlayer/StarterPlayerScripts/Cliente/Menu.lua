@@ -20,16 +20,10 @@ local Lighting = game:GetService("Lighting")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local LocalizationService = game:GetService("LocalizationService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
--- nome do jogo no idioma do jogador (Config.NomeJogo)
-local NOME_JOGO = Config.NomeJogo.en
-pcall(function()
-	if string.sub(string.lower(LocalizationService.RobloxLocaleId), 1, 2) == "pt" then
-		NOME_JOGO = Config.NomeJogo.pt
-	end
-end)
+-- nome do jogo (em português: o Cliente/Idioma.lua troca para "KINGS OF THE CITY" / "REYES DE LA CIUDAD")
+local NOME_JOGO = Config.NomeJogo.pt
 local UI = require(script.Parent.UI)
 
 local player = Players.LocalPlayer

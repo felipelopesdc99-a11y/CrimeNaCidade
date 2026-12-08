@@ -1,0 +1,240 @@
+# mensagens do servidor (assalto, facções, imóveis, indicações, itens, lavagem, loja, loja de Robux)
+Algo deu errado. Tente de novo.	Something went wrong. Try again.	Algo salió mal. Inténtalo de nuevo.
+Esse acessório não encaixa nessa arma.	That attachment doesn't fit this gun.	Ese accesorio no encaja en esta arma.
+Você não tem %s sobrando (já está em outra arma).	You have no spare %s (it's on another gun).	No te sobra %s (ya está en otra arma).
+%s %s instalado na %s.	%s %s installed on the %s.	%s %s instalado en la %s.
+Acessório tirado da %s.	Attachment removed from the %s.	Accesorio quitado de la %s.
+Você atirou: sua proteção acabou.	You fired: your protection is over.	Disparaste: tu protección se acabó.
+Sem %s! Compre na loja de armas.	Out of %s! Buy more at the gun store.	¡Sin %s! Compra en la armería.
+Cortar o cofre (⚙ esmerilhadeira)	Cut the vault (⚙ grinder)	Cortar la caja fuerte (⚙ amoladora)
+Cofre do Banco — até $%d	Bank Vault — up to $%d	Caja fuerte del banco — hasta $%d
+Cofre do Banco — vazio	Bank Vault — empty	Caja fuerte del banco — vacía
+Cofre do Banco	Bank Vault	Caja fuerte del banco
+Só ladrões podem assaltar.	Only robbers can rob.	Solo los ladrones pueden robar.
+O cofre está vazio. Volte mais tarde.	The vault is empty. Come back later.	La caja fuerte está vacía. Vuelve más tarde.
+⚙ Você precisa de uma ESMERILHADEIRA. Ache revirando caixas e baús (0,1% de chance).	⚙ You need an ANGLE GRINDER. Find one by searching crates and chests (0.1% chance).	⚙ Necesitas una AMOLADORA. Búscala registrando cajas y cofres (0,1% de probabilidad).
+🔫 Para assaltar o banco você precisa estar segurando uma arma de fogo.	🔫 To rob the bank you must be holding a firearm.	🔫 Para robar el banco tienes que llevar un arma de fuego en la mano.
+Alguém está cortando o cofre do banco!	Someone is cutting the bank vault!	¡Alguien está cortando la caja fuerte del banco!
+💰 COFRE DO BANCO ABERTO! +$%d SUJO na bolsa. Fuja para o esconderijo!	💰 BANK VAULT OPEN! +$%d DIRTY in your bag. Run to the hideout!	💰 ¡CAJA FUERTE DEL BANCO ABIERTA! +$%d SUCIOS en la bolsa. ¡Huye al escondite!
+🚨 O cofre do banco foi arrombado!	🚨 The bank vault was broken into!	🚨 ¡Han reventado la caja fuerte del banco!
+💰 O cofre do banco foi reabastecido.	💰 The bank vault has been refilled.	💰 La caja fuerte del banco se ha rellenado.
+Guardar dinheiro sujo	Stash dirty money	Guardar dinero sucio
+Cofre precário 🐀 (-%d%% a cada %d min)	Shabby safe 🐀 (-%d%% every %d min)	Caja precaria 🐀 (-%d%% cada %d min)
+Você não está carregando dinheiro sujo.	You're not carrying dirty money.	No llevas dinero sucio.
+$%d guardados. 🐀 Cuidado: os ratos comem %d%% a cada %d minutos!	$%d stashed. 🐀 Careful: rats eat %d%% every %d minutes!	$%d guardados. 🐀 Cuidado: ¡las ratas se comen el %d%% cada %d minutos!
+Pegar dinheiro sujo	Take dirty money	Coger dinero sucio
+Cofre precário 🐀	Shabby safe 🐀	Caja precaria 🐀
+O cofre do esconderijo está vazio.	The hideout safe is empty.	La caja del escondite está vacía.
+Sua bolsa está cheia.	Your bag is full.	Tu bolsa está llena.
+Pegou $%d sujos do esconderijo. Cuidado no caminho!	Took $%d dirty from the hideout. Watch your back!	Cogiste $%d sucios del escondite. ¡Cuidado por el camino!
+🐀 Os ratos comeram $%d do seu esconderijo! Restam $%d.	🐀 Rats ate $%d from your hideout! $%d left.	🐀 ¡Las ratas se comieron $%d de tu escondite! Quedan $%d.
+Fale com o barbeiro na barbearia	Talk to the barber at the barbershop	Habla con el barbero en la barbería
+Você saiu da barbearia	You left the barbershop	Saliste de la barbería
+Cortar cabelo	Get a haircut	Cortarse el pelo
+Barbearia · $%d	Barbershop · $%d	Barbería · $%d
+Você se levantou! Saia daqui antes que voltem	You got back up! Get out before they come back	¡Te levantaste! Sal de aquí antes de que vuelvan
+Não dá para finalizar aqui	You can't finish anyone here	No se puede rematar aquí
+Finalizou %s!	Finished off %s!	¡Remataste a %s!
+%s caiu! Segure E perto dele para finalizar	%s is down! Hold E near them to finish them off	¡%s cayó! Mantén E cerca para rematarlo
+Finalizar	Finish off	Rematar
+Fornecedor · mercadoria	Supplier · goods	Proveedor · mercancía
+Fornecedor	Supplier	Proveedor
+Comprar mercadoria	Buy goods	Comprar mercancía
+Mercado negro · só dinheiro sujo	Black market · dirty money only	Mercado negro · solo dinero sucio
+%s só compra mercadoria (celular paraguaio, tênis réplica, relógio...). O fornecedor fica nas comunidades.	%s only buys goods (knockoff phones, replica sneakers, watches...). The supplier is in the slums.	%s solo compra mercancía (móviles piratas, zapatillas réplica, relojes...). El proveedor está en las barriadas.
+Sua bolsa está cheia de dinheiro sujo. Guarde ou lave antes de vender.	Your bag is full of dirty money. Stash or launder it before selling.	Tu bolsa está llena de dinero sucio. Guárdalo o lávalo antes de vender.
+💵 %s comprou %d mercadorias: +$%d SUJOS na bolsa. Lave para ir ao banco.	💵 %s bought %d goods: +$%d DIRTY in your bag. Launder it to send it to the bank.	💵 %s compró %d mercancías: +$%d SUCIOS en la bolsa. Lávalo para pasarlo al banco.
+ (Não coube tudo na bolsa: o resto ficou com você.)	 (Not everything fit in your bag: you kept the rest.)	 (No cupo todo en la bolsa: te quedaste con el resto.)
+(Não coube tudo na bolsa: o resto ficou com você.)	(Not everything fit in your bag: you kept the rest.)	(No cupo todo en la bolsa: te quedaste con el resto.)
+Compra mercadoria · %s	Buys goods · %s	Compra mercancía · %s
+Vender mercadoria	Sell goods	Vender mercancía
+Nível %s	Level %s	Nivel %s
++$1.000.000 no banco	+$1,000,000 in the bank	+$1.000.000 en el banco
+Dinheiro infinito LIGADO	Infinite money ON	Dinero infinito ACTIVADO
+Dinheiro infinito desligado	Infinite money off	Dinero infinito desactivado
++$50.000 sujos na bolsa	+$50,000 dirty in your bag	+$50.000 sucios en la bolsa
+Bolsa cheia de dinheiro sujo	Bag full of dirty money	Bolsa llena de dinero sucio
+Todas as armas + 300 balas de cada	All guns + 300 bullets each	Todas las armas + 300 balas de cada
+5 de cada item (consumíveis e roubados)	5 of each item (consumables and stolen)	5 de cada objeto (consumibles y robados)
+Todos os veículos na Garagem (celular)	All vehicles in the Garage (phone)	Todos los vehículos en el Garaje (móvil)
+Vida e energia cheias	Full health and energy	Vida y energía al máximo
+Não mostrar mais	Don't show again	No mostrar más
+%s PROCURADO · $%d	%s WANTED · $%d	%s BUSCADO · $%d
+PROCURADO	WANTED	BUSCADO
+Você já está numa facção. Saia dela primeiro.	You're already in a gang. Leave it first.	Ya estás en una banda. Sal de ella primero.
+Nome inválido.	Invalid name.	Nombre no válido.
+O nome precisa ter de %d a %d letras.	The name must have %d to %d letters.	El nombre debe tener entre %d y %d letras.
+Use só letras sem acento, números e espaço.	Use only letters without accents, numbers and spaces.	Usa solo letras sin tilde, números y espacios.
+Criar uma facção custa $%d no banco.	Creating a gang costs $%d from the bank.	Crear una banda cuesta $%d del banco.
+Esse nome não é permitido. Tente outro.	That name isn't allowed. Try another.	Ese nombre no está permitido. Prueba otro.
+Já existe uma facção com esse nome.	A gang with that name already exists.	Ya existe una banda con ese nombre.
+Não consegui salvar agora. Tente de novo.	Couldn't save right now. Try again.	No se pudo guardar ahora. Inténtalo de nuevo.
+Facção %s criada! Convide jogadores pelo app.	Gang %s created! Invite players from the app.	¡Banda %s creada! Invita jugadores desde la app.
+Só o líder da facção convida.	Only the gang leader can invite.	Solo el líder de la banda invita.
+Jogador não encontrado neste servidor.	Player not found on this server.	Jugador no encontrado en este servidor.
+%s já está numa facção.	%s is already in a gang.	%s ya está en una banda.
+A facção está cheia (%d vagas). Compre mais vagas no app 👥 Facção.	The gang is full (%d slots). Buy more slots in the 👥 Gang app.	La banda está llena (%d plazas). Compra más plazas en la app 👥 Banda.
+👥 %s convidou você para a facção %s. Abra o app Facção (TAB).	👥 %s invited you to the gang %s. Open the Gang app (TAB).	👥 %s te invitó a la banda %s. Abre la app Banda (TAB).
+Convite enviado para %s.	Invite sent to %s.	Invitación enviada a %s.
+Convite não encontrado.	Invite not found.	Invitación no encontrada.
+Saia da sua facção antes.	Leave your gang first.	Sal de tu banda primero.
+Essa facção não existe mais.	That gang no longer exists.	Esa banda ya no existe.
+A facção está cheia.	The gang is full.	La banda está llena.
+Você entrou na facção %s!	You joined the gang %s!	¡Entraste en la banda %s!
+Convite recusado.	Invite declined.	Invitación rechazada.
+Você não está numa facção.	You're not in a gang.	No estás en ninguna banda.
+Você saiu da facção.	You left the gang.	Saliste de la banda.
+Só o líder expulsa.	Only the leader can kick.	Solo el líder puede expulsar.
+Esse jogador não é da sua facção.	That player isn't in your gang.	Ese jugador no es de tu banda.
+Você foi expulso da facção %s.	You were kicked from the gang %s.	Te expulsaron de la banda %s.
+%s foi expulso.	%s was kicked.	%s fue expulsado.
+Só o líder mexe no caixa.	Only the leader can use the vault.	Solo el líder toca la caja.
+Digite um valor válido.	Enter a valid amount.	Escribe una cantidad válida.
+O caixa não tem esse dinheiro.	The vault doesn't have that much.	La caja no tiene ese dinero.
+Você sacou %s do caixa.	You withdrew %s from the vault.	Sacaste %s de la caja.
+Esse membro não está neste servidor.	That member isn't on this server.	Ese miembro no está en este servidor.
+👥 O líder te mandou %s do caixa da facção.	👥 The leader sent you %s from the gang vault.	👥 El líder te envió %s de la caja de la banda.
+%s enviado para %s.	%s sent to %s.	%s enviado a %s.
+Só o líder compra vagas.	Only the leader can buy slots.	Solo el líder compra plazas.
+A facção já tem o máximo de %d vagas.	The gang already has the max of %d slots.	La banda ya tiene el máximo de %d plazas.
+A vaga custa $%d: não tem no caixa da facção nem no seu banco.	The slot costs $%d: not enough in the gang vault or your bank.	La plaza cuesta $%d: no hay en la caja de la banda ni en tu banco.
+Não deu para salvar agora. Tente de novo.	Couldn't save right now. Try again.	No se pudo guardar ahora. Inténtalo de nuevo.
+Vaga comprada por $%d (%s)! A facção agora tem %d vagas.	Slot bought for $%d (%s)! The gang now has %d slots.	¡Plaza comprada por $%d (%s)! La banda ahora tiene %d plazas.
+do caixa	from the vault	de la caja
+do seu banco	from your bank	de tu banco
+Só o líder de uma facção pode comprar vaga.	Only a gang leader can buy a slot.	Solo el líder de una banda puede comprar plazas.
+Não deu.	Didn't work.	No se pudo.
+Não deu para salvar a vaga agora.	Couldn't save the slot right now.	No se pudo guardar la plaza ahora.
+👥 Vaga extra! A facção agora tem %d vagas.	👥 Extra slot! The gang now has %d slots.	👥 ¡Plaza extra! La banda ahora tiene %d plazas.
+Pedido inválido.	Invalid request.	Petición no válida.
+À VENDA	FOR SALE	EN VENTA
+Ver imóvel	View property	Ver inmueble
+✦ BAIRRO NOBRE ✦	✦ UPTOWN ✦	✦ BARRIO RICO ✦
+💎 MANSÃO VIP DE %s	💎 %s'S VIP MANSION	💎 MANSIÓN VIP DE %s
+MANSÃO DE %s	%s'S MANSION	MANSIÓN DE %s
+CASA DE %s	%s'S HOUSE	CASA DE %s
+Propriedade particular	Private property	Propiedad privada
+🔒 Só o dono entra	🔒 Owner only	🔒 Solo entra el dueño
+À VENDA · ALUGA-SE	FOR SALE · FOR RENT	EN VENTA · SE ALQUILA
+Aluguel $%s por dia	Rent $%s per day	Alquiler $%s por día
+Cofre da casa	House safe	Caja fuerte de la casa
+Esse cofre não é seu.	That safe isn't yours.	Esa caja no es tuya.
+Você não tem dinheiro sujo.	You don't have dirty money.	No tienes dinero sucio.
+O cofre está cheio.	The safe is full.	La caja está llena.
+🔐 Guardou $%d no cofre ($%d de $%d).	🔐 Stashed $%d in the safe ($%d of $%d).	🔐 Guardaste $%d en la caja ($%d de $%d).
+O cofre está vazio.	The safe is empty.	La caja está vacía.
+🔐 Pegou $%d do cofre.	🔐 Took $%d from the safe.	🔐 Cogiste $%d de la caja.
+Tirar veículo	Take out vehicle	Sacar vehículo
+Essa garagem não é sua.	That garage isn't yours.	Ese garaje no es tuyo.
+Você ainda não tem veículo. Compre na 🏎 concessionária.	You don't have a vehicle yet. Buy one at the 🏎 car dealership.	Aún no tienes vehículo. Compra uno en el 🏎 concesionario.
+💎 MANSÃO VIP · %s	💎 VIP MANSION · %s	💎 MANSIÓN VIP · %s
+🏠 O aluguel da %s acabou. Você voltou para a sua %s.	🏠 The rental of the %s ended. You're back in your %s.	🏠 El alquiler de la %s terminó. Volviste a tu %s.
+🏠 O aluguel da sua casa venceu. O dinheiro do cofre foi para o esconderijo; os móveis ficam guardados.	🏠 Your house rental expired. The safe money went to your hideout; your furniture is kept.	🏠 El alquiler de tu casa venció. El dinero de la caja fue al escondite; los muebles quedan guardados.
+Espere carregar.	Wait for it to load.	Espera a que cargue.
+Você já tem um imóvel. Venda ou encerre o aluguel pelo app 🏠 Casa antes.	You already own a property. Sell it or end the rental in the 🏠 Home app first.	Ya tienes un inmueble. Véndelo o termina el alquiler en la app 🏠 Casa antes.
+Esse imóvel não está disponível.	That property isn't available.	Ese inmueble no está disponible.
+Chegue perto da placa do imóvel.	Get close to the property sign.	Acércate al cartel del inmueble.
+Você precisa de $%d no banco.	You need $%d in the bank.	Necesitas $%d en el banco.
+🏠 Parabéns! %s comprada por $%d. Você vai nascer aqui.	🏠 Congrats! %s bought for $%d. You'll spawn here.	🏠 ¡Felicidades! %s comprada por $%d. Aparecerás aquí.
+🏠 %s alugada por 1 dia ($%d). Renove pelo app 🏠 Casa.	🏠 %s rented for 1 day ($%d). Renew it in the 🏠 Home app.	🏠 %s alquilada por 1 día ($%d). Renueva en la app 🏠 Casa.
+Você não tem casa alugada.	You don't have a rented house.	No tienes casa alquilada.
+Esse imóvel só renova na loja 💎 (Robux).	This property only renews in the 💎 shop (Robux).	Este inmueble solo se renueva en la tienda 💎 (Robux).
+Dá para adiantar no máximo %d dias.	You can pay at most %d days ahead.	Puedes adelantar como máximo %d días.
+🏠 Aluguel renovado por mais 1 dia.	🏠 Rent renewed for 1 more day.	🏠 Alquiler renovado por 1 día más.
+Você não tem imóvel.	You don't own a property.	No tienes inmueble.
+A %s é exclusiva (Robux) e não pode ser vendida.	The %s is exclusive (Robux) and can't be sold.	La %s es exclusiva (Robux) y no se puede vender.
+🏠 Imóvel vendido por $%d. O dinheiro do cofre foi para a sua bolsa.	🏠 Property sold for $%d. The safe money went to your bag.	🏠 Inmueble vendido por $%d. El dinero de la caja fue a tu bolsa.
+🏠 Aluguel encerrado. O dinheiro do cofre foi para a sua bolsa.	🏠 Rental ended. The safe money went to your bag.	🏠 Alquiler terminado. El dinero de la caja fue a tu bolsa.
+Você precisa ter uma casa neste servidor.	You need a house on this server.	Necesitas una casa en este servidor.
+Não cabe aí: precisa ficar dentro da casa.	It doesn't fit there: it must be inside the house.	No cabe ahí: tiene que estar dentro de la casa.
+Limite de %d móveis neste imóvel.	Limit of %d furniture pieces in this property.	Límite de %d muebles en este inmueble.
+%s custa $%d no banco.	%s costs $%d from the bank.	%s cuesta $%d del banco.
+Móvel não encontrado.	Furniture not found.	Mueble no encontrado.
+Imóvel inválido.	Invalid property.	Inmueble no válido.
+Você já tem %s.	You already have %s.	Ya tienes %s.
+Você já tem a %s (melhor que essa).	You already have the %s (better than this one).	Ya tienes la %s (mejor que esta).
+Você já tem uma mansão.	You already have a mansion.	Ya tienes una mansión.
+🏠 %s: aluguel estendido.	🏠 %s: rental extended.	🏠 %s: alquiler ampliado.
+🏠 %s agora é sua para sempre!	🏠 %s is yours forever now!	🏠 ¡%s ahora es tuya para siempre!
+🏠 %s é sua! Você vai nascer nela.	🏠 %s is yours! You'll spawn there.	🏠 ¡%s es tuya! Aparecerás en ella.
+🏠 %s é sua! Todas estão ocupadas neste servidor: ela aparece no próximo.	🏠 %s is yours! All are taken on this server: it shows up on the next one.	🏠 ¡%s es tuya! Todas están ocupadas en este servidor: aparecerá en el próximo.
+🏠 Todas as %ss deste servidor estão ocupadas: a sua não aparece aqui.	🏠 All %ss on this server are taken: yours doesn't show up here.	🏠 Todas las %ss de este servidor están ocupadas: la tuya no aparece aquí.
+Carregando... tente de novo em alguns segundos	Loading... try again in a few seconds	Cargando... inténtalo de nuevo en unos segundos
+Você já usou um código (só dá 1 vez)	You already used a code (only once)	Ya usaste un código (solo 1 vez)
+Você já usou um código (só dá 1 vez).	You already used a code (only once).	Ya usaste un código (solo 1 vez).
+Só para quem está começando (até o nível %d)	Only for new players (up to level %d)	Solo para quien está empezando (hasta el nivel %d)
+Só nos primeiros %d dias de jogo	Only in your first %d days of play	Solo en los primeros %d días de juego
+Sua conta do Roblox precisa ter %d dias	Your Roblox account must be %d days old	Tu cuenta de Roblox debe tener %d días
+um amigo	a friend	un amigo
+%s usou	%s used	%s usó
+%d amigos usaram	%d friends used	%d amigos usaron
+🤝 %s o seu código: +%s no banco!	🤝 %s your code: +%s in the bank!	🤝 %s tu código: ¡+%s en el banco!
+Código inválido. Confira as letras.	Invalid code. Check the letters.	Código no válido. Revisa las letras.
+Você não pode usar o seu próprio código.	You can't use your own code.	No puedes usar tu propio código.
+Não deu para conferir agora. Tente de novo.	Couldn't check right now. Try again.	No se pudo comprobar ahora. Inténtalo de nuevo.
+Esse código não é de ninguém que já jogou.	That code doesn't belong to anyone who has played.	Ese código no es de nadie que haya jugado.
+🤝 Você entrou pelo convite de %s: +%s no banco!	🤝 You joined from %s's invite: +%s in the bank!	🤝 Entraste por la invitación de %s: ¡+%s en el banco!
+🤝 Código de %s usado: +%s no banco!	🤝 %s's code used: +%s in the bank!	🤝 Código de %s usado: ¡+%s en el banco!
+%s%s%s já ganhou o máximo de indicações por hoje)	%s%s%s already got the max referrals for today)	%s%s%s ya ganó el máximo de invitaciones por hoy)
+Espere um pouco.	Wait a moment.	Espera un poco.
+$%d sujo	$%d dirty	$%d sucio
+Ainda tem: %s	Still left: %s	Todavía queda: %s
+🎒 Pegou: %s	🎒 Picked up: %s	🎒 Cogiste: %s
+Nada aqui cabe em você (bolsa cheia ou armas repetidas).	Nothing here fits you (full bag or duplicate guns).	Nada de aquí te cabe (bolsa llena o armas repetidas).
+Pegar saque	Take loot	Coger botín
+🛡 Inventário protegido: você não perdeu armas nem itens%s	🛡 Protected inventory: you didn't lose guns or items%s	🛡 Inventario protegido: no perdiste armas ni objetos%s
+ (o dinheiro sujo caiu).	 (the dirty money dropped).	 (el dinero sucio se cayó).
+Você morreu e deixou tudo que carregava no chão. Só o banco está seguro.	You died and dropped everything you were carrying. Only the bank is safe.	Moriste y dejaste en el suelo todo lo que llevabas. Solo el banco es seguro.
+Chegue mais perto da mochila.	Get closer to the backpack.	Acércate más a la mochila.
+Sua bolsa de dinheiro sujo está cheia.	Your dirty money bag is full.	Tu bolsa de dinero sucio está llena.
+Você já tem essa arma (igual ou melhor).	You already have this gun (same or better).	Ya tienes esta arma (igual o mejor).
+%s +%d de vida	%s +%d health	%s +%d de vida
+%s Energia cheia!	%s Full energy!	%s ¡Energía al máximo!
+Essa arma é exclusiva: não dá para largar.	That gun is exclusive: you can't drop it.	Esa arma es exclusiva: no se puede soltar.
+Lavar dinheiro sujo	Launder dirty money	Lavar dinero sucio
+%s · taxa %d%%	%s · fee %d%%	%s · comisión %d%%
+Você não tem dinheiro sujo na bolsa.	You don't have dirty money in your bag.	No tienes dinero sucio en la bolsa.
+🧼 Lavando no %s... fique perto do balcão	🧼 Laundering at the %s... stay near the counter	🧼 Lavando en el %s... quédate cerca del mostrador
+Você saiu de perto: a lavagem parou.	You walked away: laundering stopped.	Te alejaste: el lavado se detuvo.
+🧼 Lavou $%d sujos → $%d no banco (taxa do %s)	🧼 Laundered $%d dirty → $%d in the bank (%s fee)	🧼 Lavaste $%d sucios → $%d en el banco (comisión del %s)
+🎲 SAIU %s! %s	🎲 YOU GOT %s! %s	🎲 ¡SALIÓ %s! %s
+Você precisa estar no balcão.	You need to be at the counter.	Tienes que estar en el mostrador.
+Esta loja não vende isso.	This store doesn't sell that.	Esta tienda no vende eso.
+Dinheiro SUJO insuficiente (aqui só aceita sujo).	Not enough DIRTY money (only dirty money accepted here).	Dinero SUCIO insuficiente (aquí solo se acepta sucio).
+Dinheiro insuficiente (sujo + banco).	Not enough money (dirty + bank).	Dinero insuficiente (sucio + banco).
+Dinheiro insuficiente no banco.	Not enough money in the bank.	Dinero insuficiente en el banco.
+Saiu %s, mas o seu é %s: ficou o melhor (cheio de novo).	You got %s, but yours is %s: you kept the best one (refilled).	Salió %s, pero el tuyo es %s: te quedaste con el mejor (lleno de nuevo).
+%s %s equipado!	%s %s equipped!	¡%s %s equipado!
+A sua já é LENDÁRIA.	Yours is already LEGENDARY.	La tuya ya es LEGENDARIA.
+%s agora é %s!	%s is now %s!	¡%s ahora es %s!
+Saiu %s. A sua continua %s.	You got %s. Yours stays %s.	Salió %s. La tuya sigue %s.
+%s %s comprada! Não esqueça a munição.	%s %s bought! Don't forget the ammo.	¡%s %s comprada! No olvides la munición.
+Você só pode carregar %d de %s.	You can only carry %d of %s.	Solo puedes llevar %d de %s.
+%s %s no inventário (instale no app Mochila).	%s %s in your inventory (install it in the Backpack app).	%s %s en el inventario (instálalo en la app Mochila).
+%s x%d no inventário (tecla TAB).	%s x%d in your inventory (TAB key).	%s x%d en el inventario (tecla TAB).
+Você já tem esse veículo.	You already have this vehicle.	Ya tienes este vehículo.
+%s é seu! Chame pelo app 🚗 Garagem do celular (TAB).	%s is yours! Call it from the 🚗 Garage app on your phone (TAB).	¡%s es tuyo! Llámalo desde la app 🚗 Garaje del móvil (TAB).
+%s (%d dias)	%s (%d days)	%s (%d días)
+💎 %s ativado! Obrigado pela compra.	💎 %s activated! Thanks for your purchase.	💎 ¡%s activado! Gracias por tu compra.
+⏰ O aluguel de %s acabou. Renove na loja 💎.	⏰ Your %s rental ended. Renew it in the 💎 shop.	⏰ El alquiler de %s terminó. Renuévalo en la tienda 💎.
+💵 %s depositados no seu banco!	💵 %s deposited in your bank!	💵 ¡%s depositados en tu banco!
+⭐ XP em dobro ativo por mais %d min!	⭐ Double XP active for %d more min!	⭐ ¡XP doble activo %d min más!
+🛡 Inventário protegido por mais %d min: ao morrer você não perde armas nem itens.	🛡 Inventory protected for %d more min: you won't lose guns or items when you die.	🛡 Inventario protegido %d min más: al morir no pierdes armas ni objetos.
+👥 Vaga guardada: entra na sua facção assim que você for líder de uma (%s)	👥 Slot saved: it goes to your gang as soon as you lead one (%s)	👥 Plaza guardada: entra en tu banda en cuanto seas líder de una (%s)
+🔫 %s entregue na sua mochila!	🔫 %s delivered to your backpack!	🔫 ¡%s entregado en tu mochila!
+💎 Aluguel de %s ativo! Faltam %d dias.	💎 %s rental active! %d days left.	💎 ¡Alquiler de %s activo! Quedan %d días.
+👑 %s ativo! Tudo seu por %d dias.	👑 %s active! It's all yours for %d days.	👑 ¡%s activo! Todo tuyo durante %d días.
+👑 %s: tudo seu PARA SEMPRE!	👑 %s: all yours FOREVER!	👑 %s: ¡todo tuyo PARA SIEMPRE!
+🏠 %s. Você recebeu $%d no banco no lugar.	🏠 %s. You got $%d in the bank instead.	🏠 %s. Recibiste $%d en el banco a cambio.
+Compra recebida.	Purchase received.	Compra recibida.
+Você já tem %s para sempre.	You already have %s forever.	Ya tienes %s para siempre.
+Dá para alugar no máximo uns 90 dias adiantados.	You can rent at most about 90 days ahead.	Puedes alquilar como máximo unos 90 días por adelantado.
+Dá para alugar no máximo uns 90 dias adiantados (%s).	You can rent at most about 90 days ahead (%s).	Puedes alquilar como máximo unos 90 días por adelantado (%s).
+Em breve.	Coming soon.	Próximamente.
+Em breve!	Coming soon!	¡Próximamente!
+Você já tem tudo deste kit para sempre.	You already have everything in this kit forever.	Ya tienes todo este kit para siempre.
+Carregando...	Loading...	Cargando...
+A loja ainda está carregando os seus dados. Tente de novo em instantes.	The shop is still loading your data. Try again in a moment.	La tienda todavía está cargando tus datos. Inténtalo de nuevo en un momento.
+(teste no Studio) %s liberado.	(Studio test) %s unlocked.	(prueba en Studio) %s desbloqueado.
+(teste no Studio) %s	(Studio test) %s	(prueba en Studio) %s
+imóvel: %s	property: %s	inmueble: %s

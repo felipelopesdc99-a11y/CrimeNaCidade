@@ -1,0 +1,207 @@
+# pesca, ranking, recompensas, roubos, saque, territórios, trabalhos, utilitários, veículos, visual, zonas + começo do cliente
+💎 Salário VIP: +$%d no banco.	💎 VIP salary: +$%d in the bank.	💎 Salario VIP: +$%d en el banco.
+💎 OURO & PRATA 💎	💎 GOLD & SILVER 💎	💎 ORO Y PLATA 💎
+Ver itens	See items	Ver artículos
+Fale com o vendedor da loja	Talk to the store clerk	Habla con el vendedor de la tienda
+Você saiu da loja	You left the store	Saliste de la tienda
+%s Pegou DOIS %s! Vende na peixaria (vale ~$%d cada)	%s You caught TWO %s! Sell them at the fish market (~$%d each)	%s ¡Pescaste DOS %s! Véndelos en la pescadería (~$%d cada uno)
+%s Pegou um %s! Vende na peixaria (vale ~$%d)	%s You caught a %s! Sell it at the fish market (~$%d)	%s ¡Pescaste un %s! Véndelo en la pescadería (~$%d)
+🎣 Você recolheu a linha.	🎣 You reeled in the line.	🎣 Recogiste el sedal.
+🎣 Chegue na beira do lago (ou num píer) e olhe para a água para jogar a linha.	🎣 Go to the edge of the lake (or a pier) and look at the water to cast.	🎣 Ve a la orilla del lago (o a un muelle) y mira al agua para lanzar.
+🎣 Linha na água... quando a boia afundar, CLIQUE!	🎣 Line in the water... when the bobber sinks, CLICK!	🎣 Sedal en el agua... ¡cuando se hunda el flotador, HAZ CLIC!
+🐟 MORDEU! CLIQUE AGORA!	🐟 BITE! CLICK NOW!	🐟 ¡PICÓ! ¡HAZ CLIC YA!
+🐟 MORDEU! Clique para puxar	🐟 BITE! Click to reel in	🐟 ¡PICÓ! Haz clic para sacar
+💨 O peixe escapou! Clique mais rápido quando a boia afundar.	💨 The fish got away! Click faster when the bobber sinks.	💨 ¡El pez se escapó! Haz clic más rápido cuando se hunda el flotador.
+🐟 Você não tem peixe. Pegue a vara de pescar e clique perto da água do lago.	🐟 You have no fish. Take out the fishing rod and click near the lake water.	🐟 No tienes peces. Saca la caña de pescar y haz clic cerca del agua del lago.
+🐟 Vendeu %d peixe(s): +$%d no banco	🐟 Sold %d fish: +$%d in the bank	🐟 Vendiste %d pez(ces): +$%d en el banco
+🎣 Você já tem uma vara de pescar (está na sua barra).	🎣 You already have a fishing rod (it's in your bar).	🎣 Ya tienes una caña de pescar (está en tu barra).
+🎣 A vara custa $%d no banco. Falta dinheiro.	🎣 The rod costs $%d from the bank. Not enough money.	🎣 La caña cuesta $%d del banco. Te falta dinero.
+🎣 Vara de pescar comprada! Pegue na barra, vá para a beira do lago e clique perto da água.	🎣 Fishing rod bought! Take it from your bar, go to the lake shore and click near the water.	🎣 ¡Caña de pescar comprada! Sácala de la barra, ve a la orilla del lago y haz clic cerca del agua.
+Vender peixes	Sell fish	Vender peces
+Comprar vara ($%d)	Buy rod ($%d)	Comprar caña ($%d)
+A linha soltou: você se afastou de onde jogou.	The line came loose: you moved away from where you cast.	El sedal se soltó: te alejaste de donde lanzaste.
+🐟 PEIXARIA DO SEU BENÉ	🐟 SEU BENÉ'S FISH MARKET	🐟 PESCADERÍA DE SEU BENÉ
+🎣 VARAS	🎣 RODS	🎣 CAÑAS
+ISCAS	BAIT	CEBOS
+🎣 PESQUEIRO · LAGO	🎣 FISHING · LAKE	🎣 PESCA · LAGO
+Você prendeu %s! +$%d	You arrested %s! +$%d	¡Arrestaste a %s! +$%d
+Você foi preso! %d segundos de cadeia.	You got arrested! %d seconds in jail.	¡Te arrestaron! %d segundos de cárcel.
+Você foi solto. Tente não ser pego de novo!	You're free. Try not to get caught again!	Te soltaron. ¡Intenta que no te pillen otra vez!
+Nenhum criminoso sem proteção perto o bastante.	No unprotected criminal close enough.	Ningún criminal sin protección lo bastante cerca.
+Clique perto de um criminoso para prender	Click near a criminal to arrest them	Haz clic cerca de un criminal para arrestarlo
+👑 Reis da Cidade (domínio de bairros)	👑 Kings of the City (district control)	👑 Reyes de la Ciudad (dominio de barrios)
+💰 Mais ricos	💰 Richest	💰 Más ricos
+💀 Mais abates	💀 Most kills	💀 Más bajas
+⭐ Maior nível	⭐ Highest level	⭐ Mayor nivel
+💀 Facções com mais abates	💀 Gangs with most kills	💀 Bandas con más bajas
+💰 Facções mais ricas	💰 Richest gangs	💰 Bandas más ricas
+%s abates	%s kills	%s bajas
+👑 %s pts	👑 %s pts	👑 %s pts
+(facção apagada)	(deleted gang)	(banda eliminada)
+MAIS PROCURADOS	MOST WANTED	MÁS BUSCADOS
+🎯 %s agora é PROCURADO %s · recompensa %s	🎯 %s is now WANTED %s · bounty %s	🎯 %s ahora está BUSCADO %s · recompensa %s
+Recompensa não paga: ele é da sua facção	Bounty not paid: they're in your gang	Recompensa no pagada: es de tu banda
+💰 %s pegou a recompensa de $%d pela cabeça de %s	💰 %s claimed the $%d bounty on %s's head	💰 %s cobró la recompensa de $%d por la cabeza de %s
+Você morreu: sua ficha de procurado foi limpa	You died: your wanted record was cleared	Moriste: tu ficha de buscado se borró
+🎯 MAIS PROCURADOS · DELEGACIA	🎯 MOST WANTED · POLICE STATION	🎯 MÁS BUSCADOS · COMISARÍA
+Ninguém procurado neste servidor	Nobody wanted on this server	Nadie buscado en este servidor
+Quebrar vitrine	Smash display case	Romper vitrina
+🔫 Você precisa estar SEGURANDO uma arma de fogo para roubar a joalheria.	🔫 You must be HOLDING a firearm to rob the jewelry store.	🔫 Tienes que LLEVAR un arma de fuego en la mano para robar la joyería.
+%s [%s] +%d %s (venda no receptador)	%s [%s] +%d %s (sell it to the fence)	%s [%s] +%d %s (véndelo al perista)
+Vender itens roubados	Sell stolen items	Vender objetos robados
+O receptador só compra itens roubados (joias, relógios...).	The fence only buys stolen items (jewelry, watches...).	El perista solo compra objetos robados (joyas, relojes...).
+💵 +$%d SUJOS na bolsa. Lave no lava-jato, lavanderia ou clube para ir ao banco.	💵 +$%d DIRTY in your bag. Launder it at the car wash, laundromat or club to send it to the bank.	💵 +$%d SUCIOS en la bolsa. Lávalo en el autolavado, la lavandería o el club para pasarlo al banco.
+ (Não coube tudo: alguns itens ficaram com você.)	 (Not everything fit: you kept some items.)	 (No cupo todo: te quedaste con algunos objetos.)
+(Não coube tudo: alguns itens ficaram com você.)	(Not everything fit: you kept some items.)	(No cupo todo: te quedaste con algunos objetos.)
+Receptador · compra roubados	Fence · buys stolen goods	Perista · compra robados
+%s · Receptador	%s · Fence	%s · Perista
+💵 $%d sujo	💵 $%d dirty	💵 $%d sucio
+🧰 Baú: %s	🧰 Chest: %s	🧰 Cofre: %s
+📦 Caixa: %s	📦 Crate: %s	📦 Caja: %s
+🔑 VOCÊ ACHOU UMA CHAVE DE COFRE! Use num cofre (boate, restaurante ou posto).	🔑 YOU FOUND A VAULT KEY! Use it on a safe (nightclub, restaurant or gas station).	🔑 ¡ENCONTRASTE UNA LLAVE DE CAJA FUERTE! Úsala en una caja (club, restaurante o gasolinera).
+⚙ VOCÊ ACHOU UMA ESMERILHADEIRA! Com ela dá para abrir o cofre do BANCO.	⚙ YOU FOUND AN ANGLE GRINDER! With it you can open the BANK vault.	⚙ ¡ENCONTRASTE UNA AMOLADORA! Con ella puedes abrir la caja fuerte del BANCO.
+Baú	Chest	Cofre
+Caixa	Crate	Caja
+Arrombar baú	Break open chest	Forzar cofre
+Revirar caixa	Search crate	Registrar caja
+Abrir cofre (🔑 chave)	Open safe (🔑 key)	Abrir caja fuerte (🔑 llave)
+🔑 Você precisa de uma CHAVE DE COFRE. Ache revirando caixas e baús (1% de chance).	🔑 You need a VAULT KEY. Find one by searching crates and chests (1% chance).	🔑 Necesitas una LLAVE DE CAJA FUERTE. Búscala registrando cajas y cofres (1% de probabilidad).
+COFRE ARROMBADO	SAFE CRACKED	CAJA FUERTE FORZADA
+Alguém abriu o cofre do %s!	Someone opened the %s safe!	¡Alguien abrió la caja fuerte del %s!
+💰 Cofre aberto! +$%d SUJO na bolsa. Corra para o esconderijo e lave!	💰 Safe open! +$%d DIRTY in your bag. Run to the hideout and launder it!	💰 ¡Caja abierta! +$%d SUCIOS en la bolsa. ¡Corre al escondite y lávalo!
+Cofre	Safe	Caja fuerte
+🚩 A facção %s dominou o bairro %s!	🚩 The gang %s took over %s!	🚩 ¡La banda %s dominó el barrio %s!
+🚩 A facção %s perdeu o bairro %s.	🚩 The gang %s lost %s.	🚩 La banda %s perdió el barrio %s.
+🚩 +%d de influência · %s	🚩 +%d influence · %s	🚩 +%d de influencia · %s
+Abateu %s! +%d XP	Took down %s! +%d XP	¡Abatiste a %s! +%d XP
+🏎 cliente rico (x%d)	🏎 rich customer (x%d)	🏎 cliente rico (x%d)
+💵 gorjeta +$%d	💵 tip +$%d	💵 propina +$%d
+🥤 ganhou um Energético	🥤 got an Energy drink	🥤 ganaste una Bebida energética
+🍱 levou uma Marmita	🍱 took a Lunchbox	🍱 te llevaste un Táper de comida
++$%d no banco · %s nv %d · +%d XP	+$%d in the bank · %s lv %d · +%d XP	+$%d en el banco · %s nv %d · +%d XP
+Carro do cliente	Customer's car	Coche del cliente
+Pegar a mangueira	Grab the hose	Coger la manguera
+Trabalhar no posto	Work at the gas station	Trabajar en la gasolinera
+⛽ Abasteça o carro destacado	⛽ Fill up the highlighted car	⛽ Llena el coche resaltado
+Abastecer	Fill up	Repostar
+Servir o prato	Serve the dish	Servir el plato
+Mesa %s	Table %s	Mesa %s
+Trabalhar no restaurante	Work at the restaurant	Trabajar en el restaurante
+🍽 Leve o prato até a mesa destacada	🍽 Take the dish to the highlighted table	🍽 Lleva el plato a la mesa resaltada
+Cozinhar	Cook	Cocinar
+Pular passo	Skip step	Saltar paso
+🎓 Tutorial completo! +$%d no banco e +%d XP. Agora siga as MISSÕES do celular.	🎓 Tutorial complete! +$%d in the bank and +%d XP. Now follow the MISSIONS on your phone.	🎓 ¡Tutorial completado! +$%d en el banco y +%d XP. Ahora sigue las MISIONES del móvil.
+🎓 Tutorial completo!	🎓 Tutorial complete!	🎓 ¡Tutorial completado!
+🎓 Tutorial pulado. Dá para refazer no app 📖 Guia do celular.	🎓 Tutorial skipped. You can redo it in the 📖 Guide app on your phone.	🎓 Tutorial saltado. Puedes repetirlo en la app 📖 Guía del móvil.
+🩹 Sua vida já está cheia.	🩹 Your health is already full.	🩹 Tu vida ya está al máximo.
+🛡 Você precisa estar de colete (compre na loja de armas).	🛡 You must be wearing a vest (buy one at the gun store).	🛡 Necesitas llevar chaleco (cómpralo en la armería).
+🛡 Seu colete já está inteiro.	🛡 Your vest is already full.	🛡 Tu chaleco ya está completo.
+🩹 +%d de vida	🩹 +%d health	🩹 +%d de vida
+🛡 Colete +%d%%	🛡 Vest +%d%%	🛡 Chaleco +%d%%
+Você não tem %s (loja de armas).	You don't have %s (gun store).	No tienes %s (armería).
+Zona segura: aqui não dá para jogar isso.	Safe zone: you can't throw that here.	Zona segura: aquí no puedes lanzar eso.
+Esse veículo não tem neon (só os esportivos). Cor guardada: %s.	This vehicle has no neon (sports cars only). Color saved: %s.	Este vehículo no tiene neón (solo los deportivos). Color guardado: %s.
+💡 Neon %s.	💡 Neon %s.	💡 Neón %s.
+💡 Neon desligado.	💡 Neon off.	💡 Neón apagado.
+Você não tem veículo na rua.	You don't have a vehicle out.	No tienes ningún vehículo en la calle.
+🔒 O dono trancou o veículo.	🔒 The owner locked the vehicle.	🔒 El dueño cerró el vehículo.
+🔒 %s trancado: só você dirige.	🔒 %s locked: only you can drive.	🔒 %s cerrado: solo tú conduces.
+🔓 %s destrancado: qualquer um pode dirigir.	🔓 %s unlocked: anyone can drive.	🔓 %s abierto: cualquiera puede conducir.
+Você não tem esse veículo.	You don't have this vehicle.	No tienes este vehículo.
+Espere um pouco para chamar de novo.	Wait a bit before calling it again.	Espera un poco para llamarlo de nuevo.
+Você precisa estar vivo.	You need to be alive.	Tienes que estar vivo.
+Saia do veículo primeiro.	Get out of the vehicle first.	Sal del vehículo primero.
+Sem espaço aqui. Vá para a rua e tente de novo.	No room here. Go to the street and try again.	No hay espacio aquí. Ve a la calle y vuelve a intentarlo.
+🔒 Trancado: esse veículo é de %s.	🔒 Locked: this vehicle belongs to %s.	🔒 Cerrado: este vehículo es de %s.
+%s chegou! Aperte E perto dele para dirigir.	%s is here! Press E near it to drive.	¡Llegó %s! Pulsa E cerca para conducir.
+Veículo guardado na garagem.	Vehicle stored in the garage.	Vehículo guardado en el garaje.
+Dirigir	Drive	Conducir
+Entrar	Get in	Entrar
+A loja está fechada	The store is closed	La tienda está cerrada
+Escolha alguma coisa	Pick something	Elige algo
+Você precisa de $%d no banco	You need $%d in the bank	Necesitas $%d en el banco
+Comprado! -$%d do banco	Bought! -$%d from the bank	¡Comprado! -$%d del banco
+Visual trocado	Look changed	Aspecto cambiado
+A barbearia está fechada	The barbershop is closed	La barbería está cerrada
+Escolha um cabelo	Pick a hairstyle	Elige un peinado
+Cabelo igual: não cobrou nada	Same hair: no charge	Mismo pelo: no te cobró nada
+Corte novo! -$%d do banco	New haircut! -$%d from the bank	¡Corte nuevo! -$%d del banco
+🛡 %s é zona segura: sem dano entre jogadores aqui.	🛡 %s is a safe zone: no player damage here.	🛡 %s es zona segura: aquí no hay daño entre jugadores.
+⚔ Você está em combate: saia do PvP para entrar em %s (%ds)	⚔ You're in combat: leave PvP to enter %s (%ds)	⚔ Estás en combate: sal del PvP para entrar en %s (%ds)
+PENHORES · COMPRA E VENDE	PAWN · BUY & SELL	EMPEÑOS · COMPRA Y VENDE
+NÃO ENTRE	KEEP OUT	NO ENTRAR
+DEPÓSITO	WAREHOUSE	ALMACÉN
+AUTO MECÂNICA	AUTO REPAIR	TALLER MECÁNICO
+🚨 ALARME: JOALHERIA	🚨 ALARM: JEWELRY STORE	🚨 ALARMA: JOYERÍA
+🚨 ALARME: %s	🚨 ALARM: %s	🚨 ALARMA: %s
+%s · siga o marcador vermelho	%s · follow the red marker	%s · sigue el marcador rojo
+JOALHERIA	JEWELRY STORE	JOYERÍA
+BANCO	BANK	BANCO
+corpo a corpo	melee	cuerpo a cuerpo
+1ª pessoa	1st person	1ª persona
+3ª pessoa	3rd person	3ª persona
+📷 %s  [V]/rodinha	📷 %s  [V]/wheel	📷 %s  [V]/rueda
+💀 EM COMBATE	💀 IN COMBAT	💀 EN COMBATE
+VOCÊ MORREU	YOU DIED	HAS MUERTO
+VOCÊ FOI ABATIDO	YOU WERE TAKEN DOWN	TE ABATIERON
+ABATIDO POR	TAKEN DOWN BY	ABATIDO POR
+Tudo o que você carregava ficou numa mochila no chão.	Everything you carried was left in a backpack on the ground.	Todo lo que llevabas quedó en una mochila en el suelo.
+❤ Vida dele: %d/%d	❤ Their health: %d/%d	❤ Su vida: %d/%d
+Renascendo em %d	Respawning in %d	Reapareciendo en %d
+Renascendo...	Respawning...	Reapareciendo...
+Dinheiro infinito	Infinite money	Dinero infinito
+Bolsa cheia (sujo)	Full bag (dirty)	Bolsa llena (sucio)
+Todas as armas	All guns	Todas las armas
+5 de cada item	5 of each item	5 de cada objeto
+Todos os veículos	All vehicles	Todos los vehículos
++10 níveis	+10 levels	+10 niveles
+Nível máximo	Max level	Nivel máximo
+Voltar ao nível 1	Back to level 1	Volver al nivel 1
+Curar + energia	Heal + energy	Curar + energía
+MENU DE DEV	DEV MENU	MENÚ DE DEV
+Só você vê (e só no Studio)	Only you can see it (Studio only)	Solo tú lo ves (y solo en Studio)
+Infinito: LIGADO	Infinite: ON	Infinito: ACTIVADO
+MIRE PARA ACERTAR MAIS	AIM TO HIT MORE	APUNTA PARA ACERTAR MÁS
+Segure o BOTÃO DIREITO do mouse para mirar: o tiro fica bem mais preciso e com menos recuo. Atirando sem mirar as balas se espalham.	Hold the RIGHT mouse BUTTON to aim: your shots get much more accurate with less recoil. Shooting without aiming spreads the bullets.	Mantén el BOTÓN DERECHO del ratón para apuntar: el disparo es mucho más preciso y con menos retroceso. Si disparas sin apuntar, las balas se dispersan.
+Segure ALT para clicar	Hold ALT to click	Mantén ALT para hacer clic
+VOCÊ ESTÁ CAÍDO	YOU'RE DOWN	ESTÁS CAÍDO
+CAÍDO	DOWN	CAÍDO
+CAÍDO %ds	DOWN %ds	CAÍDO %ds
+FINALIZADO...	FINISHED OFF...	REMATADO...
+Não deu para escapar	You couldn't get away	No pudiste escapar
+Levanta em %d s · rasteje para longe!	Up in %d s · crawl away!	Te levantas en %d s · ¡arrástrate lejos!
+$%d mil	$%dk	$%d mil
+$%s mil	$%sk	$%s mil
+Dinheiro sujo	Dirty money	Dinero sucio
+TAB/M celular  ·  ALT solta o mouse	TAB/M phone  ·  ALT frees the mouse	TAB/M móvil  ·  ALT suelta el ratón
+%s  /  %s sujo	%s  /  %s dirty	%s  /  %s sucio
+%s sujo	%s dirty	%s sucio
+Nível %d  ·  +%d%%	Level %d  ·  +%d%%	Nivel %d  ·  +%d%%
+Nível %d	Level %d	Nivel %d
+RECARREGANDO...	RELOADING...	RECARGANDO...
+Proteção  %d:%02d	Protection  %d:%02d	Protección  %d:%02d
+🔒 Você sai da cadeia em %ds	🔒 You get out of jail in %ds	🔒 Sales de la cárcel en %ds
+IMÓVEL	PROPERTY	INMUEBLE
+Bairro Nobre · à venda ou para alugar	Uptown · for sale or rent	Barrio Rico · en venta o alquiler
+🛏 Você NASCE aqui toda vez que entrar ou morrer	🛏 You SPAWN here every time you join or die	🛏 APARECES aquí cada vez que entras o mueres
+🔐 Cofre de dinheiro sujo até %s (sem ratos)	🔐 Dirty money safe up to %s (no rats)	🔐 Caja de dinero sucio de hasta %s (sin ratas)
+🚗 Garagem: tire o seu veículo na porta de casa	🚗 Garage: take your vehicle out at your door	🚗 Garaje: saca tu vehículo en la puerta de casa
+🛋 Decore com até %d móveis (app 🏠 Casa)	🛋 Decorate with up to %d furniture pieces (🏠 Home app)	🛋 Decora con hasta %d muebles (app 🏠 Casa)
+💰 Vender devolve %d%% do preço	💰 Selling returns %d%% of the price	💰 Vender devuelve el %d%% del precio
+COMPRAR\n%s	BUY\n%s	COMPRAR\n%s
+ALUGAR 1 DIA\n%s	RENT 1 DAY\n%s	ALQUILAR 1 DÍA\n%s
+Você já tem um imóvel: venda ou encerre pelo app 🏠 Casa antes.	You already own a property: sell it or end it in the 🏠 Home app first.	Ya tienes un inmueble: véndelo o termínalo en la app 🏠 Casa antes.
+🛋 %d / %d móveis · 🏦 %s	🛋 %d / %d furniture · 🏦 %s	🛋 %d / %d muebles · 🏦 %s
+🗑 Clique num móvel para TIRAR (volta metade do preço) · Q sai	🗑 Click a piece to REMOVE it (half the price back) · Q exits	🗑 Haz clic en un mueble para QUITARLO (recuperas la mitad) · Q sale
+🖱 Clique no piso para colocar · R gira · Q sai	🖱 Click the floor to place · R rotates · Q exits	🖱 Haz clic en el suelo para colocar · R gira · Q sale
+Escolha um móvel embaixo · Q sai	Pick a piece below · Q exits	Elige un mueble abajo · Q sale
+🛋 DECORAR	🛋 DECORATE	🛋 DECORAR
+Decorar	Decorate	Decorar
+🗑 Tirar	🗑 Remove	🗑 Quitar
+Tirar	Remove	Quitar
+Sair (Q)	Exit (Q)	Salir (Q)
+⏳ %dd %dh	⏳ %dd %dh	⏳ %dd %dh
+⏳ %dh %02dmin	⏳ %dh %02dmin	⏳ %dh %02dmin
+⏳ %dmin	⏳ %dmin	⏳ %dmin
+Segure ALT para clicar · TAB ou M fecha	Hold ALT to click · TAB or M closes	Mantén ALT para hacer clic · TAB o M cierra
+— nada —	— nothing —	— nada —

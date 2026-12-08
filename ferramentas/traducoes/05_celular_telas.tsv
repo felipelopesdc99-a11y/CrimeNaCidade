@@ -1,0 +1,355 @@
+# celular (InventarioUI), loja, loja de Robux, menu, mapa, território, tutorial, veículos
+💵 %s sujo	💵 %s dirty	💵 %s sucio
+Pilha %d de %d · total %s. Cai se morrer: lave para ir ao banco.	Stack %d of %d · total %s. Drops if you die: launder it to send it to the bank.	Montón %d de %d · total %s. Se cae si mueres: lávalo para pasarlo al banco.
+%s · arma branca · dano %d	%s · melee weapon · damage %d	%s · arma blanca · daño %d
+%s · dano %d · pente %d · %s	%s · damage %d · mag %d · %s	%s · daño %d · cargador %d · %s
+ALUGADA %s · %s	RENTED %s · %s	ALQUILADA %s · %s
+%s · Receptador paga %s (sujo)	%s · The fence pays %s (dirty)	%s · El perista paga %s (sucio)
+Mercadoria · vale ~%s · venda no comprador do Centro ou do Bairro Nobre (sujo)	Goods · worth ~%s · sell to the buyer Downtown or in Uptown (dirty)	Mercancía · vale ~%s · véndela al comprador del Centro o del Barrio Rico (sucio)
+Peixaria paga ~%s (limpo, no banco)	The fish market pays ~%s (clean, to the bank)	La pescadería paga ~%s (limpio, al banco)
+%s · %s Instale tocando na arma.	%s · %s Install it by tapping the gun.	%s · %s Instálalo tocando el arma.
+Instale tocando na arma.	Install it by tapping the gun.	Instálalo tocando el arma.
+Abre 1 cofre (boate, restaurante, posto)	Opens 1 safe (nightclub, restaurant, gas station)	Abre 1 caja fuerte (club, restaurante, gasolinera)
+Corta o cofre do BANCO	Cuts open the BANK vault	Corta la caja fuerte del BANCO
+%s (G granada · T molotov · H bandagem · B blindagem)	%s (G grenade · T molotov · H bandage · B armor plate)	%s (G granada · T molotov · H venda · B blindaje)
++%d de vida	+%d health	+%d de vida
+Enche a energia	Refills energy	Llena la energía
+Munição: entra no pente quando você recarrega (R).	Ammo: goes into the mag when you reload (R).	Munición: entra en el cargador cuando recargas (R).
+🔧 ACESSÓRIOS DESTA ARMA	🔧 ATTACHMENTS FOR THIS GUN	🔧 ACCESORIOS DE ESTA ARMA
+🏦 %s     🏚 %s guardado	🏦 %s     🏚 %s stashed	🏦 %s     🏚 %s guardado
+Banco é seguro. O sujo fica na mochila e cai se você morrer.	The bank is safe. Dirty money stays in your backpack and drops if you die.	El banco es seguro. El sucio va en la mochila y se cae si mueres.
+🎒 Mochila vazia	🎒 Empty backpack	🎒 Mochila vacía
+Compre armas na loja, roube e pegue mochilas do chão.	Buy guns at the store, rob, and pick up backpacks from the ground.	Compra armas en la tienda, roba y coge mochilas del suelo.
+👆 Toque num item	👆 Tap an item	👆 Toca un objeto
+Para ver detalhes, pegar a arma, usar, instalar acessório ou largar.	To see details, take out the gun, use, install an attachment or drop.	Para ver detalles, sacar el arma, usar, instalar un accesorio o soltar.
+🧍 PERSONAGEM — NÍVEL %d / %d	🧍 CHARACTER — LEVEL %d / %d	🧍 PERSONAJE — NIVEL %d / %d
+%d / %d XP	%d / %d XP	%d / %d XP
+Cada nível melhora tudo um pouco, sozinho	Each level improves everything a little, automatically	Cada nivel mejora todo un poco, solo
+no nível %d: +%d%%	at level %d: +%d%%	en el nivel %d: +%d%%
+não muda com o nível	doesn't change with level	no cambia con el nivel
+Nível %d de %d	Level %d of %d	Nivel %d de %d
+%s no nível %d	%s at level %d	%s en el nivel %d
+💰 +%d%% pagamento · ⏱ %d%% mais rápido	💰 +%d%% pay · ⏱ %d%% faster	💰 +%d%% de pago · ⏱ %d%% más rápido
+Bônus especial a partir do nível %d	Special bonus from level %d	Bonus especial desde el nivel %d
+🎯 Próximo bônus: nível %d	🎯 Next bonus: level %d	🎯 Próximo bonus: nivel %d
+▶ MISSÃO ATUAL	▶ CURRENT MISSION	▶ MISIÓN ACTUAL
+$%d + %d XP	$%d + %d XP	$%d + %d XP
+%d XP	%d XP	%d XP
+Progresso: %s / %s	Progress: %s / %s	Progreso: %s / %s
+Recompensa: %s	Reward: %s	Recompensa: %s
+Recompensa	Reward	Recompensa
+🏆 Todas as missões feitas!	🏆 All missions done!	🏆 ¡Todas las misiones hechas!
+🏆 Todas as missões feitas	🏆 All missions done	🏆 Todas las misiones hechas
+Novas missões chegam nas próximas atualizações.	New missions are coming in future updates.	Llegarán nuevas misiones en las próximas actualizaciones.
+📋 TODAS	📋 ALL	📋 TODAS
+Complete a anterior para liberar	Complete the previous one to unlock	Completa la anterior para desbloquear
+🚗 SEUS VEÍCULOS	🚗 YOUR VEHICLES	🚗 TUS VEHÍCULOS
+ALUGADO %s · %s	RENTED %s · %s	ALQUILADO %s · %s
+Na rua · 🔒 trancado (só você) · L	Out · 🔒 locked (only you) · L	En la calle · 🔒 cerrado (solo tú) · L
+Na rua · 🔓 aberto (qualquer um) · L	Out · 🔓 unlocked (anyone) · L	En la calle · 🔓 abierto (cualquiera) · L
+Vel. máx %d km/h	Top speed %d km/h	Vel. máx %d km/h
+Nenhum veículo ainda	No vehicles yet	Ningún vehículo todavía
+Compre na 🏎 concessionária, perto do spawn	Buy one at the 🏎 dealership, near the spawn	Compra en el 🏎 concesionario, cerca del punto de aparición
+💡 NEON (ESPORTIVOS)	💡 NEON (SPORTS CARS)	💡 NEÓN (DEPORTIVOS)
+Cor: %s	Color: %s	Color: %s
+Neon desligado	Neon off	Neón apagado
+Luz colorida embaixo do carro · N troca	Colored light under the car · N switches	Luz de color debajo del coche · N cambia
+🎮 COMO DIRIGIR	🎮 HOW TO DRIVE	🎮 CÓMO CONDUCIR
+E perto do veículo: entrar	E near the vehicle: get in	E cerca del vehículo: entrar
+W/S acelera e freia · A/D vira · Espaço sai	W/S speed up and brake · A/D turn · Space exits	W/S acelera y frena · A/D gira · Espacio sale
+Chamar de novo troca o veículo	Calling again swaps the vehicle	Llamar de nuevo cambia el vehículo
+Chega trancado 🔒: só você dirige. L tranca/abre	It arrives locked 🔒: only you drive. L locks/unlocks	Llega cerrado 🔒: solo tú conduces. L cierra/abre
+📨 CONVITES	📨 INVITES	📨 INVITACIONES
+Te convidaram para entrar	You've been invited to join	Te invitaron a entrar
+Não	No	No
+Sim	Yes	Sí
+➕ CRIAR FACÇÃO	➕ CREATE GANG	➕ CREAR BANDA
+Custa %s do banco	Costs %s from the bank	Cuesta %s del banco
+Nome de %d a %d letras, sem acento	Name with %d to %d letters, no accents	Nombre de %d a %d letras, sin tildes
+Nome da facção	Gang name	Nombre de la banda
+Criar facção	Create gang	Crear banda
+Você vira o líder e convida os outros	You become the leader and invite others	Te conviertes en el líder e invitas a los demás
+ℹ COMO FUNCIONA	ℹ HOW IT WORKS	ℹ CÓMO FUNCIONA
+COMO FUNCIONA	HOW IT WORKS	CÓMO FUNCIONA
+Facções valem em todos os servidores	Gangs work across all servers	Las bandas valen en todos los servidores
+Abates e dinheiro dos membros contam no 🏆 Ranking	Members' kills and money count in the 🏆 Ranking	Las bajas y el dinero de los miembros cuentan en el 🏆 Ranking
+%d / %d membros	%d / %d members	%d / %d miembros
+Você é o líder	You're the leader	Eres el líder
+Você é membro	You're a member	Eres miembro
+➕ Vaga %d de %d · %s	➕ Slot %d of %d · %s	➕ Plaza %d de %d · %s
+Paga com o caixa da facção (ou o seu banco)	Paid from the gang vault (or your bank)	Se paga con la caja de la banda (o tu banco)
+Vagas no máximo	Max slots	Plazas al máximo
+A facção já tem as %d vagas	The gang already has all %d slots	La banda ya tiene las %d plazas
+💰 CAIXA DA FACÇÃO	💰 GANG VAULT	💰 CAJA DE LA BANDA
+Renda dos bairros que a facção domina	Income from districts the gang controls	Renta de los barrios que domina la banda
+Valor (ex.: 500)	Amount (e.g. 500)	Cantidad (ej.: 500)
+Sacar para o seu banco	Withdraw to your bank	Sacar a tu banco
+Ou use Enviar ao lado de um membro	Or use Send next to a member	O usa Enviar junto a un miembro
+👑 líder · %s	👑 leader · %s	👑 líder · %s
+👑 líder	👑 leader	👑 líder
+🟢 neste servidor	🟢 on this server	🟢 en este servidor
+⚪ fora	⚪ offline	⚪ fuera
+📨 CONVIDAR (neste servidor)	📨 INVITE (this server)	📨 INVITAR (este servidor)
+Sem facção	No gang	Sin banda
+Ninguém sem facção aqui agora	Nobody without a gang here right now	Nadie sin banda aquí ahora
+🚩 BAIRROS (neste servidor)	🚩 DISTRICTS (this server)	🚩 BARRIOS (este servidor)
+✅ sua facção	✅ your gang	✅ tu banda
+sem dono	no owner	sin dueño
+Sem dono	No owner	Sin dueño
+%s · $%d/min	%s · $%d/min	%s · $%d/min
+%s · sua influência %d	%s · your influence %d	%s · tu influencia %d
+Como dominar	How to take over	Cómo dominar
+Fique no bairro e cometa crimes lá (caixas, cofres, vitrines, banco). Sem dono: precisa de %d de influência.	Stay in the district and commit crimes there (crates, safes, display cases, bank). No owner: you need %d influence.	Quédate en el barrio y comete crímenes allí (cajas, cajas fuertes, vitrinas, banco). Sin dueño: necesitas %d de influencia.
+Como tomar de outra facção	How to take it from another gang	Cómo quitárselo a otra banda
+Faça o mesmo no bairro dela: a sua sobe e a dela cai. Com %d%% a mais que ela, o bairro é seu na hora.	Do the same in their district: yours goes up and theirs goes down. With %d%% more than them, the district is yours instantly.	Haz lo mismo en su barrio: la tuya sube y la suya baja. Con un %d%% más que ellos, el barrio es tuyo al instante.
+O convite do Roblox não está disponível aqui. Passe o seu código para o amigo.	The Roblox invite isn't available here. Give your code to your friend.	La invitación de Roblox no está disponible aquí. Pásale tu código a tu amigo.
+Não deu para abrir o convite agora. Tente de novo.	Couldn't open the invite right now. Try again.	No se pudo abrir la invitación ahora. Inténtalo de nuevo.
+🤝 CONVIDE E GANHE	🤝 INVITE AND EARN	🤝 INVITA Y GANA
+Você e o amigo ganham %s	You and your friend get %s	Tú y tu amigo ganan %s
+Vai para o BANCO dos dois quando o amigo usa o seu código ou entra pelo seu convite.	It goes to BOTH banks when your friend uses your code or joins from your invite.	Va al BANCO de los dos cuando tu amigo usa tu código o entra por tu invitación.
+Seu código ☝	Your code ☝	Tu código ☝
+Mande para um amigo: quem usar ganha e você também	Send it to a friend: whoever uses it earns and so do you	Mándalo a un amigo: quien lo use gana y tú también
+Convidar amigos	Invite friends	Invitar amigos
+Abre a lista de amigos do Roblox. Quem entrar pelo convite ganha sozinho, sem digitar.	Opens your Roblox friends list. Whoever joins from the invite earns automatically, no typing.	Abre la lista de amigos de Roblox. Quien entre por la invitación gana solo, sin escribir.
+Amigos que você trouxe: %d	Friends you brought: %d	Amigos que trajiste: %d
+Ganhou %s · hoje %d de %d · máximo %d	Earned %s · today %d of %d · max %d	Ganaste %s · hoy %d de %d · máximo %d
+🎟 USAR CÓDIGO DE AMIGO	🎟 USE A FRIEND CODE	🎟 USAR CÓDIGO DE AMIGO
+✅ Você já usou um código	✅ You already used a code	✅ Ya usaste un código
+Cada jogador só usa 1 código na vida	Each player can only use 1 code ever	Cada jugador solo usa 1 código en la vida
+Não dá para usar código	You can't use a code	No puedes usar código
+Código do amigo	Friend's code	Código del amigo
+Conferindo...	Checking...	Comprobando...
+Usar código	Use code	Usar código
+Você e o amigo ganham %s. Só 1 vez na vida.	You and your friend get %s. Only once ever.	Tú y tu amigo ganan %s. Solo 1 vez en la vida.
+ℹ REGRAS	ℹ RULES	ℹ REGLAS
+Código de amigo é para quem está começando	Friend codes are for new players	El código de amigo es para quien está empezando
+Até o nível %d e nos primeiros %d dias de jogo. Não vale o seu próprio código.	Up to level %d and in your first %d days of play. Your own code doesn't count.	Hasta el nivel %d y en los primeros %d días de juego. No vale tu propio código.
+Qualquer jogador pode usar	Any player can use it	Cualquier jugador puede usarlo
+Só 1 código de amigo na vida. Não vale o seu próprio código.	Only 1 friend code ever. Your own code doesn't count.	Solo 1 código de amigo en la vida. No vale tu propio código.
+Quem indicou ganha mesmo offline	The referrer earns even when offline	Quien invitó gana aunque esté desconectado
+Entra no banco quando ele entrar no jogo. Até %d amigos por dia e %d no total.	It goes to the bank when they join the game. Up to %d friends a day and %d in total.	Entra en el banco cuando él entre al juego. Hasta %d amigos por día y %d en total.
+⚠ Modo de teste	⚠ Test mode	⚠ Modo de prueba
+Sem dados da Roblox (jogo não publicado): mostra só este servidor	No Roblox data (game not published): showing only this server	Sin datos de Roblox (juego no publicado): solo muestra este servidor
+— ninguém ainda —	— nobody yet —	— nadie todavía —
+⚠ VOCÊ ESTÁ SENDO PROCURADO	⚠ YOU ARE WANTED	⚠ ESTÁS SIENDO BUSCADO
+%s  recompensa $%d	%s  bounty $%d	%s  recompensa $%d
+Fique vivo: a ficha esfria sozinha se você parar de matar	Stay alive: your record cools down if you stop killing	Mantente vivo: la ficha se enfría sola si dejas de matar
+🎯 PROCURADOS NESTE SERVIDOR (%d)	🎯 WANTED ON THIS SERVER (%d)	🎯 BUSCADOS EN ESTE SERVIDOR (%d)
+Ninguém procurado agora	Nobody wanted right now	Nadie buscado ahora
+Quem mata muita gente vira procurado e a cabeça vale dinheiro	Kill a lot of people and you become wanted with a price on your head	Quien mata a mucha gente se vuelve buscado y su cabeza vale dinero
+Matou muito sem morrer? Vira procurado	Killed a lot without dying? You become wanted	¿Mataste mucho sin morir? Te vuelves buscado
+%d abates = 1 estrela; matar o mesmo jogador seguido não conta	%d kills = 1 star; killing the same player again doesn't count	%d bajas = 1 estrella; matar al mismo jugador seguido no cuenta
+Quem abater um procurado leva a recompensa	Whoever takes down a wanted player gets the bounty	Quien abata a un buscado se lleva la recompensa
+Vai direto para o banco (da mesma facção não vale). Top 10 no quadro da delegacia	Goes straight to the bank (same gang doesn't count). Top 10 on the police station board	Va directo al banco (de la misma banda no vale). Top 10 en el tablón de la comisaría
+🔍 Aproximar	🔍 Zoom in	🔍 Acercar
+🔍 Cidade	🔍 City	🔍 Ciudad
+Toque num ícone do mapa para marcar o GPS	Tap a map icon to set the GPS	Toca un icono del mapa para marcar el GPS
+Seta amarela = você · 🚨 = assalto agora	Yellow arrow = you · 🚨 = robbery now	Flecha amarilla = tú · 🚨 = robo ahora
+📍 GPS	📍 GPS	📍 GPS
+Nenhum destino	No destination	Ningún destino
+Escolha um lugar abaixo ou no mapa	Pick a place below or on the map	Elige un lugar abajo o en el mapa
+🏙 LUGARES	🏙 PLACES	🏙 LUGARES
+%d m daqui	%d m away	a %d m
+🎓 Tutorial guiado	🎓 Guided tutorial	🎓 Tutorial guiado
+Mostra o básico de novo, passo a passo (sem prêmio na 2ª vez)	Shows the basics again, step by step (no reward the 2nd time)	Muestra lo básico otra vez, paso a paso (sin premio la 2ª vez)
+🗺 Perdido? Abra o app Mapa	🗺 Lost? Open the Map app	🗺 ¿Perdido? Abre la app Mapa
+Toque num lugar e siga o GPS 📍	Tap a place and follow the GPS 📍	Toca un lugar y sigue el GPS 📍
+🗺 ONDE FICA	🗺 WHERE IT IS	🗺 DÓNDE ESTÁ
+🏎 Concessionária (perto do spawn)	🏎 Car dealership (near the spawn)	🏎 Concesionario (cerca del punto de aparición)
+Carros, motos e bicicletas. Chame pelo app Garagem	Cars, motorcycles and bikes. Call them from the Garage app	Coches, motos y bicicletas. Llámalos desde la app Garaje
+⛽ Posto / 🍳 Restaurante	⛽ Gas station / 🍳 Restaurant	⛽ Gasolinera / 🍳 Restaurante
+Trabalho honesto: dinheiro direto no banco	Honest work: money straight to the bank	Trabajo honrado: dinero directo al banco
+🔫 Loja de armas	🔫 Gun store	🔫 Armería
+Armas, munição, colete e capacete	Guns, ammo, vest and helmet	Armas, munición, chaleco y casco
+💍 Joalheria / 🏦 Banco	💍 Jewelry store / 🏦 Bank	💍 Joyería / 🏦 Banco
+Roubo: precisa SEGURAR uma arma	Robbery: you must HOLD a gun	Robo: tienes que LLEVAR un arma en la mano
+🕵 Receptadores escondidos	🕵 Hidden fences	🕵 Peristas escondidos
+4 pela cidade (becos e a praça do parque), sem ícone no mapa. Compram roubados: pagam sujo	4 around the city (alleys and the park plaza), no map icon. They buy stolen goods: pay dirty	4 por la ciudad (callejones y la plaza del parque), sin icono en el mapa. Compran robados: pagan sucio
+🧼 Lava-jato · Lavanderia · Clube	🧼 Car wash · Laundromat · Club	🧼 Autolavado · Lavandería · Club
+Lavam dinheiro sujo (taxas 30% · 20% · 10%)	They launder dirty money (fees 30% · 20% · 10%)	Lavan dinero sucio (comisiones 30% · 20% · 10%)
+🏚 Esconderijo	🏚 Hideout	🏚 Escondite
+E guarda · F pega dinheiro sujo (ratos!)	E stashes · F takes dirty money (rats!)	E guarda · F coge dinero sucio (¡ratas!)
+👆 CONTROLES	👆 CONTROLS	👆 CONTROLES
+🔫 Botão vermelho: atirar	🔫 Red button: shoot	🔫 Botón rojo: disparar
+Segure para atirar e arraste o dedo nele para mirar ao mesmo tempo. Sem arma vira 👊 soco	Hold to shoot and drag your finger on it to aim at the same time. Without a gun it becomes a 👊 punch	Mantén para disparar y arrastra el dedo encima para apuntar a la vez. Sin arma es un 👊 puñetazo
+🎯 mirar · 🔄 recarregar	🎯 aim · 🔄 reload	🎯 apuntar · 🔄 recargar
+Aparecem com arma de fogo na mão	They show up with a firearm in hand	Aparecen con un arma de fuego en la mano
+🏃 correr · 🤸 rolar · 🧎 agachar	🏃 run · 🤸 roll · 🧎 crouch	🏃 correr · 🤸 rodar · 🧎 agacharse
+Correr, rolar e atirar gastam energia	Running, rolling and shooting use energy	Correr, rodar y disparar gastan energía
+📷 embaixo do minimapa	📷 under the minimap	📷 debajo del minimapa
+Troca 1ª/3ª pessoa. Toque nos botões que aparecem para interagir	Switches 1st/3rd person. Tap the buttons that show up to interact	Cambia 1ª/3ª persona. Toca los botones que aparecen para interactuar
+⌨ TECLAS	⌨ KEYS	⌨ TECLAS
+Shift correr · Ctrl deslizar · C agachar	Shift run · Ctrl roll · C crouch	Shift correr · Ctrl rodar · C agacharse
+Correr, deslizar e atirar gastam energia	Running, sliding and shooting use energy	Correr, deslizarse y disparar gastan energía
+V câmera · R recarregar · TAB/M celular	V camera · R reload · TAB/M phone	V cámara · R recargar · TAB/M móvil
+E interage com balcões e objetos	E interacts with counters and objects	E interactúa con mostradores y objetos
+Clique sem arma: soco 👊	Click without a gun: punch 👊	Clic sin arma: puñetazo 👊
+Aperte o número da arma de novo para guardar	Press the gun's number again to put it away	Pulsa otra vez el número del arma para guardarla
+🏡 VOCÊ AINDA NÃO TEM CASA	🏡 YOU DON'T HAVE A HOUSE YET	🏡 TODAVÍA NO TIENES CASA
+Vá ao Bairro Nobre (leste da cidade)	Go to Uptown (east of the city)	Ve al Barrio Rico (al este de la ciudad)
+Placas vermelhas À VENDA: aperte E para ver	Red FOR SALE signs: press E to view	Carteles rojos EN VENTA: pulsa E para ver
+💰 PREÇOS	💰 PRICES	💰 PRECIOS
+%s · compra %s	%s · buy %s	%s · compra %s
+Aluguel %s/dia · cofre %s · %d móveis	Rent %s/day · safe %s · %d furniture	Alquiler %s/día · caja %s · %d muebles
+🏠 A CASA SERVE PARA	🏠 THE HOUSE IS FOR	🏠 LA CASA SIRVE PARA
+🛏 Nascer nela	🛏 Spawning there	🛏 Aparecer en ella
+Toda vez que entrar no jogo ou morrer	Every time you join or die	Cada vez que entres al juego o mueras
+🔐 Cofre de dinheiro sujo	🔐 Dirty money safe	🔐 Caja de dinero sucio
+Sem ratos (no esconderijo eles comem 5%)	No rats (in the hideout they eat 5%)	Sin ratas (en el escondite se comen el 5%)
+🚗 Garagem · 🛋 Decorar	🚗 Garage · 🛋 Decorate	🚗 Garaje · 🛋 Decorar
+Tire o carro em casa e coloque móveis com o mouse	Take your car out at home and place furniture with the mouse	Saca el coche en casa y coloca muebles con el ratón
+Comprada · é sua para sempre	Bought · yours forever	Comprada · es tuya para siempre
+Alugada · vence em %s	Rented · expires in %s	Alquilada · vence en %s
+🏠 SUA %s	🏠 YOUR %s	🏠 TU %s
+Minha casa	My home	Mi casa
+⚠ Todas ocupadas neste servidor	⚠ All taken on this server	⚠ Todas ocupadas en este servidor
+Ela aparece quando você entrar em outro servidor	It shows up when you join another server	Aparece cuando entres en otro servidor
+🔐 Cofre: %s / %s	🔐 Safe: %s / %s	🔐 Caja: %s / %s
+Dentro de casa: E guarda · F pega	Inside the house: E stashes · F takes	Dentro de casa: E guarda · F coge
+🛋 Móveis: %d / %d	🛋 Furniture: %d / %d	🛋 Muebles: %d / %d
+Escolha, aponte o mouse no piso e clique	Pick one, point the mouse at the floor and click	Elige, apunta con el ratón al suelo y haz clic
+📄 CONTRATO	📄 CONTRACT	📄 CONTRATO
+Renovar +1 dia · %s	Renew +1 day · %s	Renovar +1 día · %s
+Dá para adiantar até %d dias	You can pay up to %d days ahead	Puedes adelantar hasta %d días
+Vender por %s	Sell for %s	Vender por %s
+Encerrar o aluguel	End the rental	Terminar el alquiler
+Toque de novo para CONFIRMAR	Tap again to CONFIRM	Toca otra vez para CONFIRMAR
+O dinheiro do cofre vai para a sua bolsa	The safe money goes to your bag	El dinero de la caja va a tu bolsa
+Certeza?	Sure?	¿Seguro?
+segunda-feira	Monday	lunes
+terça-feira	Tuesday	martes
+quarta-feira	Wednesday	miércoles
+quinta-feira	Thursday	jueves
+sexta-feira	Friday	viernes
+sábado	Saturday	sábado
+domingo	Sunday	domingo
+janeiro	January	enero
+fevereiro	February	febrero
+março	March	marzo
+abril	April	abril
+maio	May	mayo
+junho	June	junio
+julho	July	julio
+agosto	August	agosto
+setembro	September	septiembre
+outubro	October	octubre
+novembro	November	noviembre
+dezembro	December	diciembre
+%s, %d de %s	{1}, {3} {2}	%s, %d de %s
+🏦 Banco  %s	🏦 Bank  %s	🏦 Banco  %s
+💵 Sujo  %s     🏚 Guardado  %s	💵 Dirty  %s     🏚 Stashed  %s	💵 Sucio  %s     🏚 Guardado  %s
+💎 LOJA	💎 SHOP	💎 TIENDA
+💎 Exclusivos	💎 Exclusives	💎 Exclusivos
+👑 Kits	👑 Kits	👑 Kits
+💵 Dinheiro	💵 Cash	💵 Dinero
+⚡ Boosts	⚡ Boosts	⚡ Potenciadores
+🔫 Pacotes	🔫 Packs	🔫 Paquetes
+LOJA VIP	VIP SHOP	TIENDA VIP
+Itens exclusivos e melhorias com Robux	Exclusive items and upgrades with Robux	Objetos exclusivos y mejoras con Robux
+⏳ ALUGADO: faltam %dd %dh. 	⏳ RENTED: %dd %dh left. 	⏳ ALQUILADO: faltan %dd %dh.
+⏳ ALUGADO: faltam %dd %dh.	⏳ RENTED: %dd %dh left.	⏳ ALQUILADO: faltan %dd %dh.
+Ativo: %d min restantes. 	Active: %d min left. 	Activo: quedan %d min.
+Ativo: %d min restantes.	Active: %d min left.	Activo: quedan %d min.
+Vai direto para o seu BANCO (dinheiro limpo).	Goes straight to your BANK (clean money).	Va directo a tu BANCO (dinero limpio).
+✔ VOCÊ TEM	✔ YOU OWN IT	✔ LO TIENES
+%d DIAS	%d DAYS	%d DÍAS
+PARA SEMPRE	FOREVER	PARA SIEMPRE
+Para sempre	Forever	Para siempre
+⭐ XP 2×: %d min	⭐ 2× XP: %d min	⭐ XP 2×: %d min
+🛡 Protegido: %d min	🛡 Protected: %d min	🛡 Protegido: %d min
+Arma branca · dano %d · golpe a cada %.2fs	Melee weapon · damage %d · hit every %.2fs	Arma blanca · daño %d · golpe cada %.2fs
+Dano %d%s · pente %d · %s%s	Damage %d%s · mag %d · %s%s	Daño %d%s · cargador %d · %s%s
+automática	automatic	automática
+Pacote com %d balas	Pack of %d bullets	Paquete de %d balas
++%d de vida (use pelo inventário)	+%d health (use it from the inventory)	+%d de vida (úsalo desde el inventario)
+Enche a energia (use pelo inventário)	Refills energy (use it from the inventory)	Llena la energía (úsalo desde el inventario)
+Pacote com %d · vale ~%s cada no comprador · carrega até %d	Pack of %d · worth ~%s each at the buyer · carry up to %d	Paquete de %d · vale ~%s cada uno en el comprador · llevas hasta %d
+Vel. máx %d km/h · fica salvo na Garagem	Top speed %d km/h · saved in your Garage	Vel. máx %d km/h · queda guardado en el Garaje
+Capacete tático	Tactical helmet	Casco táctico
+Protege a CABEÇA: %d pontos (comum) até %d (lendário). Some ao morrer.	Protects the HEAD: %d points (common) up to %d (legendary). Lost when you die.	Protege la CABEZA: %d puntos (común) hasta %d (legendario). Desaparece al morir.
+Colete à prova de balas	Bulletproof vest	Chaleco antibalas
+Protege o corpo: %d pontos (comum) até %d (lendário). Some ao morrer.	Protects the body: %d points (common) up to %d (legendary). Lost when you die.	Protege el cuerpo: %d puntos (común) hasta %d (legendario). Desaparece al morir.
+Paga com o dinheiro do banco	Paid with bank money	Se paga con el dinero del banco
+Banco %s	Bank %s	Banco %s
+Sujo %s	Dirty %s	Sucio %s
+Sujo %s · %s	Dirty %s · %s	Sucio %s · %s
+Sujo	Dirty	Sucio
+Só aceita dinheiro SUJO · %d%% mais caro que a loja de armas	DIRTY money only · %d%% pricier than the gun store	Solo acepta dinero SUCIO · %d%% más caro que la armería
+Paga com o dinheiro sujo (o que faltar sai do banco)	Paid with dirty money (anything missing comes from the bank)	Se paga con dinero sucio (lo que falte sale del banco)
+🎲 RARIDADE sorteada na compra (mais dano / proteção):	🎲 RARITY rolled on purchase (more damage / protection):	🎲 RAREZA sorteada en la compra (más daño / protección):
+Comprar de novo sorteia outra vez e você fica com a melhor.	Buying again rolls again and you keep the best one.	Comprar otra vez sortea de nuevo y te quedas con la mejor.
+Sua: %s · %s	Yours: %s · %s	Tuya: %s · %s
+Já tem	Owned	Ya lo tienes
+Siga a linha vermelha	Follow the red line	Sigue la línea roja
+🛣 %d m pelas ruas · siga a linha vermelha	🛣 %d m by road · follow the red line	🛣 %d m por las calles · sigue la línea roja
+ZONA SEGURA · %s · sem PvP	SAFE ZONE · %s · no PvP	ZONA SEGURA · %s · sin PvP
+ZONA SEGURA	SAFE ZONE	ZONA SEGURA
+Zona segura	Safe zone	Zona segura
+✔ Você chegou!	✔ You've arrived!	✔ ¡Has llegado!
+🗺 GPS: marque no app Mapa	🗺 GPS: set it in the Map app	🗺 GPS: márcalo en la app Mapa
+📍 %s %s · %d m	📍 %s %s · %d m	📍 %s %s · %d m
+%s %d m	%s %d m	%s %d m
+Usar meu avatar do Roblox	Use my Roblox avatar	Usar mi avatar de Roblox
+Monte seu criminoso e entre na cidade	Build your criminal and enter the city	Crea tu criminal y entra en la ciudad
+usar meu avatar	use my avatar	usar mi avatar
+Usando seu avatar do Roblox	Using your Roblox avatar	Usando tu avatar de Roblox
+Você entra com %d minutos de proteção. Depois, tudo que carrega pode ser roubado.	You start with %d minutes of protection. After that, everything you carry can be stolen.	Entras con %d minutos de protección. Después, todo lo que lleves puede ser robado.
+Arraste para girar	Drag to rotate	Arrastra para girar
+🔒 %s: à venda na %s (%s no mapa)	🔒 %s: sold at the %s (%s on the map)	🔒 %s: a la venta en la %s (%s en el mapa)
+TOM DE PELE	SKIN TONE	TONO DE PIEL
+Para mudar o cabelo, vá à BARBEARIA (ícone da tesoura no mapa) e fale com o barbeiro.	To change your hair, go to the BARBERSHOP (scissors icon on the map) and talk to the barber.	Para cambiar el pelo, ve a la BARBERÍA (icono de las tijeras en el mapa) y habla con el barbero.
+CORTES · $%d (o mesmo cabelo é grátis)	HAIRCUTS · $%d (same hair is free)	CORTES · $%d (el mismo pelo es gratis)
+CAMISETA E CAMISA 3D	3D T-SHIRT AND SHIRT	CAMISETA Y CAMISA 3D
+CASACO E MOLETOM (por cima)	JACKET AND HOODIE (on top)	CHAQUETA Y SUDADERA (encima)
+CALÇA E BERMUDA 3D	3D PANTS AND SHORTS	PANTALÓN Y BERMUDAS 3D
+CAMISA BÁSICA	BASIC SHIRT	CAMISA BÁSICA
+CALÇA BÁSICA	BASIC PANTS	PANTALÓN BÁSICO
+CABEÇA: BONÉ, GORRO, DURAG, CAPUZ, MÁSCARA	HEAD: CAP, BEANIE, DURAG, HOOD, MASK	CABEZA: GORRA, GORRO, DURAG, CAPUCHA, MÁSCARA
+BANDANA NO ROSTO	FACE BANDANA	PAÑUELO EN LA CARA
+TATUAGEM (no lugar da camisa básica; o 3D vai por cima)	TATTOO (replaces the basic shirt; 3D goes on top)	TATUAJE (en lugar de la camisa básica; lo 3D va encima)
+ÓCULOS	GLASSES	GAFAS
+CORRENTE	CHAIN	CADENA
+BRINCO	EARRING	PENDIENTE
+GRILLZ (DENTES)	GRILLZ (TEETH)	GRILLZ (DIENTES)
+RELÓGIO	WATCH	RELOJ
+CORTAR · $%d	CUT · $%d	CORTAR · $%d
+COMPRAR · %s	BUY · %s	COMPRAR · %s
+COMPRAR · %s %s	BUY · %s %s	COMPRAR · %s %s
+COMPRAR	BUY	COMPRAR
+Escolha o corte e veja na prévia	Pick a haircut and see the preview	Elige el corte y míralo en la vista previa
+Mude o visual do seu personagem	Change your character's look	Cambia el aspecto de tu personaje
+ENTRANDO...	JOINING...	ENTRANDO...
+CORTANDO...	CUTTING...	CORTANDO...
+COMPRANDO...	BUYING...	COMPRANDO...
+SALVANDO...	SAVING...	GUARDANDO...
+Não deu para comprar	Couldn't buy	No se pudo comprar
+Não deu para cortar	Couldn't cut	No se pudo cortar
+Agora não	Not now	Ahora no
+📦 %d pacotes de munição	📦 %d packs of ammo	📦 %d paquetes de munición
+VOLTE MAIS FORTE: %s	COME BACK STRONGER: %s	VUELVE MÁS FUERTE: %s
+Tente de novo	Try again	Inténtalo de nuevo
+OFERTA	OFFER	OFERTA
+Clique para pegar · segure E = pegar tudo	Click to take · hold E = take all	Haz clic para coger · mantén E = coger todo
+Passe o mouse num quadrado para ver o que é	Hover over a square to see what it is	Pasa el ratón por un cuadrado para ver qué es
+MOCHILA NO CHÃO · %d	BACKPACK ON THE GROUND · %d	MOCHILA EN EL SUELO · %d
+MOCHILA NO CHÃO	BACKPACK ON THE GROUND	MOCHILA EN EL SUELO
+🎒  PEGAR TUDO	🎒  TAKE ALL	🎒  COGER TODO
+Dominado por %s	Controlled by %s	Dominado por %s
+Rende $%d/min para quem dominar · entre numa facção	Pays $%d/min to whoever controls it · join a gang	Rinde $%d/min a quien lo domine · únete a una banda
+Sua facção domina! +$%d/min no caixa · influência %d	Your gang controls it! +$%d/min to the vault · influence %d	¡Tu banda lo domina! +$%d/min a la caja · influencia %d
+⚔ Contestando: sua influência %d / %d para tomar · cometa crimes aqui	⚔ Contesting: your influence %d / %d to take it · commit crimes here	⚔ Disputando: tu influencia %d / %d para tomarlo · comete crímenes aquí
+Sua influência %d / %d para dominar · $%d/min	Your influence %d / %d to take over · $%d/min	Tu influencia %d / %d para dominar · $%d/min
+⭐ SUBIU DE NÍVEL! ⭐	⭐ LEVEL UP! ⭐	⭐ ¡SUBISTE DE NIVEL! ⭐
+%s · nível %d	%s · level %d	%s · nivel %d
+🏅 Novo título: %s	🏅 New title: %s	🏅 Nuevo título: %s
+💰 +%d%% de pagamento · ⏱ %d%% mais rápido	💰 +%d%% pay · ⏱ %d%% faster	💰 +%d%% de pago · ⏱ %d%% más rápido
+NOVO BÔNUS: %s	NEW BONUS: %s	NUEVO BONUS: %s
+🎓 TUTORIAL	🎓 TUTORIAL	🎓 TUTORIAL
+Pular tutorial	Skip tutorial	Saltar tutorial
+Pular este passo ›	Skip this step ›	Saltar este paso ›
+📍 Siga o GPS	📍 Follow the GPS	📍 Sigue el GPS
+🎓 TUTORIAL  %d/%d	🎓 TUTORIAL  %d/%d	🎓 TUTORIAL  %d/%d
+Certeza? Toque de novo	Sure? Tap again	¿Seguro? Toca otra vez
+🩹 Usando bandagem...	🩹 Using bandage...	🩹 Usando venda...
+%s Usando %s · [%s] cancela	%s Using %s · [%s] cancels	%s Usando %s · [%s] cancela
+W/S acelera · A/D vira · Espaço sai · H buzina · N neon	W/S throttle · A/D steer · Space exits · H horn · N neon	W/S acelera · A/D gira · Espacio sale · H claxon · N neón

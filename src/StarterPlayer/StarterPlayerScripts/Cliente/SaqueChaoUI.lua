@@ -48,11 +48,14 @@ local function fechar()
 	UI.janelaAberta("SaqueChao", false)
 end
 
+local avisoAtual = nil
 local function aviso(texto: string, cor: Color3?)
+	avisoAtual = texto -- o texto na tela pode estar traduzido: compara com este
 	subtituloTexto.Text = texto
 	subtituloTexto.TextColor3 = cor or Color3.fromRGB(225, 230, 245)
 	task.delay(2.5, function()
-		if subtituloTexto.Text == texto then
+		if avisoAtual == texto then
+			avisoAtual = nil
 			subtituloTexto.Text = SUBTITULO
 			subtituloTexto.TextColor3 = Color3.fromRGB(225, 230, 245)
 		end

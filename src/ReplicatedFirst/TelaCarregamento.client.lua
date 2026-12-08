@@ -1,6 +1,6 @@
 --[[
 	TELA DE CARREGAMENTO (05/12/2026, pedido do Felipe). Fica em ReplicatedFirst: roda ANTES de tudo, no lugar da
-	tela padrão do Roblox. Mostra o nome do jogo (pt ou en), uma barra que anda pelas etapas e dicas que trocam.
+	tela padrão do Roblox. Mostra o nome do jogo (pt, en ou es), uma barra que anda pelas etapas e dicas que trocam.
 	Some (escurece e sai) quando: o jogo carregou (game:IsLoaded), a cidade foi montada (workspace.CidadeGerada) e a
 	tela inicial do jogo (TelaInicial, Cliente/Menu.lua) já está pronta por baixo. No máximo MAX_ESPERA segundos.
 	Não usa o Config (ele ainda não chegou quando esta tela aparece): textos e cores ficam aqui.
@@ -30,31 +30,48 @@ musica.Volume = 0
 musica.Parent = SoundService
 musica:Play()
 TweenService:Create(musica, TweenInfo.new(2.5), { Volume = MUSICA_VOLUME }):Play()
-local pt = true
+-- idioma do Roblox do jogador: pt, es ou en (o resto). O jogo todo segue a mesma regra (ReplicatedStorage.Traducao).
+local idioma = "en"
 pcall(function()
-	pt = string.sub(string.lower(LocalizationService.RobloxLocaleId), 1, 2) == "pt"
+	local p = string.sub(string.lower(LocalizationService.RobloxLocaleId), 1, 2)
+	if p == "pt" or p == "es" then
+		idioma = p
+	end
 end)
-local function T(textoPt, textoEn)
-	return if pt then textoPt else textoEn
+local function T(textoPt, textoEn, textoEs)
+	if idioma == "pt" then
+		return textoPt
+	elseif idioma == "es" then
+		return textoEs or textoEn
+	end
+	return textoEn
 end
 
 local DICAS = {
 	T("Dinheiro SUJO cai quando você morre. Lave na lavanderia, no lava-jato ou no clube para virar dinheiro do BANCO.",
-		"DIRTY cash drops when you die. Launder it at the laundromat, car wash or club to turn it into BANK money."),
+		"DIRTY cash drops when you die. Launder it at the laundromat, car wash or club to turn it into BANK money.",
+		"El dinero SUCIO se cae cuando mueres. Lávalo en la lavandería, el autolavado o el club para que pase al BANCO."),
 	T("Comece trabalhando no posto ou no restaurante: é dinheiro limpo e seguro.",
-		"Start by working at the gas station or the restaurant: clean, safe money."),
+		"Start by working at the gas station or the restaurant: clean, safe money.",
+		"Empieza trabajando en la gasolinera o en el restaurante: dinero limpio y seguro."),
 	T("Aperte TAB (ou toque no ícone do celular) para ver mochila, missões, mapa e GPS.",
-		"Press I (or tap the phone icon) for your backpack, missions, map and GPS."),
+		"Press TAB (or tap the phone icon) for your backpack, missions, map and GPS.",
+		"Pulsa TAB (o toca el icono del móvil) para ver la mochila, misiones, mapa y GPS."),
 	T("Nos primeiros 5 minutos você está protegido. Atirar ou assaltar tira a proteção.",
-		"You are protected for your first 5 minutes. Shooting or robbing removes it."),
+		"You are protected for your first 5 minutes. Shooting or robbing removes it.",
+		"Durante tus primeros 5 minutos estás protegido. Disparar o robar quita la protección."),
 	T("Segure o botão direito para mirar: o tiro fica muito mais preciso.",
-		"Hold right click to aim: your shots get much more accurate."),
+		"Hold right click to aim: your shots get much more accurate.",
+		"Mantén el clic derecho para apuntar: tus disparos serán mucho más precisos."),
 	T("Lojas de armas, delegacia e pesqueiro são ZONAS SEGURAS: ninguém leva dano lá.",
-		"Gun stores, the police station and the fishing lake are SAFE ZONES: no damage there."),
+		"Gun stores, the police station and the fishing lake are SAFE ZONES: no damage there.",
+		"Las armerías, la comisaría y el lago de pesca son ZONAS SEGURAS: nadie recibe daño allí."),
 	T("Caixas e baús escondem itens para vender aos receptadores. Às vezes sai até uma chave de cofre!",
-		"Crates and chests hide items to sell to fences. Sometimes even a vault key!"),
+		"Crates and chests hide items to sell to fences. Sometimes even a vault key!",
+		"Las cajas y cofres esconden objetos para vender a los peristas. ¡A veces hasta una llave de caja fuerte!"),
 	T("Crie uma facção com amigos e dominem os bairros: cada bairro paga renda para o caixa da facção.",
-		"Create a gang with friends and take over districts: each one pays income to the gang vault."),
+		"Create a gang with friends and take over districts: each one pays income to the gang vault.",
+		"Crea una banda con amigos y dominen los barrios: cada barrio paga una renta a la caja de la banda."),
 }
 
 -- tela -------------------------------------------------------------------------------------------
@@ -131,7 +148,7 @@ titulo.BackgroundTransparency = 1
 titulo.Position = UDim2.fromOffset(0, 56)
 titulo.Size = UDim2.new(1, 0, 0, 64)
 titulo.Font = Enum.Font.GothamBlack
-titulo.Text = T("REIS DA CIDADE", "KINGS OF THE CITY")
+titulo.Text = T("REIS DA CIDADE", "KINGS OF THE CITY", "REYES DE LA CIUDAD")
 titulo.TextColor3 = Color3.fromRGB(255, 205, 70)
 titulo.TextSize = 54
 titulo.Parent = meio
@@ -145,7 +162,7 @@ sub.BackgroundTransparency = 1
 sub.Position = UDim2.fromOffset(0, 122)
 sub.Size = UDim2.new(1, 0, 0, 22)
 sub.Font = Enum.Font.GothamBold
-sub.Text = T("Domine as ruas. Construa seu império.", "Rule the streets. Build your empire.")
+sub.Text = T("Domine as ruas. Construa seu império.", "Rule the streets. Build your empire.", "Domina las calles. Construye tu imperio.")
 sub.TextColor3 = Color3.fromRGB(200, 204, 222)
 sub.TextSize = 18
 sub.Parent = meio
@@ -174,7 +191,7 @@ etapa.Size = UDim2.new(1, -120, 0, 20)
 etapa.Font = Enum.Font.Gotham
 etapa.TextColor3 = Color3.fromRGB(160, 166, 188)
 etapa.TextSize = 15
-etapa.Text = T("Conectando...", "Connecting...")
+etapa.Text = T("Conectando...", "Connecting...", "Conectando...")
 etapa.Parent = meio
 
 local dica = Instance.new("TextLabel")
@@ -233,7 +250,7 @@ local function esperar(condicao, ate)
 end
 
 -- 1) arquivos do jogo
-etapa.Text = T("Carregando a cidade...", "Loading the city...")
+etapa.Text = T("Carregando a cidade...", "Loading the city...", "Cargando la ciudad...")
 esperar(function()
 	alvo = math.min(0.45, 0.05 + 0.4 * (1 - math.min(ContentProvider.RequestQueueSize, 400) / 400))
 	return game:IsLoaded()
@@ -241,20 +258,20 @@ end, MAX_ESPERA)
 alvo = 0.5
 
 -- 2) ruas e prédios (o servidor monta a cidade quando liga)
-etapa.Text = T("Montando ruas e prédios...", "Building streets and buildings...")
+etapa.Text = T("Montando ruas e prédios...", "Building streets and buildings...", "Construyendo calles y edificios...")
 esperar(function()
 	return workspace:FindFirstChild("CidadeGerada") ~= nil
 end, MAX_ESPERA)
 alvo = 0.8
 
 -- 3) tela de entrada do jogo pronta por baixo
-etapa.Text = T("Preparando seu personagem...", "Getting your character ready...")
+etapa.Text = T("Preparando seu personagem...", "Getting your character ready...", "Preparando tu personaje...")
 local playerGui = player:WaitForChild("PlayerGui")
 esperar(function()
 	return playerGui:FindFirstChild("TelaInicial", true) ~= nil
 end, MAX_ESPERA)
 alvo = 1
-etapa.Text = T("Pronto!", "Ready!")
+etapa.Text = T("Pronto!", "Ready!", "¡Listo!")
 while os.clock() - inicio < MIN_TEMPO do
 	task.wait(0.1)
 end

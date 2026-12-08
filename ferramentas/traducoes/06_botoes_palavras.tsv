@@ -1,0 +1,184 @@
+# botões, apps do celular e palavras soltas (maiúsculas/minúsculas não importam: "COMPRAR" acha "Comprar")
+Mochila	Backpack	Mochila
+Mapa	Map	Mapa
+Missões	Missions	Misiones
+Skills	Skills	Habilidades
+Garagem	Garage	Garaje
+Facção	Gang	Banda
+Facções	Gangs	Bandas
+Ranking	Ranking	Ranking
+Procurados	Wanted	Buscados
+Convidar	Invite	Invitar
+Guia	Guide	Guía
+Estilo	Style	Estilo
+Loja	Shop	Tienda
+Celular	Phone	Móvil
+Abrir	Open	Abrir
+Fechar	Close	Cerrar
+Trancar	Lock	Cerrar
+Destrancar	Unlock	Abrir
+Guardar	Store	Guardar
+Trocar	Switch	Cambiar
+Sair	Leave	Salir
+Sacar	Withdraw	Sacar
+Enviar	Send	Enviar
+Expulsar	Kick	Expulsar
+Criar	Create	Crear
+Aceitar	Accept	Aceptar
+Recusar	Decline	Rechazar
+Erro	Error	Error
+Renovar	Renew	Renovar
+Vender	Sell	Vender
+Encerrar	End	Terminar
+Pegar	Take	Coger
+Largar	Drop	Soltar
+Usar	Use	Usar
+Instalar	Install	Instalar
+Instalado	Installed	Instalado
+Comprar	Buy	Comprar
+Alugar	Rent	Alquilar
+Cancelar	Cancel	Cancelar
+Confirmar	Confirm	Confirmar
+Voltar	Back	Volver
+JOGAR	PLAY	JUGAR
+VESTIR	WEAR	PONERSE
+SALVAR	SAVE	GUARDAR
+Salvar	Save	Guardar
+Chamar	Call	Llamar
+Refazer	Redo	Repetir
+Pronto	Ready	Listo
+OK	OK	OK
+PUNHOS	FISTS	PUÑOS
+Punhos	Fists	Puños
+USANDO	EQUIPPED	EN USO
+Vazio	Empty	Vacío
+Cansado	Tired	Cansado
+Recarregando	Reloading	Recargando
+Correr	Run	Correr
+Mirar	Aim	Apuntar
+Recarregar	Reload	Recargar
+Rolar	Roll	Rodar
+Agachar	Crouch	Agacharse
+Pular	Skip	Saltar
+Dono	Owner	Dueño
+MEMBROS	MEMBERS	MIEMBROS
+CORPO	BODY	CUERPO
+Corpo	Body	Cuerpo
+CABELO	HAIR	PELO
+Cabelo	Hair	Pelo
+ROSTO	FACE	CARA
+Rosto	Face	Cara
+Roupa	Clothes	Ropa
+Roupas	Clothes	Ropa
+Tatuagem	Tattoo	Tatuaje
+Tatuagens	Tattoos	Tatuajes
+Joias	Jewelry	Joyas
+Cidade	City	Ciudad
+Bairro	District	Barrio
+Bairros	Districts	Barrios
+Lugar	Place	Lugar
+Lugares	Places	Lugares
+Arma	Gun	Arma
+Armas	Guns	Armas
+ARMAS	GUNS	ARMAS
+Item	Item	Objeto
+Itens	Items	Objetos
+Utilitário	Utility	Utilidad
+Utilitários	Utilities	Utilidades
+💣 UTILITÁRIOS	💣 UTILITIES	💣 UTILIDADES
+Ferramenta	Tool	Herramienta
+Ferramentas	Tools	Herramientas
+Acessório	Attachment	Accesorio
+Acessórios	Attachments	Accesorios
+Consumível	Consumable	Consumible
+Consumíveis	Consumables	Consumibles
+Roubado	Stolen	Robado
+Roubados	Stolen goods	Robados
+Peixe	Fish	Pez
+Peixes	Fish	Peces
+Contrabando	Contraband	Contrabando
+Mercadoria	Goods	Mercancía
+Dinheiro	Money	Dinero
+Banco	Bank	Banco
+Raridade	Rarity	Rareza
+Dano	Damage	Daño
+Pente	Mag	Cargador
+Nível	Level	Nivel
+Proteção	Protection	Protección
+Recompensa	Reward	Recompensa
+Estrelas	Stars	Estrellas
+Vagas	Slots	Plazas
+Membro	Member	Miembro
+Líder	Leader	Líder
+Influência	Influence	Influencia
+Abates	Kills	Bajas
+Missão	Mission	Misión
+Tutorial	Tutorial	Tutorial
+Veículo	Vehicle	Vehículo
+Veículos	Vehicles	Vehículos
+Neon	Neon	Neón
+Minimapa	Minimap	Minimapa
+Prévia	Preview	Vista previa
+Avatar	Avatar	Avatar
+Gênero	Gender	Género
+Pele	Skin	Piel
+Ajustes	Settings	Ajustes
+Idioma	Language	Idioma
+🌐 IDIOMA	🌐 LANGUAGE	🌐 IDIOMA
+Automático	Automatic	Automático
+Automático (idioma do Roblox)	Automatic (Roblox language)	Automático (idioma de Roblox)
+Escolha o idioma do jogo	Choose the game language	Elige el idioma del juego
+Idioma trocado	Language changed	Idioma cambiado
+roxo	purple	morado
+azul	blue	azul
+verde	green	verde
+vermelho	red	rojo
+rosa	pink	rosa
+ciano	cyan	cian
+amarelo	yellow	amarillo
+branco	white	blanco
+laranja	orange	naranja
+Roxo	Purple	Morado
+Vermelho	Red	Rojo
+Verde	Green	Verde
+Rosa	Pink	Rosa
+Ciano	Cyan	Cian
+Amarelo	Yellow	Amarillo
+Branco	White	Blanco
+Laranja	Orange	Naranja
+ligado	on	activado
+desligado	off	desactivado
+desligar	turn off	apagar
+Ver	See	Ver
+Entrar	Get in	Entrar
+GPS	GPS	GPS
+Criminosos	Criminals	Criminales
+dano %d	damage %d	daño %d
+pente %d	mag %d	cargador %d
+arma branca	melee weapon	arma blanca
+golpe a cada %.2fs	hit every %.2fs	golpe cada %.2fs
+FARMÁCIA	PHARMACY	FARMACIA
+LANCHONETE	SNACK BAR	CAFETERÍA
+SALÃO DE BELEZA	BEAUTY SALON	SALÓN DE BELLEZA
+PADARIA	BAKERY	PANADERÍA
+MERCADINHO	MINI MARKET	MINIMERCADO
+BAR DO ZÉ	JOE'S BAR	BAR DE PEPE
+LOTÉRICA	LOTTERY	LOTERÍA
+CASA DE CÂMBIO	CURRENCY EXCHANGE	CASA DE CAMBIO
+ÓTICA	OPTICIAN	ÓPTICA
+AÇOUGUE	BUTCHER	CARNICERÍA
+PAPELARIA	STATIONERY	PAPELERÍA
+ELETRÔNICOS	ELECTRONICS	ELECTRÓNICA
+PIZZARIA	PIZZERIA	PIZZERÍA
+SAPATARIA	SHOE STORE	ZAPATERÍA
+CELULARES	CELL PHONES	CELULARES
+PENHORES	PAWN SHOP	CASA DE EMPEÑOS
+SORVETERIA	ICE CREAM	HELADERÍA
+HAMBÚRGUER	BURGERS	HAMBURGUESAS
+PASTELARIA	PASTRY SHOP	EMPANADAS
+MATERIAL DE CONSTRUÇÃO	HARDWARE STORE	FERRETERÍA
+ACADEMIA	GYM	GIMNASIO
+DROGARIA	DRUGSTORE	DROGUERÍA
+%s (%d/%d)	%s (%d/%d)	%s (%d/%d)
+%s: %d%%	%s: %d%%	%s: %d%%
+%s $%d	%s $%d	%s $%d

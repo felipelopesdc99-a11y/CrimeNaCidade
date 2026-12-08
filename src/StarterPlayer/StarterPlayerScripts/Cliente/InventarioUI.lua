@@ -982,6 +982,30 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end
 
 	function APPS.Guia()
+		-- 🌐 idioma do jogo (07/12/2026): pt / en / es; "Automático" = o idioma do Roblox do jogador
+		secao("🌐 IDIOMA")
+		local Traducao = require(ReplicatedStorage:WaitForChild("Traducao"))
+		local escolhido = player:GetAttribute("Idioma") or "auto"
+		local opcoes = {}
+		for _, op in Traducao.IDIOMAS do
+			if op.id ~= "auto" then
+				table.insert(opcoes, {
+					rotulo = (if escolhido == op.id then "✔ " else "") .. op.nome,
+					cor = if escolhido == op.id then VERDE else CINZA,
+					acao = function()
+						remotes:WaitForChild("Idioma"):FireServer(op.id)
+						task.delay(0.4, desenhar)
+					end,
+				})
+			end
+		end
+		linha("Escolha o idioma do jogo", "Português · English · Español", opcoes)
+		linha("Automático (idioma do Roblox)", nil, {
+			{ rotulo = if escolhido == "auto" then "✔" else "Usar", cor = if escolhido == "auto" then VERDE else CINZA, acao = function()
+				remotes:WaitForChild("Idioma"):FireServer("auto")
+				task.delay(0.4, desenhar)
+			end },
+		})
 		linha("🎓 Tutorial guiado", "Mostra o básico de novo, passo a passo (sem prêmio na 2ª vez)", {
 			{ rotulo = "Refazer", cor = VERDE, acao = function()
 				remotes:WaitForChild("Tutorial"):FireServer("reiniciar")

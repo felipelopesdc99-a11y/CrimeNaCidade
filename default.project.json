@@ -12,6 +12,12 @@
       },
       "Poses": {
         "$path": "src/ReplicatedStorage/Poses.lua"
+      },
+      "Traducao": {
+        "$path": "src/ReplicatedStorage/Traducao.lua"
+      },
+      "Idiomas": {
+        "$path": "src/ReplicatedStorage/Idiomas"
       }
     },
     "ServerScriptService": {

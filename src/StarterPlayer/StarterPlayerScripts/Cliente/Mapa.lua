@@ -627,6 +627,7 @@ function Mapa.iniciar(gui: ScreenGui)
 
 	-- a cada meio segundo: alertas, distância do GPS, chegada
 	task.spawn(function()
+		local chegou = false -- o texto da linha pode estar traduzido: não comparar com ele
 		while true do
 			local eu = minhaPosicao()
 			if Mapa.destino and eu then
@@ -634,13 +635,14 @@ function Mapa.iniciar(gui: ScreenGui)
 				if (eu - Mapa.destino.pos).Magnitude < M.chegou then
 					Mapa.marcar(nil)
 					linhaGps.Text = "✔ Você chegou!"
+					chegou = true
 				else
 					calcularERedesenharRota() -- o trajeto acompanha você
 					local pelaRua = math.floor(Mapa.tamanhoRota / STUDS_POR_METRO)
 					linhaGps.Text = ("📍 %s %s · %d m"):format(Mapa.destino.emoji, Mapa.destino.nome, pelaRua)
 					textoPlaca.Text = ("%s %d m"):format(Mapa.destino.nome, m)
 				end
-			elseif not Mapa.destino and linhaGps.Text ~= "✔ Você chegou!" then
+			elseif not Mapa.destino and not chegou then
 				linhaGps.Text = if UI.toque() then "" else "🗺 GPS: marque no app Mapa"
 			end
 			v.redesenharDinamicos()
@@ -650,8 +652,9 @@ function Mapa.iniciar(gui: ScreenGui)
 				end
 			end
 			task.wait(0.5)
-			if linhaGps.Text == "✔ Você chegou!" then
+			if chegou then
 				task.wait(2.5)
+				chegou = false
 				linhaGps.Text = ""
 			end
 		end
