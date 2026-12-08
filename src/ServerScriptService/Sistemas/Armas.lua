@@ -12,6 +12,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local Debris = game:GetService("Debris")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local GolpeBranco = require(ReplicatedStorage.GolpeBranco)
@@ -551,21 +552,21 @@ local function anunciarAbate(atacante: Player, humanoid: Humanoid, arma: string?
 	local alvo = Players:GetPlayerFromCharacter(humanoid.Parent)
 	local raizAtacante = atacante.Character and atacante.Character:FindFirstChild("HumanoidRootPart")
 	-- lista de abates (canto da tela de todo mundo): quem matou quem e com o quê
-	local vitima = alvo and alvo.DisplayName or (humanoid.Parent and humanoid.Parent.Name) or "?"
+	local vitima = alvo and NomeJogador.de(alvo) or (humanoid.Parent and humanoid.Parent.Name) or "?"
 	-- raridade da arma que matou (a da mão, se for ela mesma; granada/molotov/soco = sem raridade)
 	local naMao = atacante.Character and atacante.Character:FindFirstChildOfClass("Tool")
 	local infoMao = naMao and Config.Armas[naMao:GetAttribute("Arma") or ""]
 	local raridade = if infoMao and arma and (infoMao.nome == arma or naMao:GetAttribute("Arma") == arma)
 		then (naMao:GetAttribute("Raridade") or "comum")
 		else nil
-	Remotes.Abate:FireAllClients(atacante.DisplayName, vitima, arma or "Soco", raridade)
+	Remotes.Abate:FireAllClients(NomeJogador.de(atacante), vitima, arma or "Soco", raridade)
 	if alvo then
 		-- TELA DE MORTE da vítima: quem matou, com o quê, vida que sobrou nele e a distância
 		local humAtacante = atacante.Character and atacante.Character:FindFirstChildOfClass("Humanoid")
 		local raizVitima = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart")
 		local distancia = if raizAtacante and raizVitima then (raizAtacante.Position - raizVitima.Position).Magnitude else nil
 		Remotes.Morte:FireClient(alvo, {
-			nome = atacante.DisplayName, userId = atacante.UserId, arma = arma or "Soco",
+			nome = NomeJogador.de(atacante), userId = atacante.UserId, arma = arma or "Soco",
 			vida = humAtacante and math.ceil(humAtacante.Health), vidaMax = humAtacante and humAtacante.MaxHealth,
 			distancia = distancia,
 		})
@@ -577,9 +578,6 @@ end
 local function aplicarDano(atacante: Player, humanoid: Humanoid, dano: number, arma: string?, cabeca: boolean?): boolean
 	if humanoid.Health <= 0 or humanoid:GetAttribute("NPC") then
 		return false -- vendedores/atendentes (NPCs) não levam dano
-	end
-	if humanoid.Parent and humanoid.Parent.Name == "Boneco de treino" then
-		Eventos.disparar(atacante, "boneco", 1) -- tutorial: treino de mira (conta mesmo de dentro da zona segura)
 	end
 	local alvo = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if ZonasSeguras.bloqueia(atacante, alvo) then
@@ -907,6 +905,7 @@ function Armas.iniciar()
 		ultimoTiro[tool] = agora
 		tool:SetAttribute("Municao", municao - 1)
 		gastarUso(player, tool) -- durabilidade (Config.Durabilidade)
+		Eventos.disparar(player, "tiro", 1) -- tutorial: treino de mira
 		if Estado.encerrarProtecao(player) then
 			Remotes.notificar(player, "Você atirou: sua proteção acabou.", Remotes.Cores.Amarelo)
 		end

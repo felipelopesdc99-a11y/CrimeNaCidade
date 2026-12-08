@@ -23,6 +23,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -680,7 +681,7 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 	v.prompt.Triggered:Connect(function(quem)
 		local h = quem.Character and quem.Character:FindFirstChildOfClass("Humanoid")
 		if quem ~= player and v.trancado then
-			Remotes.notificar(quem, "🔒 Trancado: esse veículo é de " .. player.DisplayName .. ".", Remotes.Cores.Vermelho)
+			Remotes.notificar(quem, "🔒 Trancado: esse veículo é de " .. NomeJogador.de(player) .. ".", Remotes.Cores.Vermelho)
 			return
 		end
 		if h and h.Health > 0 and not h.SeatPart and not v.banco.Occupant then
@@ -717,7 +718,7 @@ function Veiculos.chamar(player: Player, id: string): (boolean, string)
 		if ocupante and quem ~= player and v.trancado then
 			tirarDoBanco(v.banco, ocupante) -- trancado: encostou e sentou sem ser o dono, tira
 			if quem then
-				Remotes.notificar(quem, "🔒 Trancado: esse veículo é de " .. player.DisplayName .. ".", Remotes.Cores.Vermelho)
+				Remotes.notificar(quem, "🔒 Trancado: esse veículo é de " .. NomeJogador.de(player) .. ".", Remotes.Cores.Vermelho)
 			end
 			return
 		end

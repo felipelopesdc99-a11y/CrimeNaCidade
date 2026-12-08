@@ -147,8 +147,8 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
   velocidade só +25%, pedido do Felipe). Testado: nível 100 = vida 200, energia 200, bolsa $3.000, andar 20, correr 32,5.
 - **Energia** (02/12/2026): correr gasta 12/s (~8 s), rolar 20, soco 8 (era 3; 04/12 o Felipe pediu para gastar mais),
   tiro 6 (semi) / 2,5 por bala (automáticas; ×3 desde 04/12, pedido do Felipe); recarga 9/s depois de 1,5 s sem gastar (era 16/s e 1 s) e atirando a energia NÃO recarrega (`Config.Mira.energiaTiro*`, `Movimento.cansar`).
-- **Menu de dev** (Sistemas/Dev.lua + Cliente/DevUI.lua): botão 🛠 DEV ou F2; só para `Config.Dev.ids` e só no Studio
-  (servidor confere). Dinheiro, infinito, bolsa cheia, armas+munição, itens, todos os veículos, nível, curar.
+- **Menu de dev: APAGADO** (08/12/2026, lançamento). Para testar no Studio, dê dinheiro/armas/itens com um `Script`
+  temporário no ServerScriptService (`Inventario.adicionarArma` + `Armas.darArma`, `Inventario.adicionar`, `Dados.addDinheiro`).
 - **Missões** (Missoes.lua): 7 missões em cadeia (Config.Missoes), mostradas no celular e no painel.
 - **Etiqueta acima da cabeça** (Etiquetas.lua): "05 | Nick", vermelho bandido / azul policial (Config.CorEtiqueta).
 - **Salvamento** (Dados.lua, DataStore "CrimeCidade_v2"): banco, inventário, sujo, esconderijo, habilidades, personagem, missões
@@ -1493,8 +1493,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   casa, ZonasSeguras, explosão da granada). Testado: teleporte de cliente e voo lento puxados; andar, correr,
   MoveTo e trabalhar não puxam.
 - **Eventos** (`Servicos/Eventos.lua`): `Eventos.disparar(player, nome, qtd)` / `Eventos.ouvir(f)`. Tudo do
-  `Missoes.registrar` passa por ele, mais "boneco" (acerto em "Boneco de treino", Armas.aplicarDano, antes da zona
-  segura) e "caixa" (Saque.revirar). **Não apague o Bonecos.server.lua**: o tutorial usa os bonecos.
+  `Missoes.registrar` passa por ele, mais "tiro" (cada tiro válido no Disparar do Armas.lua; os bonecos de treino
+  foram apagados em 08/12/2026) e "caixa" (Saque.revirar).
 - **Tela de carregamento** (`src/ReplicatedFirst/TelaCarregamento.client.lua`, novo no default.project.json):
   some quando game:IsLoaded + `workspace.CidadeGerada` + a TelaInicial do menu existem (máx. 35 s, mín. 3 s);
   nome pt/en, barra por etapas, prédios em silhueta, dicas trocando a cada 5 s. Sem Config (ainda não chegou).
@@ -1828,3 +1828,22 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   em `entregas/Capas/logo/logo_pt/en.png`; imagem com outro nome vira ícone se for quadrada). Os pedidos ao GPT foram
   reescritos assim (8 cenas: rolê com 2 carros, assalto à conveniência, lavagem na máquina de lavar, pescaria, posto,
   briga de bairro, barbearia) e pedem a imagem SEM texto: eu ponho o logo.
+
+## Pronto para lançar 2: sem DEV, sem bonecos, nome no jogo, peixes (08/12/2026, testado no Play)
+- Pedido do Felipe: "libera para escolher um nome ingame, tira o painel dev... tira os 3 bonecos de treino, deixa o
+  jogo pronto para lançamento com os peixes, podendo vender peixes... deixe só o jogo como é pra ser jogado".
+- **Apagados**: `Sistemas/Dev.lua`, `Cliente/DevUI.lua`, remote `Dev`, `Config.Dev` e `Bonecos.server.lua` (no `src/` e
+  no Studio). `Config.LojaRobux.testeNoStudio = false` (item de Robux com id 0 não sai mais de graça nem no Studio; para
+  testar a loja, ponha `true` só durante o teste). A oferta do Kit Revanche só aparece com o id do produto criado.
+- **Tutorial**: o passo "Treine a mira" agora conta **3 tiros** (evento "tiro") em vez de acertos nos bonecos; a área do
+  tutorial é o spawn + posto + loja de armas + `area.margem`.
+- **Nome no jogo** (`Sistemas/NomeRP.lua` + `ReplicatedStorage/NomeJogador.lua` + `Config.NomeRP` + RemoteFunction
+  `Nome`): campo ✏ em cima da prévia do boneco na tela de entrada e no 👕 Estilo (não aparece na barbearia/lojas); vale
+  ao apertar JOGAR/SALVAR. 3–16 letras (com acento), números, espaço, `_ - .`; passa no **filtro de texto da Roblox**
+  (se o filtro mexer em algo, recusa); trocar de novo só depois de 300 s. Atributo `NomeRP`, salvo em Dados "NomeRP" e
+  filtrado de novo ao entrar. **Todo lugar que mostra nome usa `NomeJogador.de(player)`** (etiqueta, lista de abates,
+  tela de morte, caído/finalização, procurados, facção, ranking, imóveis, avisos): código novo que mostra o nome de um
+  jogador deve usar isso, não `DisplayName`. Testado: "ab" recusado, "x@y" recusado, "Zé Pólvora" aceito e na
+  etiqueta ("01 | Zé Pólvora"), troca seguida recusada pela espera.
+- **Peixes**: vender já existia (E no **Seu Bené**, NPC da peixaria, "Vender peixes": tudo de uma vez, dinheiro LIMPO no
+  banco). Testado: 3 lambaris + 1 dourado = +$325.

@@ -7,19 +7,14 @@ local Config = {}
 
 Config.NomeDataStore = "CrimeCidade_v2" -- trocar o nome zera os saves (útil em testes)
 
--- MENU DE DEV (botão 🛠 DEV no canto esquerdo, ou tecla F2): dinheiro, armas, itens, veículos, nível.
--- Só aparece para os UserIds abaixo, e só no Studio (o servidor confere; ninguém mais consegue usar).
--- foraDoStudio = true libera também no jogo publicado (cuidado: o que ganhar lá fica salvo).
-Config.Dev = {
-	ids = { 11747125903 }, -- conta do Felipe no Studio
-	foraDoStudio = false,
-}
+-- NOME NO JOGO (Sistemas/NomeRP.lua): escolhido na tela de entrada / 👕 Estilo, passa no filtro de texto da Roblox
+Config.NomeRP = { min = 3, max = 16, espera = 300 } -- letras; `espera` = segundos entre uma troca e outra
 Config.DinheiroInicial = 0 -- começa sem nada: trabalhe no posto ou no restaurante
 Config.TempoRespawn = 5 -- segundos depois de morrer
 
 -- OFERTA AO MORRER (Cliente/OfertaMorte.lua): janelinha com um kit barato de Robux (Config.LojaRobux, chave `produto`).
 -- Só quando morre por outro jogador, no máximo uma vez a cada `intervalo` segundos; fica `duracao` s (passa do renascer).
--- Sem id do produto (jogo não publicado) só aparece no Studio.
+-- Sem id do produto (jogo não publicado) não aparece.
 Config.OfertaMorte = { produto = "KitRevanche", atraso = 1.2, duracao = 20, intervalo = 600, soAbatido = true }
 
 -- COMBATE (tela de morte, indicador de dano, "Em Combate"): Cliente/Combate.lua
@@ -2316,9 +2311,9 @@ Config.Tutorial = {
 		{ id = "equipar", tipo = "cliente", titulo = "Pegue sua arma", presente = { arma = "Pistola", municao = "Municao9mm", qtd = 30 },
 			texto = "🎁 Você ganhou uma GLOCK e 30 balas! Aperte 2 para pegar a arma (1 = punhos). Aperte o mesmo número de novo para guardar.",
 			textoToque = "🎁 Você ganhou uma GLOCK e 30 balas! Toque nela na barra de armas (embaixo) para pegar." },
-		{ id = "treino", tipo = "evento", evento = "boneco", meta = 3, titulo = "Treine a mira", premio = { xp = 40 },
-			texto = "Os BONECOS DE TREINO ficam do lado da loja. Segure o BOTÃO DIREITO para mirar (o tiro fica bem mais certeiro) e clique para atirar. Acerte 3 tiros. R recarrega.",
-			textoToque = "Os BONECOS DE TREINO ficam do lado da loja. Toque em 🎯 para mirar e SEGURE o botão vermelho para atirar. Acerte 3 tiros. 🔄 recarrega." },
+		{ id = "treino", tipo = "evento", evento = "tiro", meta = 3, titulo = "Treine a mira", premio = { xp = 40 },
+			texto = "Segure o BOTÃO DIREITO para mirar (o tiro fica bem mais certeiro) e clique para atirar. Dê 3 tiros. R recarrega.",
+			textoToque = "Toque em 🎯 para mirar e SEGURE o botão vermelho para atirar. Dê 3 tiros. 🔄 recarrega." },
 		{ id = "caixa", tipo = "evento", evento = "caixa", meta = 1, titulo = "Reviste uma caixa", premio = { xp = 30 },
 			texto = "Caixas 📦 e baús 🧰 ficam DENTRO das lojas e de casas abandonadas (tem dentro da loja de armas). Segure E para revirar: sai dinheiro sujo, itens para vender e, com sorte, uma CHAVE de cofre (1%)." },
 		{ id = "missoes", tipo = "cliente", titulo = "Veja suas missões",
@@ -2624,7 +2619,7 @@ end
 	conta mesmo offline e, quando acaba, o item sai (a Mansão VIP devolve a casa que a pessoa tinha antes).
 ]]
 Config.LojaRobux = {
-	testeNoStudio = true,
+	testeNoStudio = false, -- true = no Studio o item com id 0 sai de graça (só para testar; deixe false no lançamento)
 	-- VIP (Felipe, 08/12/2026): "VIP agora 1.5xp 1.5dinheiro todas atividades" (o XP em dobro saiu da loja).
 	-- `xp` multiplica todo XP; `dinheiro` multiplica o dinheiro GANHO em atividades (trabalhos, missões, caixas, cofres,
 	-- banco, receptador, contrabando, pesca, recompensa) — Config.ganhoVip. Lavar/guardar/pegar do chão não multiplica.

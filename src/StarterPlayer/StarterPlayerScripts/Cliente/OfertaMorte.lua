@@ -67,7 +67,7 @@ function OfertaMorte.iniciar()
 	if not item then
 		return
 	end
-	if (not item.id or item.id <= 0) and not RunService:IsStudio() then
+	if not item.id or item.id <= 0 then
 		return -- produto ainda não criado no Creator Hub: sem oferta
 	end
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")

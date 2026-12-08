@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local Niveis = require(ReplicatedStorage.Niveis)
@@ -53,7 +54,7 @@ local function nomeDe(userId: number): string
 		return nomes[userId]
 	end
 	local p = Players:GetPlayerByUserId(userId)
-	local ok, n = true, p and p.DisplayName
+	local ok, n = true, p and NomeJogador.de(p)
 	if not n then
 		ok, n = pcall(Players.GetNameFromUserIdAsync, Players, userId)
 	end
@@ -203,7 +204,7 @@ local function atualizarListas()
 				for _, p in Players:GetPlayers() do
 					local s = stats[p]
 					local v = if l.id == "dinheiro" then Dados.getDinheiro(p) elseif l.id == "abates" then (s and s.abates or 0) else xpDe(p)
-					table.insert(entradas, { nome = p.DisplayName, valor = v })
+					table.insert(entradas, { nome = NomeJogador.de(p), valor = v })
 				end
 			else
 				for id, m in memoriaFac do

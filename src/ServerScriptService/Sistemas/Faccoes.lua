@@ -18,6 +18,7 @@ local TextService = game:GetService("TextService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -45,8 +46,8 @@ local function nomeDe(userId: number): string
 	end
 	local p = Players:GetPlayerByUserId(userId)
 	if p then
-		nomesCache[userId] = p.DisplayName
-		return p.DisplayName
+		nomesCache[userId] = NomeJogador.de(p)
+		return NomeJogador.de(p)
 	end
 	local ok, n = pcall(Players.GetNameFromUserIdAsync, Players, userId)
 	nomesCache[userId] = if ok then n else ("#" .. userId)
@@ -331,7 +332,7 @@ function ACOES.convidar(player: Player, userId)
 		return false, "Jogador não encontrado neste servidor."
 	end
 	if doJogador[alvo] then
-		return false, alvo.DisplayName .. " já está numa facção."
+		return false, NomeJogador.de(alvo) .. " já está numa facção."
 	end
 	if contar(doc) >= vagas(doc) then
 		return false, ("A facção está cheia (%d vagas). Compre mais vagas no app 👥 Facção."):format(vagas(doc))
@@ -339,8 +340,8 @@ function ACOES.convidar(player: Player, userId)
 	convites[alvo] = convites[alvo] or {}
 	convites[alvo][id] = true
 	publicar(alvo)
-	Remotes.notificar(alvo, ("👥 %s convidou você para a facção %s. Abra o app Facção (TAB)."):format(player.DisplayName, doc.nome), Remotes.Cores.Amarelo)
-	return true, "Convite enviado para " .. alvo.DisplayName .. "."
+	Remotes.notificar(alvo, ("👥 %s convidou você para a facção %s. Abra o app Facção (TAB)."):format(NomeJogador.de(player), doc.nome), Remotes.Cores.Amarelo)
+	return true, "Convite enviado para " .. NomeJogador.de(alvo) .. "."
 end
 
 function ACOES.aceitar(player: Player, id)
@@ -492,7 +493,7 @@ function ACOES.enviar(player: Player, arg)
 	if alvo ~= player then
 		Remotes.notificar(alvo, ("👥 O líder te mandou %s do caixa da facção."):format("$" .. valor), Remotes.Cores.Verde)
 	end
-	return true, ("%s enviado para %s."):format("$" .. valor, alvo.DisplayName)
+	return true, ("%s enviado para %s."):format("$" .. valor, NomeJogador.de(alvo))
 end
 
 -- líder compra mais uma vaga (até F.maxMembros): paga com o caixa da facção; se não der, com o banco dele

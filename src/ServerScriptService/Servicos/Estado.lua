@@ -125,7 +125,7 @@ end
 -- Atirar, assaltar ou algemar encerra a proteção na hora
 function Estado.encerrarProtecao(player: Player): boolean
 	if player:GetAttribute("EmTutorial") then
-		return false -- no tutorial a proteção não acaba (ele treina tiro nos bonecos)
+		return false -- no tutorial a proteção não acaba (ele treina o tiro)
 	end
 	if not Estado.protegido(player) then
 		return false

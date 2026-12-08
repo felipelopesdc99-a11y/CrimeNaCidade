@@ -4,6 +4,7 @@
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -243,7 +244,7 @@ function Loja.iniciar()
 			Remotes.notificar(player, ("%s %s: saiu %s %s!"):format(caixa.emoji, caixa.nome, nome, nomeRaridade(sorteio)),
 				if fogo or sorteio ~= "comum" then (Config.Raridades[sorteio] or Config.Raridades.comum).cor else Remotes.Cores.Verde)
 			if fogo then
-				Remotes.notificarTodos(("🎁 %s tirou %s numa %s!"):format(player.DisplayName, nome, caixa.nome), Remotes.Cores.Amarelo)
+				Remotes.notificarTodos(("🎁 %s tirou %s numa %s!"):format(NomeJogador.de(player), nome, caixa.nome), Remotes.Cores.Amarelo)
 			end
 			if Inventario.temArma(player, arma) then
 				local fica, melhorou = Inventario.definirRaridade(player, arma, sorteio)

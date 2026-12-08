@@ -62,6 +62,7 @@ local FUNDO_LINHA = Color3.fromRGB(40, 42, 56)
 local LARGURA, ALTURA = 320, 600
 local ICONE = 62 -- tamanho do ícone que abre o celular (meio da lateral direita)
 local TweenService = game:GetService("TweenService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 function InventarioUI.iniciar(gui: ScreenGui)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -756,7 +757,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			for _, p in game:GetService("Players"):GetPlayers() do
 				if p ~= player and (p:GetAttribute("FaccaoId") or "") == "" then
 					alguem = true
-					linha(p.DisplayName, "Sem facção", {
+					linha(NomeJogador.de(p), "Sem facção", {
 						{ rotulo = "Convidar", cor = VERDE, acao = function() pedirFaccao("convidar", p.UserId) end },
 					})
 				end
@@ -920,7 +921,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 			local dele = e.p.Character and e.p.Character:FindFirstChild("HumanoidRootPart")
 			local dist = if meu and dele then ("%d m"):format(math.floor(((meu :: BasePart).Position - (dele :: BasePart).Position).Magnitude * 0.28)) else "?"
 			local faccao = e.p:GetAttribute("Faccao") or ""
-			linha(("%d. %s %s"):format(i, string.rep("⭐", e.e), e.p.DisplayName),
+			linha(("%d. %s %s"):format(i, string.rep("⭐", e.e), NomeJogador.de(e.p)),
 				("💰 $%d  ·  📍 %s%s"):format(e.valor, dist, if faccao ~= "" then "  ·  [" .. faccao .. "]" else ""), nil)
 		end
 		secao("COMO FUNCIONA")

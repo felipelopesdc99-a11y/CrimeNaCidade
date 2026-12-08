@@ -23,8 +23,8 @@ if not pasta then
 	pasta.Parent = ReplicatedStorage
 end
 
-local EVENTOS = { "EscolherTime", "Disparar", "Recarregar", "EfeitoTiro", "Prender", "Notificar", "AbrirLoja", "Agachar", "Rolar", "Inventario", "InventarioAcao", "Energia", "DistribuirPonto", "Alerta", "Socar", "Veiculo", "Dev", "Acerto", "Mirar", "Abate", "Acessorio", "Barbearia", "Dano", "Morte", "Guarda", "Utilitario", "Explosao", "Dica", "Buzina", "Tutorial", "LojaVisual", "Idioma" }
-local FUNCOES = { "Comprar", "Faccao", "Ranking", "Visual", "Imovel", "LojaRobux", "SaqueChao", "Indicacao" }
+local EVENTOS = { "EscolherTime", "Disparar", "Recarregar", "EfeitoTiro", "Prender", "Notificar", "AbrirLoja", "Agachar", "Rolar", "Inventario", "InventarioAcao", "Energia", "DistribuirPonto", "Alerta", "Socar", "Veiculo", "Acerto", "Mirar", "Abate", "Acessorio", "Barbearia", "Dano", "Morte", "Guarda", "Utilitario", "Explosao", "Dica", "Buzina", "Tutorial", "LojaVisual", "Idioma" }
+local FUNCOES = { "Comprar", "Faccao", "Ranking", "Visual", "Imovel", "LojaRobux", "SaqueChao", "Indicacao", "Nome" }
 
 ------------------------------------------------------------------------ limites
 local PADRAO_EVENTO = { taxa = 15, pico = 30 }

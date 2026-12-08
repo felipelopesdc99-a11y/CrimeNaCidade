@@ -1,6 +1,6 @@
 --[[
 	EVENTOS DO JOGADOR (ponte simples entre sistemas, sem um precisar do outro).
-	Eventos.disparar(player, nome, quantidade) — trabalho, boneco (acertou boneco de treino), caixa (revirou caixa/baú),
+	Eventos.disparar(player, nome, quantidade) — trabalho, tiro (deu um tiro), caixa (revirou caixa/baú),
 	e tudo que passa por Missoes.registrar (compraArma, vitrine, venda, lavagem, banco, abate).
 	Eventos.ouvir(funcao(player, nome, quantidade)) — o Tutorial escuta aqui.
 ]]

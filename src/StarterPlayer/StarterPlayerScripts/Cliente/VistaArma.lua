@@ -15,6 +15,7 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local PoseArma = require(ReplicatedStorage:WaitForChild("PoseArma"))
@@ -720,7 +721,7 @@ function VistaArma.abate(matador: string, vitima: string, arma: string, raridade
 	if not listaAbates then
 		return
 	end
-	local eu = player.DisplayName
+	local eu = NomeJogador.de(player)
 	-- nome da arma na cor da raridade (pedido do Felipe, 04/12/2026): comum verde, raro azul, épico roxo,
 	-- lendário dourado (`corAbate` em Config.Raridades passa por cima da `cor`); sem raridade = cinza
 	local r = raridade and Config.Raridades[raridade]

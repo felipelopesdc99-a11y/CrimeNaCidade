@@ -26,6 +26,7 @@ local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -193,7 +194,7 @@ end
 local function nomeDe(userId: number): string
 	local p = Players:GetPlayerByUserId(userId)
 	if p then
-		return p.DisplayName
+		return NomeJogador.de(p)
 	end
 	local ok, n = pcall(Players.GetNameFromUserIdAsync, Players, userId)
 	return if ok and n then n else "um amigo"

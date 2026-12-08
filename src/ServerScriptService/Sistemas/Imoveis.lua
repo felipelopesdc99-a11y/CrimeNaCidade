@@ -16,6 +16,7 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local B = require(ReplicatedStorage.BairroNobre)
@@ -340,7 +341,7 @@ local function atualizarPlaca(lote)
 		p.fundo.BackgroundColor3 = Color3.fromRGB(30, 40, 60)
 		local vip = dados[lote.dono] and dados[lote.dono].tipo and I.tipos[dados[lote.dono].tipo].vip
 		p.fundo.BackgroundColor3 = if vip then Color3.fromRGB(60, 44, 8) else p.fundo.BackgroundColor3
-		p.fundo.Titulo.Text = (if vip then "💎 MANSÃO VIP DE " elseif lote.def.tipo == "mansao" then "MANSÃO DE " else "CASA DE ") .. string.upper(lote.dono.DisplayName)
+		p.fundo.Titulo.Text = (if vip then "💎 MANSÃO VIP DE " elseif lote.def.tipo == "mansao" then "MANSÃO DE " else "CASA DE ") .. string.upper(NomeJogador.de(lote.dono))
 		p.fundo.Linha1.Text = "Propriedade particular"
 		p.fundo.Linha2.Text = "🔒 Só o dono entra"
 		p.prompt.Enabled = false
@@ -353,7 +354,7 @@ local function atualizarPlaca(lote)
 		p.prompt.ObjectText = tipo.nome .. " " .. lote.def.id
 	end
 	lote.modelo:SetAttribute("Dono", if lote.dono then lote.dono.UserId else 0)
-	lote.modelo:SetAttribute("DonoNome", if lote.dono then lote.dono.DisplayName else "")
+	lote.modelo:SetAttribute("DonoNome", if lote.dono then NomeJogador.de(lote.dono) else "")
 end
 
 ------------------------------------------------------------------------ porta, cofre e garagem
@@ -642,7 +643,7 @@ local function enfeitarVip(lote, ligar: boolean)
 	t.Font = Enum.Font.GothamBlack
 	t.TextScaled = true
 	t.TextColor3 = OURO
-	t.Text = "💎 MANSÃO VIP · " .. string.upper(lote.dono and lote.dono.DisplayName or "")
+	t.Text = "💎 MANSÃO VIP · " .. string.upper(lote.dono and NomeJogador.de(lote.dono) or "")
 	t.Parent = gui
 	-- tapete vermelho do portão até a porta, com 2 colunas douradas
 	caixaL(pasta, l, r[1] + 28.5, r[1] + 33.5, 0.46, 0.52, 0.5, r[3] - 0.5, Color3.fromRGB(170, 20, 30), MAT.Fabric, false)

@@ -22,6 +22,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local NomeJogador = require(ReplicatedStorage:WaitForChild("NomeJogador"))
 -- nome do jogo (em português: o Cliente/Idioma.lua troca para "KINGS OF THE CITY" / "REYES DE LA CIUDAD")
 local NOME_JOGO = Config.NomeJogo.pt
 local UI = require(script.Parent.UI)
@@ -47,6 +48,7 @@ function Menu.iniciar(gui: ScreenGui)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local entrar = remotes:WaitForChild("EscolherTime")
 	local funcVisual = remotes:WaitForChild("Visual")
+	local funcNome = remotes:WaitForChild("Nome") -- nome no jogo (Sistemas/NomeRP.lua)
 
 	local escolha = table.clone(V.padrao)
 	local modo = "entrar"
@@ -210,9 +212,27 @@ function Menu.iniciar(gui: ScreenGui)
 	local mundoVp = UI.novo("WorldModel", { Parent = vp })
 	local cameraVp = UI.novo("Camera", { FieldOfView = 30, CFrame = CFrame.lookAt(Vector3.new(0, 0.6, -16), Vector3.new(0, -0.2, 0)), Parent = vp })
 	vp.CurrentCamera = cameraVp
-	UI.texto({
-		Size = UDim2.new(1, -40, 0, 30), Position = UDim2.fromOffset(20, 18), Text = player.DisplayName, Font = Enum.Font.GothamBlack, Parent = palco,
+	-- NOME NO JOGO: campo em cima da prévia (vale ao apertar JOGAR / SALVAR; o servidor filtra)
+	local caixaNome = UI.novo("Frame", {
+		Size = UDim2.new(1, -40, 0, 36), Position = UDim2.fromOffset(20, 14), BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.55, Parent = palco,
 	})
+	UI.cantos(caixaNome, 10)
+	UI.texto({
+		Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, -32, 0, 5), Text = "✏", TextColor3 = C.cinza, Parent = caixaNome,
+	})
+	local campoNome = UI.novo("TextBox", {
+		Size = UDim2.new(1, -50, 1, -8), Position = UDim2.fromOffset(12, 4), BackgroundTransparency = 1,
+		Text = NomeJogador.de(player), PlaceholderText = "Escolha seu nome", ClearTextOnFocus = false,
+		Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Color3.new(1, 1, 1),
+		PlaceholderColor3 = C.cinza, TextXAlignment = Enum.TextXAlignment.Left, Parent = caixaNome,
+	})
+	campoNome:SetAttribute("SemTraducao", true)
+	player:GetAttributeChangedSignal("NomeRP"):Connect(function()
+		if not campoNome:IsFocused() then
+			campoNome.Text = NomeJogador.de(player)
+		end
+	end)
 	local carregando = UI.texto({
 		Size = UDim2.fromOffset(200, 20), Position = UDim2.new(0.5, -100, 0.5, -10), Text = "Carregando...", TextScaled = false,
 		TextSize = 16, TextColor3 = C.cinza, Parent = palco,
@@ -578,6 +598,8 @@ function Menu.iniciar(gui: ScreenGui)
 			elseif infoLoja then infoLoja.subtitulo
 			else "Mude o visual do seu personagem"
 		aviso.Visible = modo == "entrar"
+		caixaNome.Visible = not barbeiro and infoLoja == nil -- o nome só muda na entrada e no 👕 Estilo
+		campoNome.Text = NomeJogador.de(player)
 		botaoAvatar.Visible = soUmaAba == nil
 		-- na barbearia só aparece a aba Cabelo; numa loja, só a aba dela
 		for id, a in botoesAbas do
@@ -640,6 +662,18 @@ function Menu.iniciar(gui: ScreenGui)
 				end
 				ocupado = false
 				return
+			end
+			-- nome novo? o servidor confere e filtra antes de entrar
+			local nome = campoNome.Text:gsub("^%s+", ""):gsub("%s+$", "")
+			if nome ~= NomeJogador.de(player) then
+				local ok, msg = funcNome:InvokeServer("trocar", nome)
+				if not ok then
+					subtitulo.Text = "✏ " .. tostring(msg or "Esse nome não serve")
+					subtitulo.TextColor3 = C.vermelho
+					textoPrincipal.Text = textoBotao()
+					ocupado = false
+					return
+				end
 			end
 			funcVisual:InvokeServer("salvar", escolha)
 			ocupado = false

@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local GolpeBranco = require(ReplicatedStorage.GolpeBranco)
@@ -218,7 +219,7 @@ local function finalizar(quem: Player, vitima: Player)
 			and quem.Parent ~= nil
 		if valido and Caido.esta(humV) and vitima.Parent ~= nil then
 			matar(vitima, humV, quem, nomeDoAbate(tipo, info))
-			Remotes.notificar(quem, ("Finalizou %s!"):format(vitima.DisplayName), Remotes.Cores.Amarelo)
+			Remotes.notificar(quem, ("Finalizou %s!"):format(NomeJogador.de(vitima)), Remotes.Cores.Amarelo)
 		elseif humV.Health > 0 and pv.Parent then
 			-- quem ia finalizar morreu/caiu no meio: a vítima continua caída (e pode ser finalizada por outro)
 			pv:SetAttribute("SendoFinalizado", nil)
@@ -256,7 +257,7 @@ function Caido.derrubar(vitima: Player, hum: Humanoid, atacante: Player, _arma: 
 		local p = Instance.new("ProximityPrompt")
 		p.Name = "Finalizar"
 		p.ActionText = "Finalizar"
-		p.ObjectText = vitima.DisplayName
+		p.ObjectText = NomeJogador.de(vitima)
 		p.KeyboardKeyCode = Enum.KeyCode.E
 		p.HoldDuration = C.finalizar.segurar
 		p.MaxActivationDistance = C.finalizar.distancia
@@ -267,7 +268,7 @@ function Caido.derrubar(vitima: Player, hum: Humanoid, atacante: Player, _arma: 
 		end)
 		p.Parent = raiz
 	end
-	Remotes.notificar(atacante, ("%s caiu! Segure E perto dele para finalizar"):format(vitima.DisplayName), Remotes.Cores.Amarelo)
+	Remotes.notificar(atacante, ("%s caiu! Segure E perto dele para finalizar"):format(NomeJogador.de(vitima)), Remotes.Cores.Amarelo)
 end
 
 -- dano de jogador em quem já está caído: devolve quanto tirou

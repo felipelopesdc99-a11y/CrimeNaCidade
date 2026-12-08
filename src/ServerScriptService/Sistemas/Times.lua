@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local Teams = game:GetService("Teams")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage.Config)
 local Remotes = require(ServerScriptService.Servicos.Remotes)
@@ -26,6 +27,7 @@ local Dicas = require(ServerScriptService.Sistemas.Dicas)
 local Indicacoes = require(ServerScriptService.Sistemas.Indicacoes)
 local Tutorial = require(ServerScriptService.Sistemas.Tutorial)
 local IdiomaJogador = require(ServerScriptService.Sistemas.IdiomaJogador)
+local NomeRP = require(ServerScriptService.Sistemas.NomeRP)
 local LojaRobux = require(ServerScriptService.Sistemas.LojaRobux)
 
 local Times = {}
@@ -98,7 +100,7 @@ local function aoPersonagem(player: Player, personagem: Model)
 				Personagem.ganhar(assassino, Config.Personagem.xp.abate)
 				Missoes.registrar(assassino, "abate", 1)
 				Ranking.abate(assassino, player)
-				Remotes.notificar(assassino, ("Abateu %s! +%d XP"):format(player.DisplayName, Config.Personagem.xp.abate), Remotes.Cores.Amarelo)
+				Remotes.notificar(assassino, ("Abateu %s! +%d XP"):format(NomeJogador.de(player), Config.Personagem.xp.abate), Remotes.Cores.Amarelo)
 			end
 		end
 		task.delay(Config.TempoRespawn, function()
@@ -137,6 +139,7 @@ local function aoEntrar(player: Player)
 	Indicacoes.carregar(player, salvo) -- código de amigo / convite (sem esperar o DataStore)
 	LojaRobux.carregarRecibos(player, salvo and salvo.RecibosLoja) -- cópia dos recibos de Robux (nunca entrega 2x)
 	IdiomaJogador.carregar(player, salvo and salvo.Idioma) -- idioma escolhido no celular (pt/en/es)
+	NomeRP.carregar(player, salvo and salvo.NomeRP) -- nome escolhido no jogo
 	Tutorial.carregar(player, salvo and salvo.Tutorial, salvo ~= nil) -- 🎓 tutorial guiado (só para quem é novo)
 	Estado.setBolsa(player, (salvo and salvo.Sujo) or 0)
 	player:SetAttribute("SujoGuardado", (salvo and salvo.SujoGuardado) or 0)

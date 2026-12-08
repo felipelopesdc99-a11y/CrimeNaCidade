@@ -3,7 +3,7 @@
 	- Quem entra pela 1ª vez (sem save) começa no passo 1. Quem já jogava fica com o tutorial concluído
 	  (pode refazer pelo app 📖 Guia: "reiniciar"; refazendo, não ganha prêmio nem presente de novo).
 	- Atributos no jogador: TutorialPasso (0 = desligado) e TutorialProgresso.
-	- Passos "evento" contam pelo Eventos (trabalho, boneco, caixa...); "chegar" o servidor confere a distância;
+	- Passos "evento" contam pelo Eventos (trabalho, tiro, caixa...); "chegar" o servidor confere a distância;
 	  "info" e "cliente" o cliente avisa pelo remote Tutorial ("ok" / "cliente", id) — só valem no passo certo.
 	- Salvo em Dados "Tutorial" = { passo, progresso, feito, premiado, presente, pago }.
 	- ANTI-FARM (07/12/2026): o presente (Glock + balas) sai UMA vez na vida (`presente`) e o prêmio de cada passo
@@ -245,7 +245,7 @@ function ACOES.reiniciar(player: Player)
 	end
 end
 
--- ÁREA DO TUTORIAL: retângulo (x, z) com o spawn, os lugares de Config.Tutorial.area e os bonecos de treino
+-- ÁREA DO TUTORIAL: retângulo (x, z) com o spawn e os lugares de Config.Tutorial.area
 local area = nil
 local function calcularArea()
 	local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
@@ -269,11 +269,6 @@ local function calcularArea()
 	for _, id in T.area.lugares do
 		local l = lugarPorId(id)
 		somarObjeto(l and workspace:FindFirstChild(l.alvo))
-	end
-	for _, filho in workspace:GetChildren() do
-		if filho.Name == "Boneco de treino" then
-			somarObjeto(filho)
-		end
 	end
 	if x0 == math.huge then
 		return nil

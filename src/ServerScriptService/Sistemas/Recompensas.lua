@@ -14,6 +14,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local NomeJogador = require(game:GetService("ReplicatedStorage"):WaitForChild("NomeJogador")) -- nome escolhido no jogo
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Dados = require(ServerScriptService.Servicos.Dados)
@@ -55,7 +56,7 @@ local function atualizar(player: Player, avisar: boolean)
 	player:SetAttribute("Recompensa", valor)
 	if avisar and e > antes then
 		Remotes.notificarTodos(("🎯 %s agora é PROCURADO %s · recompensa %s"):format(
-			player.DisplayName, string.rep("⭐", e), "$" .. valor), Remotes.Cores.Vermelho)
+			NomeJogador.de(player), string.rep("⭐", e), "$" .. valor), Remotes.Cores.Vermelho)
 	end
 end
 
@@ -76,7 +77,7 @@ local function aoMorrer(vitima: Player, assassino: Player?)
 				valor = Config.ganhoVip(assassino, valor) -- VIP ganha 50% a mais
 				Dados.addDinheiro(assassino, valor)
 				Remotes.notificarTodos(("💰 %s pegou a recompensa de $%d pela cabeça de %s"):format(
-					assassino.DisplayName, valor, vitima.DisplayName), Remotes.Cores.Amarelo)
+					NomeJogador.de(assassino), valor, NomeJogador.de(vitima)), Remotes.Cores.Amarelo)
 			end
 		elseif not eraProcurado then
 			local chave = assassino.UserId .. ":" .. vitima.UserId
@@ -232,7 +233,7 @@ local function atualizarQuadro()
 	for i = 1, 10 do
 		local e = l[i]
 		if e then
-			linhasQuadro[i].Text = ("%d. %s  %s  ·  $%d"):format(i, string.rep("⭐", e.estrelas), e.player.DisplayName, e.valor)
+			linhasQuadro[i].Text = ("%d. %s  %s  ·  $%d"):format(i, string.rep("⭐", e.estrelas), NomeJogador.de(e.player), e.valor)
 		elseif i == 1 then
 			linhasQuadro[i].Text = "Ninguém procurado neste servidor"
 		else
