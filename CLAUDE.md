@@ -1828,6 +1828,18 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   em `entregas/Capas/logo/logo_pt/en.png`; imagem com outro nome vira ícone se for quadrada). Os pedidos ao GPT foram
   reescritos assim (8 cenas: rolê com 2 carros, assalto à conveniência, lavagem na máquina de lavar, pescaria, posto,
   briga de bairro, barbearia) e pedem a imagem SEM texto: eu ponho o logo.
+- **Prints do estilo 3** (08/12/2026) em `entregas/Capas/prints_v3/`: icone_sorriso (Bairro Nobre, maço na mão),
+  miniatura_assalto (caixa da lojinha do posto com as mãos para cima), _pesca (lago, amigo dormindo com "Zzz"),
+  _role (dinheiro voando entre o hipercarro dourado e o Muscle no strip mall PLAZA DO SOL), _barbearia (cliente de
+  durag na cadeira, clone do Neco com tesoura) e _briga (rua de bairro z = 308, de costas atirando de AK, 3 rivais de
+  vermelho atrás de um carro). As capas feitas com eles estão em `entregas/Capas/` (PROVISÓRIAS); as do estilo 2
+  foram para `v2_antigas/`. **O Felipe explicou que as capas de referência NÃO são prints, são arte simulada**: as
+  definitivas saem do GPT, anexando as capas de referência (estilo) + os prints_v3 (personagem e cenário);
+  `PedidosDeImagem_PaginaDoJogo.md` diz qual print anexar em cada pedido e pede para recriar, não copiar o print.
+  Dicas das "estátuas" para foto: roupa 3D em camadas NÃO acompanha o braço girado no clone ancorado (use roupa
+  clássica); no clone de um NPC o sinal do giro do braço é o contrário do clone do jogador; `screen_capture` às vezes
+  trava e o relógio do dia anda (prenda a hora a cada 8 s); `Terrain.Decoration = false` no cliente; os marcadores
+  dos lugares (`PlayerGui.Marcador_*`) voltam sozinhos: apague-os no cliente antes do print.
 
 ## Pronto para lançar 2: sem DEV, sem bonecos, nome no jogo, peixes (08/12/2026, testado no Play)
 - Pedido do Felipe: "libera para escolher um nome ingame, tira o painel dev... tira os 3 bonecos de treino, deixa o
