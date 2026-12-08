@@ -1798,4 +1798,6 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   `AccessoryRigidConstraint` trocado por um "PulsoAcessorio" na peça do braço (ou, no jeito antigo, o AccessoryWeld vira
   Weld "SoldaPulso"). Atributo `NoPulso` no acessório. Conferido: na guarda o relógio acompanha o antebraço.
 - Armas mais baixas na 1ª pessoa: Glock `vista {0.64, -0.97, -1.6}`, Beretta/Revólver/Deagle `{0.63, -0.9, -1.58}`;
-  MP5 `cadencia` 0,095; armas brancas aparecem na 1ª pessoa (`GolpesBrancos.repouso1p`).
+  MP5 `cadencia` 0,095; armas brancas aparecem na 1ª pessoa (`GolpesBrancos.repouso1p`): desde 08/12
+  ("mais pra direita como as armas") no canto de baixo à direita, `mao {0.55, 0.34, -0.3}`, `ponta {0.05, 0.8, -0.6}`
+  (o `ponta` troca a direção do estilo); conferido em print com katana, faca de combate e marreta.

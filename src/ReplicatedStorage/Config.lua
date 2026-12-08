@@ -843,7 +843,9 @@ Config.GolpesBrancos = {
 	fracaoCadencia = 0.92,
 	-- 1ª pessoa (só para quem segura, câmera na cabeça): o descanso sobe/vem para a frente para a arma aparecer na tela
 	-- (mao = {lado, cima, frente negativa} em "braços"; `repouso1p` na arma passa por cima)
-	repouso1p = { mao = { -0.1, 0.32, -0.25 } },
+	-- (Felipe, 08/12/2026: "armas brancas mais pra direita como as armas"): mão no canto de baixo à direita e a ponta
+	-- quase em pé, um pouco para a frente (`ponta` = direção, no lugar da do estilo). Conferido: katana, faca, marreta.
+	repouso1p = { mao = { 0.55, 0.34, -0.3 }, ponta = { 0.05, 0.8, -0.6 } },
 	duracaoMin = 0.3,
 	duracaoMax = 1.3,
 	estilos = {
