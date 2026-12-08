@@ -4,10 +4,14 @@
 	o progresso (1/2, ou a distância até o lugar) e os botões. Passo "chegar" liga o GPS sozinho.
 	Passos "cliente" são conferidos aqui: correr, abrir o celular, pegar a arma, abrir o app Missões.
 	PC: cartão à esquerda, no meio da altura. Celular: no alto, no meio (a esquerda de baixo é do direcional).
+	MEIO OBRIGATÓRIO (07/12/2026): passos "info" viram uma TELA no meio (ScreenGui "TutorialTela") com o boneco
+	parado (raiz ancorada só no cliente) e o botão enchendo enquanto ele lê; na 1ª vez (atributo
+	EmTutorial) não há "Pular tutorial" e o "Pular este passo" só aparece em TutorialPularEm (hora do servidor).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local UI = require(script.Parent.UI)
@@ -19,6 +23,18 @@ local T = Config.Tutorial
 local Tutorial = {}
 
 local LARG = 310
+
+-- passo "info" na tela do meio (boneco parado) só com Config.Tutorial.telaCheia; senão é o cartão com botão
+local function telaCheia(passo): boolean
+	return passo.tipo == "info" and T.telaCheia == true
+end
+
+local function textoDoPasso(passo)
+	if UI.toque() and passo.textoToque then
+		return passo.textoToque
+	end
+	return passo.texto
+end
 
 local function lugarPorId(id: string)
 	for _, l in Config.Mapa.lugares do
@@ -84,6 +100,134 @@ function Tutorial.iniciar(gui: ScreenGui)
 	})
 	local confirmarPular = 0
 
+	-- TELA DAS EXPLICAÇÕES (passos "info"): no meio da tela, fundo escuro, boneco parado ------------------
+	local tela = UI.novo("ScreenGui", {
+		Name = "TutorialTela", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 30, Enabled = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = player:WaitForChild("PlayerGui"),
+	})
+	UI.novo("Frame", {
+		Name = "Fundo", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.4,
+		BorderSizePixel = 0, Active = true, Parent = tela,
+	})
+	local janela = UI.painel({
+		Name = "Janela", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(540, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = C.fundo, BackgroundTransparency = 0.02, Parent = tela,
+	})
+	UI.borda(janela, C.amarelo, 0.15, 2)
+	local escalaJanela = UI.novo("UIScale", { Parent = janela })
+	UI.novo("UIPadding", {
+		PaddingLeft = UDim.new(0, 26), PaddingRight = UDim.new(0, 26), PaddingTop = UDim.new(0, 20), PaddingBottom = UDim.new(0, 22),
+		Parent = janela,
+	})
+	UI.novo("UIListLayout", {
+		Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Parent = janela,
+	})
+	local tNumero = UI.texto({
+		Size = UDim2.new(1, 0, 0, 16), TextScaled = false, TextSize = 13, Font = Enum.Font.GothamBlack,
+		TextColor3 = C.amarelo, LayoutOrder = 1, Parent = janela,
+	})
+	local tIcone = UI.texto({ Size = UDim2.new(1, 0, 0, 56), TextScaled = false, TextSize = 50, LayoutOrder = 2, Parent = janela })
+	local tTitulo = UI.texto({
+		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextScaled = false, TextSize = 28,
+		TextWrapped = true, Font = Enum.Font.GothamBlack, LayoutOrder = 3, Parent = janela,
+	})
+	local tTexto = UI.texto({
+		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextScaled = false, TextSize = 19,
+		Font = Enum.Font.GothamMedium, TextWrapped = true, TextColor3 = Color3.fromRGB(225, 229, 242), LineHeight = 1.12,
+		LayoutOrder = 4, Parent = janela,
+	})
+	local tEspaco = UI.novo("Frame", { Size = UDim2.new(1, 0, 0, 4), BackgroundTransparency = 1, LayoutOrder = 5, Parent = janela })
+	local tBotao = UI.botao({
+		Size = UDim2.fromOffset(240, 50), BackgroundColor3 = Color3.fromRGB(70, 74, 88), AutoButtonColor = false,
+		TextScaled = false, TextSize = 20, Font = Enum.Font.GothamBlack, Text = "OK", LayoutOrder = 6, ClipsDescendants = true,
+		Parent = janela,
+	})
+	-- linha embaixo do botão que enche enquanto ele lê
+	local tEnche = UI.novo("Frame", {
+		Size = UDim2.new(0, 0, 0, 5), Position = UDim2.new(0, 0, 1, -5), BackgroundColor3 = C.amarelo, BorderSizePixel = 0,
+		ZIndex = 3, Parent = tBotao,
+	})
+	local _ = tEspaco
+	local prontoEm = math.huge -- os.clock() em que o botão libera
+	local enviado = false
+
+	-- boneco parado enquanto lê: a raiz fica ANCORADA só neste cliente (ele é o dono da física do próprio boneco,
+	-- então para em todo lugar; vale para teclado, celular e controle). Desligar o PlayerModule não segurava.
+	local raizTravada: BasePart? = nil
+	local function travarControles(sim: boolean)
+		local char = player.Character
+		local raiz = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if sim and raiz then
+			if raizTravada ~= raiz then
+				if raizTravada then
+					raizTravada.Anchored = false
+				end
+				raiz.AssemblyLinearVelocity = Vector3.zero
+				raiz.Anchored = true
+				raizTravada = raiz
+			end
+		elseif not sim and raizTravada then
+			raizTravada.Anchored = false
+			raizTravada = nil
+		end
+	end
+
+	local function ajustarJanela()
+		local vp = workspace.CurrentCamera.ViewportSize
+		escalaJanela.Scale = math.clamp(math.min(vp.X * 0.92 / 540, vp.Y * 0.9 / 420), 0.55, 1.15)
+	end
+	ajustarJanela()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustarJanela)
+
+	local telaPasso = nil -- passo cuja leitura está contando (esconder e mostrar de novo recomeça)
+	local function mostrarTela(passo, n: number?)
+		local ver = passo ~= nil
+		local mudou = ver and n ~= telaPasso
+		telaPasso = if ver then n else nil
+		if ver and n then
+			tNumero.Text = ("🎓 TUTORIAL  %d/%d"):format(n, #T.passos)
+			tIcone.Text = passo.icone or "🎓"
+			tTitulo.Text = passo.titulo
+			tTexto.Text = textoDoPasso(passo)
+			tBotao.Text = passo.botao or "OK"
+			if mudou then
+				enviado = false
+				local letras = utf8.len(textoDoPasso(passo)) or 100
+				-- quem refaz pelo Guia não espera
+				local espera = if player:GetAttribute("EmTutorial")
+					then math.clamp(letras / (T.letrasPorSegundo or 32), T.leituraMin or 2, T.leituraMax or 7)
+					else 0.3
+				prontoEm = os.clock() + espera
+				tEnche.Size = UDim2.new(0, 0, 0, 5)
+				TweenService:Create(tEnche, TweenInfo.new(espera, Enum.EasingStyle.Linear), { Size = UDim2.new(1, 0, 0, 5) }):Play()
+				tBotao.BackgroundColor3 = Color3.fromRGB(70, 74, 88)
+				escalaJanela.Scale *= 0.9
+				TweenService:Create(escalaJanela, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+					Scale = escalaJanela.Scale / 0.9,
+				}):Play()
+			end
+		end
+		tela.Enabled = ver
+		UI.janelaAberta("Tutorial", ver)
+		travarControles(ver)
+	end
+
+	local function confirmarTela()
+		if tela.Enabled and not enviado and os.clock() >= prontoEm then
+			enviado = true
+			remoto:FireServer("ok")
+		end
+	end
+	tBotao.MouseButton1Click:Connect(confirmarTela)
+	UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.KeypadEnter then
+			confirmarTela()
+		end
+	end)
+
 	local function posicionar()
 		if UI.toque() then
 			cartao.AnchorPoint = Vector2.new(0.5, 0)
@@ -102,13 +246,6 @@ function Tutorial.iniciar(gui: ScreenGui)
 	local function menuAberto(): boolean
 		local tela = gui:FindFirstChild("TelaInicial", true)
 		return tela ~= nil and tela:IsA("GuiObject") and tela.Visible
-	end
-
-	local function textoDoPasso(passo)
-		if UI.toque() and passo.textoToque then
-			return passo.textoToque
-		end
-		return passo.texto
 	end
 
 	local function atualizarProgresso()
@@ -143,8 +280,15 @@ function Tutorial.iniciar(gui: ScreenGui)
 		passoAtual = n
 		if not passo then
 			cartao.Visible = false
+			mostrarTela(nil)
 			return
 		end
+		if telaCheia(passo) then
+			cartao.Visible = false
+			mostrarTela(if player.Character ~= nil and not menuAberto() then passo else nil, n)
+			return
+		end
+		mostrarTela(nil)
 		if passo.tipo == "chegar" and gpsMarcado ~= passo.lugar then
 			local l = lugarPorId(passo.lugar)
 			if l and not (Mapa.destino and Mapa.destino.id == l.id) then
@@ -158,7 +302,8 @@ function Tutorial.iniciar(gui: ScreenGui)
 		lblTexto.Text = textoDoPasso(passo)
 		btnOk.Visible = passo.tipo == "info"
 		btnOk.Text = passo.botao or "OK"
-		btnPularPasso.Visible = passo.tipo ~= "info"
+		btnPular.Visible = T.podePular or not player:GetAttribute("EmTutorial")
+		btnPularPasso.Visible = passo.tipo ~= "info" and workspace:GetServerTimeNow() >= (player:GetAttribute("TutorialPularEm") or 0)
 		btnPularPasso.Text = "Pular este passo ›"
 		btnPularPasso.Position = if passo.tipo == "info" then UDim2.fromScale(0.58, 0) else UDim2.fromScale(0, 0)
 		confirmarPular = 0
@@ -193,6 +338,7 @@ function Tutorial.iniciar(gui: ScreenGui)
 
 	player:GetAttributeChangedSignal("TutorialPasso"):Connect(desenhar)
 	player:GetAttributeChangedSignal("TutorialProgresso"):Connect(atualizarProgresso)
+	player:GetAttributeChangedSignal("EmTutorial"):Connect(desenhar)
 	player.CharacterAdded:Connect(function()
 		task.wait(0.5)
 		desenhar()
@@ -215,8 +361,22 @@ function Tutorial.iniciar(gui: ScreenGui)
 		local passo = T.passos[passoAtual]
 		-- o menu inicial fecha / a câmera muda: mostra ou esconde o cartão
 		local deveVer = passo ~= nil and player.Character ~= nil and not menuAberto()
-		if cartao.Visible ~= deveVer then
-			cartao.Visible = deveVer
+		local info = passo ~= nil and telaCheia(passo)
+		if cartao.Visible ~= (deveVer and not info) then
+			cartao.Visible = deveVer and not info
+		end
+		if tela.Enabled ~= (deveVer and info) then
+			mostrarTela(if deveVer and info then passo else nil, passoAtual)
+		end
+		if tela.Enabled and os.clock() >= prontoEm then
+			tBotao.BackgroundColor3 = C.verde
+			tBotao.AutoButtonColor = true
+		elseif tela.Enabled then
+			tBotao.AutoButtonColor = false
+		end
+		if passo and passo.tipo ~= "info" and not btnPularPasso.Visible
+			and workspace:GetServerTimeNow() >= (player:GetAttribute("TutorialPularEm") or 0) then
+			btnPularPasso.Visible = true
 		end
 		if passo and deveVer then
 			if passo.tipo == "chegar" then

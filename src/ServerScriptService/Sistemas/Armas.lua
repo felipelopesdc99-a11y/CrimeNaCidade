@@ -92,14 +92,29 @@ function montarVariasPecas(nome: string, fonte: Model): Tool
 			d:Destroy()
 		end
 	end
+	-- atributo "Real" no molde: já vem com o cano para -Z e o pivô sem giro; o `comprimento` é medido para a frente
+	-- (a Uzi tem o pente mais comprido que a arma)
+	local real = fonte:GetAttribute("Real")
 	local _, s0 = m:GetBoundingBox()
-	m:ScaleTo(m:GetScale() * ((info.comprimento or 2) / math.max(s0.X, s0.Y, s0.Z)))
+	m:ScaleTo(m:GetScale() * ((info.comprimento or 2) / (if real then s0.Z else math.max(s0.X, s0.Y, s0.Z))))
 	local caixa, s = m:GetBoundingBox()
-	local comprimento = math.max(s.X, s.Z)
+	local comprimento = if real then s.Z else math.max(s.X, s.Z)
 	local altura = s.Y
-	local giro = (if s.X >= s.Z then 90 else 0) + (info.giroModelo or 0)
-	local alvo = handle.CFrame * CFrame.new(0, altura * 0.15, -comprimento * 0.22) * CFrame.Angles(0, math.rad(giro), 0)
-	m:PivotTo(alvo * caixa:ToObjectSpace(m:GetPivot()))
+	local giro = (if real then 0 elseif s.X >= s.Z then 90 else 0) + (info.giroModelo or 0)
+	-- molde com pontos marcados (atributos Vector3 em medidas do molde, a partir do centro da caixa): "Pega" = onde a
+	-- mão direita fecha (vai no Handle); "Cano", "Mira" e "Apoio" (mão esquerda) viram os Attachments do Handle
+	local pega = real and fonte:GetAttribute("Pega")
+	local k = (info.comprimento or 2) / s0.Z
+	local function ponto(nomeAttr: string): Vector3?
+		local v = fonte:GetAttribute(nomeAttr)
+		return if typeof(v) == "Vector3" and pega then (v - pega) * k else nil
+	end
+	if pega then
+		m:PivotTo(handle.CFrame * CFrame.new(-pega * k))
+	else
+		local alvo = handle.CFrame * CFrame.new(0, altura * 0.15, -comprimento * 0.22) * CFrame.Angles(0, math.rad(giro), 0)
+		m:PivotTo(alvo * caixa:ToObjectSpace(m:GetPivot()))
+	end
 
 	local maior: BasePart? = nil
 	local partes = {}
@@ -135,8 +150,17 @@ function montarVariasPecas(nome: string, fonte: Model): Tool
 
 	local cano = Instance.new("Attachment")
 	cano.Name = "Cano"
-	cano.Position = Vector3.new(0, altura * 0.3, -comprimento * 0.22 - comprimento / 2)
+	cano.Position = ponto("Cano") or Vector3.new(0, altura * 0.3, -comprimento * 0.22 - comprimento / 2)
 	cano.Parent = handle
+	for _, nomePonto in { "Mira", "Apoio" } do
+		local v = ponto(nomePonto)
+		if v then
+			local a = Instance.new("Attachment")
+			a.Name = nomePonto
+			a.Position = if nomePonto == "Apoio" then v + Vector3.new(info.apoioLado or 0, 0, 0) else v
+			a.Parent = handle
+		end
+	end
 	criarPontos(handle, nome, altura, comprimento)
 	return tool
 end
@@ -156,7 +180,7 @@ local function montarDoModelo3D(nome: string): Tool?
 				n += 1
 			end
 		end
-		if n > 1 then
+		if n > 1 or fonte:GetAttribute("Real") then
 			return montarVariasPecas(nome, fonte)
 		end
 	end
@@ -449,6 +473,9 @@ function Armas.podeDanificar(atacante: Player, alvo: Player?): boolean
 	end
 	if Estado.protegido(alvo) then
 		return false -- proteção inicial de 5 minutos
+	end
+	if Config.Tutorial.protegido and atacante:GetAttribute("EmTutorial") then
+		return false -- quem está no tutorial (1ª vez) não fere jogadores
 	end
 	-- não existe civil: polícia pode atirar em qualquer ladrão fora da proteção,
 	-- e ladrão x ladrão é permitido (roubar a bolsa do outro!)

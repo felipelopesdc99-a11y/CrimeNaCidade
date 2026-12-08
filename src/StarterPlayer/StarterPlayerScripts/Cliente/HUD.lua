@@ -338,7 +338,10 @@ function HUD.iniciar(gui: ScreenGui)
 
 		local protegidoAte = player:GetAttribute("ProtegidoAte")
 		local restante = protegidoAte and protegidoAte - workspace:GetServerTimeNow()
-		if restante and restante > 0 then
+		if player:GetAttribute("EmTutorial") then
+			linhaProtecao.Visible = true
+			lblProtecao.Text = "Proteção (tutorial)"
+		elseif restante and restante > 0 then
 			linhaProtecao.Visible = true
 			lblProtecao.Text = ("Proteção  %d:%02d"):format(math.floor(restante / 60), math.floor(restante % 60))
 		else

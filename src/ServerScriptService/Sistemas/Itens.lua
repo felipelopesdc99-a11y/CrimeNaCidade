@@ -92,13 +92,37 @@ local function luzMochila(corpo: BasePart)
 	luz.Parent = corpo
 end
 
--- MOCHILA 3D em pé no chão (cf = ponto no chão). Usa o molde ServerStorage > MochilaSaque (mochila de trilha da
+-- MOCHILA 3D em pé no chão (cf = ponto no chão). Usa o molde ServerStorage > MochilaSaque (bolsa preta com grana,
+-- Model; o antigo BasePart = mochila de trilha da
 -- Creator Store, ver CREDITOS.md); sem ele, monta uma por peças (corpo, bolso, tampa, alças, fivelas).
 local function montarMochila(cf: CFrame): (Model, BasePart)
 	local M = Config.Saque
 	local modelo = Instance.new("Model")
 	modelo.Name = "Saque"
 	local molde = ServerStorage:FindFirstChild("MochilaSaque")
+	-- molde Model (desde 08/12/2026: bolsa preta com maços de dinheiro em cima): pivô no meio de baixo, já em pé
+	if molde and molde:IsA("Model") then
+		local m = molde:Clone()
+		local corpo = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+			elseif p:IsA("LuaSourceContainer") then
+				p:Destroy()
+			end
+		end
+		m:PivotTo(cf)
+		-- apoia no chão pela caixa (o pivô do molde segue o PrimaryPart, não a base)
+		local caixa, tam = m:GetBoundingBox()
+		m:PivotTo(m:GetPivot() + Vector3.new(0, cf.Position.Y - (caixa.Position.Y - tam.Y / 2), 0))
+		corpo.Name = "Corpo"
+		for _, p in m:GetChildren() do p.Parent = modelo end
+		m:Destroy()
+		modelo.PrimaryPart = corpo
+		modelo.WorldPivot = cf
+		luzMochila(corpo)
+		return modelo, corpo
+	end
 	if molde and molde:IsA("BasePart") then
 		local corpo = molde:Clone()
 		corpo.Name = "Corpo"
@@ -326,7 +350,7 @@ function Itens.criarSaque(posicao: Vector3, c)
 	texto.Size = UDim2.fromScale(1, 1)
 	texto.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
 	texto.BackgroundTransparency = 0.25
-	texto.Text = "🎒"
+	texto.Text = "💰"
 	texto.TextScaled = true
 	texto.Font = Enum.Font.GothamBlack
 	texto.Parent = marca

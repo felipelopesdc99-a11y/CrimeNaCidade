@@ -175,7 +175,11 @@ local function fotoArma(nome: string, tamanho: number, pai: Instance): ViewportF
 end
 
 function GradeItens.icone(slot, pai: Instance, tamanho: number)
-	-- desenho da folha de ícones (Felipe, 05/12: "melhora os ícones dos itens"); sem desenho: foto 3D da arma ou emoji
+	-- arma: foto 3D do modelo de verdade (08/12/2026, armas realistas novas); senão o desenho da folha de ícones
+	-- (Felipe, 05/12: "melhora os ícones dos itens") ou o emoji
+	if slot.tipo == "arma" and fotoArma(slot.id, tamanho, pai) then
+		return
+	end
 	local img = UI.novo("ImageLabel", {
 		Size = UDim2.fromOffset(tamanho, tamanho), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1, Parent = pai,
@@ -184,9 +188,6 @@ function GradeItens.icone(slot, pai: Instance, tamanho: number)
 		return
 	end
 	img:Destroy()
-	if slot.tipo == "arma" and fotoArma(slot.id, tamanho, pai) then
-		return
-	end
 	UI.texto({
 		Size = UDim2.fromOffset(tamanho, tamanho), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
 		Text = slot.emoji or "📦", TextScaled = false, TextSize = math.floor(tamanho * 0.6), Parent = pai,

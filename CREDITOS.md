@@ -73,6 +73,14 @@ Os modelos foram convertidos (cores passadas para uma textura) para funcionar no
 - Modelo "backpack" (17711808729, arpygame; 1 MeshPart, sem scripts) = `ServerStorage > MochilaSaque`, escalado para
   2,7 studs — uso permitido pela Creator Store.
 
+## Armas realistas e bolsa de saque (Creator Store da Roblox, desde 08/12/2026)
+- Modelos das armas de fogo (todos os scripts, sons e efeitos removidos; só as peças visuais), em
+  `ServerStorage > Armas > Real_*`: Glock 119490638996759 · Beretta 97181770756996 · Revólver 88154073235898 ·
+  Desert Eagle 5369329197 · Escopeta 117366873113927 · Cano serrado 9080458503 · Uzi 2705085067 · MP5 16725069816 ·
+  Sniper 87445756129828 — uso permitido pela Creator Store.
+- Bolsa de dinheiro "Duffel" (80223316570622; sem scripts) = `ServerStorage > MochilaSaque` (a mochila de trilha
+  antiga ficou como `MochilaSaque_Trilha`) — uso permitido pela Creator Store.
+
 ## Roupas, acessórios e corpos do personagem (catálogo grátis da Roblox, desde 04/12/2026)
 - Corpos (pacotes 126 John, 608 Kenneth, 605 Dennis, 130 Lin, 607 Lindsey), camisas de tatuagem, moletons/jaquetas
   (roupa em camadas), bonés, gorros, durags, bandanas, capuzes, máscaras, óculos e correntes do catálogo grátis da

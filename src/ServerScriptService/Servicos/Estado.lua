@@ -55,6 +55,10 @@ end
 -- PROTEÇÃO INICIAL ------------------------------------------------------
 
 function Estado.protegido(player: Player): boolean
+	-- quem está fazendo o tutorial pela 1ª vez (atributo EmTutorial, Sistemas/Tutorial.lua) fica protegido até terminar
+	if Config.Tutorial.protegido and player:GetAttribute("EmTutorial") then
+		return true
+	end
 	local ate = player:GetAttribute("ProtegidoAte")
 	return ate ~= nil and workspace:GetServerTimeNow() < ate
 end
@@ -85,12 +89,26 @@ local function porEscudo(player: Player)
 	contorno.DepthMode = Enum.HighlightDepthMode.Occluded
 	contorno.Adornee = personagem
 	contorno.Parent = escudo -- some junto com o escudo
-	local restante = player:GetAttribute("ProtegidoAte") - workspace:GetServerTimeNow()
-	task.delay(restante, function()
+	local restante = (player:GetAttribute("ProtegidoAte") or 0) - workspace:GetServerTimeNow()
+	task.delay(math.max(0, restante), function()
 		if not Estado.protegido(player) then
 			escudo:Destroy()
 		end
 	end)
+end
+
+-- põe ou tira o escudo conforme a proteção de agora (o tutorial chama ao terminar)
+function Estado.conferirEscudo(player: Player)
+	if Estado.protegido(player) then
+		local personagem = player.Character
+		local velho = personagem and personagem:FindFirstChild("EscudoProtecao")
+		if velho then
+			velho:Destroy() -- recria com o tempo novo
+		end
+		porEscudo(player)
+	else
+		tirarEscudo(player)
+	end
 end
 
 -- Chamado a cada vez que o personagem nasce
@@ -106,6 +124,9 @@ end
 
 -- Atirar, assaltar ou algemar encerra a proteção na hora
 function Estado.encerrarProtecao(player: Player): boolean
+	if player:GetAttribute("EmTutorial") then
+		return false -- no tutorial a proteção não acaba (ele treina tiro nos bonecos)
+	end
 	if not Estado.protegido(player) then
 		return false
 	end

@@ -1507,6 +1507,16 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   Atributos TutorialPasso (0 = desligado) / TutorialProgresso; o celular publica `CelularApp`. Salvo em Dados "Tutorial".
   Testado no Play do começo ao fim (trabalho de verdade pelas bombas, tiro com o mouse, caixa, clique no app).
 - `ferramentas/verificar.py`: módulos com o mesmo nome (Tutorial do servidor e do cliente) juntam as funções.
+- **Tutorial JOGÁVEL e pulável** (08/12/2026, Felipe: "tutorial escrito sem ser jogado é horrível, é melhor um
+  tutorial jogável" e "se o jogador quiser pode pular o tutorial"; SUBSTITUI o "meio obrigatório" de 07/12). 11 passos,
+  começa direto em "Ande e corra" (a frase de boas-vindas está no cartão); as 4 telas de texto do começo saíram e os
+  passos "info" que sobraram (dinheiro limpo × sujo, final) são o cartão pequeno com botão, sem prender o boneco
+  (`Config.Tutorial.telaCheia = false`; `true` volta à tela no meio com o boneco parado e leitura mínima).
+  `podePular = true`: "Pular tutorial" (toque 2 vezes) para todo mundo, inclusive na 1ª vez. Na 1ª vez (atributo
+  **EmTutorial**) continua: preso na ÁREA do tutorial (SpawnLadroes, Posto, Loja de armas, bonecos + `area.margem` 60;
+  saiu = volta com aviso, `AntiCheat.liberar`), protegido (`Estado.protegido`, `Armas.podeDanificar`; HUD "Proteção
+  (tutorial)"), "Pular este passo" só depois de `pularPassoDepois` (150 s). Pulando ou terminando ganha os 5 min
+  normais de proteção (`Estado.conferirEscudo`). Testado no Play: começa no passo 1 com o cartão, pular desliga tudo.
 - Entregas: `entregas/GuiaDePublicacao.md` (passo a passo para o Felipe publicar, configurações, questionário,
   criar os itens de Robux, teste, descrição pt/en) e `entregas/PedidosDeImagem_PaginaDoJogo.md` (prompts para o GPT:
   ícone, 6 miniaturas, imagens da loja, regras da Roblox).
@@ -1695,3 +1705,31 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
 - Testado no Play: HUD, tutorial, celular (12 apps), Guia trocando pt → en → es pelo botão, letreiros das lojas
   (PIZZARIA → PIZZERIA), missões "First job (0/3)", skills, tabela do comprador de contrabando. 1.602 textos.
   NÃO testado: num servidor publicado com o Roblox em inglês/espanhol de verdade, celular de verdade.
+
+## Armas realistas, 1ª pessoa estilo CS e bolsa de grana (08/12/2026, testado no Play)
+- Pedido do Felipe (últimas mudanças antes do lançamento): "melhora esses modelos de armas, ícones, mochila que cai no
+  chão (para ser mais gangster)"; depois "a mão não pode atrapalhar a visão da arma, mas deve segurar na posição da vida
+  real" e "armas mais pra direita parecendo viewmodel do CS e não tão pra cima".
+- **Modelos**: 9 armas de fogo trocadas por modelos realistas da Creator Store (IDs em CREDITOS.md), limpos (só peças
+  visuais), em `ServerStorage > Armas > Real_<Arma>` (Glock, Beretta, Revolver, Deagle, Escopeta, CanoSerrado, Uzi,
+  MP5, Sniper); `Config.Armas[x].modelo = "Real_..."`, `giroModelo = 0`. AK, AK Dourada e AWP continuam como antes.
+  Molde com atributo `Real = true`: cano para −Z, WorldPivot no centro da caixa e pontos marcados (Vector3 a partir do
+  centro da caixa): `Pega` (onde a mão direita fecha → vai no Handle), `Cano`, `Mira`, `Apoio` (mão esquerda) → viram
+  Attachments do Handle (`montarVariasPecas` em Armas.lua; escala = `comprimento` ÷ tamanho em Z, porque o pente da Uzi
+  é mais comprido que a arma). **SpecialMesh com Scale desenha maior que a caixa**: a Uzi foi convertida em MeshPart
+  (`AssetService:CreateMeshPartAsync`, Size = tamanho nativo × Scale) antes de marcar os pontos.
+- **1ª pessoa estilo CS**: todas as armas mais à direita e mais baixas, cano apontando para o meio (pistolas
+  `vista {0.62, -0.8, -1.55}`, giro `{2, 12, -5}`; fuzis/escopetas ~`{0.7, -0.78, -1.3}`, giro `{1..2, 6, -4}`; Uzi
+  `{0.78, -1.0, -1.75}`). Luva menor (`Config.Mira.luvas.escala` 0,7), braço mais fino (`bracoEstilizado` 0,32/0,26) e
+  o braço esquerdo vem de baixo (`bracosVista.ombroE {-0.35, -2.6, 0.2}`), sem cruzar a arma. Prints conferidos:
+  Glock, Deagle, Uzi, MP5, Escopeta, AK, AWP.
+- Ajustar a 1ª pessoa sem reiniciar o Play: LocalScript temporário no PlayerGui que dá `require` no Config e copia
+  atributos do jogador (ex. `AjN`/`AjV`/`AjG`/`AjT`) para `Config.Armas[n].vista/vistaGiro/tamanhoVista`; re-equipar
+  a arma aplica (o `_G` do execute_luau NÃO é o mesmo dos LocalScripts).
+- **Bolsa de saque**: `ServerStorage > MochilaSaque` agora é um MODEL (bolsa preta com maços de dinheiro em cima,
+  escala 0,85, ~3 × 1,75 × 1,6); a mochila de trilha antiga ficou como `MochilaSaque_Trilha`. `montarMochila` (Itens.lua)
+  aceita Model (clona, ancora, apoia pela caixa no chão — o pivô do Model segue o PrimaryPart) e ainda aceita BasePart.
+  Ícone em cima: 💰.
+- **Ícones**: na Mochila do celular e no saque do chão (GradeItens) a arma usa a FOTO 3D do modelo de verdade
+  (ViewportFrame) antes do desenho da folha IconesItens. A loja continua com o desenho (o cliente não tem a Tool).
+- Lugar limpo: pastas de importação apagadas; varredura achou 117 scripts, todos os de `src/` (nenhum escondido).
