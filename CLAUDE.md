@@ -3,6 +3,9 @@
 **Nome do jogo (04/12/2026): "Reis da Cidade" (pt-BR) / "Kings of the City" (inglês)** — `Config.NomeJogo`; a tela de
 entrada mostra o nome em pt para quem tem o Roblox em português (`LocalizationService.RobloxLocaleId`), senão em inglês.
 A pasta/projeto continuam com o nome antigo (CrimeNaCidade).
+**Página do jogo (08/12/2026, decisão do Felipe): idioma ORIGINAL = INGLÊS** ("Kings of the City", capas `_en`) e
+português/espanhol como TRADUÇÃO no Creator Hub (Localização). Captura e tradução automáticas da Roblox DESLIGADAS: o
+texto do jogo é escrito em pt no código e traduzido pelo nosso `Traducao.lua`. Passo a passo em `entregas/GuiaDePublicacao.md`.
 
 Leia este arquivo inteiro antes de mexer em qualquer coisa. Ele resume tudo que foi decidido e construído
 numa conversa longa no app do Claude (claude.ai), de onde o projeto veio.
@@ -1157,8 +1160,8 @@ Todos em **ServerStorage**, ancorados e sem scripts. Créditos/licenças em `CRE
   veículo): moto inclinada com pés na pedaleira, bike, carro só os braços no volante. Neon de moto/bike = faixa fina.
 - **Árvores dos quintais** (gerar_cidade.py): sempre a pequena, na esquina do lote junto da calçada (a grande tampava a
   porta). O sorteio do resto da cidade continua igual (só 70 linhas de árvore mudaram no MontarCidade).
-- Tradução automática (pergunta do Felipe): só funciona com o jogo publicado, idioma de origem pt-BR e "tradução
-  automática" ligada no Creator Hub; texto montado por partes (`("%s ..."):format`) traduz mal.
+- Tradução automática da Roblox: NÃO usar (o idioma de origem da página ficou inglês em 08/12/2026 e o texto do jogo é
+  pt; o jogo tem a própria tradução, ver "Idiomas"). Texto montado por partes (`("%s ..."):format`) traduz mal.
 
 ## Luva com dedos e pegada da AK na 1ª pessoa (04/12/2026, sessão de armas, testado no Play)
 - Pedido do Felipe: "mãos parecendo de boneco" e, para a AK, "na vida real segura embaixo, na frente do carregador".

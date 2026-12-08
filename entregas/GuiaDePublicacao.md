@@ -8,7 +8,8 @@ Siga na ordem. Tudo é feito por você no Roblox Studio / Creator Hub (eu nunca 
 
 1. Abra o lugar no Studio (`JogoCrime_v0.4.5.rbxlx`).
 2. **Arquivo > Publicar no Roblox como...** → **Criar nova experiência**.
-3. Nome: **Reis da Cidade** · Descrição: use o texto do fim deste guia · Gênero: **Ação** (ou "Simulação/RPG").
+3. Nome: **Kings of the City [BETA]** (o original é em INGLÊS; o português entra como tradução no passo 6) ·
+   Descrição: o texto em inglês do fim deste guia · Gênero: **Ação** (ou "Simulação/RPG").
 4. Dispositivos: marque **Computador, Celular, Tablet** (e Console se quiser — os controles de gamepad ainda não foram testados).
 5. Clique em **Criar**. Pronto: o jogo existe, mas ainda está **privado**.
 
@@ -58,8 +59,21 @@ Se algo der errado, a **Saída do servidor** fica no Creator Hub > **Monitoramen
 ## 6. Abrir para o público
 
 Creator Hub > seu jogo > **Configurações > Público** e pronto.
-Ícone e miniaturas: **Creator Hub > seu jogo > Configurações > Lugares > Miniaturas / Ícone** (veja
-`entregas/PedidosDeImagem_PaginaDoJogo.md` para gerar as imagens no GPT).
+
+**Idiomas da página: inglês original, português tradução** (as imagens estão em `entregas/Capas_ProntasParaSubir.zip`):
+1. **Inglês (original)**: Creator Hub > seu jogo > **Configurações > Informações básicas** → nome
+   "Kings of the City [BETA]", descrição em inglês; **Ícone / Miniaturas** com as imagens da pasta `ingles/`
+   (ícone `icone_sorriso_en.png`; miniatura principal primeiro: `miniatura_role_en.png`).
+2. Creator Hub > seu jogo > **Localização > Configurações**: idioma de origem = **Inglês**.
+3. **Português (tradução)**: Localização > **Idiomas > Adicionar idioma > Português** → em "Informações do jogo":
+   nome "Reis da Cidade [BETA]", descrição em português, ícone e miniaturas da pasta `portugues/`.
+   (Espanhol, se quiser: mesmo caminho, nome "Reyes de la Ciudad [BETA]", texto em `entregas/PaginaDoJogo.md`;
+   para as imagens use as do inglês.)
+4. **Deixe DESLIGADAS a "Captura automática de texto" e a "Tradução automática"** do jogo: os textos de dentro do
+   jogo estão escritos em português e o próprio jogo já traduz (inglês para quem não tem o Roblox em português e
+   espanhol para quem tem em espanhol). Com o original em inglês, a tradução automática da Roblox ia achar que o
+   português é inglês e traduzir errado.
+5. Às vezes a imagem traduzida demora a aparecer no site: espere algumas horas antes de achar que deu erro.
 
 ## 7. Atualizações diárias (depois de lançado)
 
@@ -84,7 +98,9 @@ Creator Hub > seu jogo > **Configurações > Público** e pronto.
 
 ## Texto para a descrição do jogo
 
-**Português**
+(Versão mais nova e com espanhol: `entregas/PaginaDoJogo.md`.)
+
+**Português (tradução)**
 > 👑 REIS DA CIDADE — o crime é o seu emprego.
 > Comece do zero trabalhando no posto, revire caixas, roube a joalheria e o cofre do banco, lave o dinheiro sujo e
 > suba de nível. Compre armas, carros com neon, motos e mansões. Crie sua facção e domine os bairros: cada bairro paga
@@ -92,7 +108,7 @@ Creator Hub > seu jogo > **Configurações > Público** e pronto.
 > 🔫 30+ armas com raridade · 🚗 carros e motos · 🏠 casas para decorar · 👥 facções e ranking mundial
 > Novo por aqui? O tutorial te ensina tudo em poucos minutos.
 
-**English**
+**English (original)**
 > 👑 KINGS OF THE CITY — crime is your job.
 > Start from nothing at the gas station, loot crates, rob the jewelry store and the bank vault, launder your dirty cash
 > and level up. Buy guns, neon cars, bikes and mansions. Create your gang and take over districts: each one pays income

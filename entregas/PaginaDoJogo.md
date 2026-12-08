@@ -1,16 +1,17 @@
 # Página do jogo no Roblox: título e descrição
 
-Onde colar: Creator Hub > o jogo > **Configurações > Informações básicas** (nome e descrição em português).
-Inglês e espanhol: Creator Hub > o jogo > **Localização** > idioma > "Informações do jogo".
+**O idioma original da página é o INGLÊS** (decisão do Felipe, 08/12/2026); português e espanhol são traduções.
+Onde colar: Creator Hub > o jogo > **Configurações > Informações básicas** (nome e descrição em INGLÊS).
+Português e espanhol: Creator Hub > o jogo > **Localização** > idioma > "Informações do jogo".
 Limites da Roblox: nome até 50 letras, descrição até 1.000.
 
 ## Título
 
 | Idioma | Nome |
 |---|---|
-| Português (principal) | **Reis da Cidade [BETA]** |
-| Inglês | **Kings of the City [BETA]** |
-| Espanhol | **Reyes de la Ciudad [BETA]** |
+| Inglês (original) | **Kings of the City [BETA]** |
+| Português (tradução) | **Reis da Cidade [BETA]** |
+| Espanhol (tradução) | **Reyes de la Ciudad [BETA]** |
 
 O "[BETA]" avisa que o jogo é novo e que vai mudar, e ajuda a não ganhar nota ruim por bug no começo.
 Quando o jogo estiver redondo, tire o [BETA]. Se quiser chamar mais atenção na lista, troque por um emoji na frente
