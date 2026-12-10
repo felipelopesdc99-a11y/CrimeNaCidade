@@ -77,7 +77,7 @@ Documento de design (privado do Felipe, no claude.ai): https://claude.ai/artifac
 
 ## Sistemas prontos (todos os números em `src/ReplicatedStorage/Config.lua`)
 - **Entrada**: tela "CRIME NA CIDADE" com personalização do boneco e botão JOGAR (Menu.lua, ver seção "Visual"). Personagem só nasce depois.
-- **Proteção inicial 5 min** (Estado.lua): escudo + contador; acaba se atirar, assaltar, algemar ou socar.
+- **Proteção inicial 1 min** (Estado.lua; era 5 min, Felipe 09/12/2026 — `Config.Protecao.duracao = 60`): escudo + contador; acaba se atirar, assaltar, algemar ou socar.
   Pendente: sair e voltar renova (ideia: só renovar após 1 h).
 - **Câmera FPS** (Camera.lua): 1ª pessoa travada (LockFirstPerson); **V** alterna 3ª pessoa por cima do ombro
   (câmera própria Scriptable, segue o mouse, não atravessa parede). **Rodinha do mouse = zoom** (04/12/2026): rodar para trás
@@ -1868,3 +1868,21 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   etiqueta ("01 | Zé Pólvora"), troca seguida recusada pela espera.
 - **Peixes**: vender já existia (E no **Seu Bené**, NPC da peixaria, "Vender peixes": tudo de uma vez, dinheiro LIMPO no
   banco). Testado: 3 lambaris + 1 dourado = +$325.
+
+## Celular de verdade: botão E, seta do tutorial, carro e decorar (09/12/2026)
+- Felipe (jogo já com anúncio, ~80% dos jogadores no celular): "não dá pra pegar caixas no celular... os jogadores
+  ficaram empacados". **Causa**: o cartão do botão E (`Cliente/Prompts.lua`, BillboardGui no PlayerGui) não tinha
+  `Active = true` → o BillboardGui NÃO recebe toque, então NENHUM ProximityPrompt funcionava no celular (caixas,
+  trabalho no posto, lojas, saque, finalizar) e o tutorial travava no passo do posto. Corrigido (`bb.Active = true`
+  quando o tipo é Touch ou ClickablePrompt). **Todo BillboardGui/SurfaceGui com botão precisa de Active = true.**
+- Proteção inicial 1 min (`Config.Protecao.duracao = 60`; textos do tutorial e da tela de carregamento acertados).
+- **Seta do tutorial no toque** (`Cliente/Tutorial.lua`, ScreenGui "SetaTutorial" DisplayOrder 60): anel amarelo
+  piscando + 👇 em cima do botão que o passo pede — 🏃 (andar), ícone do celular, `Slot_Pistola` da barra de armas
+  (equipar), botão ATIRAR (`ControlesToque.Acao`), `App_Missoes` (ou o ícone do celular se fechado). Os espaços da
+  barra agora se chamam `Slot_<Arma>` e os apps `App_<id>`. Passos trabalhar/caixa/missões com `textoToque` explicando
+  "toque e SEGURE o cartão 👆".
+- **Dirigindo no toque** (`ControlesToque`, `Config.Toque.botoes.buzina/trancar/neon`): 📯 buzina, 🔒/🔓 cadeado e 🌈
+  neon (no PC H/L/N); velocímetro com a dica do toque.
+- **Decorar no toque** (`ImoveisCliente`): o móvel fica no MEIO da tela e os botões ↻ Girar / ✔ Colocar substituem R e o clique.
+- **3ª pessoa com arma no toque** (`Camera.lua`): o boneco vira para onde a câmera olha (antes virava para o último toque,
+  que podia ser o direcional). Botão AÇÃO mostra 🎣 com a vara.
