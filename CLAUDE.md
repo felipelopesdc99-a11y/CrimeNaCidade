@@ -1921,4 +1921,15 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   Descrição com valor em dinheiro ("$25,000 straight to your bank") foi CENSURADA pela Roblox ("####"): os 5 pacotes de
   dinheiro usam "In-game cash delivered straight to your bank (clean money)." Tradução pt/es dos nomes: Creator Hub > Localização.
 - Testado no Play: `GetProductInfo` dos 33 = preço igual ao Config e à venda; `LojaRobux("info")` devolve os 33 preços reais;
-  nenhum "EM BREVE" (id > 0). Lugar salvo na nuvem (versão 8). **Só vale para os jogadores depois que o Felipe PUBLICAR.**
+  nenhum "EM BREVE" (id > 0). Lugar salvo na nuvem (versão 8). Publicado pelo Felipe em 09/12.
+
+## Imagens com violação e marcas reais tiradas (09/12/2026, só no lugar do Studio)
+- A Roblox marcou 12 imagens do lugar como "Violação" (Kit Kat, Tide, Pepsi, cereais, TV com tela da Netflix, "love wins"
+  nos maços, caixa de papelão, textura do RaceCar antigo). Todas vinham dos MODELOS GRÁTIS (lojinha do posto, restaurante,
+  predio-loja, VeiculosAntigos). Decalques apagados e TextureID limpo (Paperbox = cor de papelão, Pepsi Old = vermelho).
+- Varredura completa pelo nome de cada imagem (`MarketplaceService:GetProductInfo`): apagadas mais 728 imagens de MARCA REAL
+  nas lojas do jogo e nos moldes de `ServerStorage.PrediosNovos` (doces, cereais, refrigerantes, Oreo, charutos Cohiba,
+  Minute Maid, Sprunk...), 32 logos Gucci nos relógios da joalheria e as texturas de Doritos, Mentos, SPAM, copo do FNAF e
+  emblemas de carro (Brembo, Mishimoto, Corvette Stingray). As caixas ficam lisas. Ficaram só imagens genéricas e as da
+  própria Roblox (Bloxy Cola, Robux).
+- **Regra**: modelo grátis novo = conferir também decalques/texturas de marca real antes de usar (não só scripts).
