@@ -164,7 +164,9 @@ local function mostrar(prompt: ProximityPrompt, tipo: Enum.ProximityPromptInputT
 	end)
 
 	-- toque / clique no cartão
+	-- IMPORTANTE: sem Active = true o BillboardGui NÃO recebe toque (no celular nenhum botão E funcionava)
 	if tipo == Enum.ProximityPromptInputType.Touch or prompt.ClickablePrompt then
+		bb.Active = true
 		ligar(cartao.InputBegan, function(input)
 			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 				prompt:InputHoldBegin()

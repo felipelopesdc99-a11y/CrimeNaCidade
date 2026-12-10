@@ -190,6 +190,28 @@ function ControlesToque.iniciar()
 	botoes.correr = { frame = circulo("Correr", "🏃") }
 	botoes.rolar = { frame = circulo("Rolar", "🤸") }
 	botoes.agachar = { frame = circulo("Agachar", "🧎") }
+	-- dirigindo (no PC: H buzina, L cadeado, N neon)
+	botoes.buzina = { frame = circulo("Buzina", "📯") }
+	botoes.trancar = { frame = circulo("Trancar", "🔒") }
+	botoes.neon = { frame = circulo("Neon", "🌈") }
+	local remoteVeiculo = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Veiculo")
+	local ultimoVeiculo = 0
+	local function pedirVeiculo(acao: string)
+		if os.clock() - ultimoVeiculo < 0.4 then
+			return
+		end
+		ultimoVeiculo = os.clock()
+		remoteVeiculo:FireServer(acao)
+	end
+	botoes.buzina.frame.Activated:Connect(function()
+		pedirVeiculo("buzina")
+	end)
+	botoes.trancar.frame.Activated:Connect(function()
+		pedirVeiculo("trancar")
+	end)
+	botoes.neon.frame.Activated:Connect(function()
+		pedirVeiculo("neon")
+	end)
 
 	-- AÇÃO
 	acao.InputBegan:Connect(function(input)
@@ -233,7 +255,9 @@ function ControlesToque.iniciar()
 		local janela = player:GetAttribute("UIAberta") == true or player:GetAttribute("CelularAberto") == true
 		local sentado = hum ~= nil and hum.SeatPart ~= nil
 		local armadoMoto = sentado and Camera.armadoNoVeiculo()
-		local mostrar = ligado and vivo and not janela and (not sentado or armadoMoto)
+		local banco = hum and hum.SeatPart
+		local dirigindo = banco ~= nil and banco:IsA("VehicleSeat") and banco.Name == "Banco"
+		local mostrar = ligado and vivo and not janela and (not sentado or armadoMoto or dirigindo)
 		tela.Enabled = mostrar
 		-- janela aberta no celular: o direcional e o pulo do Roblox também somem (o pulo ficava em cima dos apps)
 		local controlesRoblox = not (ligado and janela)
@@ -247,6 +271,22 @@ function ControlesToque.iniciar()
 			return
 		end
 		posicionar()
+
+		-- botões do veículo: só dirigindo sem arma na mão
+		local soVeiculo = dirigindo and not armadoMoto
+		botoes.buzina.frame.Visible = soVeiculo
+		botoes.trancar.frame.Visible = soVeiculo and (player:GetAttribute("VeiculoAtivo") or "") ~= ""
+		botoes.neon.frame.Visible = soVeiculo and (player:GetAttribute("VeiculoAtivo") or "") ~= ""
+		botoes.trancar.frame.Icone.Text = if player:GetAttribute("VeiculoTrancado") == true then "🔒" else "🔓"
+		if soVeiculo then
+			for _, id in { "acao", "mirar", "recarregar", "correr", "rolar", "agachar" } do
+				botoes[id].frame.Visible = false
+			end
+			if dedoAcao then
+				soltarAcao()
+			end
+			return
+		end
 
 		local tool = ferramenta()
 		local fogo = armaDeFogo(tool)
@@ -263,7 +303,7 @@ function ControlesToque.iniciar()
 				municao.Text = ("%d/%d"):format(tool:GetAttribute("Municao") or 0, reserva)
 			end
 		else
-			a.icone.Text = if tool then "🔪" else "👊"
+			a.icone.Text = if not tool then "👊" elseif tool:GetAttribute("Arma") then "🔪" elseif tool.Name:find("Vara") then "🎣" else "✋"
 			municao.Text = ""
 		end
 		a.frame.BackgroundTransparency = if dedoAcao then 0.1 else 0.35

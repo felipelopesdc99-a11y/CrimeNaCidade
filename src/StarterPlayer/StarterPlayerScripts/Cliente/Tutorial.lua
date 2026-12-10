@@ -360,6 +360,81 @@ function Tutorial.iniciar(gui: ScreenGui)
 		desenhar()
 	end)
 
+	-- SETA NO CELULAR (08/12/2026, Felipe: "TUTORIAL no celular também para entenderem o jogo"): na tela de toque um
+	-- anel amarelo piscando + 👇 em cima do botão que o passo pede (🏃, ícone do celular, Glock na barra, ATIRAR, app
+	-- Missões). Fica numa tela própria por cima de tudo e acompanha o botão a cada quadro.
+	local pg = player:WaitForChild("PlayerGui")
+	local telaSeta = UI.novo("ScreenGui", { Name = "SetaTutorial", ResetOnSpawn = false, DisplayOrder = 60, Enabled = false, Parent = pg })
+	local anel = UI.novo("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = telaSeta })
+	UI.novo("UICorner", { CornerRadius = UDim.new(1, 0), Parent = anel })
+	local anelBorda = UI.novo("UIStroke", { Color = Color3.fromRGB(255, 215, 40), Thickness = 4, Parent = anel })
+	local dedo = UI.texto({
+		Size = UDim2.fromOffset(54, 54), AnchorPoint = Vector2.new(0.5, 1), Text = "👇", TextScaled = false, TextSize = 44,
+		Font = Enum.Font.GothamBlack, Parent = telaSeta,
+	})
+	local function achar(nome: string): GuiObject?
+		local o = pg:FindFirstChild(nome, true)
+		return if o and o:IsA("GuiObject") then o else nil
+	end
+	local function visivel(o: GuiObject?): boolean
+		if not o or o.AbsoluteSize.X < 4 then
+			return false
+		end
+		local a: Instance? = o
+		while a and a ~= pg do
+			if a:IsA("GuiObject") and not a.Visible then
+				return false
+			elseif a:IsA("LayerCollector") and not a.Enabled then
+				return false
+			end
+			a = a.Parent
+		end
+		return true
+	end
+	local function alvoDaSeta(): GuiObject?
+		local passo = T.passos[passoAtual]
+		if not passo or not UI.toque() or not cartao.Visible then
+			return nil
+		end
+		local celularAberto = player:GetAttribute("CelularAberto") == true
+		local temArma = player.Character ~= nil and player.Character:FindFirstChildOfClass("Tool") ~= nil
+		local alvo = nil
+		if passo.id == "andar" then
+			alvo = achar("Correr")
+		elseif passo.id == "celular" then
+			alvo = achar("IconeCelular")
+		elseif passo.id == "equipar" then
+			alvo = achar("Slot_Pistola")
+		elseif passo.id == "treino" then
+			alvo = if temArma then achar("Acao") else achar("Slot_Pistola")
+		elseif passo.id == "missoes" then
+			alvo = if celularAberto then achar("App_Missoes") else achar("IconeCelular")
+		end
+		return if visivel(alvo) then alvo else nil
+	end
+	game:GetService("RunService").RenderStepped:Connect(function()
+		local alvo = alvoDaSeta()
+		if not alvo then
+			telaSeta.Enabled = false
+			return
+		end
+		local guiAlvo = alvo:FindFirstAncestorWhichIsA("LayerCollector") :: ScreenGui
+		if guiAlvo and guiAlvo:IsA("ScreenGui") then
+			telaSeta.IgnoreGuiInset = guiAlvo.IgnoreGuiInset
+			pcall(function()
+				telaSeta.ScreenInsets = guiAlvo.ScreenInsets
+			end)
+		end
+		local centro = alvo.AbsolutePosition + alvo.AbsoluteSize / 2
+		local tam = math.max(alvo.AbsoluteSize.X, alvo.AbsoluteSize.Y) + 16
+		local pulso = (math.sin(os.clock() * 6) + 1) / 2
+		anel.Size = UDim2.fromOffset(tam + pulso * 10, tam + pulso * 10)
+		anel.Position = UDim2.fromOffset(centro.X, centro.Y)
+		anelBorda.Transparency = 0.1 + pulso * 0.4
+		dedo.Position = UDim2.fromOffset(centro.X, centro.Y - tam / 2 - 2 - pulso * 10)
+		telaSeta.Enabled = true
+	end)
+
 	-- passos "cliente": quem confere é o jogo do próprio jogador
 	local correndoPor = 0
 	local avisado = {}

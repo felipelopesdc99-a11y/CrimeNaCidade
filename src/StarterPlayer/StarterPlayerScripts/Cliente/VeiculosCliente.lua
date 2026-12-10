@@ -258,7 +258,7 @@ function VeiculosCliente.iniciar(gui: ScreenGui)
 		Font = Enum.Font.GothamBlack, Parent = painel,
 	})
 	UI.texto({
-		Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 42), Text = "W/S acelera · A/D vira · Espaço sai · H buzina · N neon",
+		Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 42), Text = if UI.toque() then "Direcional dirige · ⬆ pular sai · 📯 buzina · 🌈 neon" else "W/S acelera · A/D vira · Espaço sai · H buzina · N neon",
 		TextScaled = false, TextSize = 11, Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(170, 170, 185), Parent = painel,
 	})
 

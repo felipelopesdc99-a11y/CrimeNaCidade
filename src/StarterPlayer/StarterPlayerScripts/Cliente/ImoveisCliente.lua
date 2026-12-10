@@ -220,7 +220,8 @@ end
 -- o que o mouse aponta: devolve o resultado do raio (só nas peças pedidas)
 local function apontar(incluir: { Instance })
 	local camera = workspace.CurrentCamera
-	local pos = UserInputService:GetMouseLocation()
+	-- celular: mira pelo MEIO da tela (o dedo não tem "mouse parado"); coloca com o botão ✔ Colocar
+	local pos = if UI.toque() then camera.ViewportSize / 2 else UserInputService:GetMouseLocation()
 	local raio = camera:ViewportPointToRay(pos.X, pos.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -376,6 +377,25 @@ local function montarPainel()
 		marcar()
 	end)
 	sair.MouseButton1Click:Connect(ImoveisCliente.sairDecorar)
+	-- celular: sem R e sem clique no mundo → botões Girar e Colocar (o móvel fica no meio da tela)
+	if UI.toque() then
+		local girar = UI.botao({
+			Size = UDim2.fromOffset(90, 28), Position = UDim2.new(1, -302, 0, 6), BackgroundColor3 = Color3.fromRGB(70, 74, 92),
+			Text = "↻ Girar", Parent = painel,
+		})
+		girar.MouseButton1Click:Connect(function()
+			giro = (giro + 45) % 360
+		end)
+		local colocar = UI.botao({
+			Size = UDim2.fromOffset(120, 28), Position = UDim2.new(1, -428, 0, 6), BackgroundColor3 = C.verde,
+			Text = "✔ Colocar", Parent = painel,
+		})
+		colocar.MouseButton1Click:Connect(function()
+			if ImoveisCliente.acaoToque then
+				ImoveisCliente.acaoToque()
+			end
+		end)
+	end
 	painel:SetAttribute("Pronto", true)
 	ImoveisCliente._marcar = marcar
 end
@@ -451,6 +471,12 @@ function ImoveisCliente.decorar()
 		if processado or input.UserInputType ~= Enum.UserInputType.MouseButton1 or ocupado then
 			return
 		end
+		ImoveisCliente.acaoToque()
+	end))
+	ImoveisCliente.acaoToque = function()
+		if ocupado then
+			return
+		end
 		local l = meuLote()
 		if not l then
 			return
@@ -473,7 +499,7 @@ function ImoveisCliente.decorar()
 				end)
 			end
 		end
-	end))
+	end
 	table.insert(conexoes, player:GetAttributeChangedSignal("ImovelMoveis"):Connect(atualizarContador))
 	return true
 end

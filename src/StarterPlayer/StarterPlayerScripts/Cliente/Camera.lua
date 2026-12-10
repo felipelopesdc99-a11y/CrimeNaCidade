@@ -540,7 +540,9 @@ function Camera.iniciar(gui: ScreenGui)
 			-- travado: o boneco vira junto com a câmera (só no eixo horizontal).
 			-- mouse solto: com arma vira para o cursor; sem arma anda livre (vira para onde anda)
 			local toolMao = personagem:FindFirstChildOfClass("Tool")
-			if travadoTerceira then
+			-- celular com arma: o boneco olha para onde a CÂMERA olha (o tiro sai no meio da tela; sem isso ele virava
+			-- para o último toque, que pode ser o direcional)
+			if travadoTerceira or (toolMao and UI.toque() and not janelaAberta()) then
 				hum.AutoRotate = false
 				raiz.CFrame = CFrame.new(raiz.Position) * CFrame.Angles(0, yaw, 0)
 			elseif toolMao and not janelaAberta() then

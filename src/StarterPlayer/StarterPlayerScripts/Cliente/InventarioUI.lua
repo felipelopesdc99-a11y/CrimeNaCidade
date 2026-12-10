@@ -1225,7 +1225,7 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	end
 
 	for i, ic in ICONES do
-		local botao = UI.novo("TextButton", { Text = "", BackgroundTransparency = 1, LayoutOrder = i, Parent = grade })
+		local botao = UI.novo("TextButton", { Name = "App_" .. tostring(ic.id or i), Text = "", BackgroundTransparency = 1, LayoutOrder = i, Parent = grade })
 		local icone = UI.novo("Frame", {
 			Size = UDim2.fromOffset(54, 54), Position = UDim2.new(0.5, 0, 0, 2), AnchorPoint = Vector2.new(0.5, 0),
 			BackgroundColor3 = ic.cor, BorderSizePixel = 0, Parent = botao,

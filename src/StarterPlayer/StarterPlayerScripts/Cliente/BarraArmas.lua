@@ -246,6 +246,7 @@ function BarraArmas.iniciar(gui: ScreenGui)
 			-- cor, borda e brilho atrás da foto. Na mão: borda amarela grossa.
 			local rar = Config.Raridades[tool:GetAttribute("Raridade") or "comum"] or Config.Raridades.comum
 			local slot = UI.novo("TextButton", {
+				Name = "Slot_" .. tostring(tool:GetAttribute("Arma") or tool.Name), -- (a seta do tutorial procura pelo nome)
 				Size = UDim2.fromOffset(100, 74), BackgroundColor3 = UI.CORES.painel:Lerp(rar.cor, if naMao then 0.42 else 0.28),
 				BackgroundTransparency = if naMao then 0.02 else 0.12, Text = "", AutoButtonColor = true, LayoutOrder = i, Parent = barra,
 			})

@@ -128,7 +128,7 @@ Config.Movimento = {
 }
 
 Config.Protecao = {
-	duracao = 300, -- 5 minutos de proteção ao entrar no servidor (acaba se atirar, assaltar ou algemar)
+	duracao = 60, -- 1 minuto de proteção ao entrar no servidor (Felipe 08/12/2026; era 5 min) (acaba se atirar, assaltar ou algemar)
 }
 
 Config.Procurado = {
@@ -1769,6 +1769,10 @@ Config.Toque = {
 		recarregar = { -2.5, -1.35, 0.62 }, -- 🔄
 		correr = { -2.5, -0.6, 0.62 }, -- 🏃 liga/desliga
 		rolar = { -2.5, 0.15, 0.62 }, -- 🤸 (correndo = desliza)
+		-- dirigindo (o PC usa H / L / N): buzina, cadeado e neon
+		buzina = { -1.42, -0.05, 0.85 }, -- 📯
+		trancar = { -1.55, -1.3, 0.62 }, -- 🔒
+		neon = { -0.3, -1.1, 0.62 }, -- 🌈
 	},
 }
 
@@ -2303,7 +2307,7 @@ Config.Tutorial = {
 			texto = "Siga a LINHA VERMELHA do GPS (no chão e no minimapa) até o Posto de gasolina. Trabalhar é o jeito mais seguro de começar." },
 		{ id = "trabalhar", tipo = "evento", evento = "trabalho", meta = 2, titulo = "Trabalhe no posto", premio = { dinheiro = 100, xp = 40 },
 			texto = "Segure E na BOMBA para pegar a mangueira e depois segure E no CARRO destacado. Faça 2 abastecimentos. Trabalho paga dinheiro LIMPO, direto no BANCO.",
-			textoToque = "Segure o botão que aparece na BOMBA para pegar a mangueira e depois no CARRO destacado. Faça 2 abastecimentos. Trabalho paga dinheiro LIMPO, direto no BANCO." },
+			textoToque = "Chegue perto da BOMBA: aparece um cartão com 👆. Toque e SEGURE nele para pegar a mangueira, depois faça o mesmo no CARRO destacado. Faça 2 abastecimentos. Trabalho paga dinheiro LIMPO, direto no BANCO." },
 		{ id = "dinheiro", tipo = "info", titulo = "Dinheiro limpo × sujo", botao = "ENTENDI",
 			texto = "Trabalho paga no 🏦 BANCO (seguro). Crime paga 💰 SUJO, que CAI NO CHÃO se você morrer: lave no lava-jato, lavanderia ou clube." },
 		{ id = "irLoja", tipo = "chegar", lugar = "LojaDeArmas", titulo = "Vá até a loja de armas",
@@ -2315,11 +2319,13 @@ Config.Tutorial = {
 			texto = "Segure o BOTÃO DIREITO para mirar (o tiro fica bem mais certeiro) e clique para atirar. Dê 3 tiros. R recarrega.",
 			textoToque = "Toque em 🎯 para mirar e SEGURE o botão vermelho para atirar. Dê 3 tiros. 🔄 recarrega." },
 		{ id = "caixa", tipo = "evento", evento = "caixa", meta = 1, titulo = "Reviste uma caixa", premio = { xp = 30 },
-			texto = "Caixas 📦 e baús 🧰 ficam DENTRO das lojas e de casas abandonadas (tem dentro da loja de armas). Segure E para revirar: sai dinheiro sujo, itens para vender e, com sorte, uma CHAVE de cofre (1%)." },
+			texto = "Caixas 📦 e baús 🧰 ficam DENTRO das lojas e de casas abandonadas (tem dentro da loja de armas). Segure E para revirar: sai dinheiro sujo, itens para vender e, com sorte, uma CHAVE de cofre (1%).",
+			textoToque = "Caixas 📦 e baús 🧰 ficam DENTRO das lojas (tem dentro da loja de armas). Chegue perto: aparece um cartão com 👆. Toque e SEGURE nele para revirar: sai dinheiro sujo, itens para vender e, com sorte, uma CHAVE de cofre (1%)." },
 		{ id = "missoes", tipo = "cliente", titulo = "Veja suas missões",
-			texto = "Abra o celular e toque no app MISSÕES. São objetivos em sequência (trabalhar, roubar a joalheria, lavar dinheiro...) que pagam dinheiro e XP. Siga elas para aprender o resto do jogo!" },
+			texto = "Abra o celular e toque no app MISSÕES. São objetivos em sequência (trabalhar, roubar a joalheria, lavar dinheiro...) que pagam dinheiro e XP. Siga elas para aprender o resto do jogo!",
+			textoToque = "Toque no ícone do CELULAR e depois no app MISSÕES. São objetivos em sequência que pagam dinheiro e XP. Siga elas para aprender o resto do jogo!" },
 		{ id = "final", tipo = "info", titulo = "Pronto para as ruas!", botao = "CONCLUIR",
-			texto = "A cidade é sua! +5 min de PROTEÇÃO. Faça dinheiro, crie uma FACÇÃO e domine os bairros para virar 👑 REI DA CIDADE." },
+			texto = "A cidade é sua! +1 min de PROTEÇÃO. Faça dinheiro, crie uma FACÇÃO e domine os bairros para virar 👑 REI DA CIDADE." },
 	},
 }
 
