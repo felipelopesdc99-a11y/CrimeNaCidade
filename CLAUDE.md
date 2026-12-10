@@ -1909,5 +1909,16 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   de 4 bytes, `
 ` → `
 `) no Studio e no Python.
-- **ATENÇÃO**: o jogo publicado ainda está com os 33 itens da loja de Robux SEM id ("EM BREVE"): ninguém consegue comprar
-  com Robux até criar os passes/produtos (ver "IDs da loja de Robux").
+
+## Loja de Robux criada de verdade (09/12/2026, testado no Play)
+- Felipe: "abaixa o preço em uns 30%" e "Sim, criar os itens". Todos os preços do `Config.LojaRobux` caíram ~30%
+  (arredondado para terminar em 9; ex.: VIP para sempre 11.689, 1 ano 3.499, 1 mês 349; Kit Revanche 59; $25 mil 59).
+- **Os 33 itens EXISTEM no Creator Hub** (universo 10782377771): 6 game passes + 27 developer products, à venda, criados
+  pelo `open_cloud_invoke` do MCP (escopos game-pass:write/developer-product:write ligados pelo Felipe). Todos os `id` estão
+  no Config (`loja_robux.py conferir` = 33 com id). NÃO DÁ PARA APAGAR: para mudar, use PATCH
+  (`/developer-products/v2/universes/{u}/developer-products/{id}` ou `/game-passes/v1/universes/{u}/game-passes/{id}`, multipart).
+- Nome e descrição em INGLÊS (idioma original da página): é o que aparece na janela de compra da Roblox.
+  Descrição com valor em dinheiro ("$25,000 straight to your bank") foi CENSURADA pela Roblox ("####"): os 5 pacotes de
+  dinheiro usam "In-game cash delivered straight to your bank (clean money)." Tradução pt/es dos nomes: Creator Hub > Localização.
+- Testado no Play: `GetProductInfo` dos 33 = preço igual ao Config e à venda; `LojaRobux("info")` devolve os 33 preços reais;
+  nenhum "EM BREVE" (id > 0). Lugar salvo na nuvem (versão 8). **Só vale para os jogadores depois que o Felipe PUBLICAR.**
