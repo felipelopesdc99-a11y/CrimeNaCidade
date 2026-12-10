@@ -6,7 +6,7 @@
    "nome": "Mansão VIP",
    "descricao": "Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela.",
    "robux": 3499,
-   "id": 0
+   "id": 2118414351
   },
   {
    "tipo": "produto",
@@ -14,7 +14,7 @@
    "nome": "Mansão VIP (7 dias)",
    "descricao": "Aluguel de 7 dias: Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela.",
    "robux": 419,
-   "id": 0,
+   "id": 3742239672,
    "aluguelDe": "MansaoVIP",
    "dias": 7
   },
@@ -24,7 +24,7 @@
    "nome": "Mansão VIP (30 dias)",
    "descricao": "Aluguel de 30 dias: Mansão EXCLUSIVA com heliponto, letreiro dourado e tapete vermelho. Cofre de $5 milhões e 150 móveis. Nasce nela.",
    "robux": 1049,
-   "id": 0,
+   "id": 3742239676,
    "aluguelDe": "MansaoVIP",
    "dias": 30
   },
@@ -34,7 +34,7 @@
    "nome": "Hipercarro Dourado",
    "descricao": "O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux.",
    "robux": 1749,
-   "id": 0
+   "id": 2117274395
   },
   {
    "tipo": "produto",
@@ -42,7 +42,7 @@
    "nome": "Hipercarro Dourado (7 dias)",
    "descricao": "Aluguel de 7 dias: O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux.",
    "robux": 239,
-   "id": 0,
+   "id": 3742239684,
    "aluguelDe": "CarroOuro",
    "dias": 7
   },
@@ -52,7 +52,7 @@
    "nome": "Hipercarro Dourado (30 dias)",
    "descricao": "Aluguel de 30 dias: O carro mais rápido da cidade, todo dourado com neon. Só existe na loja de Robux.",
    "robux": 559,
-   "id": 0,
+   "id": 3742239736,
    "aluguelDe": "CarroOuro",
    "dias": 30
   },
@@ -62,7 +62,7 @@
    "nome": "AK-47 Dourada",
    "descricao": "AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre.",
    "robux": 1399,
-   "id": 0
+   "id": 2117076393
   },
   {
    "tipo": "produto",
@@ -70,7 +70,7 @@
    "nome": "AK-47 Dourada (7 dias)",
    "descricao": "Aluguel de 7 dias: AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre.",
    "robux": 209,
-   "id": 0,
+   "id": 3742239741,
    "aluguelDe": "AKDourada",
    "dias": 7
   },
@@ -80,7 +80,7 @@
    "nome": "AK-47 Dourada (30 dias)",
    "descricao": "Aluguel de 30 dias: AK-47 toda em ouro, sempre LENDÁRIA. Nunca cai quando você morre.",
    "robux": 449,
-   "id": 0,
+   "id": 3742239748,
    "aluguelDe": "AKDourada",
    "dias": 30
   },
@@ -90,7 +90,7 @@
    "nome": "VIP",
    "descricao": "+50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000.",
    "robux": 11689,
-   "id": 0
+   "id": 2116662393
   },
   {
    "tipo": "produto",
@@ -98,7 +98,7 @@
    "nome": "VIP (30 dias)",
    "descricao": "Aluguel de 30 dias: +50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000.",
    "robux": 349,
-   "id": 0,
+   "id": 3742239829,
    "aluguelDe": "VIP",
    "dias": 30
   },
@@ -108,7 +108,7 @@
    "nome": "VIP (365 dias)",
    "descricao": "Aluguel de 365 dias: +50% de XP e +50% de dinheiro em TUDO (trabalhos, missões, caixas, cofres, roubos, vendas), 💎 no nome e acesso aos SERVIDORES VIP. Plano de 1 ano vem com brinde: AK-47 e Desert Eagle ÉPICAS, colete e capacete raros, munição e $500.000.",
    "robux": 3499,
-   "id": 0,
+   "id": 3742239834,
    "aluguelDe": "VIP",
    "dias": 365
   },
@@ -118,7 +118,7 @@
    "nome": "Bolsa grande",
    "descricao": "Carrega o DOBRO de dinheiro sujo nos assaltos.",
    "robux": 309,
-   "id": 0
+   "id": 2116320394
   },
   {
    "tipo": "produto",
@@ -126,7 +126,7 @@
    "nome": "Bolsa grande (7 dias)",
    "descricao": "Aluguel de 7 dias: Carrega o DOBRO de dinheiro sujo nos assaltos.",
    "robux": 59,
-   "id": 0,
+   "id": 3742239841,
    "aluguelDe": "Bolsa",
    "dias": 7
   },
@@ -136,7 +136,7 @@
    "nome": "Bolsa grande (30 dias)",
    "descricao": "Aluguel de 30 dias: Carrega o DOBRO de dinheiro sujo nos assaltos.",
    "robux": 129,
-   "id": 0,
+   "id": 3742239925,
    "aluguelDe": "Bolsa",
    "dias": 30
   },
@@ -146,7 +146,7 @@
    "nome": "Esconderijo blindado",
    "descricao": "Os ratos nunca mais comem o dinheiro guardado no esconderijo.",
    "robux": 239,
-   "id": 0
+   "id": 2118336365
   },
   {
    "tipo": "produto",
@@ -154,7 +154,7 @@
    "nome": "$25.000",
    "descricao": "$25.000 direto no seu banco (dinheiro limpo).",
    "robux": 59,
-   "id": 0
+   "id": 3742239931
   },
   {
    "tipo": "produto",
@@ -162,7 +162,7 @@
    "nome": "$150.000",
    "descricao": "$150.000 direto no seu banco (dinheiro limpo).",
    "robux": 209,
-   "id": 0
+   "id": 3742239943
   },
   {
    "tipo": "produto",
@@ -170,7 +170,7 @@
    "nome": "$500.000",
    "descricao": "$500.000 direto no seu banco (dinheiro limpo).",
    "robux": 559,
-   "id": 0
+   "id": 3742239984
   },
   {
    "tipo": "produto",
@@ -178,7 +178,7 @@
    "nome": "$2.000.000",
    "descricao": "$2.000.000 direto no seu banco (dinheiro limpo).",
    "robux": 1749,
-   "id": 0
+   "id": 3742240050
   },
   {
    "tipo": "produto",
@@ -186,7 +186,7 @@
    "nome": "$6.000.000",
    "descricao": "$6.000.000 direto no seu banco (dinheiro limpo).",
    "robux": 3499,
-   "id": 0
+   "id": 3742240132
   },
   {
    "tipo": "produto",
@@ -194,7 +194,7 @@
    "nome": "Inventário protegido 1 hora",
    "descricao": "Por 1 hora, ao morrer você NÃO perde armas, munição e itens (o dinheiro sujo continua caindo).",
    "robux": 89,
-   "id": 0
+   "id": 3742240135
   },
   {
    "tipo": "produto",
@@ -202,7 +202,7 @@
    "nome": "+1 vaga na facção",
    "descricao": "Mais um membro na sua facção (só o líder). Passa do limite de 10: até 15.",
    "robux": 169,
-   "id": 0
+   "id": 3742240141
   },
   {
    "tipo": "produto",
@@ -210,7 +210,7 @@
    "nome": "Kit Revanche",
    "descricao": "Glock e Cano Serrado RAROS + colete + munição. Volte para a briga!",
    "robux": 59,
-   "id": 0
+   "id": 3742240205
   },
   {
    "tipo": "produto",
@@ -218,7 +218,7 @@
    "nome": "Pacote Iniciante",
    "descricao": "Glock RARA + colete + 4 pacotes de 9mm.",
    "robux": 169,
-   "id": 0
+   "id": 3742240209
   },
   {
    "tipo": "produto",
@@ -226,7 +226,7 @@
    "nome": "Pacote Médio",
    "descricao": "Uzi RARA + colete + 6 pacotes de 9mm.",
    "robux": 349,
-   "id": 0
+   "id": 3742240211
   },
   {
    "tipo": "produto",
@@ -234,7 +234,7 @@
    "nome": "Pacote Pesado",
    "descricao": "AK-47 ÉPICA + colete + 5 pacotes de 5.56.",
    "robux": 559,
-   "id": 0
+   "id": 3742240278
   },
   {
    "tipo": "produto",
@@ -242,7 +242,7 @@
    "nome": "Pacote Sniper",
    "descricao": "AWP LENDÁRIA + 4 pacotes de .338.",
    "robux": 909,
-   "id": 0
+   "id": 3742240281
   },
   {
    "tipo": "produto",
@@ -250,7 +250,7 @@
    "nome": "Kit Rei da Cidade · 7 dias",
    "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 7 dias.",
    "robux": 769,
-   "id": 0
+   "id": 3742240286
   },
   {
    "tipo": "produto",
@@ -258,7 +258,7 @@
    "nome": "Kit Rei da Cidade · 30 dias",
    "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande por 30 dias.",
    "robux": 1749,
-   "id": 0
+   "id": 3742240341
   },
   {
    "tipo": "produto",
@@ -266,7 +266,7 @@
    "nome": "Kit Rei da Cidade · Para sempre",
    "descricao": "Mansão VIP + Hipercarro Dourado + AK-47 Dourada + VIP + Bolsa grande PARA SEMPRE.",
    "robux": 5599,
-   "id": 0
+   "id": 3742240345
   },
   {
    "tipo": "produto",
@@ -274,7 +274,7 @@
    "nome": "Casa no Bairro Nobre",
    "descricao": "Uma casa comprada (não alugada) para nascer, guardar dinheiro e decorar.",
    "robux": 559,
-   "id": 0
+   "id": 3742240351
   },
   {
    "tipo": "produto",
@@ -282,7 +282,7 @@
    "nome": "Mansão no Bairro Nobre",
    "descricao": "Mansão comprada com piscina, garagem para 2 e cofre de $1 milhão.",
    "robux": 1399,
-   "id": 0
+   "id": 3742240369
   }
  ],
  "problemas": []
