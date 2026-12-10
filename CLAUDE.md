@@ -1955,3 +1955,11 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
     tela, o PontoBotao vai SÓ NO CLIENTE para o meio da visão (o servidor confere a distância pela posição real);
     o cartão continua desenhado na direção do lugar de verdade. Testado: de costas para a bomba o cartão fica na borda
     esquerda e o E pega a mangueira; de costas para o carro abasteceu (+$53).
+- **Um toque basta** (Felipe 09/12/2026: "clicar uma vez e ir sozinho o comando, de pegar caixa, de fazer o trabalho,
+  sem precisar segurar"): `Prompts.lua` (`AUTOMATICO`): se o E (ou o dedo no cartão) for solto antes do fim, o
+  cliente continua segurando sozinho (`InputHoldBegin`) até o Triggered (aí `InputHoldEnd`); para se o botão sumir
+  (afastou-se, morreu). Vale para TODO botão de segurar, menos os com atributo **"SemAutomatico"** (a mochila no chão,
+  Itens.lua: lá o toque abre a janela e segurar pega tudo). O tempo continua o mesmo (o toque soma ~0,1 s).
+  Testado: mangueira (0,5 s) em 0,6 s, abastecer (3 s) em 3,3 s e pagou, caixa (2,5 s) revirada em 2,6 s.
+  Teste pelo MCP: teleporte do cliente longe (>140 studs) é puxado de volta pelo AntiCheat; teleporte por um Script
+  temporário no ServerScriptService com `AntiCheat.liberar(p, 5)` + `PivotTo`.

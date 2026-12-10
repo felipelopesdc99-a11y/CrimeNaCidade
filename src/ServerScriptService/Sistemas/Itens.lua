@@ -374,6 +374,7 @@ function Itens.criarSaque(posicao: Vector3, c)
 	prompt.ObjectText = resumo(c)
 	prompt.HoldDuration = 0.8
 	prompt.MaxActivationDistance = 8
+	prompt:SetAttribute("SemAutomatico", true) -- toque abre a janela, segurar pega tudo (Prompts.lua)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = corpo
 

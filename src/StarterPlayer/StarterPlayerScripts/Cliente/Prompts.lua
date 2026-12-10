@@ -30,6 +30,10 @@ local MARGEM = { lado = 12, cima = 0.36, baixo = 0.8 } -- (cima 0.36: abaixo do 
 
 local tela: ScreenGui -- criada no iniciar
 
+-- um toque no E completa sozinho os botões de segurar (ver "UM TOQUE BASTA" no mostrar)
+local AUTOMATICO = true
+local automatico: { [ProximityPrompt]: boolean } = {}
+
 -- BOTÕES DE TRABALHO SEMPRE NA VISÃO (Felipe 09/12/2026): o Roblox esconde (e não deixa acionar) um botão cujo
 -- ponto saiu da tela. Para os botões de trabalho (atributo "Trabalho", ponto "PontoBotao" do Trabalhos.lua), quando o
 -- jogador está no alcance mas o ponto saiu da tela, o ponto vai — SÓ NESTE CLIENTE — para a frente do boneco; o
@@ -174,12 +178,37 @@ local function mostrar(prompt: ProximityPrompt, tipo: Enum.ProximityPromptInputT
 			BarraAcao.comecar(prompt, prompt.ActionText, prompt.HoldDuration, cor)
 		end
 	end)
+	-- UM TOQUE BASTA (Felipe 09/12/2026: "clicar uma vez e ir sozinho o comando, sem precisar segurar"):
+	-- soltou o E (ou o dedo) antes de terminar → o botão continua sendo segurado sozinho até o fim.
+	-- Para se afastando (o botão some). Fica de fora o botão com o atributo "SemAutomatico" (mochila no chão:
+	-- lá o toque abre a janela e segurar pega tudo).
+	local disparou = false
+	local fechou = false
 	ligar(prompt.PromptButtonHoldEnded, function()
 		tampa.BackgroundColor3 = BRANCO_TAMPA
 		letra.TextColor3 = C.fundo
 		BarraAcao.parar(prompt, false) -- (se já terminou, o Triggered chegou antes e isto não faz nada)
+		if disparou then
+			disparou = false
+			return
+		end
+		if AUTOMATICO and prompt.HoldDuration > 0.05 and not prompt:GetAttribute("SemAutomatico") then
+			task.defer(function()
+				if not fechou and prompt.Enabled and prompt:IsDescendantOf(workspace) then
+					automatico[prompt] = true
+					prompt:InputHoldBegin()
+				end
+			end)
+		end
 	end)
 	ligar(prompt.Triggered, function()
+		disparou = true
+		if automatico[prompt] then -- terminou sozinho: solta o "dedo" que o script estava segurando
+			automatico[prompt] = nil
+			task.defer(function()
+				prompt:InputHoldEnd()
+			end)
+		end
 		BarraAcao.parar(prompt, true)
 		borda.Transparency = 0
 		TweenService:Create(escala, TweenInfo.new(0.08), { Scale = 1.08 }):Play()
@@ -224,12 +253,15 @@ local function mostrar(prompt: ProximityPrompt, tipo: Enum.ProximityPromptInputT
 	end
 
 	-- some quando o Roblox esconder o botão
-	local fechou = false
 	local function fechar()
 		if fechou then
 			return
 		end
 		fechou = true
+		if automatico[prompt] then -- afastou-se no meio: para de segurar
+			automatico[prompt] = nil
+			prompt:InputHoldEnd()
+		end
 		for _, c in conexoes do
 			c:Disconnect()
 		end
