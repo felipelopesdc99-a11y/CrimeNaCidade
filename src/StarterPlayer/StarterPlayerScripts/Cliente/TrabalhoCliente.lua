@@ -107,7 +107,11 @@ function TrabalhoCliente.iniciar()
 		-- prompts "só do objetivo": aparecem apenas na peça certa
 		for _, d in workspace:GetDescendants() do
 			if d:IsA("ProximityPrompt") and d:GetAttribute("SoObjetivo") then
-				d.Enabled = d.Parent ~= nil and d.Parent.Name == objetivo
+				local peca = d.Parent
+				if peca and peca:IsA("Attachment") then -- botão no "PontoBotao" (Trabalhos.criarPrompt)
+					peca = peca.Parent
+				end
+				d.Enabled = peca ~= nil and peca.Name == objetivo
 			end
 		end
 	end

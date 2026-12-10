@@ -34,6 +34,7 @@ local LojaRobuxUI = require(script.LojaRobuxUI)
 local UtilitariosCliente = require(script.UtilitariosCliente)
 local SonsJogo = require(script.SonsJogo)
 local SonsVeiculos = require(script.SonsVeiculos)
+local Passos = require(script.Passos)
 local DicaMira = require(script.DicaMira)
 local SaqueChaoUI = require(script.SaqueChaoUI)
 local ControlesToque = require(script.ControlesToque)
@@ -64,6 +65,7 @@ task.spawn(LojaRobuxUI.iniciar, gui) -- loja de Robux (botão 💎 LOJA)
 task.spawn(UtilitariosCliente.iniciar, gui) -- granada, molotov, bandagem, blindagem (G/T/H/B)
 task.spawn(SonsJogo.iniciar) -- sons de levar dano, morrer e comprar
 task.spawn(SonsVeiculos.iniciar) -- motor, partida, derrapagem e buzina (H) dos veículos
+task.spawn(Passos.iniciar) -- som dos passos variado pelo chão (o "Running" do Roblox fica mudo)
 task.spawn(DicaMira.iniciar, gui) -- dica do 1º dia: mirar (botão direito) para acertar mais
 task.spawn(SaqueChaoUI.iniciar, gui) -- mochila no chão: toque no E abre, segurar pega tudo
 task.spawn(ControlesToque.iniciar) -- celular: botão ATIRAR, 🎯, 🔄, 🏃, 🤸, 🧎 em volta do pulo

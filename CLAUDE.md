@@ -1933,3 +1933,25 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
   emblemas de carro (Brembo, Mishimoto, Corvette Stingray). As caixas ficam lisas. Ficaram só imagens genéricas e as da
   própria Roblox (Bloxy Cola, Robux).
 - **Regra**: modelo grátis novo = conferir também decalques/texturas de marca real antes de usar (não só scripts).
+
+## Passos variados e botões de trabalho sempre na tela (09/12/2026, testado no Play)
+- Felipe: "esse som do andar tá bem repetitivo e chato". `Cliente/Passos.lua` + `Config.Passos`: o som "Running" do
+  Roblox (um áudio em repetição no HumanoidRootPart) fica MUDO; a cada passada (`passada` 6 studs andando, 7,5
+  correndo) toca um som curto sorteado pelo material do chão (concreto / grama / madeira / metal, 6–8 sons cada, da
+  Creator Store), nunca o mesmo duas vezes seguidas, tom ±7% e volume até 20% menor. Mais alto correndo, baixo
+  agachado; ouve os passos dos outros até 60 studs. Testado: 5 passos diferentes em 3 s andando, Running com volume 0.
+- Felipe: "os carros no posto estão flutuando e por cima de várias coisas, está ruim de enxergar o botão de trabalho
+  no posto, esses botões precisam ficar na visão periférica do jogador sempre".
+  - Lugar (só no Studio): os 2 carros de `Posto.Visual.CarrosClientes` estavam em cima das ilhas das bombas e da
+    lixeira; foram para as pistas entre as ilhas, no chão, junto com os blocos invisíveis `CarroPosto1/2` (o E fica
+    neles). Piso de concreto `Posto.Visual.PisoPista` embaixo da cobertura (antes era grama).
+  - `Trabalhos.criarPrompt`: o botão fica num Attachment **"PontoBotao"** a 3 studs do chão embaixo da peça (o raio
+    pula pecinhas do enfeite: só vale terreno ou peça com os dois lados maiores ≥ 6). Antes ficava no meio da peça (a
+    bomba flutuava e o botão ficava acima da cabeça). `TrabalhoCliente` olha a peça do PontoBotao no "SoObjetivo".
+  - `Cliente/Prompts.lua`: o cartão do E deixou de ser BillboardGui e virou um quadro numa tela (`BotoesInteracao`)
+    que vai para o ponto da peça na tela mas fica preso na faixa `MARGEM` (lados 12 px, entre 36% e 80% da altura:
+    abaixo do painel de dinheiro, acima da barra de armas); atrás da câmera vai para a borda do lado. **O Roblox esconde
+    e não deixa acionar botão com o ponto fora da tela**: para os botões com atributo "Trabalho", no alcance e fora da
+    tela, o PontoBotao vai SÓ NO CLIENTE para o meio da visão (o servidor confere a distância pela posição real);
+    o cartão continua desenhado na direção do lugar de verdade. Testado: de costas para a bomba o cartão fica na borda
+    esquerda e o E pega a mangueira; de costas para o carro abasteceu (+$53).

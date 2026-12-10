@@ -264,6 +264,45 @@ Config.SonsJogo = {
 	compra = { id = "rbxassetid://134810204798705", volume = 0.6 },
 }
 
+-- SOM DOS PASSOS (Cliente/Passos.lua, 09/12/2026 — "o som do andar tá bem repetitivo e chato"):
+-- o som "Running" do Roblox fica mudo; cada passada toca um som curto sorteado pelo chão, sem repetir o anterior.
+-- Sons "Black Laboratory ... footstep" (Diman_x86, Creator Store, grátis), conferidos carregando no Studio.
+Config.Passos = {
+	volume = 0.5,
+	volumeCorrendo = 1.25, volumeAgachado = 0.45, volumeOutros = 0.9,
+	volumeGrupo = { concreto = 1, grama = 1.1, madeira = 0.9, metal = 0.75 },
+	variacaoTom = 0.07, -- ±7% de tom a cada passo
+	variacaoVolume = 0.2, -- até 20% mais baixo a cada passo
+	passada = 6, passadaCorrendo = 7.5, -- studs andados por passo (andar 18/s ≈ 3 passos/s)
+	velocidadeCorrida = 24, velocidadeMinima = 2.5,
+	folgaChao = 1.6, -- até quanto abaixo do pé ainda conta como "no chão"
+	distanciaMin = 6, distanciaMax = 60, -- ouvir os passos dos outros até 60 studs
+	padrao = "concreto",
+	materiais = {
+		Grass = "grama", LeafyGrass = "grama", Ground = "grama", Mud = "grama", Sand = "grama", Snow = "grama", Fabric = "grama",
+		Wood = "madeira", WoodPlanks = "madeira", Carpet = "madeira", Cardboard = "madeira",
+		Metal = "metal", DiamondPlate = "metal", CorrodedMetal = "metal", Foil = "metal",
+	},
+	sons = {
+		concreto = {
+			"rbxassetid://104345504554799", "rbxassetid://70639393862430", "rbxassetid://108290664490396", "rbxassetid://96955798612091",
+			"rbxassetid://120195545352847", "rbxassetid://78982375383648", "rbxassetid://112000835797556", "rbxassetid://106961831442199",
+		},
+		grama = {
+			"rbxassetid://73076319380473", "rbxassetid://112985133441607", "rbxassetid://115438917666178",
+			"rbxassetid://100787344013219", "rbxassetid://92061301674605", "rbxassetid://92614595247225",
+		},
+		madeira = {
+			"rbxassetid://136507037003210", "rbxassetid://95897689644876", "rbxassetid://86757586209661",
+			"rbxassetid://85890435849962", "rbxassetid://102979601052590", "rbxassetid://137526436035209",
+		},
+		metal = {
+			"rbxassetid://121329929601153", "rbxassetid://111413836819298", "rbxassetid://114246762368685", "rbxassetid://132729689652587",
+			"rbxassetid://94370940944537", "rbxassetid://113703432248314", "rbxassetid://118710443991059", "rbxassetid://93715746384734",
+		},
+	},
+}
+
 Config.Capacete = {
 	preco = 15000,
 	protecao = 35, -- pontos de capacete (comum)

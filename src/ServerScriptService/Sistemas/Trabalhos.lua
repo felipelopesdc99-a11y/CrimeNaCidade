@@ -30,6 +30,8 @@ local function achar(nome: string): BasePart?
 	return nil
 end
 
+local ALTURA_BOTAO = 3 -- studs acima do chão onde fica o botão E dos trabalhos
+
 local function criarPrompt(parte: BasePart, acao: string, objeto: string, segurar: number, soObjetivo: boolean, trabalho: string)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = acao
@@ -43,7 +45,45 @@ local function criarPrompt(parte: BasePart, acao: string, objeto: string, segura
 	-- o cliente encurta o tempo de segurar E conforme o nível do jogador neste trabalho
 	prompt:SetAttribute("Trabalho", trabalho)
 	prompt:SetAttribute("TempoBase", segurar)
-	prompt.Parent = parte
+	-- o botão fica a ALTURA_BOTAO do chão embaixo da peça (altura do peito), não no meio dela: a peça da bomba
+	-- flutua alta e o botão ficava acima da cabeça, fora da tela (Felipe 09/12/2026)
+	-- (o raio sai do meio da peça e passa por dentro do enfeite em volta, ex.: as pecinhas da bomba de verdade:
+	-- só vale como chão o terreno ou uma peça GRANDE — piso — na base da peça ou abaixo dela)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignorar = { parte }
+	local base = parte.Position.Y - parte.Size.Y / 2
+	local function ehChao(r: RaycastResult): boolean
+		if r.Position.Y > base + 0.05 then
+			return false
+		end
+		local p = r.Instance
+		if p:IsA("Terrain") then
+			return true
+		end
+		local t = (p :: BasePart).Size
+		local lados = { t.X, t.Y, t.Z }
+		table.sort(lados)
+		return lados[2] >= 6 -- os dois lados maiores com 6 studs ou mais
+	end
+	local r
+	for _ = 1, 25 do
+		params.FilterDescendantsInstances = ignorar
+		r = workspace:Raycast(parte.Position, Vector3.new(0, -60, 0), params)
+		if not r or ehChao(r) then
+			break
+		end
+		table.insert(ignorar, r.Instance)
+	end
+	if r and ehChao(r) then
+		local ponto = Instance.new("Attachment")
+		ponto.Name = "PontoBotao"
+		ponto.Parent = parte -- antes de dar a posição (WorldPosition sem pai vira posição local)
+		ponto.WorldPosition = Vector3.new(parte.Position.X, r.Position.Y + ALTURA_BOTAO, parte.Position.Z)
+		prompt.Parent = ponto
+	else
+		prompt.Parent = parte
+	end
 	return prompt
 end
 
