@@ -23,7 +23,7 @@ local T = Config.Tutorial
 local Tutorial = {}
 
 local LARG = 310
-local LARG_COMPACTO = 250 -- celular / tela baixa
+local LARG_COMPACTO = 240 -- celular / tela baixa (em "pixels do cartão": a tela própria dele tem UIScale)
 
 -- passo "info" na tela do meio (boneco parado) só com Config.Tutorial.telaCheia; senão é o cartão com botão
 local function telaCheia(passo): boolean
@@ -49,9 +49,25 @@ end
 function Tutorial.iniciar(gui: ScreenGui)
 	local remoto = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Tutorial")
 
+	-- CELULAR (09/12/2026): o cartão ficava dentro do HUD encolhido (escala 0,5 = letra de ~7 px, ilegível) e o texto
+	-- era CORTADO (AutomaticSize com quebra de linha não cresce debaixo de UIScale). Agora, na tela compacta, ele tem
+	-- uma tela própria com escala maior (escalaCartao) e a altura do texto é calculada (ajustarTexto).
+	local compacto = UI.compacto()
+	local telaCartao: ScreenGui? = nil
+	local escalaCartao: UIScale? = nil
+	if compacto then
+		telaCartao = UI.novo("ScreenGui", {
+			Name = "TutorialCartao", ResetOnSpawn = false, DisplayOrder = 4, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+			Parent = player:WaitForChild("PlayerGui"),
+		})
+		escalaCartao = UI.novo("UIScale", { Parent = telaCartao })
+		-- mesma origem do HUD (as posições do painel de dinheiro e da pílula são lidas dele)
+		telaCartao.IgnoreGuiInset = gui.IgnoreGuiInset
+		telaCartao.ScreenInsets = gui.ScreenInsets
+	end
 	local cartao = UI.painel({
 		Name = "Tutorial", Size = UDim2.fromOffset(LARG, 0), AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = C.fundo, BackgroundTransparency = 0.06, Visible = false, ZIndex = 5, Parent = gui,
+		BackgroundColor3 = C.fundo, BackgroundTransparency = 0.06, Visible = false, ZIndex = 5, Parent = telaCartao or gui,
 	})
 	UI.borda(cartao, C.amarelo, 0.25, 2)
 	UI.novo("UIPadding", {
@@ -87,6 +103,18 @@ function Tutorial.iniciar(gui: ScreenGui)
 		Font = Enum.Font.GothamMedium, TextWrapped = true, TextColor3 = Color3.fromRGB(220, 224, 238),
 		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 4, Parent = cartao,
 	})
+	-- altura do texto calculada (vale para qualquer idioma: o Idioma.lua troca o Text e isto roda de novo)
+	lblTexto.AutomaticSize = Enum.AutomaticSize.None
+	local TextService = game:GetService("TextService")
+	local function ajustarTexto()
+		local largura = (if compacto then LARG_COMPACTO else LARG) - 24
+		local ok, tam = pcall(function()
+			return TextService:GetTextSize(lblTexto.Text, lblTexto.TextSize, lblTexto.Font, Vector2.new(largura, 10000))
+		end)
+		local altura = if ok then tam.Y else 60
+		lblTexto.Size = UDim2.new(1, 0, 0, altura + 4)
+	end
+	lblTexto:GetPropertyChangedSignal("Text"):Connect(ajustarTexto)
 	local lblProgresso = UI.texto({
 		Size = UDim2.new(1, 0, 0, 20), TextScaled = false, TextSize = 15, Font = Enum.Font.GothamBold,
 		TextColor3 = C.verde, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 5, Parent = cartao,
@@ -99,6 +127,14 @@ function Tutorial.iniciar(gui: ScreenGui)
 		Size = UDim2.new(0.42, 0, 1, 0), Position = UDim2.fromScale(0.58, 0), BackgroundTransparency = 1,
 		Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = C.cinza, Text = "Pular este passo ›", Parent = linhaBotoes,
 	})
+	if compacto then
+		-- dedo: botão de ~44 px na tela (o cartão do celular tem escala ~0,8)
+		linhaBotoes.Size = UDim2.new(1, 0, 0, 52)
+		btnOk.TextSize = 18
+		btnPularPasso.TextSize = 14
+		topo.Size = UDim2.new(1, 0, 0, 28) -- "Pular tutorial" também precisa de espaço para o dedo
+		btnPular.TextSize = 14
+	end
 	local confirmarPular = 0
 
 	-- TELA DAS EXPLICAÇÕES (passos "info"): no meio da tela, fundo escuro, boneco parado ------------------
@@ -230,14 +266,22 @@ function Tutorial.iniciar(gui: ScreenGui)
 	end)
 
 	local function posicionar()
-		if UI.compacto() then
-			-- celular (08/12: "dar mais espaço de visão"): na coluna da esquerda, embaixo das barras de vida, e mais
-			-- estreito; o meio da tela fica livre
-			local barras = gui:FindFirstChild("Barras")
-			local escala = UI.escalaHUD()
-			local base = if barras then (barras.AbsolutePosition.Y + barras.AbsoluteSize.Y - gui.AbsolutePosition.Y) / escala + 6 else 200
+		if compacto and escalaCartao then
+			-- celular: ao lado do painel de dinheiro (embaixo dele fica o direcional; o meio da tela, livre).
+			-- Tela própria com escala maior que a do HUD para a letra dar para ler.
+			local vp = workspace.CurrentCamera.ViewportSize
+			local esc = math.clamp(vp.Y / 420, 0.72, 1)
+			escalaCartao.Scale = esc
+			local status = gui:FindFirstChild("Status")
+			local x = if status then status.AbsolutePosition.X + status.AbsoluteSize.X + 8 else 120
 			cartao.AnchorPoint = Vector2.new(0, 0)
-			cartao.Position = UDim2.fromOffset(12, base)
+			-- logo abaixo da pílula do bairro (que fica no alto, no meio)
+			local y = 16
+			local pilula = gui:FindFirstChild("Bairro")
+			if pilula and pilula:IsA("GuiObject") and pilula.Visible then
+				y = math.max(y, pilula.AbsolutePosition.Y + pilula.AbsoluteSize.Y - gui.AbsolutePosition.Y + 6)
+			end
+			cartao.Position = UDim2.fromOffset(x / esc, y / esc)
 			cartao.Size = UDim2.fromOffset(LARG_COMPACTO, 0)
 		else
 			cartao.Size = UDim2.fromOffset(LARG, 0)
@@ -247,6 +291,13 @@ function Tutorial.iniciar(gui: ScreenGui)
 	end
 	posicionar()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(posicionar)
+	task.spawn(function()
+		local pilula = gui:WaitForChild("Bairro", 15)
+		if pilula then
+			pilula:GetPropertyChangedSignal("Visible"):Connect(posicionar)
+			pilula:GetPropertyChangedSignal("AbsoluteSize"):Connect(posicionar)
+		end
+	end)
 	task.spawn(function()
 		local barras = gui:WaitForChild("Barras", 10)
 		if barras then

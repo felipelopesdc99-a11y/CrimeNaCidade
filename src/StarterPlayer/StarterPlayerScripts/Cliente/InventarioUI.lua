@@ -79,8 +79,16 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	local escala = UI.novo("UIScale", { Parent = corpo })
 	local function ajustarEscala()
 		local altura = UI.tamanhoTela().Y -- (no celular o HUD já encolhe: ver UI.escalaHUD)
-		local margem = if UI.compacto() then 16 else 60 -- celular: o aparelho ocupa a altura toda (letra maior)
-		escala.Scale = math.clamp((altura - margem) / ALTURA, 0.55, 1)
+		if UI.compacto() then
+			-- celular: escala fixa NA TELA (Config.Toque.escalaAparelho) e o aparelho fica da altura da tela
+			-- (mais baixo que 600; a grade de apps e as listas rolam). Antes ficava 0,45 e a letra não dava para ler.
+			local hud = UI.escalaHUD()
+			escala.Scale = math.max(Config.Toque.escalaAparelho / hud, 0.55)
+			corpo.Size = UDim2.fromOffset(LARGURA, math.min(ALTURA, (altura - 16) / escala.Scale))
+		else
+			escala.Scale = math.clamp((altura - 60) / ALTURA, 0.55, 1)
+			corpo.Size = UDim2.fromOffset(LARGURA, ALTURA)
+		end
 	end
 	-- aberto: inteiro na tela · fechado: escondido inteiro para fora da borda direita (só o ícone fica)
 	local aberto = false
@@ -172,7 +180,12 @@ function InventarioUI.iniciar(gui: ScreenGui)
 	local cartaoMissao = textoCartao(52, 12, Color3.fromRGB(200, 205, 225))
 	cartaoMissao.Font = Enum.Font.GothamMedium
 
-	local grade = UI.novo("Frame", { Size = UDim2.new(1, -24, 1, -170), Position = UDim2.fromOffset(12, 164), BackgroundTransparency = 1, Parent = telaInicial })
+	-- rola quando o aparelho é mais baixo (celular de verdade); no PC cabe tudo e não rola
+	local grade = UI.novo("ScrollingFrame", {
+		Size = UDim2.new(1, -24, 1, -170), Position = UDim2.fromOffset(12, 164), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 3, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = telaInicial,
+	})
 	UI.novo("UIGridLayout", {
 		CellSize = UDim2.fromOffset(58, 80), CellPadding = UDim2.fromOffset(8, 8),
 		HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grade,

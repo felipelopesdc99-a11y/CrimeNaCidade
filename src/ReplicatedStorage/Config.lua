@@ -1759,6 +1759,9 @@ Config.Toque = {
 	escalaMinima = 0.5, -- celular pequeno (Galaxy A06/A16: 338 px de altura); era 0,62
 	minimapa = 130, -- tamanho do minimapa no celular (era 150) (no PC: Config.Mapa.minimapa)
 	margemMinimapa = 12, -- distância do minimapa até a borda direita
+	-- celular do jogo aberto na tela compacta (09/12): escala NA TELA (HUD × aparelho). Com o aparelho em 320×600 ficava
+	-- 0,45 (letra de ~6 px); agora o aparelho fica mais baixo (a grade de apps rola) e a letra maior
+	escalaAparelho = 0.7,
 	unidadeMin = 56, unidadeMax = 84, -- limites do "pulo" (no tablet o pulo do Roblox é enorme)
 	sensibilidade = 0.0065, -- giro da câmera (radianos por pixel) arrastando o dedo no botão ATIRAR
 	repetirSoco = 0.12, -- s: segurando o 👊, soca de novo a cada X (o Socos.lua respeita o tempo do soco)

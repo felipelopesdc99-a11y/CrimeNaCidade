@@ -1886,3 +1886,28 @@ SUBSTITUI o que as seções antigas da Loja de Robux dizem sobre XP em dobro e V
 - **Decorar no toque** (`ImoveisCliente`): o móvel fica no MEIO da tela e os botões ↻ Girar / ✔ Colocar substituem R e o clique.
 - **3ª pessoa com arma no toque** (`Camera.lua`): o boneco vira para onde a câmera olha (antes virava para o último toque,
   que podia ser o direcional). Botão AÇÃO mostra 🎣 com a vara.
+- **Cartão do tutorial legível no celular** (`Cliente/Tutorial.lua`): na tela compacta ele tem tela própria
+  (ScreenGui "TutorialCartao", UIScale = altura ÷ 420, mín. 0,72) em vez de ficar no HUD a 0,5 (letra de ~7 px); fica ao
+  lado do painel de dinheiro, embaixo da pílula do bairro. A altura do texto é calculada com `TextService:GetTextSize`
+  (AutomaticSize com quebra de linha debaixo de UIScale CORTAVA o texto). Botões OK/Pular maiores para o dedo.
+- **Celular do jogo maior no toque** (`InventarioUI.lua`, `Config.Toque.escalaAparelho = 0.7`): escala NA TELA fixa e o
+  aparelho fica da altura da tela (mais baixo que 600); a grade de apps virou ScrollingFrame. Antes: escala 0,45 = letra ~6 px.
+- **Testado no simulador (Galaxy A16) em 09/12, tutorial INTEIRO só com toques**: correr (🏃 liga e fica amarelo), abrir o
+  celular pela seta, ir ao posto, mangueira + abastecer 2× tocando e segurando o cartão (+$35 cada), ENTENDI, presente
+  Glock pela seta no `Slot_Pistola`, 3 tiros no ATIRAR, revirar caixa pelo cartão, app Missões pela seta, CONCLUIR (+$300).
+  Sem erro na Saída.
+- **Como testar no simulador pelo MCP** (achados de 09/12): o `screen_capture` NÃO desenha BillboardGui (nem os cartões
+  do E, nem um de teste no Workspace) — confira pelo `Triggered`. O clique do `user_mouse_input` chega com o X **47 px à
+  esquerda** no Galaxy A16 (dê x + 47; o Y bate com o AbsolutePosition). Para achar o cartão do E:
+  `camera:WorldToViewportPoint(peça + (0, 1.5, 0))` e subtrair o inset do Y. `Humanoid:MoveTo` não mexe no
+  `MoveDirection` (o Movimento.lua não acelera): para andar/correr, `BindToRenderStep(..., Last)` com
+  `hum:Move(Vector3.new(0,0,-1), true)`. Clique por `instance_path` erra no simulador.
+- **O lugar aberto no Studio agora é o da NUVEM** ("Kings of the City [BETA]", place 127317662160630): `save_place` grava
+  uma versão na nuvem mas NÃO publica — o Felipe publica (Arquivo > Publicar no Roblox). A sincronização por
+  `http.server` local está BLOQUEADA (127.0.0.1 fora da lista de HTTP do Assistente; não contornar): leve as mudanças com
+  `multi_edit` (trechos antigo → novo) e confira com o hash (`h = (h*31 + a + b*7 + c*13 + d*17) % 2147483647` em blocos
+  de 4 bytes, `
+` → `
+`) no Studio e no Python.
+- **ATENÇÃO**: o jogo publicado ainda está com os 33 itens da loja de Robux SEM id ("EM BREVE"): ninguém consegue comprar
+  com Robux até criar os passes/produtos (ver "IDs da loja de Robux").
